@@ -18,7 +18,8 @@ describe.runIf(supports({ min: 22 }))('GraphQL tracing channel Test', () => {
         const spansPromise = runner.collectStreamedSpans(
           spans =>
             spans.some(span => span.is_segment && span.name === 'Test Transaction') &&
-            spans.filter(span => !span.is_segment && span.attributes['sentry.op']?.value === 'graphql').length >= 12,
+            spans.filter(span => !span.is_segment && span.attributes['mytracelight.op']?.value === 'graphql').length >=
+              12,
         );
         await runner.start().completed();
         const container = { items: await spansPromise };
@@ -27,24 +28,24 @@ describe.runIf(supports({ min: 22 }))('GraphQL tracing channel Test', () => {
           const children = container.items.filter(span => !span.is_segment);
 
           expect(segment?.name).toBe('Test Transaction');
-          expect(segment?.attributes['sentry.graphql.operation']).toEqual({
+          expect(segment?.attributes['mytracelight.graphql.operation']).toEqual({
             value: ['query', 'query GetUser', 'mutation Login', 'query Boom'],
             type: 'array',
           });
           const parseSpan = children.find(span => span.attributes['graphql.processing.type']?.value === 'parse');
           expect(parseSpan?.name).toBe('GraphQL parse');
-          expect(parseSpan?.attributes['sentry.op']).toEqual({ value: 'graphql', type: 'string' });
+          expect(parseSpan?.attributes['mytracelight.op']).toEqual({ value: 'graphql', type: 'string' });
           const validateSpan = children.find(span => span.attributes['graphql.processing.type']?.value === 'validate');
           expect(validateSpan?.name).toBe('GraphQL validate');
-          expect(validateSpan?.attributes['sentry.op']).toEqual({ value: 'graphql', type: 'string' });
+          expect(validateSpan?.attributes['mytracelight.op']).toEqual({ value: 'graphql', type: 'string' });
           const executeSpan = children.find(
             span =>
               span.attributes['graphql.processing.type']?.value === 'execute' &&
               span.attributes['graphql.operation.name'] === undefined,
           );
           expect(executeSpan?.name).toBe('GraphQL query');
-          expect(executeSpan?.attributes['sentry.op']).toEqual({ value: 'graphql', type: 'string' });
-          expect(executeSpan?.attributes['sentry.origin']).toEqual({
+          expect(executeSpan?.attributes['mytracelight.op']).toEqual({ value: 'graphql', type: 'string' });
+          expect(executeSpan?.attributes['mytracelight.origin']).toEqual({
             value: 'auto.graphql.graphql',
             type: 'string',
           });
@@ -56,8 +57,8 @@ describe.runIf(supports({ min: 22 }))('GraphQL tracing channel Test', () => {
               span.attributes['graphql.operation.name']?.value === 'GetUser',
           );
           expect(getUserSpan?.name).toBe('GraphQL query');
-          expect(getUserSpan?.attributes['sentry.op']).toEqual({ value: 'graphql', type: 'string' });
-          expect(getUserSpan?.attributes['sentry.origin']).toEqual({
+          expect(getUserSpan?.attributes['mytracelight.op']).toEqual({ value: 'graphql', type: 'string' });
+          expect(getUserSpan?.attributes['mytracelight.origin']).toEqual({
             value: 'auto.graphql.graphql',
             type: 'string',
           });
@@ -73,8 +74,8 @@ describe.runIf(supports({ min: 22 }))('GraphQL tracing channel Test', () => {
               span.attributes['graphql.operation.name']?.value === 'Login',
           );
           expect(loginSpan?.name).toBe('GraphQL mutation');
-          expect(loginSpan?.attributes['sentry.op']).toEqual({ value: 'graphql', type: 'string' });
-          expect(loginSpan?.attributes['sentry.origin']).toEqual({
+          expect(loginSpan?.attributes['mytracelight.op']).toEqual({ value: 'graphql', type: 'string' });
+          expect(loginSpan?.attributes['mytracelight.origin']).toEqual({
             value: 'auto.graphql.graphql',
             type: 'string',
           });
@@ -113,7 +114,7 @@ describe.runIf(supports({ min: 22 }))('GraphQL tracing channel Test', () => {
               span.attributes['graphql.operation.name']?.value === 'Boom',
           );
           expect(boomSpan?.status).toBe('error');
-          expect(boomSpan?.attributes['sentry.status.message']?.value).toBe('internal_error');
+          expect(boomSpan?.attributes['mytracelight.status.message']?.value).toBe('internal_error');
         }
         {
           const segment = container.items.find(span => span.is_segment);
@@ -150,7 +151,7 @@ describe.runIf(supports({ min: 22 }))('GraphQL tracing channel Test', () => {
 
               const validateSpan = spans.find(span => span.attributes['graphql.processing.type']?.value === 'validate');
               expect(validateSpan?.status).toBe('error');
-              expect(validateSpan?.attributes['sentry.status.message']?.value).toBe('invalid_argument');
+              expect(validateSpan?.attributes['mytracelight.status.message']?.value).toBe('invalid_argument');
             },
           })
           .start()

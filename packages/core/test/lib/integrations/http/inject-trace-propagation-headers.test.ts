@@ -5,11 +5,11 @@ import { LRUMap } from '../../../../src/utils/lru';
 
 const DEFAULT_MYTRACELIGHT_TRACE = 'aabbccdd-aabbccdd-1';
 const DEFAULT_TRACEPARENT = '00-aabbccdd-aabbccdd-01';
-const DEFAULT_BAGGAGE = 'sentry-trace_id=aabbccdd,sentry-sampled=true';
+const DEFAULT_BAGGAGE = 'mytracelight-trace_id=aabbccdd,mytracelight-sampled=true';
 
 vi.mock('../../../../src/utils/traceData', () => ({
   getTraceData: vi.fn(() => ({
-    'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
+    'mytracelight-trace': DEFAULT_MYTRACELIGHT_TRACE,
     traceparent: DEFAULT_TRACEPARENT,
     baggage: DEFAULT_BAGGAGE,
   })),
@@ -58,22 +58,22 @@ describe('injectTracePropagationHeaders', () => {
     vi.resetAllMocks();
   });
 
-  it('injects sentry-trace, traceparent, and baggage headers', () => {
+  it('injects mytracelight-trace, traceparent, and baggage headers', () => {
     const request = makeMockRequest();
 
     injectTracePropagationHeaders(request, propagationDecisionMap);
 
-    expect(request.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_MYTRACELIGHT_TRACE);
+    expect(request.setHeader).toHaveBeenCalledWith('mytracelight-trace', DEFAULT_MYTRACELIGHT_TRACE);
     expect(request.setHeader).toHaveBeenCalledWith('traceparent', DEFAULT_TRACEPARENT);
     expect(request.setHeader).toHaveBeenCalledWith('baggage', DEFAULT_BAGGAGE);
   });
 
-  it('does not overwrite an existing sentry-trace header', () => {
-    const request = makeMockRequest({ 'sentry-trace': 'existing-value' });
+  it('does not overwrite an existing mytracelight-trace header', () => {
+    const request = makeMockRequest({ 'mytracelight-trace': 'existing-value' });
 
     injectTracePropagationHeaders(request, propagationDecisionMap);
 
-    expect(request.setHeader).not.toHaveBeenCalledWith('sentry-trace', expect.anything());
+    expect(request.setHeader).not.toHaveBeenCalledWith('mytracelight-trace', expect.anything());
   });
 
   it('does not overwrite an existing traceparent header', () => {
@@ -96,15 +96,15 @@ describe('injectTracePropagationHeaders', () => {
     expect(merged).toContain(DEFAULT_BAGGAGE);
     expect(request.getHeaders()).toStrictEqual({
       baggage: `custom=value,${DEFAULT_BAGGAGE}`,
-      'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
+      'mytracelight-trace': DEFAULT_MYTRACELIGHT_TRACE,
       traceparent: DEFAULT_TRACEPARENT,
     });
   });
 
-  it('does not inject trace propagation headers when sentry-trace is already present', () => {
+  it('does not inject trace propagation headers when mytracelight-trace is already present', () => {
     const request = makeMockRequest({
       baggage: 'original=value',
-      'sentry-trace': 'yyyyyyyy-xxxxxxxx-1',
+      'mytracelight-trace': 'yyyyyyyy-xxxxxxxx-1',
     });
 
     injectTracePropagationHeaders(request, propagationDecisionMap);
@@ -113,7 +113,7 @@ describe('injectTracePropagationHeaders', () => {
     expect(baggageCall).toBe(undefined);
     expect(request.getHeaders()).toStrictEqual({
       baggage: 'original=value',
-      'sentry-trace': 'yyyyyyyy-xxxxxxxx-1',
+      'mytracelight-trace': 'yyyyyyyy-xxxxxxxx-1',
     });
   });
 
@@ -155,7 +155,7 @@ describe('injectTracePropagationHeaders', () => {
     // So headers should still be injected
     injectTracePropagationHeaders(request, propagationDecisionMap);
 
-    expect(request.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_MYTRACELIGHT_TRACE);
+    expect(request.setHeader).toHaveBeenCalledWith('mytracelight-trace', DEFAULT_MYTRACELIGHT_TRACE);
   });
 
   it('caches propagation decisions in the decision map', async () => {
@@ -174,8 +174,8 @@ describe('injectTracePropagationHeaders', () => {
     injectTracePropagationHeaders(request2, propagationDecisionMap);
 
     // Both requests should have had headers injected (URL matches the target)
-    expect(request1.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_MYTRACELIGHT_TRACE);
-    expect(request2.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_MYTRACELIGHT_TRACE);
+    expect(request1.setHeader).toHaveBeenCalledWith('mytracelight-trace', DEFAULT_MYTRACELIGHT_TRACE);
+    expect(request2.setHeader).toHaveBeenCalledWith('mytracelight-trace', DEFAULT_MYTRACELIGHT_TRACE);
 
     // The decision map should contain a cached entry for the URL
     expect(propagationDecisionMap.size).toBe(1);

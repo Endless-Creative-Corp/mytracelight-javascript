@@ -201,8 +201,8 @@ describe('addServerConfigPlugin', () => {
     addServerConfigPlugin(nuxt, APP_CONFIG, true, false);
 
     const contents = templateContents('mytracelight-runtime-flags.mjs', nuxt);
-    expect(contents).toContain('globalThis.__sentry_nuxt_base_path = "/shop/";');
-    expect(contents).toContain('globalThis.__sentry_nuxt_build_assets_dir = "/assets/";');
+    expect(contents).toContain('globalThis.__mytracelight_nuxt_base_path = "/shop/";');
+    expect(contents).toContain('globalThis.__mytracelight_nuxt_build_assets_dir = "/assets/";');
   });
 
   it('passes the public files that Nitro serves to the server SDK', () => {
@@ -215,7 +215,7 @@ describe('addServerConfigPlugin', () => {
 
     expect(getNitroPublicFilePathsMock).toHaveBeenCalledWith(nitro, nuxt);
     expect(templateContents('mytracelight-runtime-flags.mjs', nuxt)).toContain(
-      'globalThis.__sentry_nuxt_public_files = ["/humans.txt","/docs/guide.pdf"];',
+      'globalThis.__mytracelight_nuxt_public_files = ["/humans.txt","/docs/guide.pdf"];',
     );
   });
 
@@ -292,7 +292,7 @@ describe('addServerConfigPlugin', () => {
 
     expect(nitro.options.plugins).toEqual(['other-plugin.mjs']);
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[MyTraceLight] Found `mytracelight.server.config.ts`, but the Nitro preset targets Cloudflare, where this file is not used. Set up the SDK in `mytracelight.cloudflare.config.ts` instead: https://docs.mytracelight.my.id/platforms/javascript/guides/nuxt/install/cloudflare-workers/',
+      '[MyTraceLight] Found `mytracelight.server.config.ts`, but the Nitro preset targets Cloudflare, where this file is not used. Set up the SDK in `mytracelight.cloudflare.config.ts` instead: https://app.mytracelight.my.id/docs/platforms/javascript',
     );
     consoleWarnSpy.mockRestore();
   });

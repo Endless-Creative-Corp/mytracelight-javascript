@@ -15,11 +15,11 @@ test('Sends an API route transaction', async ({ baseURL }) => {
 
   expect(transactionEvent.contexts?.trace).toEqual({
     data: {
-      'sentry.segment.name.source': 'route',
-      'sentry.origin': 'auto.http.http_server',
-      'sentry.op': 'http.server',
-      'sentry.sample_rate': 1,
-      'sentry.kind': 'server',
+      'mytracelight.segment.name.source': 'route',
+      'mytracelight.origin': 'auto.http.http_server',
+      'mytracelight.op': 'http.server',
+      'mytracelight.sample_rate': 1,
+      'mytracelight.kind': 'server',
       'http.response.status_code': 200,
       'url.full': 'http://localhost:3030/test-transaction',
       'url.path': '/test-transaction',
@@ -72,7 +72,7 @@ test('Sends an API route transaction', async ({ baseURL }) => {
 
   // Manually started span
   expect(spans).toContainEqual({
-    data: { 'sentry.origin': 'manual' },
+    data: { 'mytracelight.origin': 'manual' },
     description: 'test-span',
     origin: 'manual',
     parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -86,8 +86,8 @@ test('Sends an API route transaction', async ({ baseURL }) => {
   // auto instrumented spans
   expect(spans).toContainEqual({
     data: {
-      'sentry.origin': 'auto.http.express',
-      'sentry.op': 'middleware',
+      'mytracelight.origin': 'auto.http.express',
+      'mytracelight.op': 'middleware',
       'express.name': 'query',
       'express.type': 'middleware',
     },
@@ -104,8 +104,8 @@ test('Sends an API route transaction', async ({ baseURL }) => {
 
   expect(spans).toContainEqual({
     data: {
-      'sentry.origin': 'auto.http.express',
-      'sentry.op': 'middleware',
+      'mytracelight.origin': 'auto.http.express',
+      'mytracelight.op': 'middleware',
       'express.name': 'expressInit',
       'express.type': 'middleware',
     },
@@ -122,8 +122,8 @@ test('Sends an API route transaction', async ({ baseURL }) => {
 
   expect(spans).toContainEqual({
     data: {
-      'sentry.origin': 'auto.http.express',
-      'sentry.op': 'handler',
+      'mytracelight.origin': 'auto.http.express',
+      'mytracelight.op': 'handler',
       'http.route': '/test-transaction',
       'express.name': '/test-transaction',
       'express.type': 'request_handler',
@@ -162,8 +162,8 @@ test('Sends an API route transaction for an errored route', async ({ baseURL }) 
 
   expect(spans).toContainEqual({
     data: {
-      'sentry.origin': 'auto.http.express',
-      'sentry.op': 'middleware',
+      'mytracelight.origin': 'auto.http.express',
+      'mytracelight.op': 'middleware',
       'express.name': 'query',
       'express.type': 'middleware',
     },
@@ -180,8 +180,8 @@ test('Sends an API route transaction for an errored route', async ({ baseURL }) 
 
   expect(spans).toContainEqual({
     data: {
-      'sentry.origin': 'auto.http.express',
-      'sentry.op': 'middleware',
+      'mytracelight.origin': 'auto.http.express',
+      'mytracelight.op': 'middleware',
       'express.name': 'expressInit',
       'express.type': 'middleware',
     },
@@ -198,8 +198,8 @@ test('Sends an API route transaction for an errored route', async ({ baseURL }) 
 
   expect(spans).toContainEqual({
     data: {
-      'sentry.origin': 'auto.http.express',
-      'sentry.op': 'handler',
+      'mytracelight.origin': 'auto.http.express',
+      'mytracelight.op': 'handler',
       'http.route': '/test-exception/:id',
       'express.name': '/test-exception/:id',
       'express.type': 'request_handler',

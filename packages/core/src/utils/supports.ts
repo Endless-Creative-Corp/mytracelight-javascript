@@ -124,7 +124,6 @@ export function supportsReferrerPolicy(): boolean {
   // Despite all stars in the sky saying that Edge supports old draft syntax, aka 'never', 'always', 'origin' and 'default'
   // (see https://caniuse.com/#feat=referrer-policy),
   // it doesn't. And it throws an exception instead of ignoring this parameter...
-  // REF: https://github.com/getsentry/raven-js/issues/1233
 
   if (!_isFetchSupported()) {
     return false;

@@ -14,7 +14,6 @@ const STRIP_FRAME_REGEXP = /captureMessage|captureException/;
  *
  * StackFrames are returned in the correct order for MyTraceLight Exception
  * frames and with MyTraceLight SDK internal frames removed from the top and bottom
- *
  */
 export function createStackParser(...parsers: StackLineParser[]): StackParser {
   const sortedParsers = parsers.sort((a, b) => a[0] - b[0]).map(p => p[1]);
@@ -27,20 +26,16 @@ export function createStackParser(...parsers: StackLineParser[]): StackParser {
       let line = lines[i] as string;
       // Truncate lines over 1kb because many of the regular expressions use
       // backtracking which results in run time that increases exponentially
-      // with input size. Huge strings can result in hangs/Denial of Service:
-      // https://github.com/getsentry/sentry-javascript/issues/2286
+      // with input size. Huge strings can result in hangs/Denial of Service.
       if (line.length > 1024) {
         line = line.slice(0, 1024);
       }
 
-      // https://github.com/getsentry/sentry-javascript/issues/5459
       // Remove webpack (error: *) wrappers
       const cleanedLine = WEBPACK_ERROR_REGEXP.test(line) ? line.replace(WEBPACK_ERROR_REGEXP, '$1') : line;
 
-      // https://github.com/getsentry/sentry-javascript/issues/7813
       // Skip Error: lines
       // Using includes() instead of a regex to avoid O(n²) backtracking on long lines
-      // https://github.com/getsentry/sentry-javascript/issues/20052
       if (cleanedLine.includes('Error: ')) {
         continue;
       }

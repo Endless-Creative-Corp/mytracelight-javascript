@@ -1,3 +1,3 @@
 fetch('http://mytracelight-test-site.example/api/test/', {
-  headers: { 'sentry-trace': 'abc-123-1', baggage: 'sentry-trace_id=abc', traceparent: '00-abc-123-01' },
+  headers: { 'mytracelight-trace': 'abc-123-1', baggage: 'mytracelight-trace_id=abc', traceparent: '00-abc-123-01' },
 });

@@ -1,4 +1,4 @@
-import { GEN_AI_CONVERSATION_ID } from '@sentry/conventions/attributes';
+import { GEN_AI_CONVERSATION_ID } from '@mytracelight/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getCurrentScope, getIsolationScope, setCurrentClient, startSpan } from '../../../src';
 import { conversationIdIntegration } from '../../../src/integrations/conversationId';

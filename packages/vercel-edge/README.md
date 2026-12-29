@@ -14,9 +14,11 @@ Internal MyTraceLight SDK for the Vercel Edge Runtime.
 
 ## Documentation
 
-- [Next.js SDK documentation](https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/)
+- [Next.js SDK documentation](https://app.mytracelight.my.id/docs/platforms/nextjs)
 
 ## Support
 
 - [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
 - [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+
+Licensed under the MIT License. See LICENSE for copyright notices.

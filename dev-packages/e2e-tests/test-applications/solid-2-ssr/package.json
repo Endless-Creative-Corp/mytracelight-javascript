@@ -26,7 +26,7 @@
     "@playwright/test": "1.64.1",
     "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "@mytracelight/cloudflare": "file:../../packed/mytracelight-cloudflare-packed.tgz",
-    "@sentry/conventions": "0.38.0",
+    "@mytracelight/conventions": "file:../../packed/mytracelight-conventions-packed.tgz",
     "@mytracelight/node": "file:../../packed/mytracelight-node-packed.tgz",
     "@solidjs/vite-plugin": "^3.0.0",
     "typescript": "^5.4.5",

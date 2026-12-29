@@ -6,7 +6,6 @@ interface Env {
   TEST_DURABLE_OBJECT: DurableObjectNamespace;
 }
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/17127
 // This class mimics a real-world DO with private fields/methods and multiple public methods
 class TestDurableObjectBase extends DurableObject<Env> {
   // Private field used by RPC methods - tests that private fields work with instrumentation

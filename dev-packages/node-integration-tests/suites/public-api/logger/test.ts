@@ -4,23 +4,23 @@ import { cleanupChildProcesses, createRunner } from '../../../utils/runner';
 import { EXPECTED_SDK_NAME } from '../../../utils';
 
 const commonAttributes: SerializedLog['attributes'] = {
-  'sentry.environment': {
+  'mytracelight.environment': {
     type: 'string',
     value: 'test',
   },
-  'sentry.release': {
+  'mytracelight.release': {
     type: 'string',
     value: '1.0.0',
   },
-  'sentry.sdk.name': {
+  'mytracelight.sdk.name': {
     type: 'string',
     value: EXPECTED_SDK_NAME,
   },
-  'sentry.sdk.version': {
+  'mytracelight.sdk.version': {
     type: 'string',
     value: expect.any(String),
   },
-  'sentry.timestamp.sequence': {
+  'mytracelight.timestamp.sequence': {
     type: 'integer',
     value: expect.any(Number),
   },

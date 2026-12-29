@@ -35,10 +35,10 @@ describe('instrumentFetcher', () => {
     expect(mockFetch).toHaveBeenCalledWith('https://example.com/path', {});
   });
 
-  it('adds sentry-trace and baggage headers', async () => {
+  it('adds mytracelight-trace and baggage headers', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -48,32 +48,32 @@ describe('instrumentFetcher', () => {
 
     const [, init] = mockFetch.mock.calls[0]!;
     const headers = new Headers(init?.headers);
-    expect(headers.get('sentry-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
-    expect(headers.get('baggage')).toBe('sentry-environment=production');
+    expect(headers.get('mytracelight-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
+    expect(headers.get('baggage')).toBe('mytracelight-environment=production');
   });
 
-  it('does not overwrite existing sentry-trace header', async () => {
+  it('does not overwrite existing mytracelight-trace header', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': 'auto-generated-trace',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': 'auto-generated-trace',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
     const wrapped = instrumentFetcher(mockFetch);
 
     await wrapped('https://example.com', {
-      headers: { 'sentry-trace': 'manual-trace' },
+      headers: { 'mytracelight-trace': 'manual-trace' },
     });
 
     const [, init] = mockFetch.mock.calls[0]!;
     const headers = new Headers(init?.headers);
-    expect(headers.get('sentry-trace')).toBe('manual-trace');
+    expect(headers.get('mytracelight-trace')).toBe('manual-trace');
   });
 
   it('preserves existing custom headers when adding mytracelight headers', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -92,14 +92,14 @@ describe('instrumentFetcher', () => {
     expect(headers.get('Authorization')).toBe('Bearer my-token');
     expect(headers.get('Content-Type')).toBe('application/json');
     expect(headers.get('X-Custom-Header')).toBe('custom-value');
-    expect(headers.get('sentry-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
-    expect(headers.get('baggage')).toBe('sentry-environment=production');
+    expect(headers.get('mytracelight-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
+    expect(headers.get('baggage')).toBe('mytracelight-environment=production');
   });
 
   it('preserves headers from a Request object when init has no headers', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -119,34 +119,36 @@ describe('instrumentFetcher', () => {
     expect(mockFetch.mock.calls[0]).toHaveLength(1);
     expect((passed as Request).headers.get('Authorization')).toBe('Bearer request-token');
     expect((passed as Request).headers.get('X-Request-Id')).toBe('123');
-    expect((passed as Request).headers.get('sentry-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
-    expect((passed as Request).headers.get('baggage')).toBe('sentry-environment=production');
+    expect((passed as Request).headers.get('mytracelight-trace')).toBe(
+      '12345678901234567890123456789012-1234567890123456-1',
+    );
+    expect((passed as Request).headers.get('baggage')).toBe('mytracelight-environment=production');
   });
 
-  it('does not overwrite sentry-trace from a Request object', async () => {
+  it('does not overwrite mytracelight-trace from a Request object', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': 'auto-generated-trace',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': 'auto-generated-trace',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
     const wrapped = instrumentFetcher(mockFetch);
 
     const request = new Request('https://example.com', {
-      headers: { 'sentry-trace': 'request-trace-value' },
+      headers: { 'mytracelight-trace': 'request-trace-value' },
     });
     await wrapped(workerRequest(request));
 
     const [passed] = mockFetch.mock.calls[0]!;
     expect(passed).toBeInstanceOf(Request);
     expect(mockFetch.mock.calls[0]).toHaveLength(1);
-    expect((passed as Request).headers.get('sentry-trace')).toBe('request-trace-value');
+    expect((passed as Request).headers.get('mytracelight-trace')).toBe('request-trace-value');
   });
 
-  it('preserves custom headers alongside existing sentry-trace in init', async () => {
+  it('preserves custom headers alongside existing mytracelight-trace in init', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': 'auto-generated-trace',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': 'auto-generated-trace',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -154,7 +156,7 @@ describe('instrumentFetcher', () => {
 
     await wrapped('https://example.com', {
       headers: {
-        'sentry-trace': 'manual-trace',
+        'mytracelight-trace': 'manual-trace',
         Authorization: 'Bearer my-token',
         'X-Custom': 'value',
       },
@@ -162,15 +164,15 @@ describe('instrumentFetcher', () => {
 
     const [, init] = mockFetch.mock.calls[0]!;
     const headers = new Headers(init?.headers);
-    expect(headers.get('sentry-trace')).toBe('manual-trace');
+    expect(headers.get('mytracelight-trace')).toBe('manual-trace');
     expect(headers.get('Authorization')).toBe('Bearer my-token');
     expect(headers.get('X-Custom')).toBe('value');
   });
 
   it('works with Headers object in init', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -186,14 +188,14 @@ describe('instrumentFetcher', () => {
     const headers = new Headers(init?.headers);
     expect(headers.get('Authorization')).toBe('Bearer headers-obj-token');
     expect(headers.get('X-Custom')).toBe('from-headers-obj');
-    expect(headers.get('sentry-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
-    expect(headers.get('baggage')).toBe('sentry-environment=production');
+    expect(headers.get('mytracelight-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
+    expect(headers.get('baggage')).toBe('mytracelight-environment=production');
   });
 
   it('works with array-of-tuples headers in init', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -210,14 +212,14 @@ describe('instrumentFetcher', () => {
     const headers = new Headers(init?.headers);
     expect(headers.get('Authorization')).toBe('Bearer tuple-token');
     expect(headers.get('X-Custom')).toBe('from-tuple');
-    expect(headers.get('sentry-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
-    expect(headers.get('baggage')).toBe('sentry-environment=production');
+    expect(headers.get('mytracelight-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
+    expect(headers.get('baggage')).toBe('mytracelight-environment=production');
   });
 
   it('preserves baggage from Request object and appends mytracelight baggage', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -231,13 +233,15 @@ describe('instrumentFetcher', () => {
     const [passed] = mockFetch.mock.calls[0]!;
     expect(passed).toBeInstanceOf(Request);
     expect(mockFetch.mock.calls[0]).toHaveLength(1);
-    expect((passed as Request).headers.get('baggage')).toBe('custom-key=custom-value,sentry-environment=production');
+    expect((passed as Request).headers.get('baggage')).toBe(
+      'custom-key=custom-value,mytracelight-environment=production',
+    );
   });
 
   it('when Request and init are both passed, tracing headers are merged into init', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -256,14 +260,14 @@ describe('instrumentFetcher', () => {
     const headers = new Headers(arg1?.headers);
     expect(headers.get('X-From-Init')).toBe('1');
     expect(headers.get('Authorization')).toBeNull();
-    expect(headers.get('sentry-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
-    expect(headers.get('baggage')).toBe('sentry-environment=production');
+    expect(headers.get('mytracelight-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
+    expect(headers.get('baggage')).toBe('mytracelight-environment=production');
   });
 
   it('forwards method, headers and body when init is a Request', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -283,13 +287,13 @@ describe('instrumentFetcher', () => {
     expect(forwarded.method).toBe('POST');
     expect(forwarded.headers.get('upgrade')).toBe('websocket');
     expect(forwarded.headers.get('content-type')).toBe('application/json');
-    expect(forwarded.headers.get('sentry-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
+    expect(forwarded.headers.get('mytracelight-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
     expect(await forwarded.text()).toBe('{"a":1}');
   });
 
   it('forwards method, headers and body when init is a Request and tracing is disabled', async () => {
     // No trace data means no tracing headers are produced, so the request is
-    // forwarded without the sentry-trace/baggage headers.
+    // forwarded without the mytracelight-trace/baggage headers.
     getTraceDataMock.mockReturnValue({});
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -308,14 +312,14 @@ describe('instrumentFetcher', () => {
     expect(forwarded.method).toBe('POST');
     expect(forwarded.headers.get('upgrade')).toBe('websocket');
     expect(forwarded.headers.get('content-type')).toBe('application/json');
-    expect(forwarded.headers.get('sentry-trace')).toBeNull();
+    expect(forwarded.headers.get('mytracelight-trace')).toBeNull();
     expect(await forwarded.text()).toBe('{"a":1}');
   });
 
   it('appends baggage to existing non-mytracelight baggage', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -327,31 +331,31 @@ describe('instrumentFetcher', () => {
 
     const [, init] = mockFetch.mock.calls[0]!;
     const headers = new Headers(init?.headers);
-    expect(headers.get('baggage')).toBe('custom-key=custom-value,sentry-environment=production');
+    expect(headers.get('baggage')).toBe('custom-key=custom-value,mytracelight-environment=production');
   });
 
   it('does not duplicate mytracelight baggage values', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
     const wrapped = instrumentFetcher(mockFetch);
 
     await wrapped('https://example.com', {
-      headers: { baggage: 'sentry-environment=staging' },
+      headers: { baggage: 'mytracelight-environment=staging' },
     });
 
     const [, init] = mockFetch.mock.calls[0]!;
     const headers = new Headers(init?.headers);
-    expect(headers.get('baggage')).toBe('sentry-environment=staging');
+    expect(headers.get('baggage')).toBe('mytracelight-environment=staging');
   });
 
   it('passes through original init options', async () => {
     getTraceDataMock.mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));

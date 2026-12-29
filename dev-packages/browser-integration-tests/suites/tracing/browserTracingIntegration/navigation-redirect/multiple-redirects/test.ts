@@ -4,16 +4,16 @@ import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 import {
-  SENTRY_IDLE_SPAN_FINISH_REASON,
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
   USER_AGENT_ORIGINAL,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_FULL,
   URL_PATH,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 
 mytracelightTest.skip(shouldSkipTracingTest());
 
@@ -38,11 +38,11 @@ mytracelightTest(
     expect(getSpanOp(pageloadSpan)).toBe('pageload');
 
     expect(pageloadSpan.attributes).toMatchObject({
-      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.pageload.browser' },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.pageload.browser' },
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
-      [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'url' },
-      [SENTRY_OP]: { type: 'string', value: 'pageload' },
-      [SENTRY_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'cancelled' },
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'url' },
+      [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' },
+      [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'cancelled' },
     });
 
     expect(pageloadSpan.attributes).toMatchObject({
@@ -50,7 +50,7 @@ mytracelightTest(
       [URL_FULL]: { type: 'string', value: 'http://mytracelight-test.io/index.html' },
     });
 
-    const spans = allSpans.filter(span => span.attributes[SENTRY_SEGMENT_ID]?.value === pageloadSpan.span_id);
+    const spans = allSpans.filter(span => span.attributes[MYTRACELIGHT_SEGMENT_ID]?.value === pageloadSpan.span_id);
 
     const redirectSpans = spans.filter(span => getSpanOp(span) === 'navigation.redirect');
     expect(redirectSpans).toHaveLength(3);
@@ -59,10 +59,10 @@ mytracelightTest(
       expect(redirectSpan?.end_timestamp).toEqual(redirectSpan?.start_timestamp);
       expect(redirectSpan).toMatchObject({
         attributes: {
-          [SENTRY_OP]: { type: 'string', value: 'navigation.redirect' },
-          [SENTRY_ORIGIN]: { type: 'string', value: 'auto.navigation.browser' },
-          [SENTRY_SEGMENT_ID]: { type: 'string', value: pageloadSpan.span_id },
-          [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'Pageload' },
+          [MYTRACELIGHT_OP]: { type: 'string', value: 'navigation.redirect' },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.navigation.browser' },
+          [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: pageloadSpan.span_id },
+          [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: 'Pageload' },
           [URL_FULL]: { type: 'string', value: expect.any(String) },
           [URL_PATH]: { type: 'string', value: expect.any(String) },
         },
@@ -84,7 +84,7 @@ mytracelightTest(
     // 2 subsequent redirects belonging to the navigation root span
     expect(
       allSpans
-        .filter(span => span.attributes[SENTRY_SEGMENT_ID]?.value === navigationSpan.span_id)
+        .filter(span => span.attributes[MYTRACELIGHT_SEGMENT_ID]?.value === navigationSpan.span_id)
         .filter(span => getSpanOp(span) === 'navigation.redirect'),
     ).toHaveLength(2);
   },

@@ -29,7 +29,7 @@ import {
   MCP_TOOL_RESULT_RESOURCE_MIME_TYPE,
   MCP_TOOL_RESULT_RESOURCE_URI,
   MCP_TOOL_RESULT_URI,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { isValidContentItem } from './validation';
 
 /* oxlint-disable typescript/no-deprecated -- Preserve the legacy result attributes for existing consumers. */

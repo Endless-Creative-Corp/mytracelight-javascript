@@ -129,7 +129,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
       }
     }
 
-    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(getMyTraceLightOptions, BasicTestWorkflow as any);
+    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+      getMyTraceLightOptions,
+      BasicTestWorkflow as any,
+    );
     const workflow = new TestWorkflowInstrumented(mockContext, {}) as BasicTestWorkflow;
     const event = { payload: {}, timestamp: new Date(), instanceId: INSTANCE_ID };
     await workflow.run(event, mockStep);
@@ -162,10 +165,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
                 span_id: expect.any(String),
                 trace_id: TRACE_ID,
                 data: expect.objectContaining({
-                  'sentry.origin': 'auto.faas.cloudflare.workflow',
-                  'sentry.op': 'function',
-                  'sentry.segment.name.source': 'task',
-                  'sentry.sample_rate': 1,
+                  'mytracelight.origin': 'auto.faas.cloudflare.workflow',
+                  'mytracelight.op': 'function',
+                  'mytracelight.segment.name.source': 'task',
+                  'mytracelight.sample_rate': 1,
                 }),
                 op: 'function',
                 status: 'ok',
@@ -204,7 +207,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
       }
     }
 
-    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(getMyTraceLightOptions, WaitUntilWorkflow as any);
+    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+      getMyTraceLightOptions,
+      WaitUntilWorkflow as any,
+    );
     const workflow = new TestWorkflowInstrumented(context, {}) as WaitUntilWorkflow;
     const event = { payload: {}, timestamp: new Date(), instanceId: INSTANCE_ID };
 
@@ -314,7 +320,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
       waitForEvent: vi.fn(),
     };
 
-    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(getMyTraceLightOptions, ReusedErrorWorkflow as any);
+    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+      getMyTraceLightOptions,
+      ReusedErrorWorkflow as any,
+    );
     const workflow = new TestWorkflowInstrumented(context, {}) as ReusedErrorWorkflow;
     const event = { payload: {}, timestamp: new Date(), instanceId: INSTANCE_ID };
 
@@ -376,7 +385,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
       }
     }
 
-    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(getMyTraceLightOptions, BasicTestWorkflow as any);
+    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+      getMyTraceLightOptions,
+      BasicTestWorkflow as any,
+    );
     const workflow = new TestWorkflowInstrumented(mockContext, {}) as BasicTestWorkflow;
     const event = { payload: {}, timestamp: new Date(), instanceId: 'ae0ee067' };
     await workflow.run(event, mockStep);
@@ -409,10 +421,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
                 span_id: expect.any(String),
                 trace_id: '0d2b6d1743ce6d53af4f5ee416ad5d1b',
                 data: expect.objectContaining({
-                  'sentry.origin': 'auto.faas.cloudflare.workflow',
-                  'sentry.op': 'function',
-                  'sentry.segment.name.source': 'task',
-                  'sentry.sample_rate': 1,
+                  'mytracelight.origin': 'auto.faas.cloudflare.workflow',
+                  'mytracelight.op': 'function',
+                  'mytracelight.segment.name.source': 'task',
+                  'mytracelight.sample_rate': 1,
                 }),
                 op: 'function',
                 status: 'ok',
@@ -451,7 +463,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
   test('Does not capture error on non-final retry attempt (step eventually succeeds)', async () => {
     // ErrorTestWorkflow fails on first attempt, succeeds on second
     // With step context (attempt 1, limit 3), first failure is not final, so no error captured
-    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(getMyTraceLightOptions, ErrorTestWorkflow as any);
+    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+      getMyTraceLightOptions,
+      ErrorTestWorkflow as any,
+    );
     const workflow = new TestWorkflowInstrumented(mockContext, {}) as ErrorTestWorkflow;
     const event = { payload: {}, timestamp: new Date(), instanceId: INSTANCE_ID };
     await workflow.run(event, mockStep);
@@ -486,10 +501,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
                 span_id: expect.any(String),
                 trace_id: TRACE_ID,
                 data: expect.objectContaining({
-                  'sentry.origin': 'auto.faas.cloudflare.workflow',
-                  'sentry.op': 'function',
-                  'sentry.segment.name.source': 'task',
-                  'sentry.sample_rate': 1,
+                  'mytracelight.origin': 'auto.faas.cloudflare.workflow',
+                  'mytracelight.op': 'function',
+                  'mytracelight.segment.name.source': 'task',
+                  'mytracelight.sample_rate': 1,
                 }),
                 op: 'function',
                 status: 'internal_error',
@@ -529,10 +544,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
                 span_id: expect.any(String),
                 trace_id: TRACE_ID,
                 data: expect.objectContaining({
-                  'sentry.origin': 'auto.faas.cloudflare.workflow',
-                  'sentry.op': 'function',
-                  'sentry.segment.name.source': 'task',
-                  'sentry.sample_rate': 1,
+                  'mytracelight.origin': 'auto.faas.cloudflare.workflow',
+                  'mytracelight.op': 'function',
+                  'mytracelight.segment.name.source': 'task',
+                  'mytracelight.sample_rate': 1,
                 }),
                 op: 'function',
                 status: 'ok',
@@ -592,7 +607,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
       }
     }
 
-    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(() => getMyTraceLightOptions(), AlwaysFailWorkflow as any);
+    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+      () => getMyTraceLightOptions(),
+      AlwaysFailWorkflow as any,
+    );
     const workflow = new TestWorkflowInstrumented(mockContext, {}) as AlwaysFailWorkflow;
     const event = { payload: {}, timestamp: new Date(), instanceId: INSTANCE_ID };
     await expect(workflow.run(event, alwaysFailStep)).rejects.toThrow('boom');
@@ -669,7 +687,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
         }
       }
 
-      const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(() => getMyTraceLightOptions(), FailingWorkflow as any);
+      const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+        () => getMyTraceLightOptions(),
+        FailingWorkflow as any,
+      );
       const workflow = new TestWorkflowInstrumented(mockContext, {}) as FailingWorkflow;
       const event = { payload: {}, timestamp: new Date(), instanceId: INSTANCE_ID };
       await expect(workflow.run(event, step)).rejects.toThrow('permanent failure');
@@ -733,7 +754,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
         }
       }
 
-      const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(() => getMyTraceLightOptions(), ThrowingWorkflow as any);
+      const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+        () => getMyTraceLightOptions(),
+        ThrowingWorkflow as any,
+      );
       const workflow = new TestWorkflowInstrumented(mockContext, {}) as ThrowingWorkflow;
       await expect(workflow.run(event, mockStep)).rejects.toThrow('thrown before any step');
 
@@ -769,7 +793,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
         }
       }
 
-      const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(() => getMyTraceLightOptions(), TimedOutWorkflow as any);
+      const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+        () => getMyTraceLightOptions(),
+        TimedOutWorkflow as any,
+      );
       const workflow = new TestWorkflowInstrumented(mockContext, {}) as TimedOutWorkflow;
       await expect(workflow.run(event, timedOutStep)).rejects.toThrow('Execution timed out after 1000ms');
 
@@ -855,7 +882,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
         }
       }
 
-      const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(() => getMyTraceLightOptions(), RetriedWorkflow as any);
+      const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+        () => getMyTraceLightOptions(),
+        RetriedWorkflow as any,
+      );
       const workflow = new TestWorkflowInstrumented(mockContext, {}) as RetriedWorkflow;
       await expect(workflow.run(event, timeoutAfterRetryStep)).rejects.toThrow('Execution timed out after 1000ms');
 
@@ -910,7 +940,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
       }
     }
 
-    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(() => getMyTraceLightOptions(), AlwaysFailWorkflow as any);
+    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+      () => getMyTraceLightOptions(),
+      AlwaysFailWorkflow as any,
+    );
     const workflow = new TestWorkflowInstrumented(mockContext, {}) as AlwaysFailWorkflow;
     const event = { payload: {}, timestamp: new Date(), instanceId: INSTANCE_ID };
     await expect(workflow.run(event, alwaysFailStepNoContext)).rejects.toThrow('boom');
@@ -978,7 +1011,10 @@ describe.skipIf(NODE_MAJOR_VERSION < 20)('workflows', () => {
       }
     }
 
-    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(getMyTraceLightOptions, ParentChildWorkflow as any);
+    const TestWorkflowInstrumented = instrumentWorkflowWithMyTraceLight(
+      getMyTraceLightOptions,
+      ParentChildWorkflow as any,
+    );
     const workflow = new TestWorkflowInstrumented(mockContext, {}) as ParentChildWorkflow;
     const event = { payload: {}, timestamp: new Date(), instanceId: INSTANCE_ID };
     await workflow.run(event, mockStep);

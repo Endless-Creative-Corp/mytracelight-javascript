@@ -1,5 +1,5 @@
-import { SENTRY_OP, URL_PATH } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, URL_PATH } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import { SDK_VERSION } from '@mytracelight/node';
 import * as MyTraceLightNode from '@mytracelight/node';
 import { GLOBAL_OBJ } from '@mytracelight/core';
@@ -44,7 +44,7 @@ describe('Initialize Solid Start SDK', () => {
       MyTraceLightNode.startInactiveSpan({
         name: 'GET',
         forceTransaction: true,
-        attributes: { [SENTRY_OP]: HTTP_SERVER, [URL_PATH]: path },
+        attributes: { [MYTRACELIGHT_OP]: HTTP_SERVER, [URL_PATH]: path },
       });
 
     it.each(['/_build/assets/app.js', '/_build/assets/app.js.map', '/_build/.vite/manifest.json'])(

@@ -12,7 +12,7 @@ vi.mock('@ember/runloop', () => ({ scheduleOnce: vi.fn(), _backburner: undefined
 vi.mock('@mytracelight/browser', () => ({
   getActiveSpan: vi.fn(() => undefined),
   startInactiveSpan: vi.fn(() => ({ end: vi.fn() })),
-  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'mytracelight.origin',
 }));
 // Unmocked, `@mytracelight/core` pulls ~250 ESM files through the ember and babel
 // Vite plugins. That transform is charged to whichever test first awaits the
@@ -57,8 +57,8 @@ describe('component instrumentation', () => {
       expect.objectContaining({
         name: 'component:test-component',
         attributes: expect.objectContaining({
-          'sentry.op': 'ui.render',
-          'sentry.origin': 'auto.ui.ember',
+          'mytracelight.op': 'ui.render',
+          'mytracelight.origin': 'auto.ui.ember',
           'ui.component_name': 'component:test-component',
         }),
       }),
@@ -76,8 +76,8 @@ describe('component instrumentation', () => {
       expect.objectContaining({
         name: 'component:test-component',
         attributes: expect.objectContaining({
-          'sentry.op': 'ui.resolve',
-          'sentry.origin': 'auto.ui.ember',
+          'mytracelight.op': 'ui.resolve',
+          'mytracelight.origin': 'auto.ui.ember',
           'ui.component_name': 'component:test-component',
         }),
       }),

@@ -19,7 +19,7 @@ test.describe('tracing in static/pre-rendered routes', () => {
 
     const clientPageloadSpan = await clientPageloadSpanPromise;
 
-    const mytracelightTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
+    const mytracelightTraceMetaTags = await page.locator('meta[name="mytracelight-trace"]').count();
     expect(mytracelightTraceMetaTags).toBe(0);
 
     const baggageMetaTags = await page.locator('meta[name="baggage"]').count();
@@ -29,9 +29,9 @@ test.describe('tracing in static/pre-rendered routes', () => {
     expect(clientPageloadSpan.parent_span_id).toBeUndefined();
 
     expect(clientPageloadSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.origin': { value: 'auto.pageload.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.origin': { value: 'auto.pageload.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'url.template': { value: '/test-static', type: 'string' },
       'url.path': { value: expect.stringMatching(/^\/test-static\/?$/), type: 'string' },
       'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/test-static\/?$/), type: 'string' },

@@ -96,5 +96,5 @@ test('exports spans over OTLP with the DSN-derived auth header', async ({ baseUR
   const exportedTrace = await waitForExportedTrace(baseURL as string, traceId);
 
   expect(exportedTrace.spanIds).toContain(spanId);
-  expect(exportedTrace.mytracelightAuthHeader).toMatch(/^Sentry sentry_version=7, sentry_key=\w+$/);
+  expect(exportedTrace.mytracelightAuthHeader).toMatch(/^MyTraceLight mytracelight_version=7, mytracelight_key=\w+$/);
 });

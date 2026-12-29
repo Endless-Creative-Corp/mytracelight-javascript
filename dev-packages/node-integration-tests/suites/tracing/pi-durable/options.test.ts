@@ -7,7 +7,7 @@ import {
   GEN_AI_TOOL_DEFINITIONS,
   GEN_AI_TOOL_DESCRIPTION,
   GEN_AI_USAGE_INPUT_TOKENS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 
 import { afterAll, describe, expect } from 'vitest';
 

@@ -24,7 +24,11 @@ describe('mytracelightVitePlugin', () => {
 
     const pluginNames = plugins.map(plugin => plugin.name);
 
-    expect(pluginNames).toEqual(['mytracelight-vite-plugin', 'mytracelight-vite-module-versions', 'mytracelight-vite-upload-staging']);
+    expect(pluginNames).toEqual([
+      'mytracelight-vite-plugin',
+      'mytracelight-vite-module-versions',
+      'mytracelight-vite-upload-staging',
+    ]);
   });
 
   it('replaces the module versions placeholder only in its own plugin, for server environments', () => {
@@ -130,12 +134,12 @@ describe('mytracelightVitePlugin', () => {
     const code = `${codePrefix}globalThis.strictModePreserved = (function () { return this; })() === undefined;`;
 
     const result = renderChunk(code, { fileName: 'bundle.js' });
-    const context: { strictModePreserved?: boolean; _sentryDebugIds?: Record<string, string> } = {};
+    const context: { strictModePreserved?: boolean; _mytracelightDebugIds?: Record<string, string> } = {};
 
     expect(result).not.toBeNull();
     runInNewContext(result?.code ?? '', context);
 
     expect(context.strictModePreserved).toBe(true);
-    expect(Object.keys(context._sentryDebugIds ?? {})).toHaveLength(1);
+    expect(Object.keys(context._mytracelightDebugIds ?? {})).toHaveLength(1);
   });
 });

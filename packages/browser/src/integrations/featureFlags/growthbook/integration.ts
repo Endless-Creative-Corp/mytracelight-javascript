@@ -5,7 +5,7 @@ import type { GrowthBookClass } from './types';
 /**
  * MyTraceLight integration for capturing feature flag evaluations from GrowthBook.
  *
- * See the feature flag documentation: https://develop.sentry.dev/sdk/expected-features/#feature-flags
+ * See the feature flag documentation for more information.
  *
  * @example
  * ```

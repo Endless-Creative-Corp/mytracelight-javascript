@@ -5,7 +5,7 @@ import { maybeParameterizeRoute } from '../../../../../src/common/utils/paramete
 import { createRouteManifest, getClientRouteManifest } from '../../../../../src/config/manifest/createRouteManifest';
 import type { RouteManifest } from '../../../../../src/config/manifest/types';
 
-const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRouteManifest?: string };
+const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRouteManifest?: string };
 
 function sortByPath(manifest: RouteManifest): RouteManifest {
   return {
@@ -21,7 +21,7 @@ describe('pages-router', () => {
   });
 
   afterEach(() => {
-    globalWithInjectedManifest._sentryRouteManifest = undefined;
+    globalWithInjectedManifest._mytracelightRouteManifest = undefined;
     vi.restoreAllMocks();
   });
 
@@ -68,7 +68,7 @@ describe('pages-router', () => {
     ['/posts/1', '/posts/:id'],
     ['/jane', '/:username'],
   ])('resolves "%s" to "%s" with the server manifest', (pathname, expected) => {
-    globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+    globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
     expect(maybeParameterizeRoute(pathname)).toBe(expected);
   });

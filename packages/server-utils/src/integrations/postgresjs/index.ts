@@ -3,11 +3,11 @@ import {
   DB_OPERATION_NAME,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { IntegrationFn, Span, SpanAttributes } from '@mytracelight/core';
 import { debug, defineIntegration, startInactiveSpan, waitForTracingChannelBinding } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
@@ -39,7 +39,7 @@ const NOOP = (): void => {};
 
 // Same `Symbol.for()` marker the core `instrumentPostgresJsSql` wrapper sets on
 // queries it manually instruments, so we skip them there and never double-span.
-const QUERY_FROM_INSTRUMENTED_SQL = Symbol.for('sentry.query.from.instrumented.sql');
+const QUERY_FROM_INSTRUMENTED_SQL = Symbol.for('mytracelight.query.from.instrumented.sql');
 // The query span, stashed on the `Query` so the `execute`/`connect` channels can
 // attach connection attributes to it.
 const QUERY_SPAN = Symbol('mytracelightPostgresJsSpan');
@@ -209,11 +209,11 @@ function instrumentPostgresJs(options: PostgresJsIntegrationOptions): void {
       // it, and the first-query-per-connection (bare `execute`) path still gets attrs.
       const context = resolveSingleEndpoint();
 
-      // `sentry.kind: client` matches the mysql/pg channel subscribers.
+      // `mytracelight.kind: client` matches the mysql/pg channel subscribers.
       const attributes: SpanAttributes = {
-        [SENTRY_OP]: DB,
-        [SENTRY_KIND]: 'client',
-        [SENTRY_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB,
+        [MYTRACELIGHT_KIND]: 'client',
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
         [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_POSTGRES,
         ...queryAttributes,
         ...(context && _getConnectionAttributes(context)),
@@ -231,7 +231,7 @@ function instrumentPostgresJs(options: PostgresJsIntegrationOptions): void {
         try {
           requestHook(span, queryAttributes[DB_QUERY_TEXT] ?? '', context);
         } catch (e) {
-          span.setAttribute('sentry.hook.error', 'requestHook failed');
+          span.setAttribute('mytracelight.hook.error', 'requestHook failed');
           DEBUG_BUILD && debug.error('[instrumentation:postgresjs] error in requestHook:', e);
         }
       }

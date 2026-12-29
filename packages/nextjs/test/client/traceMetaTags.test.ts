@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { PAGE_SERVER_RENDERING_TYPE, SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { PAGE_SERVER_RENDERING_TYPE, MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import type { Client, Span } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -24,7 +24,9 @@ function appendMeta(parent: HTMLElement, name: string, content: string): HTMLMet
 
 function setServerTimingTrace(mytracelightTrace: string): void {
   vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
-    { serverTiming: [{ name: 'sentry-trace', description: mytracelightTrace, duration: 0 }] } as unknown as PerformanceEntry,
+    {
+      serverTiming: [{ name: 'mytracelight-trace', description: mytracelightTrace, duration: 0 }],
+    } as unknown as PerformanceEntry,
   ]);
 }
 
@@ -37,7 +39,7 @@ function setReadyState(value: DocumentReadyState): void {
 beforeEach(() => {
   document.head.innerHTML = '';
   document.body.innerHTML = '';
-  vi.stubEnv('_sentryCacheComponents', 'true');
+  vi.stubEnv('_mytracelightCacheComponents', 'true');
 });
 
 afterEach(() => {
@@ -57,26 +59,26 @@ describe('readTraceMetaTags', () => {
   });
 
   it('reads a tag from <head>', () => {
-    appendMeta(document.head, 'sentry-trace', HEAD_TRACE);
-    appendMeta(document.head, 'baggage', 'sentry-trace_id=1111');
+    appendMeta(document.head, 'mytracelight-trace', HEAD_TRACE);
+    appendMeta(document.head, 'baggage', 'mytracelight-trace_id=1111');
 
-    expect(readTraceMetaTags()).toEqual({ mytracelightTrace: HEAD_TRACE, baggage: 'sentry-trace_id=1111' });
-    expect(document.querySelectorAll('meta[name="sentry-trace"]')).toHaveLength(1);
+    expect(readTraceMetaTags()).toEqual({ mytracelightTrace: HEAD_TRACE, baggage: 'mytracelight-trace_id=1111' });
+    expect(document.querySelectorAll('meta[name="mytracelight-trace"]')).toHaveLength(1);
   });
 
   it('reads a tag from <body>', () => {
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
 
     expect(readTraceMetaTags()).toEqual({ mytracelightTrace: BODY_TRACE, baggage: undefined });
   });
 
   it('prefers the last tag in document order', () => {
-    appendMeta(document.head, 'sentry-trace', HEAD_TRACE);
-    appendMeta(document.head, 'baggage', 'sentry-trace_id=1111');
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
-    appendMeta(document.body, 'baggage', 'sentry-trace_id=2222');
+    appendMeta(document.head, 'mytracelight-trace', HEAD_TRACE);
+    appendMeta(document.head, 'baggage', 'mytracelight-trace_id=1111');
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
+    appendMeta(document.body, 'baggage', 'mytracelight-trace_id=2222');
 
-    expect(readTraceMetaTags()).toEqual({ mytracelightTrace: BODY_TRACE, baggage: 'sentry-trace_id=2222' });
+    expect(readTraceMetaTags()).toEqual({ mytracelightTrace: BODY_TRACE, baggage: 'mytracelight-trace_id=2222' });
   });
 });
 
@@ -89,7 +91,7 @@ describe('canWaitForTraceMetaTag', () => {
   });
 
   it('is false when the build did not enable cacheComponents', () => {
-    vi.stubEnv('_sentryCacheComponents', '');
+    vi.stubEnv('_mytracelightCacheComponents', '');
     setReadyState('loading');
     vi.spyOn(performance, 'getEntriesByType').mockReturnValue([]);
 
@@ -105,7 +107,9 @@ describe('canWaitForTraceMetaTag', () => {
   it('is false when the response carried the trace in Server-Timing', () => {
     setReadyState('loading');
     vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
-      { serverTiming: [{ name: 'sentry-trace', description: BODY_TRACE, duration: 0 }] } as unknown as PerformanceEntry,
+      {
+        serverTiming: [{ name: 'mytracelight-trace', description: BODY_TRACE, duration: 0 }],
+      } as unknown as PerformanceEntry,
     ]);
 
     expect(canWaitForTraceMetaTag()).toBe(false);
@@ -123,15 +127,15 @@ describe('waitForTraceMetaTag', () => {
     const onGiveUp = vi.fn();
 
     waitForTraceMetaTag(onTag, onGiveUp, 1000);
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
-    appendMeta(document.body, 'baggage', 'sentry-trace_id=2222');
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
+    appendMeta(document.body, 'baggage', 'mytracelight-trace_id=2222');
     await vi.advanceTimersByTimeAsync(0);
-    appendMeta(document.body, 'sentry-trace', HEAD_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', HEAD_TRACE);
     document.dispatchEvent(new Event('DOMContentLoaded'));
     await vi.advanceTimersByTimeAsync(2000);
 
     expect(onTag).toHaveBeenCalledTimes(1);
-    expect(onTag).toHaveBeenCalledWith({ mytracelightTrace: BODY_TRACE, baggage: 'sentry-trace_id=2222' });
+    expect(onTag).toHaveBeenCalledWith({ mytracelightTrace: BODY_TRACE, baggage: 'mytracelight-trace_id=2222' });
     expect(onGiveUp).not.toHaveBeenCalled();
   });
 
@@ -141,7 +145,7 @@ describe('waitForTraceMetaTag', () => {
 
     waitForTraceMetaTag(onTag, onGiveUp, 1000);
     document.dispatchEvent(new Event('DOMContentLoaded'));
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
     await vi.advanceTimersByTimeAsync(2000);
 
     expect(onGiveUp).toHaveBeenCalledTimes(1);
@@ -153,7 +157,7 @@ describe('waitForTraceMetaTag', () => {
     const onGiveUp = vi.fn();
 
     waitForTraceMetaTag(onTag, onGiveUp, 1000);
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
     document.dispatchEvent(new Event('DOMContentLoaded'));
 
     expect(onTag).toHaveBeenCalledWith({ mytracelightTrace: BODY_TRACE, baggage: undefined });
@@ -166,7 +170,7 @@ describe('waitForTraceMetaTag', () => {
 
     waitForTraceMetaTag(onTag, onGiveUp, 1000);
     await vi.advanceTimersByTimeAsync(1000);
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
     await vi.advanceTimersByTimeAsync(0);
 
     expect(onGiveUp).toHaveBeenCalledTimes(1);
@@ -180,7 +184,7 @@ describe('waitForTraceMetaTag', () => {
     const wait = waitForTraceMetaTag(onTag, onGiveUp, 1000);
     wait.giveUp();
     wait.giveUp();
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
     await vi.advanceTimersByTimeAsync(2000);
 
     expect(onGiveUp).toHaveBeenCalledTimes(1);
@@ -200,7 +204,7 @@ describe('waitForTraceMetaTag', () => {
 });
 
 describe('addTraceMetaTagLink', () => {
-  it('links the server request described by the sentry-trace value and carries the sampled flag', () => {
+  it('links the server request described by the mytracelight-trace value and carries the sampled flag', () => {
     const span = { addLink: vi.fn() } as unknown as Span;
 
     addTraceMetaTagLink(span, { mytracelightTrace: HEAD_TRACE, baggage: undefined });
@@ -211,15 +215,15 @@ describe('addTraceMetaTagLink', () => {
 
     expect(span.addLink).toHaveBeenNthCalledWith(1, {
       context: { traceId: '11111111111111111111111111111111', spanId: '1111111111111111', traceFlags: 1 },
-      attributes: { [SENTRY_LINK_TYPE]: 'server_request' },
+      attributes: { [MYTRACELIGHT_LINK_TYPE]: 'server_request' },
     });
     expect(span.addLink).toHaveBeenNthCalledWith(2, {
       context: { traceId: '33333333333333333333333333333333', spanId: '3333333333333333', traceFlags: 0 },
-      attributes: { [SENTRY_LINK_TYPE]: 'server_request' },
+      attributes: { [MYTRACELIGHT_LINK_TYPE]: 'server_request' },
     });
   });
 
-  it('ignores values that are not a sentry-trace header', () => {
+  it('ignores values that are not a mytracelight-trace header', () => {
     const span = { addLink: vi.fn() } as unknown as Span;
 
     addTraceMetaTagLink(span, { mytracelightTrace: 'not-a-trace', baggage: undefined });
@@ -256,7 +260,7 @@ describe('getServerRenderingType', () => {
 describe('observeLateTraceMetaTag', () => {
   const SERVER_REQUEST_LINK = {
     context: { traceId: '22222222222222222222222222222222', spanId: '2222222222222222', traceFlags: 1 },
-    attributes: { [SENTRY_LINK_TYPE]: 'server_request' },
+    attributes: { [MYTRACELIGHT_LINK_TYPE]: 'server_request' },
   };
 
   type MockSpan = Span & { setAttribute: ReturnType<typeof vi.fn>; addLink: ReturnType<typeof vi.fn> };
@@ -290,7 +294,7 @@ describe('observeLateTraceMetaTag', () => {
     const { client, stopListening } = createClient();
 
     observeLateTraceMetaTag(client, span);
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
     // MutationObserver callbacks run as microtasks.
     await Promise.resolve();
 
@@ -308,7 +312,7 @@ describe('observeLateTraceMetaTag', () => {
     observeLateTraceMetaTag(client, span);
     span.isRecording = () => false;
     endSpan(span);
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
     await Promise.resolve();
 
     expect(span.setAttribute).not.toHaveBeenCalled();
@@ -335,7 +339,7 @@ describe('observeLateTraceMetaTag', () => {
     const span = createSpan();
 
     observeLateTraceMetaTag(createClient().client, span);
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
     await Promise.resolve();
 
     expect(span.addLink).toHaveBeenCalledWith(SERVER_REQUEST_LINK);
@@ -347,7 +351,7 @@ describe('observeLateTraceMetaTag', () => {
     const span = createSpan();
 
     observeLateTraceMetaTag(createClient().client, span);
-    appendMeta(document.body, 'sentry-trace', BODY_TRACE);
+    appendMeta(document.body, 'mytracelight-trace', BODY_TRACE);
     await Promise.resolve();
     setReadyState('interactive');
     document.dispatchEvent(new Event('DOMContentLoaded'));

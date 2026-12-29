@@ -17,8 +17,8 @@ export function makeTunnelBasePathPlugin(): Plugin {
 
       return {
         code: `${code}
-import { setTunnelBasePath as __sentrySetTunnelBasePath } from '@mytracelight/react-router';
-__sentrySetTunnelBasePath(typeof basename === 'string' ? basename : undefined);
+import { setTunnelBasePath as __mytracelightSetTunnelBasePath } from '@mytracelight/react-router';
+__mytracelightSetTunnelBasePath(typeof basename === 'string' ? basename : undefined);
 `,
         map: null,
       };

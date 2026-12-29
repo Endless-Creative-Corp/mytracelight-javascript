@@ -4,7 +4,7 @@ snapshot[`captureMessage 1`] = `
 {
   breadcrumbs: [
     {
-      category: "sentry.event",
+      category: "mytracelight.event",
       event_id: "{{id}}",
       level: "error",
       message: "Error: Some unhandled error",
@@ -70,14 +70,14 @@ snapshot[`captureMessage twice 1`] = `
 {
   breadcrumbs: [
     {
-      category: "sentry.event",
+      category: "mytracelight.event",
       event_id: "{{id}}",
       level: "error",
       message: "Error: Some unhandled error",
       timestamp: 0,
     },
     {
-      category: "sentry.event",
+      category: "mytracelight.event",
       event_id: "{{id}}",
       level: "info",
       message: "Some error message",
@@ -143,21 +143,21 @@ snapshot[`captureMessage twice 2`] = `
 {
   breadcrumbs: [
     {
-      category: "sentry.event",
+      category: "mytracelight.event",
       event_id: "{{id}}",
       level: "error",
       message: "Error: Some unhandled error",
       timestamp: 0,
     },
     {
-      category: "sentry.event",
+      category: "mytracelight.event",
       event_id: "{{id}}",
       level: "info",
       message: "Some error message",
       timestamp: 0,
     },
     {
-      category: "sentry.event",
+      category: "mytracelight.event",
       event_id: "{{id}}",
       level: "info",
       message: "Some error message",

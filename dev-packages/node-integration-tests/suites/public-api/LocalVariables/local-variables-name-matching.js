@@ -12,7 +12,7 @@ process.on('uncaughtException', () => {
   // do nothing - this will prevent the Error below from closing this process
 });
 
-// Testing GraphQL resolver: https://github.com/getsentry/sentry-javascript/issues/16701
+// Testing GraphQL resolver
 const resolvers = {
   Query: {
     testMyTraceLight: args => {

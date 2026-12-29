@@ -6,7 +6,7 @@ export type MyTraceLightWrappedFlag = {
    * If this flag is set, we know that the load event was already wrapped once
    * and we shouldn't wrap it again.
    */
-  __sentry_wrapped__?: true;
+  __mytracelight_wrapped__?: true;
 };
 
 interface EventLike {

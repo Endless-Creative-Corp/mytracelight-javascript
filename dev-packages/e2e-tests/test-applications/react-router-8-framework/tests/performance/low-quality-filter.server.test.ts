@@ -28,7 +28,7 @@ test.describe('low-quality span filter', () => {
     await navigationPromise;
 
     // Force the server to flush any in-flight spans before we assert
-    await page.evaluate(() => fetch('/__sentry-flush'));
+    await page.evaluate(() => fetch('/__mytracelight-flush'));
 
     // The browser's own fetch of /__manifest is an http.client span, which is expected.
     const targetIsManifest = (span: SerializedStreamedSpan) => {

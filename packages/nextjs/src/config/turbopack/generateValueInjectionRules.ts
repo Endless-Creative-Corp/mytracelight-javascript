@@ -35,36 +35,36 @@ export function generateValueInjectionRules({
 
   if (nextJsVersion) {
     // This is used to determine version-based dev-symbolication behavior
-    isomorphicValues._sentryNextJsVersion = nextJsVersion;
+    isomorphicValues._mytracelightNextJsVersion = nextJsVersion;
   }
 
   // The server reads it to serve the managed tunnel under the base path.
   if (basePath) {
-    isomorphicValues._sentryBasePath = basePath;
+    isomorphicValues._mytracelightBasePath = basePath;
   }
 
   // The client names navigations with it, the server names proxy runs after the route of the request, which can also
   // be a route handler.
   if (routeManifest) {
-    clientValues._sentryRouteManifest = JSON.stringify(getClientRouteManifest(routeManifest));
-    serverValues._sentryRouteManifest = JSON.stringify(routeManifest);
+    clientValues._mytracelightRouteManifest = JSON.stringify(getClientRouteManifest(routeManifest));
+    serverValues._mytracelightRouteManifest = JSON.stringify(routeManifest);
   }
 
   // Inject Vercel crons config for server-side cron auto-instrumentation
   if (vercelCronsConfig) {
-    serverValues._sentryVercelCronsConfig = JSON.stringify(vercelCronsConfig);
+    serverValues._mytracelightVercelCronsConfig = JSON.stringify(vercelCronsConfig);
   }
   // Next.js inlines the values of `nextConfig.env` and `process.turbopack` only into code it compiles. These globals are
   // for a server SDK that Next.js does not compile, e.g. one in `serverExternalPackages`.
-  serverValues._sentryTurbopack = true;
+  serverValues._mytracelightTurbopack = true;
   if (releaseName) {
-    serverValues._sentryRelease = releaseName;
+    serverValues._mytracelightRelease = releaseName;
   }
   if (distDirName) {
-    serverValues._sentryRewriteFramesDistDir = distDirName;
+    serverValues._mytracelightRewriteFramesDistDir = distDirName;
   }
   if (deterministicPrerenders) {
-    serverValues._sentryDeterministicPrerenders = 'true';
+    serverValues._mytracelightDeterministicPrerenders = 'true';
   }
 
   if (Object.keys(isomorphicValues).length > 0) {

@@ -34,8 +34,8 @@ test.describe('astro 7 advanced routing (src/fetch.ts)', () => {
     // pipeline AND resolved the dynamic segment to `[userId]` via Astro's route manifest (rather
     // than leaving the raw URL).
     expect(serverPageRequestSpan.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.http.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'url.full': { value: expect.stringContaining('/user-page/myUsername123'), type: 'string' },
     });
   });

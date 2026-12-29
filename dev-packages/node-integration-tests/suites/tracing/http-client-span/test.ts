@@ -12,8 +12,9 @@ describe('http.client span without a local parent', () => {
         .expect({
           span: span => {
             const httpClientSpan = span.items.find(item =>
-              item.attributes['sentry.op']
-                ? item.attributes['sentry.op'].type === 'string' && item.attributes['sentry.op'].value === 'http.client'
+              item.attributes['mytracelight.op']
+                ? item.attributes['mytracelight.op'].type === 'string' &&
+                  item.attributes['mytracelight.op'].value === 'http.client'
                 : false,
             );
 

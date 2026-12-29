@@ -16,7 +16,7 @@ test('sends a server root span on pageload', async ({ page }) => {
   const serverSpan = await serverSpanPromise;
 
   expect(getSpanOp(serverSpan)).toBe('http.server');
-  expect(serverSpan.attributes['sentry.origin']?.value).toBe('auto.http.http_server');
+  expect(serverSpan.attributes['mytracelight.origin']?.value).toBe('auto.http.http_server');
 });
 
 test('does not send spans for build asset folder "_nuxt"', async ({ baseURL }) => {
@@ -46,5 +46,5 @@ test('does not send spans for build asset folder "_nuxt"', async ({ baseURL }) =
   expect(buildAssetFolderOccurred).toBe(false);
 
   expect(serverSpan.name).toBe('GET'); // method-only because the URL cannot be parametrized in Nuxt 3.7
-  expect(serverSpan.attributes['sentry.segment.name.source']?.value).toBe('url');
+  expect(serverSpan.attributes['mytracelight.segment.name.source']?.value).toBe('url');
 });

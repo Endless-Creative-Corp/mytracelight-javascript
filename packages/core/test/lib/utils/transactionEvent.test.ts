@@ -1,4 +1,4 @@
-import { SENTRY_PROFILE_ID, SENTRY_EXCLUSIVE_TIME } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_PROFILE_ID, MYTRACELIGHT_EXCLUSIVE_TIME } from '@mytracelight/conventions/attributes';
 import { describe, expect, it } from 'vitest';
 import type { TransactionEvent } from '../../../src/types/event';
 import type { SpanJSON } from '../../../src/types/span';
@@ -44,8 +44,8 @@ describe('convertTransactionEventToSpanJson', () => {
           origin: 'manual',
           op: 'http',
           data: {
-            [SENTRY_PROFILE_ID]: 'profile123',
-            [SENTRY_EXCLUSIVE_TIME]: 123.45,
+            [MYTRACELIGHT_PROFILE_ID]: 'profile123',
+            [MYTRACELIGHT_EXCLUSIVE_TIME]: 123.45,
             other: 'value',
           },
           links: [
@@ -53,7 +53,7 @@ describe('convertTransactionEventToSpanJson', () => {
               span_id: 'linked-span',
               trace_id: 'linked-trace',
               sampled: true,
-              attributes: { 'sentry.link.type': 'previous_trace' },
+              attributes: { 'mytracelight.link.type': 'previous_trace' },
             },
           ],
         },
@@ -67,8 +67,8 @@ describe('convertTransactionEventToSpanJson', () => {
 
     expect(convertTransactionEventToSpanJson(event)).toEqual({
       data: {
-        [SENTRY_PROFILE_ID]: 'profile123',
-        [SENTRY_EXCLUSIVE_TIME]: 123.45,
+        [MYTRACELIGHT_PROFILE_ID]: 'profile123',
+        [MYTRACELIGHT_EXCLUSIVE_TIME]: 123.45,
         other: 'value',
       },
       description: 'Test Transaction',
@@ -87,7 +87,7 @@ describe('convertTransactionEventToSpanJson', () => {
           span_id: 'linked-span',
           trace_id: 'linked-trace',
           sampled: true,
-          attributes: { 'sentry.link.type': 'previous_trace' },
+          attributes: { 'mytracelight.link.type': 'previous_trace' },
         },
       ],
       measurements: {
@@ -163,7 +163,7 @@ describe('convertSpanJsonToTransactionEvent', () => {
           span_id: 'linked-span',
           trace_id: 'linked-trace',
           sampled: true,
-          attributes: { 'sentry.link.type': 'previous_trace' },
+          attributes: { 'mytracelight.link.type': 'previous_trace' },
         },
       ],
       measurements: {
@@ -189,13 +189,13 @@ describe('convertSpanJsonToTransactionEvent', () => {
               span_id: 'linked-span',
               trace_id: 'linked-trace',
               sampled: true,
-              attributes: { 'sentry.link.type': 'previous_trace' },
+              attributes: { 'mytracelight.link.type': 'previous_trace' },
             },
           ],
           data: {
             other: 'value',
-            [SENTRY_PROFILE_ID]: 'profile123',
-            [SENTRY_EXCLUSIVE_TIME]: 123.45,
+            [MYTRACELIGHT_PROFILE_ID]: 'profile123',
+            [MYTRACELIGHT_EXCLUSIVE_TIME]: 123.45,
           },
         },
       },

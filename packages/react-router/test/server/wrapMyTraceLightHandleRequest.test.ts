@@ -1,5 +1,9 @@
 import { PassThrough } from 'node:stream';
-import { SENTRY_SEGMENT_NAME_SOURCE, HTTP_ROUTE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  HTTP_ROUTE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { getActiveSpan, getRootSpan, getTraceMetaTags } from '@mytracelight/core';
 import { flushIfServerless } from '@mytracelight/core/server';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -7,7 +11,7 @@ import { getMetaTagTransformer } from '../../src/server/getMetaTagTransformer';
 import { wrapMyTraceLightHandleRequest } from '../../src/server/wrapMyTraceLightHandleRequest';
 
 vi.mock('@mytracelight/core', () => ({
-  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'mytracelight.origin',
   getActiveSpan: vi.fn(),
   getRootSpan: vi.fn(),
   getTraceMetaTags: vi.fn(),
@@ -24,7 +28,7 @@ describe('wrapMyTraceLightHandleRequest', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset global flag for unstable instrumentation
-    delete (globalThis as any).__sentryReactRouterServerInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterServerInstrumentationUsed;
   });
 
   test('should call original handler with same parameters', async () => {
@@ -69,8 +73,8 @@ describe('wrapMyTraceLightHandleRequest', () => {
 
     expect(mockRootSpan.setAttributes).toHaveBeenCalledWith({
       [HTTP_ROUTE]: '/some-path',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-      [SENTRY_ORIGIN]: 'auto.http.react_router.request_handler',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_ORIGIN]: 'auto.http.react_router.request_handler',
     });
   });
 
@@ -89,8 +93,8 @@ describe('wrapMyTraceLightHandleRequest', () => {
 
     expect(mockRootSpan.setAttributes).toHaveBeenLastCalledWith({
       [HTTP_ROUTE]: '/',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-      [SENTRY_ORIGIN]: 'auto.http.react_router.request_handler',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_ORIGIN]: 'auto.http.react_router.request_handler',
     });
 
     const nestedIndexContext = {
@@ -108,8 +112,8 @@ describe('wrapMyTraceLightHandleRequest', () => {
 
     expect(mockRootSpan.setAttributes).toHaveBeenLastCalledWith({
       [HTTP_ROUTE]: '/dashboard',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-      [SENTRY_ORIGIN]: 'auto.http.react_router.request_handler',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_ORIGIN]: 'auto.http.react_router.request_handler',
     });
   });
 
@@ -205,7 +209,7 @@ describe('wrapMyTraceLightHandleRequest', () => {
 
   test('should set route attributes as fallback when instrumentation API is used (for lazy-only routes)', async () => {
     // Set the global flag indicating instrumentation API is in use
-    (globalThis as any).__sentryReactRouterServerInstrumentationUsed = true;
+    (globalThis as any).__mytracelightReactRouterServerInstrumentationUsed = true;
 
     const originalHandler = vi.fn().mockResolvedValue('test');
     const wrappedHandler = wrapMyTraceLightHandleRequest(originalHandler);
@@ -227,7 +231,7 @@ describe('wrapMyTraceLightHandleRequest', () => {
     // Should set route attributes without origin (to preserve instrumentation_api origin)
     expect(mockRootSpan.setAttributes).toHaveBeenCalledWith({
       [HTTP_ROUTE]: '/some-path',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
     });
   });
 });
@@ -236,7 +240,7 @@ describe('getMetaTagTransformer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (getTraceMetaTags as unknown as ReturnType<typeof vi.fn>).mockReturnValue(
-      '<meta name="sentry-trace" content="test-trace-id">',
+      '<meta name="mytracelight-trace" content="test-trace-id">',
     );
   });
 
@@ -251,7 +255,7 @@ describe('getMetaTagTransformer', () => {
       });
 
       bodyStream.on('end', () => {
-        expect(outputData).toContain('<meta name="sentry-trace" content="test-trace-id"></head>');
+        expect(outputData).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head>');
         expect(outputData).not.toContain('</head></head>');
         resolve();
       });
@@ -292,7 +296,7 @@ describe('getMetaTagTransformer', () => {
       });
 
       bodyStream.on('end', () => {
-        expect(outputData).toContain('<meta name="sentry-trace" content="test-trace-id"></head>');
+        expect(outputData).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head>');
         resolve();
       });
 

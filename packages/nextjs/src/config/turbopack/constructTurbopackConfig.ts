@@ -63,7 +63,7 @@ export function constructTurbopackConfig({
     tunnelRouteValues: getTunnelRouteInjectedValues(userNextConfig, userMyTraceLightOptions),
     vercelCronsConfig,
     releaseName,
-    // Same value as `_sentryRewriteFramesDistDir` in `nextConfig.env`
+    // Same value as `_mytracelightRewriteFramesDistDir` in `nextConfig.env`
     distDirName: userNextConfig.distDir?.replace(/\\/g, '\\\\') || '.next',
     basePath: userNextConfig.basePath,
     deterministicPrerenders: userMyTraceLightOptions?.deterministicPrerenders,
@@ -140,7 +140,7 @@ export function constructTurbopackConfig({
     }
   }
 
-  // Turbopack keeps unused `defineIntegration(fn)` calls, and with them all the tracing code (#27053).
+  // Turbopack keeps unused `defineIntegration(fn)` calls, and with them all the tracing code.
   if (isTracingExcludedAtBuildTime(userNextConfig, userMyTraceLightOptions)) {
     newConfig.rules = safelyAddTurbopackRule(newConfig.rules, {
       matcher: '**/node_modules/**/@mytracelight/*/build/**/esm/**/*.js',

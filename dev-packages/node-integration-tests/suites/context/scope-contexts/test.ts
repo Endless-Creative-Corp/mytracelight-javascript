@@ -22,7 +22,7 @@ test('scope contexts are converted to segment span attributes in span streaming'
         expect(attrs['cloud.region']).toEqual({ type: 'string', value: 'us-east-1' });
 
         // profile context
-        expect(attrs['sentry.profile_id']).toEqual({ type: 'string', value: 'abc123' });
+        expect(attrs['mytracelight.profile_id']).toEqual({ type: 'string', value: 'abc123' });
 
         // framework version context
         expect(attrs['react.version']).toEqual({ type: 'string', value: '18.2.0' });

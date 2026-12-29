@@ -7,10 +7,10 @@ import {
   GEN_AI_RESPONSE_MODEL,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE } from '@mytracelight/conventions/op';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
@@ -34,8 +34,8 @@ it('traces a TypeSafeClassifier call through the Vite plugin instrumentation', a
       expect(decideSpan.parent_span_id).toBe(segmentSpan?.span_id);
       expect(decideSpan.status).toBe('ok');
       expect(decideSpan.attributes).toMatchObject({
-        [SENTRY_OP]: { value: GEN_AI_DECIDE, type: 'string' },
-        [SENTRY_ORIGIN]: { value: 'auto.ai.langchain', type: 'string' },
+        [MYTRACELIGHT_OP]: { value: GEN_AI_DECIDE, type: 'string' },
+        [MYTRACELIGHT_ORIGIN]: { value: 'auto.ai.langchain', type: 'string' },
         [GEN_AI_OPERATION_NAME]: { value: 'decide', type: 'string' },
         [GEN_AI_PROVIDER_NAME]: { value: 'typesafe', type: 'string' },
         [GEN_AI_REQUEST_MODEL]: { value: 'jev-latest', type: 'string' },

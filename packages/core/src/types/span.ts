@@ -26,11 +26,11 @@ export type SpanAttributeValue =
   | Array<null | undefined | boolean>;
 
 export type SpanAttributes = Partial<{
-  'sentry.origin': string;
-  'sentry.op': string;
-  'sentry.segment.name.source': TransactionSource;
-  'sentry.sample_rate': number;
-  'sentry.kind': SpanKind;
+  'mytracelight.origin': string;
+  'mytracelight.op': string;
+  'mytracelight.segment.name.source': TransactionSource;
+  'mytracelight.sample_rate': number;
+  'mytracelight.kind': SpanKind;
 }> &
   Record<string, SpanAttributeValue | undefined>;
 

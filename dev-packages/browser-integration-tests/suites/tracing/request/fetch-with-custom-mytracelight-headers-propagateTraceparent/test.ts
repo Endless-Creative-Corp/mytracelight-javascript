@@ -17,8 +17,8 @@ mytracelightTest(
 
     const headers = await request.allHeaders();
 
-    expect(headers['sentry-trace']).toBe('abc-123-1');
-    expect(headers.baggage).toBe('sentry-trace_id=abc');
+    expect(headers['mytracelight-trace']).toBe('abc-123-1');
+    expect(headers.baggage).toBe('mytracelight-trace_id=abc');
     expect(headers.traceparent).toBe('00-abc-123-01');
   },
 );

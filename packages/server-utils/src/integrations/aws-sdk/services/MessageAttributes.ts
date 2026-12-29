@@ -7,7 +7,7 @@ import type { SNS, SQS } from '../aws-sdk.types';
 export const MAX_MESSAGE_ATTRIBUTES = 10;
 
 // MyTraceLight trace-propagation headers written into / read from AWS message attributes.
-const MYTRACELIGHT_TRACE_HEADER = 'sentry-trace';
+const MYTRACELIGHT_TRACE_HEADER = 'mytracelight-trace';
 const BAGGAGE_HEADER = 'baggage';
 const PROPAGATION_FIELDS = [MYTRACELIGHT_TRACE_HEADER, BAGGAGE_HEADER];
 
@@ -21,7 +21,7 @@ export interface AwsSdkContextObject {
 /**
  * Inject trace-propagation headers (from `getTraceData({ span })`) into an SQS/SNS message-attribute
  * map, so the consumer can continue the trace. Respects the SQS 10-attribute quota. Mirrors the OTel
- * integration's `injectPropagationContext`, but writes MyTraceLight's `sentry-trace`/`baggage` instead of
+ * integration's `injectPropagationContext`, but writes MyTraceLight's `mytracelight-trace`/`baggage` instead of
  * W3C headers. Callers pass the precomputed headers so batch sends serialize them only once.
  */
 export function injectPropagationContext(
@@ -54,7 +54,8 @@ export function extractPropagationHeaders(
   message: SQS.Message,
 ): { mytracelightTrace?: string; baggage?: string } | undefined {
   const carrier = (message.MessageAttributes ?? {}) as AwsSdkContextObject;
-  const mytracelightTrace = carrier[MYTRACELIGHT_TRACE_HEADER]?.StringValue ?? carrier[MYTRACELIGHT_TRACE_HEADER]?.Value;
+  const mytracelightTrace =
+    carrier[MYTRACELIGHT_TRACE_HEADER]?.StringValue ?? carrier[MYTRACELIGHT_TRACE_HEADER]?.Value;
   if (!mytracelightTrace) {
     return undefined;
   }

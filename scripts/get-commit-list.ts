@@ -1,6 +1,6 @@
 import { execSync } from 'child_process';
 
-const ISSUE_URL = 'https://github.com/getsentry/sentry-javascript/pull/';
+const ISSUE_URL = 'https://github.com/Endless-Creative-Corp/mytracelight-javascript/pull/';
 
 export function getNewGitCommits(): string[] {
   const commits = execSync('git log --format="- %s"').toString().split('\n');

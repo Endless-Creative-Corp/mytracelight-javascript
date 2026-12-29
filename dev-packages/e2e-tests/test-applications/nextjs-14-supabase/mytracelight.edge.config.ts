@@ -1,7 +1,7 @@
 // This file configures the initialization of MyTraceLight for edge features (middleware, edge routes, and so on).
 // The config you add here will be used whenever one of the edge features is loaded.
 // Note that this config is unrelated to the Vercel Edge Runtime and is also required when running locally.
-// https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/
+// https://app.mytracelight.my.id/docs/platforms/nextjs
 import * as MyTraceLight from '@mytracelight/nextjs';
 
 MyTraceLight.init({

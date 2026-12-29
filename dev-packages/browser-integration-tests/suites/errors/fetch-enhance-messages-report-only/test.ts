@@ -35,7 +35,7 @@ mytracelightTest(
     // Verify MyTraceLight received the enhanced message
     // Note: In report-only mode, the original error message remains unchanged
     // at the JavaScript level (for third-party package compatibility),
-    // but MyTraceLight gets the enhanced version via __sentry_fetch_url_host__
+    // but MyTraceLight gets the enhanced version via __mytracelight_fetch_url_host__
     expect(eventData.exception?.values).toHaveLength(1);
     expect(eventData.exception?.values?.[0]).toMatchObject({
       type: 'TypeError',

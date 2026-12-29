@@ -16,8 +16,7 @@ const packageExports = (nodeRequire('../package.json') as { exports: Record<stri
  *
  * There is no dual-package hazard here because this code runs at build time only and holds no SDK state.
  *
- * Separating the two entry points is also what unblocks serving real ESM to Node consumers later — see
- * https://github.com/getsentry/sentry-javascript/issues/22791
+ * Separating the two entry points is also what unblocks serving real ESM to Node consumers later.
  */
 describe('`./config` subpath export', () => {
   const configExport = packageExports['./config'];

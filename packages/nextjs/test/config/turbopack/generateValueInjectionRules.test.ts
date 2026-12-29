@@ -34,7 +34,7 @@ describe('generateValueInjectionRules', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
+                    _mytracelightTurbopack: true,
                   },
                 },
               },
@@ -59,7 +59,7 @@ describe('generateValueInjectionRules', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
+                    _mytracelightTurbopack: true,
                   },
                 },
               },
@@ -86,9 +86,9 @@ describe('generateValueInjectionRules', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRelease: 'my-app@1.2.3',
-                    _sentryRewriteFramesDistDir: 'build',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRelease: 'my-app@1.2.3',
+                    _mytracelightRewriteFramesDistDir: 'build',
                   },
                 },
               },
@@ -112,8 +112,8 @@ describe('generateValueInjectionRules', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryDeterministicPrerenders: 'true',
+                    _mytracelightTurbopack: true,
+                    _mytracelightDeterministicPrerenders: 'true',
                   },
                 },
               },
@@ -141,7 +141,7 @@ describe('generateValueInjectionRules', () => {
             loader: '/mocked/path/to/valueInjectionLoader.js',
             options: {
               values: {
-                _sentryNextJsVersion: '14.0.0',
+                _mytracelightNextJsVersion: '14.0.0',
               },
             },
           },
@@ -157,8 +157,8 @@ describe('generateValueInjectionRules', () => {
             loader: '/mocked/path/to/valueInjectionLoader.js',
             options: {
               values: {
-                _sentryTurbopack: true,
-                _sentryNextJsVersion: '14.0.0',
+                _mytracelightTurbopack: true,
+                _mytracelightNextJsVersion: '14.0.0',
               },
             },
           },
@@ -179,7 +179,7 @@ describe('generateValueInjectionRules', () => {
       const result = generateValueInjectionRules({ routeManifest });
 
       const injectedManifest = (manifest: RouteManifest) => ({
-        loaders: [{ options: { values: { _sentryRouteManifest: JSON.stringify(manifest) } } }],
+        loaders: [{ options: { values: { _mytracelightRouteManifest: JSON.stringify(manifest) } } }],
       });
       expect(result.find(rule => rule.matcher === '**/instrumentation-client.*')?.rule).toMatchObject(
         injectedManifest({ dynamicRoutes: [], staticRoutes: [{ path: '/' }] }),
@@ -207,7 +207,7 @@ describe('generateValueInjectionRules', () => {
             loader: '/mocked/path/to/valueInjectionLoader.js',
             options: {
               values: {
-                _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
               },
             },
           },
@@ -222,8 +222,8 @@ describe('generateValueInjectionRules', () => {
             loader: '/mocked/path/to/valueInjectionLoader.js',
             options: {
               values: {
-                _sentryTurbopack: true,
-                _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                _mytracelightTurbopack: true,
+                _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
               },
             },
           },
@@ -249,7 +249,7 @@ describe('generateValueInjectionRules', () => {
           {
             options: {
               values: {
-                _sentryRouteManifest: JSON.stringify(emptyManifest),
+                _mytracelightRouteManifest: JSON.stringify(emptyManifest),
               },
             },
           },
@@ -262,8 +262,8 @@ describe('generateValueInjectionRules', () => {
           {
             options: {
               values: {
-                _sentryTurbopack: true,
-                _sentryRouteManifest: JSON.stringify(emptyManifest),
+                _mytracelightTurbopack: true,
+                _mytracelightRouteManifest: JSON.stringify(emptyManifest),
               },
             },
           },
@@ -298,7 +298,7 @@ describe('generateValueInjectionRules', () => {
           {
             options: {
               values: {
-                _sentryRouteManifest: JSON.stringify(complexManifest),
+                _mytracelightRouteManifest: JSON.stringify(complexManifest),
               },
             },
           },
@@ -311,8 +311,8 @@ describe('generateValueInjectionRules', () => {
           {
             options: {
               values: {
-                _sentryTurbopack: true,
-                _sentryRouteManifest: JSON.stringify(complexManifest),
+                _mytracelightTurbopack: true,
+                _mytracelightRouteManifest: JSON.stringify(complexManifest),
               },
             },
           },
@@ -339,8 +339,8 @@ describe('generateValueInjectionRules', () => {
             loader: '/mocked/path/to/valueInjectionLoader.js',
             options: {
               values: {
-                _sentryNextJsVersion: '14.0.0',
-                _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                _mytracelightNextJsVersion: '14.0.0',
+                _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
               },
             },
           },
@@ -356,9 +356,9 @@ describe('generateValueInjectionRules', () => {
             loader: '/mocked/path/to/valueInjectionLoader.js',
             options: {
               values: {
-                _sentryTurbopack: true,
-                _sentryRouteManifest: JSON.stringify(mockRouteManifest),
-                _sentryNextJsVersion: '14.0.0',
+                _mytracelightTurbopack: true,
+                _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
+                _mytracelightNextJsVersion: '14.0.0',
               },
             },
           },
@@ -388,7 +388,7 @@ describe('generateValueInjectionRules', () => {
   describe('with tunnel route values', () => {
     it('injects the tunnel route into the client and server bundles', () => {
       const result = generateValueInjectionRules({
-        tunnelRouteValues: { _sentryTunnelRoute: '/monitoring' },
+        tunnelRouteValues: { _mytracelightTunnelRoute: '/monitoring' },
       });
 
       const injectedValues = result.map(({ matcher, rule }) => [
@@ -396,12 +396,12 @@ describe('generateValueInjectionRules', () => {
         (rule as { loaders: Array<{ options: { values: Record<string, unknown> } }> }).loaders[0]?.options.values,
       ]);
       expect(injectedValues).toEqual([
-        ['**/instrumentation-client.*', { _sentryTunnelRoute: '/monitoring' }],
+        ['**/instrumentation-client.*', { _mytracelightTunnelRoute: '/monitoring' }],
         [
           '**/instrumentation.*',
           {
-            _sentryTunnelRoute: '/monitoring',
-            _sentryTurbopack: true,
+            _mytracelightTunnelRoute: '/monitoring',
+            _mytracelightTurbopack: true,
           },
         ],
       ]);
@@ -417,8 +417,8 @@ describe('generateValueInjectionRules', () => {
         (rule as { loaders: Array<{ options: { values: Record<string, unknown> } }> }).loaders[0]?.options.values,
       ]);
       expect(injectedValues).toEqual([
-        ['**/instrumentation-client.*', { _sentryBasePath: '/docs' }],
-        ['**/instrumentation.*', { _sentryBasePath: '/docs', _sentryTurbopack: true }],
+        ['**/instrumentation-client.*', { _mytracelightBasePath: '/docs' }],
+        ['**/instrumentation.*', { _mytracelightBasePath: '/docs', _mytracelightTurbopack: true }],
       ]);
     });
   });
@@ -518,7 +518,7 @@ describe('generateValueInjectionRules', () => {
               loader: expect.any(String),
               options: {
                 values: {
-                  _sentryTurbopack: true,
+                  _mytracelightTurbopack: true,
                 },
               },
             },
@@ -536,7 +536,7 @@ describe('generateValueInjectionRules', () => {
 
       result.forEach(rule => {
         const ruleObj = rule.rule as unknown as { loaders: Array<{ options: { values: any } }> };
-        expect(ruleObj.loaders[0]?.options.values._sentryNextJsVersion).toBe('   ');
+        expect(ruleObj.loaders[0]?.options.values._mytracelightNextJsVersion).toBe('   ');
       });
     });
   });

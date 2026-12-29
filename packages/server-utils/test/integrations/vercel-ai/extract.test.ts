@@ -9,11 +9,11 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME_SOURCE,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EXTRACT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EXTRACT } from '@mytracelight/conventions/op';
 import {
   getMainCarrier,
   SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
@@ -79,9 +79,9 @@ describe('Vercel AI extract spans', () => {
     expect(json.description).toBe('extract cloudflare/clairic');
     expect(json.op).toBe(GEN_AI_EXTRACT);
     expect(json.data).toEqual({
-      [SENTRY_ORIGIN]: 'auto.ai.vercelai',
-      [SENTRY_OP]: GEN_AI_EXTRACT,
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+      [MYTRACELIGHT_ORIGIN]: 'auto.ai.vercelai',
+      [MYTRACELIGHT_OP]: GEN_AI_EXTRACT,
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
       [GEN_AI_OPERATION_NAME]: 'extract',
       [GEN_AI_PROVIDER_NAME]: 'gateway',

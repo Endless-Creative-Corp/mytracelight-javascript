@@ -2,10 +2,10 @@ import {
   DB_QUERY_SUMMARY,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { SUPPORTS_REQUIRE_OF_ESM } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
@@ -41,14 +41,16 @@ describe('Prisma ORM v7 Tests', () => {
                 });
 
                 const prismaDbQuerySpan = spans.find(
-                  s => s.attributes[SENTRY_ORIGIN]?.value === 'auto.db.prisma' && s.attributes[DB_QUERY_TEXT],
+                  s => s.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.prisma' && s.attributes[DB_QUERY_TEXT],
                 );
                 expect(prismaDbQuerySpan).toBeDefined();
                 const dbQueryParent = spans.find(s => s.span_id === prismaDbQuerySpan?.parent_span_id);
                 expect(dbQueryParent?.name).toBe('prisma:client:operation');
 
                 // Verify Prisma spans have the correct origin
-                const prismaSpans = spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.db.prisma');
+                const prismaSpans = spans.filter(
+                  span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.prisma',
+                );
                 expect(prismaSpans.length).toBeGreaterThanOrEqual(5);
 
                 // Check for key Prisma span descriptions
@@ -70,11 +72,11 @@ describe('Prisma ORM v7 Tests', () => {
                 // The SDK should rewrite the span name to the query summary (same as v5/v6
                 // `prisma:engine:db_query`), so we find it via op/origin rather than name.
                 const dbQuerySpan = prismaSpans.find(
-                  span => span.attributes[SENTRY_OP]?.value === DB && span.attributes[DB_QUERY_TEXT]?.value,
+                  span => span.attributes[MYTRACELIGHT_OP]?.value === DB && span.attributes[DB_QUERY_TEXT]?.value,
                 );
                 expect(dbQuerySpan).toBeDefined();
                 expect(dbQuerySpan?.attributes[DB_SYSTEM_NAME]).toEqual({ type: 'string', value: 'postgresql' });
-                expect(dbQuerySpan?.attributes[SENTRY_OP]).toEqual({ type: 'string', value: DB });
+                expect(dbQuerySpan?.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: DB });
                 expect(dbQuerySpan?.name).toBe(dbQuerySpan?.attributes[DB_QUERY_SUMMARY]?.value);
                 expect(dbQuerySpan?.name).not.toBe('prisma:client:db_query');
 
@@ -83,7 +85,8 @@ describe('Prisma ORM v7 Tests', () => {
                 expect(spans.find(span => span.name === 'prisma:client:db_query')).toBeUndefined();
 
                 const querySpans = spans.filter(
-                  item => item.attributes[SENTRY_ORIGIN]?.value === 'auto.db.prisma' && item.attributes[DB_QUERY_TEXT],
+                  item =>
+                    item.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.prisma' && item.attributes[DB_QUERY_TEXT],
                 );
 
                 expect(

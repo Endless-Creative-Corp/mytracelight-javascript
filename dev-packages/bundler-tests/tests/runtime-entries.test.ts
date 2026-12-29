@@ -100,7 +100,7 @@ const CASES: Case[] = [
   { specifier: '@mytracelight/sveltekit', conditions: ['worker'], formats: BOTH },
   { specifier: '@mytracelight/sveltekit/opentelemetry-api', conditions: NODE, formats: BOTH },
 
-  // The Node root entry also re-exports config-time code (`mytracelightAstro`). It must keep it until v12
+  // The Node root entry also re-exports config-time code (`mytracelightAstro`). It must keep it until v2
   // for backwards compatibility.
   { specifier: '@mytracelight/astro', conditions: NODE, formats: BOTH, knownViolation: true },
   { specifier: '@mytracelight/astro', conditions: WORKERD, formats: BOTH },
@@ -121,7 +121,7 @@ const CASES: Case[] = [
   { specifier: '@mytracelight/remix/v3', conditions: NODE, formats: ESM, knownViolation: true },
   { specifier: '@mytracelight/remix/v3/node', conditions: NODE, formats: ESM, knownViolation: true },
 
-  // The root entry also re-exports config-time code (`withMyTraceLight`). It must keep it until v12 for
+  // The root entry also re-exports config-time code (`withMyTraceLight`). It must keep it until v2 for
   // backwards compatibility.
   { specifier: '@mytracelight/solidstart', conditions: NODE, formats: BOTH, knownViolation: true },
 

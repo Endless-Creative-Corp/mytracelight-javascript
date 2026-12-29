@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { hidePage, shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -16,5 +16,7 @@ mytracelightTest('does not capture interaction spans without the integration', a
   await hidePage(page);
   await page.evaluate(() => (window as any).MyTraceLight.flush());
 
-  expect(spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.browser.interactions')).toHaveLength(0);
+  expect(
+    spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.browser.interactions'),
+  ).toHaveLength(0);
 });

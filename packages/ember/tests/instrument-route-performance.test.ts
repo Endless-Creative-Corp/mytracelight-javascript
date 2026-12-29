@@ -7,7 +7,7 @@ vi.mock('@mytracelight/browser', () => ({
   startSpan: vi.fn((_options: unknown, callback: () => unknown) => callback()),
 }));
 vi.mock('@mytracelight/core', () => ({
-  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'mytracelight.origin',
   getClient: vi.fn(() => ({})),
   hasSpanStreamingEnabled: vi.fn(() => false),
 }));
@@ -84,8 +84,8 @@ describe('instrumentRoutePerformance', () => {
     expect(startSpan).toHaveBeenCalledWith(
       {
         attributes: {
-          'sentry.origin': 'auto.ui.ember',
-          'sentry.op': 'function',
+          'mytracelight.origin': 'auto.ui.ember',
+          'mytracelight.op': 'function',
           'code.function.name': 'model',
         },
         name: 'dummy',
@@ -115,10 +115,10 @@ describe('instrumentRoutePerformance', () => {
     expect(startSpan).toHaveBeenCalledWith(
       {
         attributes: {
-          'sentry.origin': 'auto.ui.ember',
-          'sentry.op': 'function',
+          'mytracelight.origin': 'auto.ui.ember',
+          'mytracelight.op': 'function',
           'code.function.name': 'model',
-          'sentry.description': 'dummy',
+          'mytracelight.description': 'dummy',
         },
         name: 'model',
         onlyIfParent: true,

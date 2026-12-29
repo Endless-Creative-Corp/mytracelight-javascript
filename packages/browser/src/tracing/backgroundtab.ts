@@ -1,7 +1,7 @@
 import { debug, getActiveSpan, getRootSpan, SPAN_STATUS_ERROR, spanToJSON } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import { WINDOW } from '../helpers';
-import { SENTRY_OP, SENTRY_CANCELLATION_REASON } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_CANCELLATION_REASON } from '@mytracelight/conventions/attributes';
 
 /**
  * Add a listener that cancels and finishes a transaction when the global
@@ -21,7 +21,7 @@ export function registerBackgroundTabDetection(): void {
         const cancelledStatus = 'cancelled';
 
         const {
-          attributes: { [SENTRY_OP]: op },
+          attributes: { [MYTRACELIGHT_OP]: op },
           status,
         } = spanToJSON(rootSpan);
 
@@ -35,7 +35,7 @@ export function registerBackgroundTabDetection(): void {
           rootSpan.setStatus({ code: SPAN_STATUS_ERROR, message: cancelledStatus });
         }
 
-        rootSpan.setAttribute(SENTRY_CANCELLATION_REASON, 'document.hidden');
+        rootSpan.setAttribute(MYTRACELIGHT_CANCELLATION_REASON, 'document.hidden');
         rootSpan.end();
       }
     });

@@ -14,8 +14,8 @@ import { bindTracingChannelToSpan } from '../tracing-channel';
 
 // The recording decision is made once, when the span starts, in the caller's async context.
 type TypeSafeChannelContext = OrchestrionChannelContext & {
-  _sentryRecordOutputs?: boolean;
-  _sentryOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
+  _mytracelightRecordOutputs?: boolean;
+  _mytracelightOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
 };
 
 const _typesafeIntegration = ((options: TypeSafeOptions = {}) => {
@@ -34,19 +34,19 @@ function instrumentTypeSafe(options: TypeSafeOptions): void {
       const request = data.arguments?.[0];
       const call: TypeSafeCallInfo = { request };
       const { recordInputs, recordOutputs } = resolveGenAiCallRecording(options, call);
-      data._sentryRecordOutputs = recordOutputs;
+      data._mytracelightRecordOutputs = recordOutputs;
       const span = startDecideSpan(request, data.self, recordInputs);
       runGenAiSpanStart(options, span, call);
-      data._sentryOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
+      data._mytracelightOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
       return span;
     },
     {
       beforeSpanEnd: (span, data) => {
         if ('error' in data) {
-          data._sentryOnSpanEnd?.({ error: data.error });
+          data._mytracelightOnSpanEnd?.({ error: data.error });
         } else {
-          addResponseAttributes(span, data.result, !!data._sentryRecordOutputs);
-          data._sentryOnSpanEnd?.({ response: data.result });
+          addResponseAttributes(span, data.result, !!data._mytracelightRecordOutputs);
+          data._mytracelightOnSpanEnd?.({ response: data.result });
         }
       },
       deferSpanEnd: ({ data, end }) =>

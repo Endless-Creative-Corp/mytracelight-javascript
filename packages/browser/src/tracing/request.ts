@@ -34,11 +34,16 @@ import {
 } from '@mytracelight/browser-utils';
 import type { BrowserClient } from '../client';
 import { WINDOW } from '../helpers';
-import { baggageHeaderHasMyTraceLightValues, createHeadersSafely, getFullURL, isPerformanceResourceTiming } from './utils';
+import {
+  baggageHeaderHasMyTraceLightValues,
+  createHeadersSafely,
+  getFullURL,
+  isPerformanceResourceTiming,
+} from './utils';
 import {
   HTTP_REQUEST_METHOD,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   URL_DOMAIN,
   URL_FRAGMENT,
@@ -46,14 +51,14 @@ import {
   URL_PATH,
   URL_QUERY,
   URL_SCHEME,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 
 /** Options for Request Instrumentation */
 export interface RequestInstrumentationOptions {
   /**
-   * List of strings and/or Regular Expressions used to determine which outgoing requests will have `sentry-trace` and `baggage`
+   * List of strings and/or Regular Expressions used to determine which outgoing requests will have `mytracelight-trace` and `baggage`
    * headers attached.
    *
    * **Default:** If this option is not provided, tracing headers will be attached to all outgoing requests.
@@ -62,7 +67,7 @@ export interface RequestInstrumentationOptions {
    * **Disclaimer:** Carelessly setting this option in browser environments may result into CORS errors!
    * Only attach tracing headers to requests to the same origin, or to requests to services you can control CORS headers of.
    * Cross-origin requests, meaning requests to a different domain, for example a request to `https://api.example.com/` while you're on `https://example.com/`, take special care.
-   * If you are attaching headers to cross-origin requests, make sure the backend handling the request returns a `"Access-Control-Allow-Headers: sentry-trace, baggage"` header to ensure your requests aren't blocked.
+   * If you are attaching headers to cross-origin requests, make sure the backend handling the request returns a `"Access-Control-Allow-Headers: mytracelight-trace, baggage"` header to ensure your requests aren't blocked.
    *
    * If you provide a `tracePropagationTargets` array, the entries you provide will be matched against the entire URL of the outgoing request.
    * If you are using a browser SDK, the entries will also be matched against the pathname of the outgoing requests.
@@ -210,7 +215,7 @@ export function instrumentXhrRequests(client: Client, options: Partial<RequestIn
       }
 
       onRequestSpanStart?.(createdSpan, {
-        headers: createHeadersSafely(handlerData.xhr.__sentry_xhr_v3__?.request_headers),
+        headers: createHeadersSafely(handlerData.xhr.__mytracelight_xhr_v3__?.request_headers),
       });
     }
   });
@@ -359,7 +364,7 @@ function xhrCallback(
   const xhr = handlerData.xhr;
   const mytracelightXhrData = xhr?.[MYTRACELIGHT_XHR_DATA_KEY];
 
-  if (!xhr || xhr.__sentry_own_request__ || !mytracelightXhrData) {
+  if (!xhr || xhr.__mytracelight_own_request__ || !mytracelightXhrData) {
     return undefined;
   }
 
@@ -369,7 +374,7 @@ function xhrCallback(
 
   // Handle XHR completion - clean up spans from the record
   if (handlerData.endTimestamp) {
-    const spanId = xhr.__sentry_xhr_span_id__;
+    const spanId = xhr.__mytracelight_xhr_span_id__;
     if (!spanId) return;
 
     const span = spans[spanId];
@@ -380,7 +385,9 @@ function xhrCallback(
         span.end();
 
         onRequestSpanEnd?.(span, {
-          headers: createHeadersSafely(parseXhrResponseHeaders(xhr as XMLHttpRequest & MyTraceLightWrappedXMLHttpRequest)),
+          headers: createHeadersSafely(
+            parseXhrResponseHeaders(xhr as XMLHttpRequest & MyTraceLightWrappedXMLHttpRequest),
+          ),
           error: handlerData.error,
         });
       }
@@ -422,9 +429,9 @@ function xhrCallback(
             [URL_FULL]: filterCollectedUrl(sanitizedFullUrl),
             [SERVER_ADDRESS]: host,
             [URL_DOMAIN]: domain,
-            [SENTRY_ORIGIN]: 'auto.http.browser',
-            [SENTRY_OP]: HTTP_CLIENT,
-            [SENTRY_KIND]: 'client',
+            [MYTRACELIGHT_ORIGIN]: 'auto.http.browser',
+            [MYTRACELIGHT_OP]: HTTP_CLIENT,
+            [MYTRACELIGHT_KIND]: 'client',
             [URL_PATH]: host ? parsedUrl?.path || '/' : undefined,
             [URL_SCHEME]: host ? parsedUrl?.protocol : undefined,
             [URL_QUERY]: filterCollectedUrlQuery(getUrlQuery(parsedUrl?.search)),
@@ -441,8 +448,8 @@ function xhrCallback(
     client?.recordDroppedEvent('no_parent_span', 'span');
   }
 
-  xhr.__sentry_xhr_span_id__ = span.spanContext().spanId;
-  spans[xhr.__sentry_xhr_span_id__] = span;
+  xhr.__mytracelight_xhr_span_id__ = span.spanContext().spanId;
+  spans[xhr.__mytracelight_xhr_span_id__] = span;
 
   if (shouldAttachHeaders(url)) {
     addTracingHeadersToXhrRequest(
@@ -467,7 +474,11 @@ function addTracingHeadersToXhrRequest(
   span?: Span,
   propagateTraceparent?: boolean,
 ): void {
-  const { 'sentry-trace': mytracelightTrace, baggage, traceparent } = getTraceData({ span, propagateTraceparent });
+  const {
+    'mytracelight-trace': mytracelightTrace,
+    baggage,
+    traceparent,
+  } = getTraceData({ span, propagateTraceparent });
 
   if (mytracelightTrace) {
     setHeaderOnXhr(xhr, mytracelightTrace, baggage, traceparent);
@@ -480,15 +491,15 @@ function setHeaderOnXhr(
   mytracelightBaggageHeader: string | undefined,
   traceparentHeader: string | undefined,
 ): void {
-  const originalHeaders = xhr.__sentry_xhr_v3__?.request_headers;
+  const originalHeaders = xhr.__mytracelight_xhr_v3__?.request_headers;
 
-  if (originalHeaders?.['sentry-trace'] || !xhr.setRequestHeader) {
-    // bail if a sentry-trace header is already set
+  if (originalHeaders?.['mytracelight-trace'] || !xhr.setRequestHeader) {
+    // bail if a mytracelight-trace header is already set
     return;
   }
 
   try {
-    xhr.setRequestHeader('sentry-trace', mytracelightTraceHeader);
+    xhr.setRequestHeader('mytracelight-trace', mytracelightTraceHeader);
 
     if (traceparentHeader && !originalHeaders?.['traceparent']) {
       xhr.setRequestHeader('traceparent', traceparentHeader);

@@ -3,16 +3,22 @@ import {
   DB_NAMESPACE,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   DB_CONNECTION_STRING,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { IntegrationFn, Scope, SpanAttributes } from '@mytracelight/core';
-import { isObjectLike, bindScopeToEmitter, defineIntegration, getCurrentScope, startInactiveSpan } from '@mytracelight/core';
+import {
+  isObjectLike,
+  bindScopeToEmitter,
+  defineIntegration,
+  getCurrentScope,
+  startInactiveSpan,
+} from '@mytracelight/core';
 import { getSqlQueryAttributes, getSqlSpanName } from '../utils/sql';
 import { setReturnedRows } from '../utils/returned-rows';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
@@ -51,7 +57,7 @@ const SPAN_POOL_CONNECT = 'pg-pool.connect';
  */
 interface PgChannelContext extends OrchestrionChannelContext {
   // The caller's scope, captured at `start` and replayed onto a streamed `Submittable` emitter (see below).
-  _sentryCallerScope?: Scope;
+  _mytracelightCallerScope?: Scope;
 }
 
 export interface PgConnectionParams {
@@ -126,15 +132,15 @@ function subscribeQueryLikeChannel(
       // Capture the caller's scope while still synchronously inside the call, for the streamed path:
       // pg dispatches a `Submittable` emitter's events outside the original async scope, so `deferSpanEnd`
       // replays this scope onto that emitter.
-      data._sentryCallerScope = getCurrentScope();
+      data._mytracelightCallerScope = getCurrentScope();
 
-      // `sentry.kind: 'client'` mirrors the OTel pg instrumentation, so the emitted
-      // `sentry.kind` matches across the OTel and diagnostics-channel paths.
+      // `mytracelight.kind: 'client'` mirrors the OTel pg instrumentation, so the emitted
+      // `mytracelight.kind` matches across the OTel and diagnostics-channel paths.
       const spanOptions = getSpanOptions(data);
       return startInactiveSpan({
         ...spanOptions,
         onlyIfParent: true,
-        attributes: { ...spanOptions.attributes, [SENTRY_KIND]: 'client' },
+        attributes: { ...spanOptions.attributes, [MYTRACELIGHT_KIND]: 'client' },
       });
     },
     // `connect`/`pool-connect` resolve with a persistent `Client` (itself an
@@ -166,7 +172,7 @@ function subscribeQueryLikeChannel(
             // Replay the caller's scope onto the emitter so listeners theu
             // user attaches after the call returns (and any spans they start)
             // nest under the caller, not a fresh root trace.
-            const callerScope = data._sentryCallerScope;
+            const callerScope = data._mytracelightCallerScope;
             if (callerScope) {
               bindScopeToEmitter(result, callerScope);
             }
@@ -195,9 +201,9 @@ function querySpanOptions(
   const params = (ctx.self as { connectionParameters?: PgConnectionParams } | undefined)?.connectionParameters ?? {};
   const queryConfig = extractQueryConfig(ctx.arguments);
   const attributes: SpanAttributes = {
-    [SENTRY_OP]: DB,
+    [MYTRACELIGHT_OP]: DB,
     ...(connectionString ? getPgConnectionAttributes(params) : getConnectionAttributes(params)),
-    [SENTRY_ORIGIN]: origin,
+    [MYTRACELIGHT_ORIGIN]: origin,
     ...getSqlQueryAttributes(queryConfig?.text),
     [ATTR_PG_PLAN]: typeof queryConfig?.name === 'string' ? queryConfig.name : undefined,
   };
@@ -208,12 +214,12 @@ function querySpanOptions(
 function connectSpanOptions(ctx: PgChannelContext): { name: string; attributes: SpanAttributes } {
   const params = (ctx.self as { connectionParameters?: PgConnectionParams } | undefined)?.connectionParameters ?? {};
   // No origin set -> defaults to 'manual'
-  return { name: SPAN_CONNECT, attributes: { [SENTRY_OP]: DB, ...getPgConnectionAttributes(params) } };
+  return { name: SPAN_CONNECT, attributes: { [MYTRACELIGHT_OP]: DB, ...getPgConnectionAttributes(params) } };
 }
 
 function poolConnectSpanOptions(ctx: PgChannelContext): { name: string; attributes: SpanAttributes } {
   const opts = (ctx.self as { options?: PgPoolOptions } | undefined)?.options ?? {};
-  return { name: SPAN_POOL_CONNECT, attributes: { [SENTRY_OP]: DB, ...getPoolConnectionAttributes(opts) } };
+  return { name: SPAN_POOL_CONNECT, attributes: { [MYTRACELIGHT_OP]: DB, ...getPoolConnectionAttributes(opts) } };
 }
 
 function hasOnMethod(obj: object): obj is { on: (event: string, listener: (arg?: unknown) => void) => unknown } {

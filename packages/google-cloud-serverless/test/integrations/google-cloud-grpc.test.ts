@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { createTransport, setCurrentClient } from '@mytracelight/core';
 import { NodeClient } from '@mytracelight/node';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -144,8 +144,8 @@ describe('GoogleCloudGrpc tracing', () => {
         name: 'unary call unaryMethod',
         onlyIfParent: true,
         attributes: {
-          [SENTRY_OP]: 'grpc',
-          [SENTRY_ORIGIN]: 'auto.grpc.google_cloud',
+          [MYTRACELIGHT_OP]: 'grpc',
+          [MYTRACELIGHT_ORIGIN]: 'auto.grpc.google_cloud',
           'rpc.system.name': 'grpc',
           'rpc.service': 'test-service',
           'rpc.method': 'unaryMethod',

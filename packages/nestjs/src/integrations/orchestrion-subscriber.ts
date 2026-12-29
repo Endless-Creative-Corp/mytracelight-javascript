@@ -70,7 +70,10 @@ function makeMethodDecorator(original: AnyFn, wrapHandler: (handler: AnyFn) => A
  */
 function makeProcessorDecorator(original: AnyFn, queueName: string | undefined): AnyFn {
   return function (this: unknown, ...args: unknown[]): unknown {
-    patchProcessorTarget(args[0] as { __MYTRACELIGHT_INTERNAL__?: boolean; prototype?: { process?: AnyFn } }, queueName);
+    patchProcessorTarget(
+      args[0] as { __MYTRACELIGHT_INTERNAL__?: boolean; prototype?: { process?: AnyFn } },
+      queueName,
+    );
     return original.apply(this, args);
   };
 }
@@ -214,7 +217,7 @@ export function subscribeToNestChannels(): void {
     end(data) {
       try {
         if (typeof data.result === 'function' && sendsCronCheckIns(data.arguments?.[0])) {
-          addNonEnumerableProperty(data.result, Symbol.for('sentry.cron.monitored'), true);
+          addNonEnumerableProperty(data.result, Symbol.for('mytracelight.cron.monitored'), true);
         }
       } catch (e) {
         DEBUG_BUILD && debug.error('[Nest] Failed to check whether a @Cron() job sends check-ins:', e);

@@ -99,7 +99,6 @@ describe('webpack loaders', () => {
         resourcePath: '/Users/Maisey/projects/squirrelChasingSimulator/src/pages/[...testPage].js',
         expectedWrappingTargetKind: 'page',
       },
-      // Regression test for https://github.com/getsentry/sentry-javascript/issues/7122
       {
         resourcePath: '/Users/Maisey/projects/squirrelChasingSimulator/src/pages/apidoc/[version].tsx',
         expectedWrappingTargetKind: 'page',
@@ -302,7 +301,7 @@ describe('route manifest injection', () => {
         use: [
           {
             loader: expect.stringMatching(/valueInjectionLoader\.js$/),
-            options: { values: expect.objectContaining({ _sentryRouteManifest: JSON.stringify(expected) }) },
+            options: { values: expect.objectContaining({ _mytracelightRouteManifest: JSON.stringify(expected) }) },
           },
         ],
       });

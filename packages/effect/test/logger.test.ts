@@ -21,7 +21,7 @@ vi.mock('@mytracelight/core', async importOriginal => {
   };
 });
 
-const LOG_ATTRIBUTES = { 'sentry.origin': 'auto.log.effect' };
+const LOG_ATTRIBUTES = { 'mytracelight.origin': 'auto.log.effect' };
 
 describe('Logger', () => {
   afterEach(() => {
@@ -78,7 +78,10 @@ describe('Logger', () => {
   it.effect('handles object messages by stringifying', () =>
     Effect.gen(function* () {
       yield* Effect.logInfo({ key: 'value', nested: { foo: 'bar' } });
-      expect(mytracelightCore.logger.info).toHaveBeenCalledWith('{"key":"value","nested":{"foo":"bar"}}', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.info).toHaveBeenCalledWith(
+        '{"key":"value","nested":{"foo":"bar"}}',
+        LOG_ATTRIBUTES,
+      );
     }).pipe(Effect.provide(loggerLayer)),
   );
 
@@ -105,7 +108,7 @@ describe('Logger', () => {
     }).pipe(Effect.provide(loggerLayer)),
   );
 
-  it.effect('sets the sentry.origin attribute on every log level', () =>
+  it.effect('sets the mytracelight.origin attribute on every log level', () =>
     Effect.gen(function* () {
       yield* Effect.logFatal('fatal');
       yield* Effect.logError('error');
@@ -117,7 +120,7 @@ describe('Logger', () => {
       for (const level of ['fatal', 'error', 'warn', 'info', 'debug', 'trace'] as const) {
         expect(mytracelightCore.logger[level]).toHaveBeenCalledWith(
           expect.any(String),
-          expect.objectContaining({ 'sentry.origin': 'auto.log.effect' }),
+          expect.objectContaining({ 'mytracelight.origin': 'auto.log.effect' }),
         );
       }
     }).pipe(withAllLogLevels, Effect.provide(loggerLayer)),

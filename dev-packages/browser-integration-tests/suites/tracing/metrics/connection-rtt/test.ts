@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { waitForStreamedSpanAndTraceHeaderOnUrl } from '../../../../utils/spanUtils';
-import { NETWORK_CONNECTION_RTT } from '@sentry/conventions/attributes';
+import { NETWORK_CONNECTION_RTT } from '@mytracelight/conventions/attributes';
 
 mytracelightTest.skip(shouldSkipTracingTest());
 
@@ -32,27 +32,33 @@ mytracelightTest('captures connection RTT without emulation', async ({ getLocalT
   expect(eventData.attributes[NETWORK_CONNECTION_RTT]?.value).toBe(0);
 });
 
-mytracelightTest('captures connection RTT with emulated value 200ms on Chromium.', async ({ getLocalTestUrl, page }) => {
-  const session = await createSessionWithLatency(page, 200);
+mytracelightTest(
+  'captures connection RTT with emulated value 200ms on Chromium.',
+  async ({ getLocalTestUrl, page }) => {
+    const session = await createSessionWithLatency(page, 200);
 
-  const url = await getLocalTestUrl({ testDir: __dirname });
-  const eventData = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url).then(([span]) => span);
+    const url = await getLocalTestUrl({ testDir: __dirname });
+    const eventData = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url).then(([span]) => span);
 
-  await session.detach();
+    await session.detach();
 
-  expect(eventData.attributes[NETWORK_CONNECTION_RTT]?.value).toBe(200);
-});
+    expect(eventData.attributes[NETWORK_CONNECTION_RTT]?.value).toBe(200);
+  },
+);
 
-mytracelightTest('captures connection RTT with emulated value 100ms on Chromium.', async ({ getLocalTestUrl, page }) => {
-  const session = await createSessionWithLatency(page, 100);
+mytracelightTest(
+  'captures connection RTT with emulated value 100ms on Chromium.',
+  async ({ getLocalTestUrl, page }) => {
+    const session = await createSessionWithLatency(page, 100);
 
-  const url = await getLocalTestUrl({ testDir: __dirname });
-  const eventData = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url).then(([span]) => span);
+    const url = await getLocalTestUrl({ testDir: __dirname });
+    const eventData = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url).then(([span]) => span);
 
-  await session.detach();
+    await session.detach();
 
-  expect(eventData.attributes[NETWORK_CONNECTION_RTT]?.value).toBe(100);
-});
+    expect(eventData.attributes[NETWORK_CONNECTION_RTT]?.value).toBe(100);
+  },
+);
 
 mytracelightTest('captures connection RTT with emulated value 50ms on Chromium.', async ({ getLocalTestUrl, page }) => {
   const session = await createSessionWithLatency(page, 50);

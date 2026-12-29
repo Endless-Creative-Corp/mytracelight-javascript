@@ -9,10 +9,10 @@ import {
   GEN_AI_TOOL_NAME,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../../../../../../packages/server-utils/src/ai/core/gen-ai-attributes';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
@@ -38,8 +38,8 @@ function expectOneMyTraceLightSpanPerCall(container: SerializedStreamedSpanConta
 
   for (const { id, streaming } of CALLS) {
     const chatSpan = spanForCall(spans, id);
-    expect(chatSpan.attributes[SENTRY_ORIGIN]?.value, id).toBe('auto.ai.anthropic');
-    expect(chatSpan.attributes[SENTRY_OP]?.value, id).toBe('gen_ai.chat');
+    expect(chatSpan.attributes[MYTRACELIGHT_ORIGIN]?.value, id).toBe('auto.ai.anthropic');
+    expect(chatSpan.attributes[MYTRACELIGHT_OP]?.value, id).toBe('gen_ai.chat');
     expect(chatSpan.attributes[GEN_AI_RESPONSE_STREAMING]?.value ?? false, id).toBe(streaming);
   }
 }
@@ -70,7 +70,9 @@ describe('Anthropic integration (1.x)', () => {
         .expect({
           span: container => {
             const spans = container.items;
-            expect(spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic')).toEqual([]);
+            expect(spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic')).toEqual(
+              [],
+            );
 
             for (const { id } of CALLS) {
               expect(spanForCall(spans, id).name, id).toBe('anthropic.messages.create');
@@ -95,7 +97,7 @@ describe('Anthropic integration (1.x)', () => {
               expect(spans.filter(span => span.name.startsWith('anthropic.'))).toEqual([]);
 
               const main = spans.find(span => span.is_segment && span.name === 'main')!;
-              const toolSpans = spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL);
+              const toolSpans = spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL);
               expect(toolSpans.map(span => span.attributes[GEN_AI_TOOL_NAME]?.value).sort()).toEqual([
                 'explode',
                 'weather',
@@ -161,14 +163,14 @@ describe('Anthropic integration (1.x)', () => {
         const spans = await getSpans();
         const modeSpan = spans.find(span => span.name === mode)!;
         return spans.filter(
-          span => span.parent_span_id === modeSpan.span_id && span.attributes[SENTRY_OP]?.value === GEN_AI_CHAT,
+          span => span.parent_span_id === modeSpan.span_id && span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT,
         );
       }
 
       test("emits one chat span per turn and none of the SDK's own spans", async () => {
         const spans = await getSpans();
 
-        expect(spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_CHAT)).toHaveLength(
+        expect(spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT)).toHaveLength(
           // Plus the failed request and the follow-up of `thread_stream_failed_signal_reuse`, and the three requests
           // of `thread_stream_recovered`.
           MODES.flatMap(({ turns }) => turns).length + STATUS_ONLY_MODES.length + 2 + 3,
@@ -263,13 +265,15 @@ describe('Anthropic integration (1.x)', () => {
 
         const main = receivedSpans.find(span => span.is_segment && span.name === 'main')!;
         expect(receivedSpans.filter(span => span.name.startsWith('anthropic.'))).toEqual([]);
-        const toolSpans = receivedSpans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL);
+        const toolSpans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL);
         expect(toolSpans.map(span => span.attributes[GEN_AI_TOOL_NAME]?.value).sort()).toEqual([
           'explode',
           'read',
           'weather',
         ]);
-        const agentSpans = receivedSpans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_INVOKE_AGENT);
+        const agentSpans = receivedSpans.filter(
+          span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_INVOKE_AGENT,
+        );
         expect(agentSpans).toHaveLength(2);
         for (const sessionId of ['sesn_weather', 'sesn_direct']) {
           const agent = agentSpans.find(span => span.attributes[GEN_AI_CONVERSATION_ID]?.value === sessionId)!;
@@ -304,11 +308,11 @@ describe('Anthropic integration (1.x)', () => {
           .expect({
             span: container => {
               const main = container.items.find(span => span.is_segment && span.name === 'main')!;
-              expect(container.items.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_INVOKE_AGENT)).toEqual(
-                [],
-              );
+              expect(
+                container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_INVOKE_AGENT),
+              ).toEqual([]);
               const toolSpans = container.items.filter(
-                span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL,
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL,
               );
               expect(toolSpans.map(span => span.attributes[GEN_AI_TOOL_NAME]?.value).sort()).toEqual([
                 'explode',

@@ -1,4 +1,4 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
@@ -23,11 +23,11 @@ mytracelightTest('beforeSendSpan applies changes to streamed span', async ({ get
         spanId: '456',
       },
       attributes: {
-        [SENTRY_LINK_TYPE]: { type: 'string', value: 'custom_link' },
+        [MYTRACELIGHT_LINK_TYPE]: { type: 'string', value: 'custom_link' },
       },
     },
   ]);
-  expect(pageloadSpan.attributes['sentry.custom_attribute']).toEqual({
+  expect(pageloadSpan.attributes['mytracelight.custom_attribute']).toEqual({
     type: 'string',
     value: 'customAttributeValue',
   });

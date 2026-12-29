@@ -22,10 +22,9 @@ function checkTunnel(url: string, tunnel: string | undefined): boolean {
 }
 
 function checkDsn(url: string, dsn: DsnComponents | undefined): boolean {
-  // Requests to MyTraceLight's ingest endpoint must have a `sentry_key` in the query string
+  // Requests to MyTraceLight's ingest endpoint must have a `mytracelight_key` in the query string
   // This is equivalent to the public_key which is required in the DSN
-  // see https://develop.sentry.dev/sdk/overview/#parsing-the-dsn
-  // Therefore, a request to the same host and with a `sentry_key` in the query string
+  // Therefore, a request to the same host and with a `mytracelight_key` in the query string
   // can be considered a request to the ingest endpoint.
   const urlParts = parseStringToURLObject(url);
   if (!urlParts || isURLObjectRelative(urlParts)) {
@@ -36,7 +35,7 @@ function checkDsn(url: string, dsn: DsnComponents | undefined): boolean {
     return false;
   }
 
-  return hostnameMatchesDsnHost(urlParts.hostname, dsn.host) && /(^|&|\?)sentry_key=/.test(urlParts.search);
+  return hostnameMatchesDsnHost(urlParts.hostname, dsn.host) && /(^|&|\?)mytracelight_key=/.test(urlParts.search);
 }
 
 function hostnameMatchesDsnHost(hostname: string, dsnHost: string): boolean {

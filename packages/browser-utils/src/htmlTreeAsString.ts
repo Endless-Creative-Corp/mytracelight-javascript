@@ -11,7 +11,6 @@ type SimpleNode = {
 // Native DOM accessors cached at module load. Calling these instead of reading
 // instance properties bypasses user-defined getters that shadow the prototypes.
 // Stored unbound and rebound via .call(el) — the unbound-method lint is expected.
-// See https://github.com/getsentry/sentry-javascript/issues/21353
 type AccessorKey = 'parentNode' | 'tagName' | 'id' | 'className' | 'getAttribute' | 'dataset';
 const accessors: Partial<Record<AccessorKey, Function>> = {};
 
@@ -63,7 +62,7 @@ export function htmlTreeAsString(
   }
 
   // try/catch both:
-  // - accessing event.target (see getsentry/raven-js#838, #768)
+  // - accessing event.target
   // - `htmlTreeAsString` because it's complex, and just accessing the DOM incorrectly
   // - can throw an exception in some circumstances.
   try {

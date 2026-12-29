@@ -1,12 +1,12 @@
-import { PAGELOAD, UI_LONG_ANIMATION_FRAME } from '@sentry/conventions/op';
+import { PAGELOAD, UI_LONG_ANIMATION_FRAME } from '@mytracelight/conventions/op';
 import {
   BROWSER_SCRIPT_INVOKER,
   CODE_FILE_PATH,
   BROWSER_SCRIPT_SOURCE_CHAR_POSITION,
   BROWSER_SCRIPT_INVOKER_TYPE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -58,8 +58,8 @@ mytracelightTest(
           [BROWSER_SCRIPT_SOURCE_CHAR_POSITION]: 0,
           [BROWSER_SCRIPT_INVOKER]: 'https://mytracelight-test-site.example/path/to/script.js',
           [BROWSER_SCRIPT_INVOKER_TYPE]: 'classic-script',
-          [SENTRY_OP]: UI_LONG_ANIMATION_FRAME,
-          [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
+          [MYTRACELIGHT_OP]: UI_LONG_ANIMATION_FRAME,
+          [MYTRACELIGHT_ORIGIN]: 'auto.ui.browser.metrics',
         },
       }),
     );
@@ -113,8 +113,8 @@ mytracelightTest(
           [BROWSER_SCRIPT_INVOKER]: 'BUTTON#clickme.onclick',
           [BROWSER_SCRIPT_INVOKER_TYPE]: 'event-listener',
           [CODE_FILE_PATH]: 'https://mytracelight-test-site.example/path/to/script.js',
-          [SENTRY_OP]: UI_LONG_ANIMATION_FRAME,
-          [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
+          [MYTRACELIGHT_OP]: UI_LONG_ANIMATION_FRAME,
+          [MYTRACELIGHT_ORIGIN]: 'auto.ui.browser.metrics',
         },
       }),
     );

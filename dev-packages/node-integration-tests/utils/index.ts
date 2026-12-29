@@ -27,7 +27,7 @@ export const EXPECTED_SDK_NAME = process.env.EXPECTED_SDK_NAME || 'mytracelight.
  */
 export const INSTRUMENTS_UNDICI_FETCH = EXPECTED_SDK_NAME === 'mytracelight.javascript.node';
 
-/** The `sentry.origin` of outgoing `fetch` spans. */
+/** The `mytracelight.origin` of outgoing `fetch` spans. */
 export const EXPECTED_FETCH_SPAN_ORIGIN = INSTRUMENTS_UNDICI_FETCH ? 'auto.http.node_fetch' : 'auto.http.fetch';
 
 /** The `category` of outgoing `fetch` breadcrumbs. */

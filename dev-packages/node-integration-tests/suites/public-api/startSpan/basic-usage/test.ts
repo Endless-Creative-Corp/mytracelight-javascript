@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import { afterAll, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../../utils/runner';
 
@@ -16,7 +16,7 @@ test('sends a manually started root span with source custom', async () => {
         expect(segment?.trace_id).toEqual(expect.any(String));
         expect(segment?.start_timestamp).toEqual(expect.any(Number));
         expect(segment?.end_timestamp).toEqual(expect.any(Number));
-        expect(segment?.attributes[SENTRY_SEGMENT_NAME_SOURCE]).toEqual({ type: 'string', value: 'custom' });
+        expect(segment?.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toEqual({ type: 'string', value: 'custom' });
       },
     })
     .start()

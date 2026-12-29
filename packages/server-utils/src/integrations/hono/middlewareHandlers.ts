@@ -32,7 +32,7 @@ import {
   NETWORK_PEER_PORT,
   NETWORK_TRANSPORT,
   NETWORK_TYPE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 
 /**
  * Request handler for Hono framework

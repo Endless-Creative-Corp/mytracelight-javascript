@@ -5,7 +5,7 @@ export default function Index() {
   const [searchParams] = useSearchParams();
 
   if (searchParams.get('tag')) {
-    MyTraceLight.setTag('sentry_test', searchParams.get('tag'));
+    MyTraceLight.setTag('mytracelight_test', searchParams.get('tag'));
   }
 
   return (

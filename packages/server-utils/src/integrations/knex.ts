@@ -1,4 +1,4 @@
-// The `@sentry/conventions` db/net attribute keys are deprecated (superseded by newer semconv), but we
+// The `@mytracelight/conventions` db/net attribute keys are deprecated (superseded by newer semconv), but we
 // emit them deliberately to preserve parity with what `@opentelemetry/instrumentation-knex` produced.
 /* oxlint-disable typescript/no-deprecated */
 
@@ -20,13 +20,13 @@ import {
   DB_SYSTEM_NAME,
   DB_USER,
   NETWORK_TRANSPORT,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { DEBUG_BUILD } from '../debug-build';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
 import { CHANNELS } from '../orchestrion/channels';
@@ -42,7 +42,7 @@ const ORIGIN = 'auto.db.knex';
 // truncated statement caps at 1024 chars (1 KiB), matching `@opentelemetry/instrumentation-knex`.
 const MAX_QUERY_LENGTH = 1021;
 
-// `db.sql.table` is deprecated and not exported by `@sentry/conventions`, so keep it local. Matches
+// `db.sql.table` is deprecated and not exported by `@mytracelight/conventions`, so keep it local. Matches
 // what `@opentelemetry/instrumentation-knex` emitted.
 const ATTR_DB_SQL_TABLE = 'db.sql.table';
 
@@ -51,7 +51,7 @@ const DB_SYSTEM_POSTGRESQL = 'postgresql';
 
 // The span active when a builder is created, reused as the parent when the query runs later (the query
 // often executes in a different async context than the builder was created in).
-const parentSpanSymbol = Symbol('sentry.orchestrion.knex.parent-span');
+const parentSpanSymbol = Symbol('mytracelight.orchestrion.knex.parent-span');
 
 interface KnexQuery {
   sql?: string;
@@ -163,9 +163,9 @@ function subscribeQuery(): void {
 
       const dialect = toSqlDialect(client?.driverName);
       const attributes: SpanAttributes = {
-        [SENTRY_OP]: DB,
-        [SENTRY_KIND]: 'client',
-        [SENTRY_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB,
+        [MYTRACELIGHT_KIND]: 'client',
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
         ...getSqlQueryAttributes(query?.sql ? truncate(query.sql, MAX_QUERY_LENGTH) : undefined, dialect),
         'knex.version': data.moduleVersion,
         [DB_SYSTEM_NAME]: dbSystem,

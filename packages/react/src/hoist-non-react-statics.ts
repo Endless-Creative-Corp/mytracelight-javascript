@@ -128,7 +128,7 @@ export function hoistNonReactStatics<
     const sourceStatics = getStatics(sourceComponent);
 
     for (const key of keys) {
-      // Use key directly - String(key) throws for Symbols if minified to '' + key (#18966)
+      // Use key directly - String(key) throws for Symbols if minified to '' + key
       if (
         !KNOWN_STATICS[key as keyof typeof KNOWN_STATICS] &&
         !excludelist?.[key as keyof C] &&

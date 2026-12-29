@@ -4,13 +4,13 @@ import {
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import { getClient, hasSpanStreamingEnabled, startInactiveSpan } from '@mytracelight/core';
 
@@ -51,8 +51,8 @@ export function startMongooseLegacySpan({
   const namespace = collection?.conn?.name;
 
   const attributes: SpanAttributes = {
-    [SENTRY_OP]: DB,
-    [SENTRY_KIND]: 'client',
+    [MYTRACELIGHT_OP]: DB,
+    [MYTRACELIGHT_KIND]: 'client',
     [DB_COLLECTION_NAME]: collectionName,
     [DB_NAMESPACE]: namespace,
     [DB_USER]: collection?.conn?.user,
@@ -60,7 +60,7 @@ export function startMongooseLegacySpan({
     [SERVER_PORT]: collection?.conn?.port,
     [DB_OPERATION_NAME]: operation,
     [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_VALUE_MONGODB,
-    [SENTRY_ORIGIN]: origin,
+    [MYTRACELIGHT_ORIGIN]: origin,
   };
 
   const client = getClient();

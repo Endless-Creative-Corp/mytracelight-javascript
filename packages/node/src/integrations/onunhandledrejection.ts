@@ -102,7 +102,7 @@ export function makeUnhandledPromiseHandler(
     // this can be set in places where we cannot reliably get access to the active span/error
     // when the error bubbles up to this handler, we can use this to set the active span
     const activeSpanForError = isObjectLike(reason)
-      ? (reason as { _sentry_active_span?: Span })._sentry_active_span
+      ? (reason as { _mytracelight_active_span?: Span })._mytracelight_active_span
       : undefined;
 
     const activeSpanWrapper = activeSpanForError

@@ -19,16 +19,16 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import {
   GEN_AI_CHAT,
   GEN_AI_DECIDE,
   GEN_AI_EMBEDDINGS,
   GEN_AI_EXECUTE_TOOL,
   GEN_AI_INVOKE_AGENT,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmTests } from '../../../utils/runner';
 
@@ -40,17 +40,17 @@ function runSpans(spans: SerializedStreamedSpan[], threadId: string) {
     .filter(span => attr(span, GEN_AI_CONVERSATION_ID) === threadId)
     .sort((a, b) => a.start_timestamp - b.start_timestamp);
   for (const span of run) {
-    expect(attr(span, SENTRY_ORIGIN)).toBe('auto.ai.tanstack_ai');
+    expect(attr(span, MYTRACELIGHT_ORIGIN)).toBe('auto.ai.tanstack_ai');
   }
-  const agent = run.find(span => attr(span, SENTRY_OP) === GEN_AI_INVOKE_AGENT)!;
+  const agent = run.find(span => attr(span, MYTRACELIGHT_OP) === GEN_AI_INVOKE_AGENT)!;
   const children = run.filter(span => span !== agent);
   for (const child of children) {
     expect(child.parent_span_id).toBe(agent.span_id);
   }
   return {
     agent,
-    chats: children.filter(span => attr(span, SENTRY_OP) === GEN_AI_CHAT),
-    tools: children.filter(span => attr(span, SENTRY_OP) === GEN_AI_EXECUTE_TOOL),
+    chats: children.filter(span => attr(span, MYTRACELIGHT_OP) === GEN_AI_CHAT),
+    tools: children.filter(span => attr(span, MYTRACELIGHT_OP) === GEN_AI_EXECUTE_TOOL),
   };
 }
 
@@ -218,7 +218,7 @@ describe('TanStack AI integration', () => {
 
             // The model calls of the adapter get no OpenAI span, also the streamed structured output call.
             // The call in the tool keeps its span.
-            const openAISpans = spans.filter(span => attr(span, SENTRY_ORIGIN) === 'auto.ai.openai');
+            const openAISpans = spans.filter(span => attr(span, MYTRACELIGHT_ORIGIN) === 'auto.ai.openai');
             expect(openAISpans.map(span => attr(span, GEN_AI_REQUEST_MODEL))).toEqual(['tool-model']);
             const lookup = spans.find(span => span.name === 'weather-lookup')!;
             expect(lookup.parent_span_id).toBe(run.tools[0]!.span_id);
@@ -237,12 +237,12 @@ describe('TanStack AI integration', () => {
           span: container => {
             const spans = container.items;
             const main = spans.find(span => span.name === 'main')!;
-            const tanstack = spans.filter(span => attr(span, SENTRY_ORIGIN) === 'auto.ai.tanstack_ai');
+            const tanstack = spans.filter(span => attr(span, MYTRACELIGHT_ORIGIN) === 'auto.ai.tanstack_ai');
             for (const span of tanstack) {
               expect(span.parent_span_id).toBe(main.span_id);
             }
 
-            const [embedding, failed] = tanstack.filter(span => attr(span, SENTRY_OP) === GEN_AI_EMBEDDINGS);
+            const [embedding, failed] = tanstack.filter(span => attr(span, MYTRACELIGHT_OP) === GEN_AI_EMBEDDINGS);
             expect(embedding!.name).toBe('embeddings text-embedding-3-small');
             expect(embedding!.status).toBe('ok');
             expect(attr(embedding, GEN_AI_PROVIDER_NAME)).toBe('openai');
@@ -257,7 +257,7 @@ describe('TanStack AI integration', () => {
             expect(failed!.name).toBe('embeddings broken-model');
             expect(failed!.status).toBe('error');
 
-            const decision = tanstack.find(span => attr(span, SENTRY_OP) === GEN_AI_DECIDE)!;
+            const decision = tanstack.find(span => attr(span, MYTRACELIGHT_OP) === GEN_AI_DECIDE)!;
             expect(decision.name).toBe('decide jev-latest');
             expect(attr(decision, GEN_AI_RESPONSE_MODEL)).toBe('jev-1');
             expect(attr(decision, GEN_AI_RESPONSE_ID)).toBe('decision-1');
@@ -292,7 +292,7 @@ describe('TanStack AI integration', () => {
               },
             ]);
 
-            expect(spans.filter(span => attr(span, SENTRY_ORIGIN) === 'auto.ai.openai')).toEqual([]);
+            expect(spans.filter(span => attr(span, MYTRACELIGHT_ORIGIN) === 'auto.ai.openai')).toEqual([]);
           },
         })
         .start()

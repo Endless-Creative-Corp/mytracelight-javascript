@@ -4,10 +4,10 @@ import {
   BROWSER_SCRIPT_SOURCE_CHAR_POSITION,
   CODE_FILE_PATH,
   CODE_FUNCTION_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { UI_LONG_ANIMATION_FRAME } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { UI_LONG_ANIMATION_FRAME } from '@mytracelight/conventions/op';
 import { getMainCarrier, getSpanDescendants, setCurrentClient, spanToJSON, startSpan } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startTrackingLongAnimationFrames } from '../../src/performance/entries';
@@ -70,14 +70,14 @@ describe('startTrackingLongAnimationFrames', () => {
       } as unknown as PerformanceObserverEntryList);
 
       return getSpanDescendants(pageloadSpan).filter(
-        span => spanToJSON(span).attributes[SENTRY_OP] === UI_LONG_ANIMATION_FRAME,
+        span => spanToJSON(span).attributes[MYTRACELIGHT_OP] === UI_LONG_ANIMATION_FRAME,
       );
     });
 
     expect(uiSpans).toHaveLength(1);
     expect(spanToJSON(uiSpans[0]!).attributes).toEqual({
-      [SENTRY_OP]: UI_LONG_ANIMATION_FRAME,
-      [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
+      [MYTRACELIGHT_OP]: UI_LONG_ANIMATION_FRAME,
+      [MYTRACELIGHT_ORIGIN]: 'auto.ui.browser.metrics',
       [BROWSER_SCRIPT_INVOKER]: 'BUTTON#checkout.onclick',
       [BROWSER_SCRIPT_INVOKER_TYPE]: 'event-listener',
       [CODE_FILE_PATH]: 'https://example.com/assets/app.js',

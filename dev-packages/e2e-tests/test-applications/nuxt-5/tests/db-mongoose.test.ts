@@ -6,7 +6,7 @@ test.skip(RUNTIME === 'cloudflare', MONGOOSE_UNSUPPORTED);
 
 // The Nitro bundle force-inlines the instrumented drivers while their CommonJS dependencies and
 // Node builtins stay external, and every `require()` across that boundary needs working interop
-// (#24775). mongoose covers both: `new mquery()`, and SCRAM-SHA-1 auth lazily requiring `crypto`.
+//. mongoose covers both: `new mquery()`, and SCRAM-SHA-1 auth lazily requiring `crypto`.
 async function collectRequestSpans() {
   const spans = await collectStreamedSpansUntilSegment(
     'nuxt-5',
@@ -27,14 +27,14 @@ test('Instruments mongoose automatically', async ({ baseURL }) => {
   const spans = await spansPromise;
 
   const mongooseSpans = spans.filter(
-    span => span.attributes['sentry.origin']?.value === 'auto.db.mongoose.native_channel',
+    span => span.attributes['mytracelight.origin']?.value === 'auto.db.mongoose.native_channel',
   );
   expect(mongooseSpans).toHaveLength(2);
 
   const saveSpan = mongooseSpans.find(span => span.name === 'save blogposts');
   expect(saveSpan?.status).toBe('ok');
   expect(saveSpan?.is_segment).toBe(false);
-  expect(saveSpan?.attributes['sentry.op']).toEqual({ type: 'string', value: 'db' });
+  expect(saveSpan?.attributes['mytracelight.op']).toEqual({ type: 'string', value: 'db' });
   expect(saveSpan?.attributes['db.system.name']).toEqual({ type: 'string', value: 'mongodb' });
   expect(saveSpan?.attributes['db.namespace']).toEqual({ type: 'string', value: 'test' });
   expect(saveSpan?.attributes['db.collection.name']).toEqual({ type: 'string', value: 'blogposts' });
@@ -43,7 +43,7 @@ test('Instruments mongoose automatically', async ({ baseURL }) => {
   const findOneSpan = mongooseSpans.find(span => span.name === 'findOne blogposts');
   expect(findOneSpan?.status).toBe('ok');
   expect(findOneSpan?.is_segment).toBe(false);
-  expect(findOneSpan?.attributes['sentry.op']).toEqual({ type: 'string', value: 'db' });
+  expect(findOneSpan?.attributes['mytracelight.op']).toEqual({ type: 'string', value: 'db' });
   expect(findOneSpan?.attributes['db.system.name']).toEqual({ type: 'string', value: 'mongodb' });
   expect(findOneSpan?.attributes['db.namespace']).toEqual({ type: 'string', value: 'test' });
   expect(findOneSpan?.attributes['db.collection.name']).toEqual({ type: 'string', value: 'blogposts' });

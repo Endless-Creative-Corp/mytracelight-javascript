@@ -168,13 +168,13 @@ function createRequestExecutor(
               // "Key-value pairs of header names and values. Header names are lower-cased."
               // https://nodejs.org/api/http.html#http_message_headers
               const retryAfterHeader = res.headers['retry-after'] ?? null;
-              const rateLimitsHeader = res.headers['x-sentry-rate-limits'] ?? null;
+              const rateLimitsHeader = res.headers['x-mytracelight-rate-limits'] ?? null;
 
               resolve({
                 statusCode: res.statusCode,
                 headers: {
                   'retry-after': retryAfterHeader,
-                  'x-sentry-rate-limits': Array.isArray(rateLimitsHeader)
+                  'x-mytracelight-rate-limits': Array.isArray(rateLimitsHeader)
                     ? rateLimitsHeader[0] || null
                     : rateLimitsHeader,
                 },

@@ -1,7 +1,7 @@
 import type { DurableObjectStorage } from '@cloudflare/workers-types';
 import type { SerializedTraceData } from '@mytracelight/core';
-import { CODE_FUNCTION_NAME, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+import { CODE_FUNCTION_NAME, MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import {
   isObjectLike,
   captureException,
@@ -72,7 +72,7 @@ type MethodWrapperOptions = {
   startNewTrace?: boolean;
   /**
    * The trace origin identifying which instrumentation created the span, e.g. `auto.faas.cloudflare.durable_object`.
-   * Used both as the span's `sentry.origin` attribute and as the `mechanism.type` for captured exceptions.
+   * Used both as the span's `mytracelight.origin` attribute and as the `mechanism.type` for captured exceptions.
    */
   origin: string;
 };
@@ -122,10 +122,8 @@ export function wrapMethodWithMyTraceLight<T extends OriginalMethod>(
           const wrappedFunction = (scope: Scope): unknown | Promise<unknown> => {
             // In certain situations, the passed context can become undefined.
             // For example, for Astro while prerendering pages at build time.
-            // see: https://github.com/getsentry/sentry-javascript/issues/13217
             const context: typeof wrapperOptions.context | undefined = wrapperOptions.context;
 
-            // see: https://github.com/getsentry/sentry-javascript/issues/22328
             // Resolved once per invocation and cached on its state: reading `ctx.waitUntil`
             // on a native context is a runtime getter call.
             const invocationState = getInvocationState();
@@ -206,8 +204,8 @@ export function wrapMethodWithMyTraceLight<T extends OriginalMethod>(
 
             const attributes = wrapperOptions.spanOp
               ? {
-                  [SENTRY_OP]: wrapperOptions.spanOp,
-                  [SENTRY_ORIGIN]: origin,
+                  [MYTRACELIGHT_OP]: wrapperOptions.spanOp,
+                  [MYTRACELIGHT_ORIGIN]: origin,
                   // `function` spans are already named like their function name, so we just set `code.function.name` here.
                   ...(wrapperOptions.spanOp === FUNCTION && { [CODE_FUNCTION_NAME]: methodName }),
                 }
@@ -221,11 +219,11 @@ export function wrapMethodWithMyTraceLight<T extends OriginalMethod>(
                   if (storedContext) {
                     span.addLinks(buildSpanLinks(storedContext));
 
-                    // TODO(v12): Remove once EAP can filter span links by type. The MyTraceLight trace view searches this attribute to find the NEXT trace.
+                    // TODO(v2): Remove once EAP can filter span links by type. The MyTraceLight trace view searches this attribute to find the NEXT trace.
                     // MyTraceLight 26.9 and older also read it to find the PREVIOUS trace. Newer versions read the span link.
                     const sampledFlag = storedContext.sampled ? '1' : '0';
                     span.setAttribute(
-                      'sentry.previous_trace',
+                      'mytracelight.previous_trace',
                       `${storedContext.traceId}-${storedContext.spanId}-${sampledFlag}`,
                     );
                   }
@@ -275,10 +273,13 @@ export function wrapMethodWithMyTraceLight<T extends OriginalMethod>(
 
             if (rpcMeta) {
               return runWithTeardown(() =>
-                continueTrace({ mytracelightTrace: rpcMeta['sentry-trace'] || '', baggage: rpcMeta.baggage || '' }, () => {
-                  continueCloudflareTrace(context);
-                  return executeSpan();
-                }),
+                continueTrace(
+                  { mytracelightTrace: rpcMeta['mytracelight-trace'] || '', baggage: rpcMeta.baggage || '' },
+                  () => {
+                    continueCloudflareTrace(context);
+                    return executeSpan();
+                  },
+                ),
               );
             }
 

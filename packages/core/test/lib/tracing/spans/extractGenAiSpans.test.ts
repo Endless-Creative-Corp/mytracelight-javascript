@@ -64,7 +64,7 @@ describe('extractGenAiSpansFromEvent', () => {
     const [headers, payload] = result!;
     expect(headers.type).toBe('span');
     expect(headers.item_count).toBe(1);
-    expect(headers.content_type).toBe('application/vnd.sentry.items.span.v2+json');
+    expect(headers.content_type).toBe('application/vnd.mytracelight.items.span.v2+json');
     expect(payload.version).toBe(2);
     expect(payload.items).toHaveLength(1);
     expect(payload.items[0]!.span_id).toBe('genai001');

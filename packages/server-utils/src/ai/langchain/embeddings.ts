@@ -5,10 +5,10 @@ import {
   GEN_AI_OPERATION_NAME,
   GEN_AI_PROVIDER_NAME,
   GEN_AI_REQUEST_MODEL,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EMBEDDINGS } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EMBEDDINGS } from '@mytracelight/conventions/op';
 import {
   GEN_AI_REQUEST_DIMENSIONS_ATTRIBUTE,
   GEN_AI_REQUEST_ENCODING_FORMAT_ATTRIBUTE,
@@ -41,8 +41,8 @@ function extractEmbeddingAttributes(instance: unknown): Record<string, unknown> 
   const embeddingsInstance = (instance ?? {}) as Record<string, unknown>;
 
   const attributes: Record<string, unknown> = {
-    [SENTRY_ORIGIN]: LANGCHAIN_ORIGIN,
-    [SENTRY_OP]: GEN_AI_EMBEDDINGS,
+    [MYTRACELIGHT_ORIGIN]: LANGCHAIN_ORIGIN,
+    [MYTRACELIGHT_OP]: GEN_AI_EMBEDDINGS,
     [GEN_AI_OPERATION_NAME]: 'embeddings',
     [GEN_AI_REQUEST_MODEL]: embeddingsInstance.model ?? 'unknown',
   };

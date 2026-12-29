@@ -34,8 +34,8 @@ test('Instruments ioredis automatically', async ({ baseURL }) => {
       name: 'set localhost:6379',
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'db.query' },
-        'sentry.origin': { type: 'string', value: 'auto.db.redis' },
+        'mytracelight.op': { type: 'string', value: 'db.query' },
+        'mytracelight.origin': { type: 'string', value: 'auto.db.redis' },
         'db.system.name': { type: 'string', value: 'redis' },
         'db.operation.name': { type: 'string', value: 'set' },
         'db.query.text': { type: 'string', value: 'set test-key [1 other arguments]' },
@@ -47,8 +47,8 @@ test('Instruments ioredis automatically', async ({ baseURL }) => {
       name: 'get localhost:6379',
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'db.query' },
-        'sentry.origin': { type: 'string', value: 'auto.db.redis' },
+        'mytracelight.op': { type: 'string', value: 'db.query' },
+        'mytracelight.origin': { type: 'string', value: 'auto.db.redis' },
         'db.system.name': { type: 'string', value: 'redis' },
         'db.operation.name': { type: 'string', value: 'get' },
         'db.query.text': { type: 'string', value: 'get test-key' },
@@ -74,15 +74,15 @@ test('Instruments mysql automatically', async ({ baseURL }) => {
   await fetch(`${baseURL}/api/db-mysql`);
 
   const spans = await spansPromise;
-  const mysqlSpans = spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.db.mysql');
+  const mysqlSpans = spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.db.mysql');
 
   const firstQuery = mysqlSpans.find(span => span.attributes['db.query.text']?.value === 'SELECT ? + ? AS solution');
   expect(firstQuery).toBeDefined();
   expect(firstQuery!.name).toBe('SELECT');
   expect(firstQuery!.status).toBe('ok');
   expect(firstQuery!.attributes).toMatchObject({
-    'sentry.op': { type: 'string', value: 'db' },
-    'sentry.origin': { type: 'string', value: 'auto.db.mysql' },
+    'mytracelight.op': { type: 'string', value: 'db' },
+    'mytracelight.origin': { type: 'string', value: 'auto.db.mysql' },
     'db.system.name': { type: 'string', value: 'mysql' },
     'db.query.text': { type: 'string', value: 'SELECT ? + ? AS solution' },
     'db.user': { type: 'string', value: 'root' },
@@ -96,8 +96,8 @@ test('Instruments mysql automatically', async ({ baseURL }) => {
   expect(secondQuery!.name).toBe('SELECT');
   expect(secondQuery!.status).toBe('ok');
   expect(secondQuery!.attributes).toMatchObject({
-    'sentry.op': { type: 'string', value: 'db' },
-    'sentry.origin': { type: 'string', value: 'auto.db.mysql' },
+    'mytracelight.op': { type: 'string', value: 'db' },
+    'mytracelight.origin': { type: 'string', value: 'auto.db.mysql' },
     'db.system.name': { type: 'string', value: 'mysql' },
     'db.query.text': { type: 'string', value: 'SELECT NOW()' },
     'db.user': { type: 'string', value: 'root' },

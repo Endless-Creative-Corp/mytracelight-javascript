@@ -43,7 +43,7 @@ test('Sends correct error event', async ({ baseURL }) => {
   const segmentSpanIds = [
     segmentTrace?.span_id,
     ...segmentEventSpans
-      .filter(span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id)
+      .filter(span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id)
       .map(span => span.span_id),
   ];
   expect(segmentSpanIds).toContain(errorEvent.contexts?.trace?.span_id);

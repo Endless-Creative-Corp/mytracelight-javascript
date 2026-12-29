@@ -51,7 +51,7 @@ test.describe('server - instrumentation API error capture', () => {
     // Verify the transaction was also created with correct attributes
     expect(span.name).toBe('GET /performance/error-loader/:id');
     expect(getSpanOp(span)).toBe('http.server');
-    expect(span.attributes['sentry.origin']?.value).toBe('auto.http.react_router.instrumentation_api');
+    expect(span.attributes['mytracelight.origin']?.value).toBe('auto.http.react_router.instrumentation_api');
   });
 
   test('should include loader span in the segment even when loader throws', async ({ page }) => {
@@ -69,8 +69,8 @@ test.describe('server - instrumentation API error capture', () => {
     expect(loaderSpan).toBeDefined();
     expect(getSpanOp(loaderSpan!)).toBe('function');
     expect(loaderSpan!.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
-      'sentry.op': { value: 'function', type: 'string' },
+      'mytracelight.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.op': { value: 'function', type: 'string' },
       'code.function.name': { value: 'loader', type: 'string' },
     });
   });
@@ -132,7 +132,7 @@ test.describe('server - instrumentation API error capture', () => {
 
     expect(span.name).toBe('POST /performance/error-action');
     expect(getSpanOp(span)).toBe('http.server');
-    expect(span.attributes['sentry.origin']?.value).toBe('auto.http.react_router.instrumentation_api');
+    expect(span.attributes['mytracelight.origin']?.value).toBe('auto.http.react_router.instrumentation_api');
   });
 
   test('should capture middleware errors with instrumentation API mechanism', async ({ page }) => {
@@ -168,6 +168,6 @@ test.describe('server - instrumentation API error capture', () => {
 
     expect(span.name).toBe('GET /performance/error-middleware');
     expect(getSpanOp(span)).toBe('http.server');
-    expect(span.attributes['sentry.origin']?.value).toBe('auto.http.react_router.instrumentation_api');
+    expect(span.attributes['mytracelight.origin']?.value).toBe('auto.http.react_router.instrumentation_api');
   });
 });

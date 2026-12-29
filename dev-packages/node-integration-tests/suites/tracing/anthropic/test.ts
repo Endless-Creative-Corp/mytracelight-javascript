@@ -19,9 +19,9 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { GEN_AI_REQUEST_STREAM_ATTRIBUTE } from '../../../../../packages/server-utils/src/ai/core/gen-ai-attributes';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
@@ -40,7 +40,9 @@ describe('Anthropic integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             expect(spans).toHaveLength(5);
             const nonStreamingSpans = spans.filter(
               span => span.attributes[GEN_AI_RESPONSE_ID]?.value === 'msg_withresponse',
@@ -104,7 +106,7 @@ describe('Anthropic integration', () => {
 
       expect(receivedEvent).toMatchObject({ event_id: expect.any(String), ...EXPECTED_STREAM_EVENT_HANDLER_MESSAGE });
 
-      const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+      const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic');
       expect(spans).toHaveLength(3);
       const completionSpan = spans.find(span => span.attributes[GEN_AI_RESPONSE_ID]?.value === 'msg_mock123');
       expect(completionSpan!.name).toBe('chat claude-3-haiku-20240307');
@@ -145,7 +147,7 @@ describe('Anthropic integration', () => {
 
       expect(receivedEvent).toMatchObject({ event_id: expect.any(String), ...EXPECTED_STREAM_EVENT_HANDLER_MESSAGE });
 
-      const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+      const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic');
       expect(spans).toHaveLength(3);
       const completionSpan = spans.find(span => span.attributes[GEN_AI_RESPONSE_ID]?.value === 'msg_mock123');
       expect(completionSpan!.name).toBe('chat claude-3-haiku-20240307');
@@ -164,8 +166,8 @@ describe('Anthropic integration', () => {
       expect(completionSpan!.attributes[GEN_AI_USAGE_INPUT_TOKENS].value).toBe(10);
       expect(completionSpan!.attributes[GEN_AI_USAGE_OUTPUT_TOKENS].value).toBe(15);
       expect(completionSpan!.attributes[GEN_AI_USAGE_TOTAL_TOKENS].value).toBe(25);
-      expect(completionSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
-      expect(completionSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.anthropic');
+      expect(completionSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
+      expect(completionSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.anthropic');
 
       const errorSpan = spans.find(
         span => span.attributes[GEN_AI_INPUT_MESSAGES]?.value === '[{"role":"user","content":"This will fail"}]',
@@ -214,18 +216,18 @@ describe('Anthropic integration', () => {
 
       expect(receivedEvent).toMatchObject({ event_id: expect.any(String), ...EXPECTED_STREAM_EVENT_HANDLER_MESSAGE });
 
-      const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+      const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic');
       expect(spans).toHaveLength(3);
       const completionSpan = spans.find(span => span.attributes[GEN_AI_RESPONSE_ID]?.value === 'msg_mock123');
       expect(completionSpan!.name).toBe('chat claude-3-haiku-20240307');
       expect(completionSpan!.status).toBe('ok');
-      expect(completionSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+      expect(completionSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
       expect(completionSpan!.attributes[GEN_AI_INPUT_MESSAGES]).toBeDefined();
       expect(completionSpan!.attributes[GEN_AI_RESPONSE_TEXT]).toBeDefined();
 
       const errorSpan = spans.find(span => span.name === 'chat error-model');
       expect(errorSpan!.status).toBe('error');
-      expect(errorSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+      expect(errorSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
 
       const streamingSpan = spans.find(span => span.attributes[GEN_AI_RESPONSE_ID]?.value === 'msg_stream123');
       expect(streamingSpan!.name).toBe('chat claude-3-haiku-20240307');
@@ -240,7 +242,9 @@ describe('Anthropic integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             expect(spans).toHaveLength(3);
             const requestStreamSpans = spans.filter(
               span => span.attributes[GEN_AI_REQUEST_STREAM_ATTRIBUTE]?.value === true,
@@ -292,7 +296,9 @@ describe('Anthropic integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             expect(spans).toHaveLength(3);
             const requestStreamSpans = spans.filter(
               span => span.attributes[GEN_AI_REQUEST_STREAM_ATTRIBUTE]?.value === true,
@@ -342,9 +348,11 @@ describe('Anthropic integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             const nestedSpan = spans.find(span => span.attributes[GEN_AI_RESPONSE_ID]?.value === 'msg_nested');
-            expect(nestedSpan.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+            expect(nestedSpan.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
 
             // The helper's own internal `create` delegation must be deduped: exactly one span
             // for the streamed response, not a duplicate child span.
@@ -368,14 +376,16 @@ describe('Anthropic integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             expect(spans).toHaveLength(1);
             const [firstSpan] = spans;
 
             // [0] messages.create with tools — available tools + tool calls recorded with PII
             expect(firstSpan!.name).toBe('chat claude-3-haiku-20240307');
             expect(firstSpan!.status).toBe('ok');
-            expect(firstSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+            expect(firstSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
             expect(firstSpan!.attributes[GEN_AI_TOOL_DEFINITIONS].value).toBe(EXPECTED_TOOLS_JSON);
             expect(firstSpan!.attributes[GEN_AI_RESPONSE_TOOL_CALLS].value).toBe(EXPECTED_TOOL_CALLS_JSON);
           },
@@ -396,12 +406,14 @@ describe('Anthropic integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             expect(spans).toHaveLength(2);
             for (const span of spans) {
               expect(span.name).toBe('chat claude-3-haiku-20240307');
               expect(span.status).toBe('ok');
-              expect(span.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+              expect(span.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
               expect(span.attributes[GEN_AI_RESPONSE_STREAMING].value).toBe(true);
               expect(span.attributes[GEN_AI_RESPONSE_FINISH_REASONS].value).toBe('["tool_use"]');
               expect(span.attributes[GEN_AI_TOOL_DEFINITIONS].value).toBe(EXPECTED_TOOLS_JSON);
@@ -435,7 +447,9 @@ describe('Anthropic integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             expect(spans).toHaveLength(4);
             const createInitErrorSpan = spans.find(
               span =>
@@ -484,7 +498,9 @@ describe('Anthropic integration', () => {
         .ignore('event')
         .expect({
           span: container => {
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             expect(spans).toHaveLength(2);
 
             // `cancelled` is sent as `ok` under span streaming.
@@ -509,12 +525,14 @@ describe('Anthropic integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             expect(spans).toHaveLength(2);
             const invalidFormatSpan = spans.find(span => span.name === 'chat invalid-format');
             expect(invalidFormatSpan!.status).toBe('error');
             expect(invalidFormatSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('invalid-format');
-            expect(invalidFormatSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+            expect(invalidFormatSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
 
             const toolSuccessSpan = spans.find(span => span.name === 'chat claude-3-haiku-20240307');
             expect(toolSuccessSpan!.status).toBe('ok');
@@ -538,7 +556,7 @@ describe('Anthropic integration', () => {
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
               const spans = container.items.filter(
-                span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic',
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
               );
               expect(spans).toHaveLength(1);
               const [firstSpan] = spans;
@@ -595,7 +613,9 @@ describe('Anthropic integration', () => {
         .unordered()
         .expect({
           span: container => {
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
+            );
             expect(spans).toHaveLength(6);
             const statusByModel = Object.fromEntries(
               spans.map(span => [span.attributes[GEN_AI_REQUEST_MODEL]?.value, span.status]),
@@ -626,7 +646,7 @@ describe('Anthropic integration', () => {
           .expect({
             span: container => {
               const spans = container.items.filter(
-                span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic',
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
               );
               const recordedById = Object.fromEntries(
                 spans.map(span => [
@@ -660,7 +680,7 @@ describe('Anthropic integration', () => {
           .expect({
             span: container => {
               const spans = container.items.filter(
-                span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic',
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
               );
               const hooksByKey = Object.fromEntries(
                 spans.map(span => [

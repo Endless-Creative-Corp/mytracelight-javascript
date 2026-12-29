@@ -23,7 +23,7 @@ test('sends a streamed server span for a Worker-rendered route', async ({ page }
   expect(serverSpan.name).toBe('GET /');
   expect(serverSpan.status).toBe('ok');
   expect(serverSpan.trace_id).toMatch(/[a-f0-9]{32}/);
-  expect(serverSpan.attributes['sentry.sdk.name']).toEqual({
+  expect(serverSpan.attributes['mytracelight.sdk.name']).toEqual({
     type: 'string',
     value: 'mytracelight.javascript.sveltekit',
   });

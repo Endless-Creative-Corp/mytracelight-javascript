@@ -8,5 +8,5 @@ test(import.meta.url, ({ runBundler, outDir }) => {
   const checks = checkSubresourceIntegrity(outDir);
   expect(checks).not.toHaveLength(0);
   expect(checks.filter((check) => !check.valid)).toEqual([]);
-  expect(checks.some((check) => check.source.includes("sentry-dbid-"))).toBe(true);
+  expect(checks.some((check) => check.source.includes("mytracelight-dbid-"))).toBe(true);
 });

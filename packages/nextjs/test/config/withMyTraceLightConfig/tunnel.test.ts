@@ -11,7 +11,7 @@ import { makeProject, removeProjects } from './projectFixture';
 
 const TUNNEL_REWRITE = {
   source: '/:path*',
-  has: [{ type: 'header', key: 'content-type', value: 'application/x-sentry-envelope' }],
+  has: [{ type: 'header', key: 'content-type', value: 'application/x-mytracelight-envelope' }],
   destination: '/mytracelight-tunnel',
 };
 
@@ -66,13 +66,13 @@ describe('findTunnelRouteHandlerFile', () => {
 describe('getTunnelRouteInjectedValues', () => {
   it('returns the fixed path with the basePath', () => {
     expect(getTunnelRouteInjectedValues({ basePath: '/docs' }, { tunnelRoute: '/monitoring' })).toEqual({
-      _sentryTunnelRoute: '/docs/monitoring',
+      _mytracelightTunnelRoute: '/docs/monitoring',
     });
   });
 
   it('returns `true` for the path derived from the DSN', () => {
     expect(getTunnelRouteInjectedValues({ basePath: '/docs' }, { tunnelRoute: true })).toEqual({
-      _sentryTunnelRoute: 'true',
+      _mytracelightTunnelRoute: 'true',
     });
   });
 

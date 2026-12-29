@@ -6,10 +6,10 @@ import {
   GEN_AI_PROVIDER_NAME,
   GEN_AI_REQUEST_MODEL,
   GEN_AI_USAGE_INPUT_TOKENS,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   URL_FULL,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE, HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE, HTTP_SERVER } from '@mytracelight/conventions/op';
 import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const APP = 'node-mastra';
@@ -39,9 +39,9 @@ test('captures a Mastra classifier (Jev) evaluation as a gen_ai.decide span', as
   // Only the Mastra exporter reports the evaluation: `Classifier` calls `doEvaluate()` directly, so the
   // Vercel AI integration does not see it.
   const decideSpans = spans.filter(isDecideSpan);
-  expect(decideSpans.map(span => ({ name: span.name, origin: span.attributes?.[SENTRY_ORIGIN]?.value }))).toEqual([
-    { name: 'decide typesafe/jev-1.13', origin: 'auto.ai.mastra' },
-  ]);
+  expect(decideSpans.map(span => ({ name: span.name, origin: span.attributes?.[MYTRACELIGHT_ORIGIN]?.value }))).toEqual(
+    [{ name: 'decide typesafe/jev-1.13', origin: 'auto.ai.mastra' }],
+  );
 
   const decideSpan = decideSpans[0]!;
   expect(decideSpan.parent_span_id).toBe(serverSpan.span_id);

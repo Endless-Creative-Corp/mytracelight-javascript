@@ -15,7 +15,7 @@ describe('express ignoreLayersType', () => {
               name: 'GET /test/express',
               status: 'ok',
               attributes: expect.objectContaining({
-                'sentry.op': { type: 'string', value: 'http.server' },
+                'mytracelight.op': { type: 'string', value: 'http.server' },
               }),
             });
             expect(container.items).toContainEqual(

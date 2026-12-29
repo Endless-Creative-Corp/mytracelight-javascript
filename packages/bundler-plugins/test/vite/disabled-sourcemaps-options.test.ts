@@ -81,7 +81,7 @@ describe('getDisabledSourcemapsOptions (vite)', () => {
     expect(runAndReadModules(Object.values(clientFiles).join('\n'))).toBeUndefined();
     expect(Object.keys({ ...clientFiles, ...serverFiles }).filter(file => file.endsWith('.map'))).toEqual([]);
     expect(allCode).not.toContain('MYTRACELIGHT_RELEASE');
-    expect(allCode).not.toContain('sentry-dbid');
+    expect(allCode).not.toContain('mytracelight-dbid');
     expect(sdk.release.create).not.toHaveBeenCalled();
     expect(sdk.release.finalize).not.toHaveBeenCalled();
     expect(sdk.release['set-commits']).not.toHaveBeenCalled();

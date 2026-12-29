@@ -29,11 +29,11 @@ const VARIANTS = [
       sample_rand: '0.42',
     },
     baggage: {
-      'sentry-trace_id': SAMPLED_TRACE_ID,
-      'sentry-sample_rate': '1',
-      'sentry-sampled': 'true',
-      'sentry-public_key': 'public',
-      'sentry-sample_rand': '0.42',
+      'mytracelight-trace_id': SAMPLED_TRACE_ID,
+      'mytracelight-sample_rate': '1',
+      'mytracelight-sampled': 'true',
+      'mytracelight-public_key': 'public',
+      'mytracelight-sample_rand': '0.42',
     },
   },
   {
@@ -42,9 +42,9 @@ const VARIANTS = [
     sampledFlag: '-0',
     traceHeader: { trace_id: UNSAMPLED_TRACE_ID, public_key: 'public', environment: 'production' },
     baggage: {
-      'sentry-trace_id': UNSAMPLED_TRACE_ID,
-      'sentry-public_key': 'public',
-      'sentry-environment': 'production',
+      'mytracelight-trace_id': UNSAMPLED_TRACE_ID,
+      'mytracelight-public_key': 'public',
+      'mytracelight-environment': 'production',
     },
   },
   {
@@ -53,9 +53,9 @@ const VARIANTS = [
     sampledFlag: '',
     traceHeader: { trace_id: DEFERRED_TRACE_ID, public_key: 'public', environment: 'production' },
     baggage: {
-      'sentry-trace_id': DEFERRED_TRACE_ID,
-      'sentry-public_key': 'public',
-      'sentry-environment': 'production',
+      'mytracelight-trace_id': DEFERRED_TRACE_ID,
+      'mytracelight-public_key': 'public',
+      'mytracelight-environment': 'production',
     },
   },
 ];
@@ -83,7 +83,9 @@ for (const variant of VARIANTS) {
 
       const outgoingRequest = await outgoingRequestPromise;
       const headers = await outgoingRequest.allHeaders();
-      expect(headers['sentry-trace']).toMatch(new RegExp(`^${variant.traceId}-[a-f0-9]{16}${variant.sampledFlag}$`));
+      expect(headers['mytracelight-trace']).toMatch(
+        new RegExp(`^${variant.traceId}-[a-f0-9]{16}${variant.sampledFlag}$`),
+      );
       expect(parseBaggageHeader(headers['baggage'])).toEqual(variant.baggage);
     },
   );

@@ -58,7 +58,6 @@ export function sampleSpan(
   }
 
   // We always compare the sample rand for the current execution context against the chosen sample rate.
-  // Read more: https://develop.sentry.dev/sdk/telemetry/traces/#propagated-random-value
   const shouldSample = sampleRand < parsedSampleRate;
 
   // if we're not going to keep it, we're done

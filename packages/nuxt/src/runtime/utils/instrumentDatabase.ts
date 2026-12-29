@@ -1,5 +1,5 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { DB_QUERY } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { DB_QUERY } from '@mytracelight/conventions/op';
 import {
   addBreadcrumb,
   captureException,
@@ -16,10 +16,10 @@ import { flushIfServerless } from '@mytracelight/core/server';
 import { getSqlQueryAttributes, getSqlSpanName, sanitizeSqlQuery, type SqlDialect } from '@mytracelight/server-utils';
 import type { Database, PreparedStatement } from 'db0';
 import { type DatabaseConnectionConfig, type DatabaseSpanData, getDatabaseSpanData } from './database-span-data';
-import { DB_QUERY_TEXT, DB_RESPONSE_RETURNED_ROWS, DB_SYSTEM_NAME } from '@sentry/conventions/attributes';
+import { DB_QUERY_TEXT, DB_RESPONSE_RETURNED_ROWS, DB_SYSTEM_NAME } from '@mytracelight/conventions/attributes';
 
 type MaybeInstrumentedDatabase = Database & {
-  __sentry_instrumented__?: boolean;
+  __mytracelight_instrumented__?: boolean;
 };
 
 /**
@@ -68,7 +68,7 @@ export function createDatabasePlugin(
  * Instruments a database instance with MyTraceLight.
  */
 function instrumentDatabase(db: MaybeInstrumentedDatabase, config?: DatabaseConnectionConfig): void {
-  if (db.__sentry_instrumented__) {
+  if (db.__mytracelight_instrumented__) {
     debug.log('[Nitro Database Plugin]: Database already instrumented. Skipping...');
     return;
   }
@@ -131,7 +131,7 @@ function instrumentDatabase(db: MaybeInstrumentedDatabase, config?: DatabaseConn
     },
   });
 
-  db.__sentry_instrumented__ = true;
+  db.__mytracelight_instrumented__ = true;
 }
 
 /**
@@ -295,8 +295,8 @@ function createStartSpanOptions(
 ): StartSpanOptions {
   const attributes: SpanAttributes = {
     ...getSqlQueryAttributes(query, dialect),
-    [SENTRY_ORIGIN]: NUXT_DATABASE_ORIGIN,
-    [SENTRY_OP]: DB_QUERY,
+    [MYTRACELIGHT_ORIGIN]: NUXT_DATABASE_ORIGIN,
+    [MYTRACELIGHT_OP]: DB_QUERY,
     ...data,
   };
 

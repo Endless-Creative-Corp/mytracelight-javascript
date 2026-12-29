@@ -4,9 +4,9 @@ import {
   HTTP_METHOD,
   HTTP_REQUEST_METHOD,
   HTTP_TARGET,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_PATH,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Span } from '@mytracelight/core';
 import {
   _INTERNAL_CACHE_ORIGIN_META_TAG_NAME,
@@ -30,11 +30,12 @@ import {
 } from '../common/utils/traceHandOff';
 import { isPrerenderContext, markPrerendersOnTracerProvider } from './prerenderContext';
 
-const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryDeterministicPrerenders?: string };
+const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightDeterministicPrerenders?: string };
 
 function hasDeterministicPrerenders(): boolean {
   return (
-    (process.env._sentryDeterministicPrerenders || globalWithInjectedValues._sentryDeterministicPrerenders) === 'true'
+    (process.env._mytracelightDeterministicPrerenders ||
+      globalWithInjectedValues._mytracelightDeterministicPrerenders) === 'true'
   );
 }
 
@@ -74,7 +75,7 @@ export class NextMyTraceLightPropagator extends MyTraceLightPropagator {
 
     const values: Record<string, string> = {};
     super.inject(ctx, values, defaultTextMapSetter);
-    const mytracelightTrace = values['sentry-trace'];
+    const mytracelightTrace = values['mytracelight-trace'];
     if (!mytracelightTrace) {
       return;
     }
@@ -94,7 +95,7 @@ export class NextMyTraceLightPropagator extends MyTraceLightPropagator {
     const handOff = extractTraceHandOff(
       getter.get(carrier, 'traceparent'),
       getter.get(carrier, 'tracestate'),
-      getter.get(carrier, 'sentry-trace'),
+      getter.get(carrier, 'mytracelight-trace'),
     );
     return handOff ? super.extract(ctx, handOff, defaultTextMapGetter) : super.extract(ctx, carrier, getter);
   }
@@ -108,7 +109,11 @@ export class NextMyTraceLightPropagator extends MyTraceLightPropagator {
 
     const headers: Record<string, string> = {};
     super.inject(ctx, headers, defaultTextMapSetter);
-    const handOff = createTraceHandOff(headers['sentry-trace'], headers.baggage, getTraceHandOffParentSpanId(ctx));
+    const handOff = createTraceHandOff(
+      headers['mytracelight-trace'],
+      headers.baggage,
+      getTraceHandOffParentSpanId(ctx),
+    );
     for (const [key, value] of Object.entries({ ...headers, ...handOff })) {
       setter.set(carrier, key, value);
     }
@@ -139,7 +144,7 @@ function nameProxyRootSpan(span: Span): void {
   createLiveRootSpanAdapter(rootSpan).setName(
     getMiddlewareSegmentNameForPath(method.toUpperCase(), typeof target === 'string' ? target : undefined),
   );
-  rootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+  rootSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
 }
 
 /**

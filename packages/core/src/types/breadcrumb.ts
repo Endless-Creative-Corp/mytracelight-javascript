@@ -3,8 +3,6 @@ import type { SeverityLevel } from './severity';
 /**
  * MyTraceLight uses breadcrumbs to create a trail of events that happened prior to an issue.
  * These events are very similar to traditional logs but can record more rich structured data.
- *
- * @link https://develop.sentry.dev/sdk/event-payloads/breadcrumbs/
  */
 export interface Breadcrumb {
   /**
@@ -13,7 +11,6 @@ export interface Breadcrumb {
    * recognized breadcrumb types.
    *
    * @summary The type of breadcrumb.
-   * @link https://develop.sentry.dev/sdk/event-payloads/breadcrumbs/#breadcrumb-types
    */
   type?: string;
 
@@ -35,7 +32,6 @@ export interface Breadcrumb {
    * @private Internally we render some crumbs' color and icon based on the provided category.
    *          For more information, see the description of recognized breadcrumb types.
    * @summary A dotted string indicating what the crumb is or from where it comes.
-   * @link    https://develop.sentry.dev/sdk/event-payloads/breadcrumbs/#breadcrumb-types
    */
   category?: string;
 
@@ -64,7 +60,6 @@ export interface Breadcrumb {
    * @note The API supports a string as defined in RFC 3339, but the SDKs only support a numeric value for now.
    *
    * @summary A timestamp representing when the breadcrumb occurred.
-   * @link https://develop.sentry.dev/sdk/event-payloads/breadcrumbs/#:~:text=is%20info.-,timestamp,-(recommended)
    */
   timestamp?: number;
 }

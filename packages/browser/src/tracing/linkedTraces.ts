@@ -9,7 +9,7 @@ import {
 } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import { WINDOW } from '../exports';
-import { SENTRY_LINK_TYPE, SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE, MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 
 export interface PreviousTraceInfo {
   /**
@@ -37,9 +37,9 @@ export interface PreviousTraceInfo {
 export const PREVIOUS_TRACE_MAX_DURATION = 3600;
 
 // session storage key
-export const PREVIOUS_TRACE_KEY = 'sentry_previous_trace';
+export const PREVIOUS_TRACE_KEY = 'mytracelight_previous_trace';
 
-export const PREVIOUS_TRACE_TMP_SPAN_ATTRIBUTE = 'sentry.previous_trace';
+export const PREVIOUS_TRACE_TMP_SPAN_ATTRIBUTE = 'mytracelight.previous_trace';
 
 /**
  * Takes care of linking traces and applying the (consistent) sampling behavoiour based on the passed options
@@ -83,8 +83,6 @@ export function linkTraces(
     So therefore, we pretend that the previous trace was the parent trace of the newly started trace. To do that,
     we mutate the propagation context of the current trace and set the sample rate and sample rand of the previous trace.
     Timing-wise, it is fine because it happens before we even sample the root span.
-
-    @see https://github.com/getsentry/sentry-javascript/issues/15754
     */
     client.on('beforeSampling', mutableSamplingContextData => {
       if (!inMemoryPreviousTraceInfo) {
@@ -178,7 +176,7 @@ export function addPreviousTraceSpanLink(
     if (DEBUG_BUILD) {
       debug.log(
         `Adding previous_trace \`${JSON.stringify(previousTraceSpanCtx)}\` link to span \`${JSON.stringify({
-          op: spanJson.attributes[SENTRY_OP],
+          op: spanJson.attributes[MYTRACELIGHT_OP],
           ...span.spanContext(),
         })}\``,
       );
@@ -187,11 +185,11 @@ export function addPreviousTraceSpanLink(
     span.addLink({
       context: previousTraceSpanCtx,
       attributes: {
-        [SENTRY_LINK_TYPE]: 'previous_trace',
+        [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
       },
     });
 
-    // TODO(v12): Remove once EAP can filter span links by type. The MyTraceLight trace view searches this attribute to find the NEXT trace.
+    // TODO(v2): Remove once EAP can filter span links by type. The MyTraceLight trace view searches this attribute to find the NEXT trace.
     // MyTraceLight 26.9 and older also read it to find the PREVIOUS trace. Newer versions read the span link.
     span.setAttribute(
       PREVIOUS_TRACE_TMP_SPAN_ATTRIBUTE,

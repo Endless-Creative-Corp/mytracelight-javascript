@@ -23,8 +23,8 @@ vi.mock(import('@mytracelight/core/server'), async importOriginal => ({
 
 const MYTRACELIGHT_TRACE = '4c79f60c11214eb38604f4ae0781bfb2-fa90fdead5f74052-1';
 const LIVE_TRACE_META_TAGS = [
-  `<meta name="sentry-trace" content="${MYTRACELIGHT_TRACE}"/>`,
-  '<meta name="baggage" content="sentry-environment=production,sentry-trace_id=4c79f60c11214eb38604f4ae0781bfb2"/>',
+  `<meta name="mytracelight-trace" content="${MYTRACELIGHT_TRACE}"/>`,
+  '<meta name="baggage" content="mytracelight-environment=production,mytracelight-trace_id=4c79f60c11214eb38604f4ae0781bfb2"/>',
 ].join('\n');
 
 const REQUEST_START = 1_700_000_000;
@@ -46,7 +46,7 @@ function h3v1Event(routeRules: Record<string, unknown> = {}, headers: Record<str
     get headers() {
       return new Headers(nodeReq.headers);
     },
-    context: { _nitro: { routeRules }, _sentryRequestStart: REQUEST_START },
+    context: { _nitro: { routeRules }, _mytracelightRequestStart: REQUEST_START },
   } as unknown as H3Event;
 }
 
@@ -60,7 +60,7 @@ function h3v2Event(routeRules: Record<string, unknown> = {}, headers: Record<str
     get headers() {
       return req.headers;
     },
-    context: { routeRules, _sentryRequestStart: REQUEST_START },
+    context: { routeRules, _mytracelightRequestStart: REQUEST_START },
   } as unknown as H3Event;
 }
 
@@ -108,7 +108,7 @@ describe('addMyTraceLightPageMetaTags', () => {
     const storedMyTraceLightTrace = '0d5c7c7a6f0b4a57a3f1e9c2b8d4e6f1-b1a2c3d4e5f60718-1';
     const head: string[] = [];
 
-    addMyTraceLightPageMetaTags(head, h3v1Event({ cache: {} }), { 'sentry-trace': storedMyTraceLightTrace });
+    addMyTraceLightPageMetaTags(head, h3v1Event({ cache: {} }), { 'mytracelight-trace': storedMyTraceLightTrace });
 
     expect(head).toEqual([cacheOriginMetaTags(storedMyTraceLightTrace)]);
     expect(_INTERNAL_getRootSpanMyTraceLightTrace).not.toHaveBeenCalled();
@@ -129,7 +129,7 @@ describe('addMyTraceLightPageMetaTags', () => {
   ])('adds an empty cache origin tag to a page prerendered during the build ($nitro)', ({ event }) => {
     const head: string[] = [];
 
-    addMyTraceLightPageMetaTags(head, event, { 'sentry-trace': MYTRACELIGHT_TRACE });
+    addMyTraceLightPageMetaTags(head, event, { 'mytracelight-trace': MYTRACELIGHT_TRACE });
 
     expect(head).toEqual([cacheOriginMetaTags('')]);
   });
@@ -175,7 +175,7 @@ describe('recordRequestStart', () => {
     const before = Date.now() / 1000;
 
     recordRequestStart(event);
-    const requestStart = (event.context as { _sentryRequestStart?: number })._sentryRequestStart;
+    const requestStart = (event.context as { _mytracelightRequestStart?: number })._mytracelightRequestStart;
     const head: string[] = [];
     addMyTraceLightPageMetaTags(head, event);
 

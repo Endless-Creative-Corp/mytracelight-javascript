@@ -209,7 +209,6 @@ function shouldWebpackPluginDeleteSourcemaps(
   useRunAfterProductionCompileHook: boolean = false,
 ): boolean {
   // We don't want to delete source maps for server builds as this led to errors on Vercel in the past
-  // See: https://github.com/getsentry/sentry-javascript/issues/13099
   // With the hook, the upload runs after the compile and must still find the maps.
   return (
     buildTool === 'webpack-client' &&
@@ -346,7 +345,9 @@ export function getBuildPluginOptions({
   return {
     // Only the browser reads these tags (`thirdPartyErrorFilterIntegration`), so server bundles skip the per-module cost.
     applicationKey:
-      buildTool === 'webpack-nodejs' || buildTool === 'webpack-edge' ? undefined : mytracelightBuildOptions.applicationKey,
+      buildTool === 'webpack-nodejs' || buildTool === 'webpack-edge'
+        ? undefined
+        : mytracelightBuildOptions.applicationKey,
     authToken: mytracelightBuildOptions.authToken,
     autoInstrument: mytracelightBuildOptions.autoInstrument,
     headers: mytracelightBuildOptions.headers,

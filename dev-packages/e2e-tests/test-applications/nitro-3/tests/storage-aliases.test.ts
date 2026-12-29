@@ -7,7 +7,7 @@ async function collectStorageSpans(route: string) {
     span => span.attributes['http.route']?.value === route,
   );
 
-  return spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.cache.nitro');
+  return spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.cache.nitro');
 }
 
 test.describe('Storage Instrumentation - Aliases', () => {
@@ -35,9 +35,9 @@ test.describe('Storage Instrumentation - Aliases', () => {
     const setSpan = findByKey('setItem', prefixKey('alias:user'));
     expect(setSpan).toBeDefined();
     expect(setSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.put' },
+      'mytracelight.op': { type: 'string', value: 'cache.put' },
       'cache.operation': { type: 'string', value: 'put' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('alias:user') },
       'db.operation.name': { type: 'string', value: 'setItem' },
       'db.system.name': { type: 'string', value: expect.any(String) },
@@ -49,9 +49,9 @@ test.describe('Storage Instrumentation - Aliases', () => {
     const getSpan = findByKey('getItem', prefixKey('alias:user'));
     expect(getSpan).toBeDefined();
     expect(getSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.get' },
+      'mytracelight.op': { type: 'string', value: 'cache.get' },
       'cache.operation': { type: 'string', value: 'get' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('alias:user') },
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: { type: 'boolean', value: true },
       'db.operation.name': { type: 'string', value: 'getItem' },
@@ -64,9 +64,9 @@ test.describe('Storage Instrumentation - Aliases', () => {
     const hasSpan = findByKey('hasItem', prefixKey('alias:user'));
     expect(hasSpan).toBeDefined();
     expect(hasSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.get' },
+      'mytracelight.op': { type: 'string', value: 'cache.get' },
       'cache.operation': { type: 'string', value: 'get' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('alias:user') },
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: { type: 'boolean', value: true },
       'db.operation.name': { type: 'string', value: 'hasItem' },
@@ -79,9 +79,9 @@ test.describe('Storage Instrumentation - Aliases', () => {
     const delSpan = findByKey('removeItem', prefixKey('alias:temp1'));
     expect(delSpan).toBeDefined();
     expect(delSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.remove' },
+      'mytracelight.op': { type: 'string', value: 'cache.remove' },
       'cache.operation': { type: 'string', value: 'remove' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('alias:temp1') },
       'db.operation.name': { type: 'string', value: 'removeItem' },
       'db.system.name': { type: 'string', value: expect.any(String) },
@@ -91,9 +91,9 @@ test.describe('Storage Instrumentation - Aliases', () => {
     const removeSpan = findByKey('removeItem', prefixKey('alias:temp2'));
     expect(removeSpan).toBeDefined();
     expect(removeSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.remove' },
+      'mytracelight.op': { type: 'string', value: 'cache.remove' },
       'cache.operation': { type: 'string', value: 'remove' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('alias:temp2') },
       'db.operation.name': { type: 'string', value: 'removeItem' },
       'db.system.name': { type: 'string', value: expect.any(String) },

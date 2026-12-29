@@ -1,6 +1,11 @@
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { isServerSpanAt, waitForError, waitForStreamedSpan, watchForTunnelSpan } from '@mytracelight-internal/test-utils';
+import {
+  isServerSpanAt,
+  waitForError,
+  waitForStreamedSpan,
+  watchForTunnelSpan,
+} from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'tanstackstart-react-tunnel';
 const CUSTOM_TUNNEL_PATH = '/app/custom-monitor';
@@ -17,7 +22,7 @@ function postEnvelope(request: APIRequestContext) {
 
   return request.post(CUSTOM_TUNNEL_PATH, {
     data: envelope,
-    headers: { 'Content-Type': 'application/x-sentry-envelope' },
+    headers: { 'Content-Type': 'application/x-mytracelight-envelope' },
   });
 }
 

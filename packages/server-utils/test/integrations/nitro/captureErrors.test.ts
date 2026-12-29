@@ -9,7 +9,7 @@ function makeHTTPError(status: number, cause?: unknown): Error {
 
 function makeCapturedError(): Error {
   const error = new Error('Already captured');
-  Object.defineProperty(error, '__sentry_captured__', { value: true });
+  Object.defineProperty(error, '__mytracelight_captured__', { value: true });
   return error;
 }
 

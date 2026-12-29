@@ -1,4 +1,4 @@
-import { HTTP_RESPONSE_STATUS_CODE, HTTP_STATUS_CODE } from '@sentry/conventions/attributes';
+import { HTTP_RESPONSE_STATUS_CODE, HTTP_STATUS_CODE } from '@mytracelight/conventions/attributes';
 import type { Span, SpanAttributes, SpanStatus } from '@mytracelight/core';
 import { SPAN_STATUS_ERROR, SPAN_STATUS_UNSET } from '@mytracelight/core';
 import { describe, expect, it, vi } from 'vitest';

@@ -1,5 +1,5 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   GEN_AI_INPUT_MESSAGES,
   GEN_AI_OPERATION_NAME,
   GEN_AI_OUTPUT_MESSAGES,
@@ -11,10 +11,10 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE } from '@mytracelight/conventions/op';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getCurrentScope,
@@ -74,10 +74,10 @@ describe('instrumentWorkersAiClient', () => {
      * are on here because the `run` call is the root span in these tests, with no active parent.
      */
     const ALWAYS_RECORDED = {
-      [SENTRY_ORIGIN]: 'auto.ai.cloudflare.workers_ai',
-      [SENTRY_OP]: 'gen_ai.chat',
+      [MYTRACELIGHT_ORIGIN]: 'auto.ai.cloudflare.workers_ai',
+      [MYTRACELIGHT_OP]: 'gen_ai.chat',
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
       [GEN_AI_PROVIDER_NAME]: 'cloudflare.workers_ai',
       [GEN_AI_OPERATION_NAME]: 'chat',
       [GEN_AI_REQUEST_MODEL]: MODEL,
@@ -301,10 +301,10 @@ describe('instrumentWorkersAiClient', () => {
     const span = spanToStaticSpanJSON(endedSpans[0]!);
     expect(span.description).toBe('decide typesafe/jev');
     expect(span.data).toEqual({
-      [SENTRY_ORIGIN]: 'auto.ai.cloudflare.workers_ai',
-      [SENTRY_OP]: GEN_AI_DECIDE,
+      [MYTRACELIGHT_ORIGIN]: 'auto.ai.cloudflare.workers_ai',
+      [MYTRACELIGHT_OP]: GEN_AI_DECIDE,
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
       [GEN_AI_PROVIDER_NAME]: 'cloudflare.workers_ai',
       [GEN_AI_OPERATION_NAME]: 'decide',
       [GEN_AI_REQUEST_MODEL]: 'typesafe/jev',

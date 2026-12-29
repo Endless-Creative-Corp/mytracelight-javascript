@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import {
   PAGE_SERVER_RENDERING_TYPE,
-  SENTRY_LINK_TYPE,
-  SENTRY_OP,
+  MYTRACELIGHT_LINK_TYPE,
+  MYTRACELIGHT_OP,
   URL_FULL,
   URL_PATH,
-} from '@sentry/conventions/attributes';
-import { PAGELOAD } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import type { Client } from '@mytracelight/core';
 import type * as MyTraceLightCore from '@mytracelight/core';
 import type * as MyTraceLightReact from '@mytracelight/react';
@@ -39,8 +39,8 @@ interface NextRouter {
 
 const globalWithNext = globalThis as typeof globalThis & {
   next?: { router?: NextRouter };
-  _sentryRouteManifest?: string;
-  _sentryBasePath?: string;
+  _mytracelightRouteManifest?: string;
+  _mytracelightBasePath?: string;
 };
 
 const manifest: RouteManifest = {
@@ -112,14 +112,14 @@ async function setup(traceLifecycle: 'stream' | 'static'): Promise<{
 
 describe('appRouterInstrumentNavigation (router-patch mode)', () => {
   beforeEach(() => {
-    globalWithNext._sentryRouteManifest = JSON.stringify(manifest);
+    globalWithNext._mytracelightRouteManifest = JSON.stringify(manifest);
     window.history.replaceState({}, '', '/navigation');
   });
 
   afterEach(() => {
     vi.useRealTimers();
     delete globalWithNext.next;
-    delete globalWithNext._sentryRouteManifest;
+    delete globalWithNext._mytracelightRouteManifest;
   });
 
   describe.each(['stream', 'static'] as const)('with traceLifecycle %s', traceLifecycle => {
@@ -140,7 +140,7 @@ describe('appRouterInstrumentNavigation (router-patch mode)', () => {
       expect(spanJson.name).toBe('/navigation/:param/router-back');
       expect(spanJson.attributes).toEqual(
         expect.objectContaining({
-          'sentry.op': 'navigation',
+          'mytracelight.op': 'navigation',
           'navigation.type': 'router.back',
           'url.template': '/navigation/:param/router-back',
           'url.path': '/navigation/1337/router-back',
@@ -257,15 +257,15 @@ describe('appRouterInstrumentNavigation (router-patch mode)', () => {
 
 describe('appRouterInstrumentNavigation with basePath', () => {
   beforeEach(() => {
-    globalWithNext._sentryRouteManifest = JSON.stringify(manifest);
-    globalWithNext._sentryBasePath = '/my-app';
+    globalWithNext._mytracelightRouteManifest = JSON.stringify(manifest);
+    globalWithNext._mytracelightBasePath = '/my-app';
     window.history.replaceState({}, '', '/my-app/navigation');
   });
 
   afterEach(() => {
     delete globalWithNext.next;
-    delete globalWithNext._sentryRouteManifest;
-    delete globalWithNext._sentryBasePath;
+    delete globalWithNext._mytracelightRouteManifest;
+    delete globalWithNext._mytracelightBasePath;
   });
 
   it.each([
@@ -319,7 +319,7 @@ describe('appRouterInstrumentPageLoad', () => {
     trace_id: PRERENDER_TRACE_ID,
     span_id: '1111111111111111',
     sampled: true,
-    attributes: { [SENTRY_LINK_TYPE]: 'cache_origin' },
+    attributes: { [MYTRACELIGHT_LINK_TYPE]: 'cache_origin' },
   };
 
   function setReadyState(value: DocumentReadyState): void {
@@ -334,16 +334,16 @@ describe('appRouterInstrumentPageLoad', () => {
   }
 
   beforeEach(() => {
-    globalWithNext._sentryRouteManifest = JSON.stringify(manifest);
+    globalWithNext._mytracelightRouteManifest = JSON.stringify(manifest);
     window.history.replaceState({}, '', '/navigation?from=document');
     setReadyState('loading');
     vi.spyOn(performance, 'getEntriesByType').mockReturnValue([]);
-    vi.stubEnv('_sentryCacheComponents', 'true');
+    vi.stubEnv('_mytracelightCacheComponents', 'true');
   });
 
   afterEach(() => {
     delete globalWithNext.next;
-    delete globalWithNext._sentryRouteManifest;
+    delete globalWithNext._mytracelightRouteManifest;
     document.head.innerHTML = '';
     document.body.innerHTML = '';
     vi.useRealTimers();
@@ -370,7 +370,7 @@ describe('appRouterInstrumentPageLoad', () => {
     expect(span).not.toBe(spanBeforeSettling);
     const spanJson = core.spanToJSON(span!);
     expect(spanJson.name).toBe('/navigation');
-    expect(spanJson.attributes?.[SENTRY_OP]).toBe(PAGELOAD);
+    expect(spanJson.attributes?.[MYTRACELIGHT_OP]).toBe(PAGELOAD);
     expect(spanJson.attributes).toEqual(
       expect.objectContaining({
         [URL_PATH]: '/navigation',
@@ -389,7 +389,7 @@ describe('appRouterInstrumentPageLoad', () => {
   ])(
     'filters sensitive query parameters from the document URL of a pageload that starts $start',
     async ({ cacheComponents }) => {
-      vi.stubEnv('_sentryCacheComponents', cacheComponents);
+      vi.stubEnv('_mytracelightCacheComponents', cacheComponents);
       window.history.replaceState({}, '', '/navigation?token=2c4f9e1b&from=document');
       const { core, pageload } = await setup('static');
 
@@ -410,19 +410,19 @@ describe('appRouterInstrumentPageLoad', () => {
     pageload.appRouterInstrumentPageLoad(core.getClient()!);
 
     const spanJson = core.spanToJSON(core.getActiveSpan()!);
-    expect(spanJson.attributes?.[SENTRY_OP]).toBe(PAGELOAD);
+    expect(spanJson.attributes?.[MYTRACELIGHT_OP]).toBe(PAGELOAD);
     expect(spanJson.attributes?.[PAGE_SERVER_RENDERING_TYPE]).toBe('static');
     expect(spanJson.trace_id).not.toBe(PRERENDER_TRACE_ID);
     expect(spanJson.links).toEqual([PRERENDER_LINK]);
   });
 
   // A shell that was prerendered at runtime keeps its tag, and the part resumed for this request
-  // brings its own `sentry-trace` tag.
+  // brings its own `mytracelight-trace` tag.
   it('continues the server trace of a resumed cached shell and links the prerender as cache origin', async () => {
     const { core, pageload } = await setup('static');
     setReadyState('complete');
     appendMeta(document.head, 'mytracelight-cache-origin', PRERENDER_MYTRACELIGHT_TRACE);
-    appendMeta(document.body, 'sentry-trace', '22222222222222222222222222222222-2222222222222222-1');
+    appendMeta(document.body, 'mytracelight-trace', '22222222222222222222222222222222-2222222222222222-1');
 
     pageload.appRouterInstrumentPageLoad(core.getClient()!);
 
@@ -441,7 +441,7 @@ describe('appRouterInstrumentPageLoad', () => {
     pageload.settlePendingPageloadWait();
 
     const spanJson = core.spanToJSON(core.getActiveSpan()!);
-    expect(spanJson.attributes?.[SENTRY_OP]).toBe(PAGELOAD);
+    expect(spanJson.attributes?.[MYTRACELIGHT_OP]).toBe(PAGELOAD);
     expect(spanJson.attributes).not.toHaveProperty(PAGE_SERVER_RENDERING_TYPE);
     expect(spanJson.links).toEqual([PRERENDER_LINK]);
   });
@@ -451,7 +451,11 @@ describe('appRouterInstrumentPageLoad', () => {
     vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
       {
         serverTiming: [
-          { name: 'sentry-trace', description: '33333333333333333333333333333333-3333333333333333-1', duration: 0 },
+          {
+            name: 'mytracelight-trace',
+            description: '33333333333333333333333333333333-3333333333333333-1',
+            duration: 0,
+          },
         ],
       } as unknown as PerformanceEntry,
     ]);
@@ -464,7 +468,7 @@ describe('appRouterInstrumentPageLoad', () => {
     expect(core.spanToJSON(span).parent_span_id).toBe('3333333333333333');
     expect(core.spanToJSON(span).attributes).not.toHaveProperty(PAGE_SERVER_RENDERING_TYPE);
 
-    appendMeta(document.body, 'sentry-trace', '33333333333333333333333333333333-4444444444444444-1');
+    appendMeta(document.body, 'mytracelight-trace', '33333333333333333333333333333333-4444444444444444-1');
     // MutationObserver callbacks run as microtasks.
     await Promise.resolve();
 
@@ -478,7 +482,11 @@ describe('appRouterInstrumentPageLoad', () => {
     vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
       {
         serverTiming: [
-          { name: 'sentry-trace', description: '33333333333333333333333333333333-3333333333333333-1', duration: 0 },
+          {
+            name: 'mytracelight-trace',
+            description: '33333333333333333333333333333333-3333333333333333-1',
+            duration: 0,
+          },
         ],
       } as unknown as PerformanceEntry,
     ]);
@@ -487,7 +495,7 @@ describe('appRouterInstrumentPageLoad', () => {
     pageload.appRouterInstrumentPageLoad(core.getClient()!);
     const span = core.getActiveSpan()!;
     span.end();
-    appendMeta(document.body, 'sentry-trace', '33333333333333333333333333333333-4444444444444444-1');
+    appendMeta(document.body, 'mytracelight-trace', '33333333333333333333333333333333-4444444444444444-1');
     await Promise.resolve();
 
     const spanJson = core.spanToJSON(span);
@@ -503,19 +511,19 @@ describe('appRouterInstrumentPageLoad', () => {
     pageload.appRouterInstrumentPageLoad(core.getClient()!);
     vi.advanceTimersByTime(10_000);
     const span = core.getActiveSpan()!;
-    appendMeta(document.body, 'sentry-trace', '22222222222222222222222222222222-2222222222222222-1');
+    appendMeta(document.body, 'mytracelight-trace', '22222222222222222222222222222222-2222222222222222-1');
     // MutationObserver callbacks run as microtasks.
     await Promise.resolve();
 
     const spanJson = core.spanToJSON(span);
-    expect(spanJson.attributes?.[SENTRY_OP]).toBe(PAGELOAD);
+    expect(spanJson.attributes?.[MYTRACELIGHT_OP]).toBe(PAGELOAD);
     expect(spanJson.trace_id).not.toBe('22222222222222222222222222222222');
     expect(spanJson.links).toEqual([
       {
         trace_id: '22222222222222222222222222222222',
         span_id: '2222222222222222',
         sampled: true,
-        attributes: { [SENTRY_LINK_TYPE]: 'server_request' },
+        attributes: { [MYTRACELIGHT_LINK_TYPE]: 'server_request' },
       },
     ]);
   });

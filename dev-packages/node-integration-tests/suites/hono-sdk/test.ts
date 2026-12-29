@@ -69,7 +69,10 @@ for (const { major, minNode, options } of HONO_MAJORS) {
               throw new Error(`segment for \`${name}\` not in this container`);
             }
             expect(segment.attributes?.['http.route']).toEqual({ type: 'string', value: route });
-            expect(segment.attributes?.['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+            expect(segment.attributes?.['mytracelight.segment.name.source']).toEqual({
+              type: 'string',
+              value: 'route',
+            });
           }
         });
 
@@ -86,7 +89,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
           const container = await getScenario('/does-not-exist');
           const segment = container.items.find(item => item.is_segment);
           expect(segment?.name).toBe('GET');
-          expect(segment?.attributes?.['sentry.segment.name.source']).toEqual({ type: 'string', value: 'url' });
+          expect(segment?.attributes?.['mytracelight.segment.name.source']).toEqual({ type: 'string', value: 'url' });
           expect(segment?.attributes?.['url.path']).toEqual({ type: 'string', value: '/does-not-exist' });
           expect(segment?.attributes?.['http.route']).toBeUndefined();
         });
@@ -120,7 +123,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
             name: 'GET /',
             status: 'ok',
             attributes: expect.objectContaining({
-              'sentry.op': { type: 'string', value: 'http.server' },
+              'mytracelight.op': { type: 'string', value: 'http.server' },
             }),
           });
         });
@@ -131,8 +134,8 @@ for (const { major, minNode, options } of HONO_MAJORS) {
             name: 'GET /hello/:name',
             status: 'ok',
             attributes: expect.objectContaining({
-              'sentry.op': { type: 'string', value: 'http.server' },
-              'sentry.segment.name.source': { type: 'string', value: 'route' },
+              'mytracelight.op': { type: 'string', value: 'http.server' },
+              'mytracelight.segment.name.source': { type: 'string', value: 'route' },
             }),
           });
         });
@@ -171,8 +174,8 @@ for (const { major, minNode, options } of HONO_MAJORS) {
                   name: 'GET /error/:param',
                   status: 'error',
                   attributes: expect.objectContaining({
-                    'sentry.op': { type: 'string', value: 'http.server' },
-                    'sentry.status.message': { type: 'string', value: 'internal_error' },
+                    'mytracelight.op': { type: 'string', value: 'http.server' },
+                    'mytracelight.status.message': { type: 'string', value: 'internal_error' },
                     'http.response.status_code': { type: 'integer', value: 500 },
                   }),
                 });

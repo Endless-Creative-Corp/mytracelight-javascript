@@ -7,7 +7,7 @@ import type { ReplayContainer } from '../../types';
  * Add a breadcrumb event to replay.
  */
 export function addBreadcrumbEvent(replay: ReplayContainer, breadcrumb: Breadcrumb): void {
-  if (breadcrumb.category === 'sentry.transaction') {
+  if (breadcrumb.category === 'mytracelight.transaction') {
     return;
   }
 

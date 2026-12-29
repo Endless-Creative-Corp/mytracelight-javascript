@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import { afterAll, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../../utils/runner';
 
@@ -16,7 +16,7 @@ test('sends a manually started root span with source custom', async () => {
           trace: {
             span_id: expect.any(String),
             trace_id: expect.any(String),
-            data: { [SENTRY_SEGMENT_NAME_SOURCE]: 'custom' },
+            data: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom' },
           },
         },
       },

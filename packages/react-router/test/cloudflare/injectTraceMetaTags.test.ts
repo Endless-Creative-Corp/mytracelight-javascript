@@ -46,7 +46,7 @@ describe('injectTraceMetaTags', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (getTraceMetaTags as unknown as ReturnType<typeof vi.fn>).mockReturnValue(
-      '<meta name="sentry-trace" content="test-trace-id">',
+      '<meta name="mytracelight-trace" content="test-trace-id">',
     );
   });
 
@@ -56,7 +56,7 @@ describe('injectTraceMetaTags', () => {
 
     const output = new TextDecoder().decode(await readAll(injectTraceMetaTags(input)));
 
-    expect(output).toContain('<meta name="sentry-trace" content="test-trace-id"></head>');
+    expect(output).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head>');
     expect(output).not.toContain('</head></head>');
   });
 
@@ -76,7 +76,7 @@ describe('injectTraceMetaTags', () => {
 
     expect(output).not.toContain(REPLACEMENT_CHARACTER);
     expect(output).toContain('<p>© 2026</p>');
-    expect(output).toContain('<meta name="sentry-trace" content="test-trace-id"></head>');
+    expect(output).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head>');
   });
 
   test('preserves a multi-byte character split across a chunk after </head>', async () => {
@@ -104,7 +104,7 @@ describe('injectTraceMetaTags', () => {
     const output = new TextDecoder().decode(await readAll(injectTraceMetaTags(input)));
 
     expect(output).toBe(
-      '<html><head><meta name="sentry-trace" content="test-trace-id"></head><body>Test</body></html>',
+      '<html><head><meta name="mytracelight-trace" content="test-trace-id"></head><body>Test</body></html>',
     );
   });
 
@@ -119,7 +119,7 @@ describe('injectTraceMetaTags', () => {
     const output = new TextDecoder('utf-8', { fatal: false }).decode(await readAll(injectTraceMetaTags(input)));
 
     expect(output).not.toContain(REPLACEMENT_CHARACTER);
-    expect(output).toContain('<meta name="sentry-trace" content="test-trace-id"></head><body><p>© 2026</p>');
+    expect(output).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head><body><p>© 2026</p>');
   });
 
   test('flushes a held-back partial tag when the stream has no </head>', async () => {
@@ -145,7 +145,7 @@ describe('injectTraceMetaTags', () => {
       const input = streamFromChunks([new TextEncoder().encode('<html><head></head></html>')]);
       const output = new TextDecoder().decode(await readAll(injectTraceMetaTags(input)));
 
-      expect(output).toContain('<meta name="sentry-trace" content="test-trace-id"></head>');
+      expect(output).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head>');
     } finally {
       vi.unstubAllGlobals();
     }
@@ -157,7 +157,7 @@ describe('injectTraceMetaTags', () => {
 
     const output = new TextDecoder().decode(await readAll(injectTraceMetaTags(input)));
 
-    expect(output).toBe('<head><meta name="sentry-trace" content="test-trace-id"></head><body>');
+    expect(output).toBe('<head><meta name="mytracelight-trace" content="test-trace-id"></head><body>');
   });
 
   test('cancels the source stream when the consumer cancels', async () => {
@@ -176,7 +176,7 @@ describe('injectTraceMetaTags', () => {
     const output = injectTraceMetaTags(input);
 
     expect(getTraceMetaTags).toHaveBeenCalledTimes(1);
-    expect(new TextDecoder().decode(await readAll(output))).toContain('<meta name="sentry-trace"');
+    expect(new TextDecoder().decode(await readAll(output))).toContain('<meta name="mytracelight-trace"');
     expect(getTraceMetaTags).toHaveBeenCalledTimes(1);
   });
 });

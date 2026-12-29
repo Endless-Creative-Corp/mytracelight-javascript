@@ -34,12 +34,12 @@ import { bfcacheMetricsIntegration } from '../../src/integrations/bfcacheMetrics
 import * as webVitalsModule from '../../src/integrations/webVitals';
 import { getDefaultBrowserClientOptions } from '../helper/browser-client-options';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_FULL,
   URL_PATH,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 
 const oldTextEncoder = global.window.TextEncoder;
 const oldTextDecoder = global.window.TextDecoder;
@@ -180,10 +180,10 @@ describe('browserTracingIntegration', () => {
       name: 'Pageload',
       status: 'ok',
       attributes: {
-        [SENTRY_OP]: 'pageload',
-        [SENTRY_ORIGIN]: 'auto.pageload.browser',
+        [MYTRACELIGHT_OP]: 'pageload',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/',
         [URL_PATH]: '/',
       },
@@ -435,10 +435,10 @@ describe('browserTracingIntegration', () => {
       name: 'Pageload',
       status: 'ok',
       attributes: {
-        [SENTRY_OP]: 'pageload',
-        [SENTRY_ORIGIN]: 'auto.pageload.browser',
+        [MYTRACELIGHT_OP]: 'pageload',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/',
         [URL_PATH]: '/',
       },
@@ -470,10 +470,10 @@ describe('browserTracingIntegration', () => {
       name: 'Navigation',
       status: 'ok',
       attributes: {
-        [SENTRY_OP]: 'navigation',
-        [SENTRY_ORIGIN]: 'auto.navigation.browser',
+        [MYTRACELIGHT_OP]: 'navigation',
+        [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser',
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/test',
         [URL_PATH]: '/test',
         [PREVIOUS_TRACE_TMP_SPAN_ATTRIBUTE]: `${span?.spanContext().traceId}-${span?.spanContext().spanId}-1`,
@@ -481,7 +481,7 @@ describe('browserTracingIntegration', () => {
       links: [
         {
           attributes: {
-            'sentry.link.type': 'previous_trace',
+            'mytracelight.link.type': 'previous_trace',
           },
           sampled: true,
           span_id: span?.spanContext().spanId,
@@ -513,10 +513,10 @@ describe('browserTracingIntegration', () => {
       name: 'Navigation',
       status: 'ok',
       attributes: {
-        [SENTRY_OP]: 'navigation',
-        [SENTRY_ORIGIN]: 'auto.navigation.browser',
+        [MYTRACELIGHT_OP]: 'navigation',
+        [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser',
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/test2',
         [URL_PATH]: '/test2',
         [PREVIOUS_TRACE_TMP_SPAN_ATTRIBUTE]: `${span2?.spanContext().traceId}-${span2?.spanContext().spanId}-1`,
@@ -524,7 +524,7 @@ describe('browserTracingIntegration', () => {
       links: [
         {
           attributes: {
-            'sentry.link.type': 'previous_trace',
+            'mytracelight.link.type': 'previous_trace',
           },
           sampled: true,
           span_id: span2?.spanContext().spanId,
@@ -558,10 +558,10 @@ describe('browserTracingIntegration', () => {
       name: 'Pageload',
       status: 'ok',
       attributes: {
-        [SENTRY_OP]: 'pageload',
-        [SENTRY_ORIGIN]: 'auto.pageload.browser',
+        [MYTRACELIGHT_OP]: 'pageload',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/',
         [URL_PATH]: '/',
       },
@@ -593,8 +593,8 @@ describe('browserTracingIntegration', () => {
     expect(getSpanDescendants(span).map(span => spanToJSON(span))).toContainEqual(
       expect.objectContaining({
         attributes: {
-          [SENTRY_OP]: 'navigation.redirect',
-          [SENTRY_ORIGIN]: 'auto.navigation.browser',
+          [MYTRACELIGHT_OP]: 'navigation.redirect',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser',
           [URL_FULL]: 'https://example.com/test',
           [URL_PATH]: '/test',
         },
@@ -654,10 +654,10 @@ describe('browserTracingIntegration', () => {
         name: 'test span',
         status: 'ok',
         attributes: {
-          [SENTRY_OP]: 'pageload',
-          [SENTRY_ORIGIN]: 'manual',
+          [MYTRACELIGHT_OP]: 'pageload',
+          [MYTRACELIGHT_ORIGIN]: 'manual',
           [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
           [URL_FULL]: 'https://example.com/',
           [URL_PATH]: '/',
         },
@@ -721,7 +721,7 @@ describe('browserTracingIntegration', () => {
         name: 'test span',
         attributes: {
           testy: 'yes',
-          [SENTRY_ORIGIN]: 'auto.test',
+          [MYTRACELIGHT_ORIGIN]: 'auto.test',
         },
       });
 
@@ -730,10 +730,10 @@ describe('browserTracingIntegration', () => {
         name: 'test span',
         status: 'ok',
         attributes: {
-          [SENTRY_OP]: 'pageload',
-          [SENTRY_ORIGIN]: 'auto.test',
+          [MYTRACELIGHT_OP]: 'pageload',
+          [MYTRACELIGHT_ORIGIN]: 'auto.test',
           [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
           [URL_FULL]: 'https://example.com/',
           [URL_PATH]: '/',
           testy: 'yes',
@@ -797,7 +797,7 @@ describe('browserTracingIntegration', () => {
 
       const pageloadSpan = getActiveSpan();
 
-      expect(spanToJSON(pageloadSpan!).attributes['sentry.op']).toBe('test op');
+      expect(spanToJSON(pageloadSpan!).attributes['mytracelight.op']).toBe('test op');
     });
 
     it('sets the pageload span name on `scope.transactionName`', () => {
@@ -901,14 +901,14 @@ describe('browserTracingIntegration', () => {
     startBrowserTracingPageLoadSpan(client, {
       name: 'test span',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
       },
     });
 
     const pageloadSpan = getActiveSpan();
 
     expect(spanToJSON(pageloadSpan!).name).toBe('changed');
-    expect(spanToJSON(pageloadSpan!).attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('custom');
+    expect(spanToJSON(pageloadSpan!).attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('custom');
   });
 
   it('sets source to "custom" if name is changed in-place in beforeStartSpan', () => {
@@ -933,14 +933,14 @@ describe('browserTracingIntegration', () => {
     startBrowserTracingPageLoadSpan(client, {
       name: 'test span',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
       },
     });
 
     const pageloadSpan = getActiveSpan();
 
     expect(spanToJSON(pageloadSpan!).name).toBe('changed');
-    expect(spanToJSON(pageloadSpan!).attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('custom');
+    expect(spanToJSON(pageloadSpan!).attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('custom');
   });
 
   describe('pagehide', () => {
@@ -962,7 +962,7 @@ describe('browserTracingIntegration', () => {
 
       const json = spanToJSON(span);
       expect(json.end_timestamp).toBeDefined();
-      expect(json.attributes?.['sentry.idle_span_finish_reason']).toBe('documentHidden');
+      expect(json.attributes?.['mytracelight.idle_span_finish_reason']).toBe('documentHidden');
     });
 
     it('flushes after ending the span, so the segment span is in the buffer when it drains', () => {
@@ -1032,8 +1032,8 @@ describe('browserTracingIntegration', () => {
       expect(span).toBeDefined();
       expect(spanToJSON(span).attributes).toEqual(
         expect.objectContaining({
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.browser.bfcache',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser.bfcache',
           'browser.navigation.type': 'back-forward-cache',
         }),
       );
@@ -1070,7 +1070,7 @@ describe('browserTracingIntegration', () => {
       firePageShow(true);
 
       expect(spanToJSON(getActiveSpan()!).attributes).toEqual(
-        expect.objectContaining({ [SENTRY_ORIGIN]: 'auto.navigation.browser.bfcache' }),
+        expect.objectContaining({ [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser.bfcache' }),
       );
     });
 
@@ -1159,10 +1159,10 @@ describe('browserTracingIntegration', () => {
         name: 'test span',
         status: 'ok',
         attributes: {
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'manual',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'manual',
           [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
           [PREVIOUS_TRACE_TMP_SPAN_ATTRIBUTE]: expect.stringMatching(/[a-f0-9]{32}-[a-f0-9]{16}-1/),
           [URL_FULL]: 'https://example.com/',
           [URL_PATH]: '/',
@@ -1170,7 +1170,7 @@ describe('browserTracingIntegration', () => {
         links: [
           {
             attributes: {
-              'sentry.link.type': 'previous_trace',
+              'mytracelight.link.type': 'previous_trace',
             },
             sampled: true,
             span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -1207,7 +1207,7 @@ describe('browserTracingIntegration', () => {
         name: 'test span',
         attributes: {
           testy: 'yes',
-          [SENTRY_ORIGIN]: 'auto.test',
+          [MYTRACELIGHT_ORIGIN]: 'auto.test',
         },
       });
 
@@ -1216,10 +1216,10 @@ describe('browserTracingIntegration', () => {
         name: 'test span',
         status: 'ok',
         attributes: {
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.test',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.test',
           [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
           [URL_FULL]: 'https://example.com/',
           [URL_PATH]: '/',
           testy: 'yes',
@@ -1287,7 +1287,7 @@ describe('browserTracingIntegration', () => {
 
       const navigationSpan = getActiveSpan();
 
-      expect(spanToJSON(navigationSpan!).attributes['sentry.op']).toBe('test op');
+      expect(spanToJSON(navigationSpan!).attributes['mytracelight.op']).toBe('test op');
     });
 
     it('sets source to "custom" if name is changed in beforeStartSpan', () => {
@@ -1316,7 +1316,7 @@ describe('browserTracingIntegration', () => {
       const pageloadSpan = getActiveSpan();
 
       expect(spanToJSON(pageloadSpan!).name).toBe('changed');
-      expect(spanToJSON(pageloadSpan!).attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('custom');
+      expect(spanToJSON(pageloadSpan!).attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('custom');
     });
 
     it('sets the navigation span name on `scope.transactionName`', () => {
@@ -1392,7 +1392,7 @@ describe('browserTracingIntegration', () => {
 
       const navigationSpan = startBrowserTracingNavigationSpan(client, {
         name: 'mySpan',
-        attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'route' },
+        attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route' },
       });
 
       const propCtxBeforeEnd = getCurrentScope().getPropagationContext();
@@ -1434,7 +1434,7 @@ describe('browserTracingIntegration', () => {
 
       const navigationSpan = startBrowserTracingNavigationSpan(client, {
         name: 'mySpan',
-        attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'route' },
+        attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route' },
       });
 
       const propCtxBeforeEnd = getCurrentScope().getPropagationContext();
@@ -1490,8 +1490,8 @@ describe('browserTracingIntegration', () => {
     it('uses the tracing data for pageload span', () => {
       // make sampled false here, so we can see that it's being used rather than the tracesSampleRate-dictated one
       document.head.innerHTML =
-        '<meta name="sentry-trace" content="12312012123120121231201212312012-1121201211212012-0">' +
-        '<meta name="baggage" content="sentry-release=2.1.14,foo=bar,sentry-sample_rand=0.123">';
+        '<meta name="mytracelight-trace" content="12312012123120121231201212312012-1121201211212012-0">' +
+        '<meta name="baggage" content="mytracelight-release=2.1.14,foo=bar,mytracelight-sample_rand=0.123">';
 
       const client = new BrowserClient(
         getDefaultBrowserClientOptions({
@@ -1511,7 +1511,7 @@ describe('browserTracingIntegration', () => {
       const propagationContext = getCurrentScope().getPropagationContext();
 
       // Span is correct
-      expect(spanToJSON(idleSpan).attributes['sentry.op']).toBe('pageload');
+      expect(spanToJSON(idleSpan).attributes['mytracelight.op']).toBe('pageload');
       expect(spanToJSON(idleSpan).trace_id).toEqual('12312012123120121231201212312012');
       expect(spanToJSON(idleSpan).parent_span_id).toEqual('1121201211212012');
       expect(spanIsSampled(idleSpan)).toBe(false);
@@ -1525,10 +1525,10 @@ describe('browserTracingIntegration', () => {
       expect(propagationContext.sampleRand).toBe(0.123);
     });
 
-    it('creates the Dynamic Sampling Context from the pageload span if sentry-trace data and only 3rd party baggage is present', () => {
+    it('creates the Dynamic Sampling Context from the pageload span if mytracelight-trace data and only 3rd party baggage is present', () => {
       // make sampled false here, so we can see that it's being used rather than the tracesSampleRate-dictated one
       document.head.innerHTML =
-        '<meta name="sentry-trace" content="12312012123120121231201212312012-1121201211212012-0">' +
+        '<meta name="mytracelight-trace" content="12312012123120121231201212312012-1121201211212012-0">' +
         '<meta name="baggage" content="foo=bar">';
 
       const client = new BrowserClient(
@@ -1549,7 +1549,7 @@ describe('browserTracingIntegration', () => {
       const propagationContext = getCurrentScope().getPropagationContext();
 
       // Span is correct
-      expect(spanToJSON(idleSpan).attributes['sentry.op']).toBe('pageload');
+      expect(spanToJSON(idleSpan).attributes['mytracelight.op']).toBe('pageload');
       expect(spanToJSON(idleSpan).trace_id).toEqual('12312012123120121231201212312012');
       expect(spanToJSON(idleSpan).parent_span_id).toEqual('1121201211212012');
       expect(spanIsSampled(idleSpan)).toBe(false);
@@ -1574,8 +1574,8 @@ describe('browserTracingIntegration', () => {
 
     it('ignores the meta tag data for navigation spans', () => {
       document.head.innerHTML =
-        '<meta name="sentry-trace" content="12312012123120121231201212312012-1121201211212012-0">' +
-        '<meta name="baggage" content="sentry-release=2.1.14">';
+        '<meta name="mytracelight-trace" content="12312012123120121231201212312012-1121201211212012-0">' +
+        '<meta name="baggage" content="mytracelight-release=2.1.14">';
 
       const client = new BrowserClient(
         getDefaultBrowserClientOptions({
@@ -1601,7 +1601,7 @@ describe('browserTracingIntegration', () => {
       const propagationContext = getCurrentScope().getPropagationContext();
 
       // Span is correct
-      expect(spanToJSON(idleSpan).attributes['sentry.op']).toBe('navigation');
+      expect(spanToJSON(idleSpan).attributes['mytracelight.op']).toBe('navigation');
       expect(spanToJSON(idleSpan).trace_id).not.toEqual('12312012123120121231201212312012');
       expect(spanToJSON(idleSpan).parent_span_id).not.toEqual('1121201211212012');
       expect(spanIsSampled(idleSpan)).toBe(true);
@@ -1626,8 +1626,8 @@ describe('browserTracingIntegration', () => {
     it('uses passed in tracing data for pageload span over meta tags', () => {
       // make sampled false here, so we can see that it's being used rather than the tracesSampleRate-dictated one
       document.head.innerHTML =
-        '<meta name="sentry-trace" content="12312012123120121231201212312012-1121201211212012-1">' +
-        '<meta name="baggage" content="sentry-release=2.1.14,foo=bar,sentry-sample_rand=0.555">';
+        '<meta name="mytracelight-trace" content="12312012123120121231201212312012-1121201211212012-1">' +
+        '<meta name="baggage" content="mytracelight-release=2.1.14,foo=bar,mytracelight-sample_rand=0.555">';
 
       const client = new BrowserClient(
         getDefaultBrowserClientOptions({
@@ -1647,7 +1647,7 @@ describe('browserTracingIntegration', () => {
         },
         {
           mytracelightTrace: '12312012123120121231201212312011-1121201211212011-1',
-          baggage: 'sentry-release=2.2.14,foo=bar,sentry-sample_rand=0.123',
+          baggage: 'mytracelight-release=2.2.14,foo=bar,mytracelight-sample_rand=0.123',
         },
       );
 
@@ -1658,7 +1658,7 @@ describe('browserTracingIntegration', () => {
       const propagationContext = getCurrentScope().getPropagationContext();
 
       // Span is correct
-      expect(spanToJSON(idleSpan).attributes['sentry.op']).toBe('pageload');
+      expect(spanToJSON(idleSpan).attributes['mytracelight.op']).toBe('pageload');
       expect(spanToJSON(idleSpan).trace_id).toEqual('12312012123120121231201212312011');
       expect(spanToJSON(idleSpan).parent_span_id).toEqual('1121201211212011');
       expect(spanIsSampled(idleSpan)).toBe(true);
@@ -1677,8 +1677,8 @@ describe('browserTracingIntegration', () => {
     it('retrieves server timing description when available', () => {
       // Mock the performance API
       const mockServerTiming = [
-        { name: 'sentry-trace', duration: 0, description: '12312012123120121231201212312012-1121201211212012-1' },
-        { name: 'baggage', duration: 0, description: 'sentry-release=2.1.14,sentry-sample_rand=0.456' },
+        { name: 'mytracelight-trace', duration: 0, description: '12312012123120121231201212312012-1121201211212012-1' },
+        { name: 'baggage', duration: 0, description: 'mytracelight-release=2.1.14,mytracelight-sample_rand=0.456' },
       ];
 
       const mockNavigationEntry = {
@@ -1687,11 +1687,11 @@ describe('browserTracingIntegration', () => {
 
       vi.spyOn(WINDOW.performance, 'getEntriesByType').mockReturnValue([mockNavigationEntry as any]);
 
-      const mytracelightTrace = getServerTiming('sentry-trace');
+      const mytracelightTrace = getServerTiming('mytracelight-trace');
       const baggage = getServerTiming('baggage');
 
       expect(mytracelightTrace).toBe('12312012123120121231201212312012-1121201211212012-1');
-      expect(baggage).toBe('sentry-release=2.1.14,sentry-sample_rand=0.456');
+      expect(baggage).toBe('mytracelight-release=2.1.14,mytracelight-sample_rand=0.456');
     });
 
     it('returns undefined when server timing entry is not found', () => {
@@ -1703,7 +1703,7 @@ describe('browserTracingIntegration', () => {
 
       vi.spyOn(WINDOW.performance, 'getEntriesByType').mockReturnValue([mockNavigationEntry as any]);
 
-      const result = getServerTiming('sentry-trace');
+      const result = getServerTiming('mytracelight-trace');
 
       expect(result).toBeUndefined();
     });
@@ -1713,7 +1713,7 @@ describe('browserTracingIntegration', () => {
       // @ts-expect-error - intentionally setting to undefined
       WINDOW.performance = undefined;
 
-      const result = getServerTiming('sentry-trace');
+      const result = getServerTiming('mytracelight-trace');
 
       expect(result).toBeUndefined();
 
@@ -1729,7 +1729,7 @@ describe('browserTracingIntegration', () => {
 
       vi.spyOn(WINDOW.performance, 'getEntriesByType').mockReturnValue([mockNavigationEntry as any]);
 
-      const result = getServerTiming('sentry-trace');
+      const result = getServerTiming('mytracelight-trace');
 
       expect(result).toBeUndefined();
     });
@@ -1739,8 +1739,12 @@ describe('browserTracingIntegration', () => {
     it('uses Server-Timing headers for pageload span', () => {
       // Mock the performance API with Server-Timing data
       const mockServerTiming = [
-        { name: 'sentry-trace', duration: 0, description: '12312012123120121231201212312012-1121201211212012-0' },
-        { name: 'baggage', duration: 0, description: 'sentry-release=2.1.14,foo=bar,sentry-sample_rand=0.123' },
+        { name: 'mytracelight-trace', duration: 0, description: '12312012123120121231201212312012-1121201211212012-0' },
+        {
+          name: 'baggage',
+          duration: 0,
+          description: 'mytracelight-release=2.1.14,foo=bar,mytracelight-sample_rand=0.123',
+        },
       ];
 
       const mockNavigationEntry = {
@@ -1767,7 +1771,7 @@ describe('browserTracingIntegration', () => {
       const propagationContext = getCurrentScope().getPropagationContext();
 
       // Span is correct
-      expect(spanToJSON(idleSpan).attributes['sentry.op']).toBe('pageload');
+      expect(spanToJSON(idleSpan).attributes['mytracelight.op']).toBe('pageload');
       expect(spanToJSON(idleSpan).trace_id).toEqual('12312012123120121231201212312012');
       expect(spanToJSON(idleSpan).parent_span_id).toEqual('1121201211212012');
       expect(spanIsSampled(idleSpan)).toBe(false);
@@ -1784,12 +1788,12 @@ describe('browserTracingIntegration', () => {
     it('meta tags take precedence over Server-Timing headers', () => {
       // Set up both meta tags and Server-Timing headers
       document.head.innerHTML =
-        '<meta name="sentry-trace" content="11111111111111111111111111111111-2222222222222222-1">' +
-        '<meta name="baggage" content="sentry-release=3.0.0,sentry-sample_rand=0.999">';
+        '<meta name="mytracelight-trace" content="11111111111111111111111111111111-2222222222222222-1">' +
+        '<meta name="baggage" content="mytracelight-release=3.0.0,mytracelight-sample_rand=0.999">';
 
       const mockServerTiming = [
-        { name: 'sentry-trace', duration: 0, description: '12312012123120121231201212312012-1121201211212012-0' },
-        { name: 'baggage', duration: 0, description: 'sentry-release=2.1.14,sentry-sample_rand=0.123' },
+        { name: 'mytracelight-trace', duration: 0, description: '12312012123120121231201212312012-1121201211212012-0' },
+        { name: 'baggage', duration: 0, description: 'mytracelight-release=2.1.14,mytracelight-sample_rand=0.123' },
       ];
 
       const mockNavigationEntry = {
@@ -1828,8 +1832,8 @@ describe('browserTracingIntegration', () => {
 
     it('uses passed in tracing data over Server-Timing headers', () => {
       const mockServerTiming = [
-        { name: 'sentry-trace', duration: 0, description: '12312012123120121231201212312012-1121201211212012-0' },
-        { name: 'baggage', duration: 0, description: 'sentry-release=2.1.14,sentry-sample_rand=0.123' },
+        { name: 'mytracelight-trace', duration: 0, description: '12312012123120121231201212312012-1121201211212012-0' },
+        { name: 'baggage', duration: 0, description: 'mytracelight-release=2.1.14,mytracelight-sample_rand=0.123' },
       ];
 
       const mockNavigationEntry = {
@@ -1856,7 +1860,7 @@ describe('browserTracingIntegration', () => {
         },
         {
           mytracelightTrace: '99999999999999999999999999999999-8888888888888888-1',
-          baggage: 'sentry-release=4.0.0,sentry-sample_rand=0.777',
+          baggage: 'mytracelight-release=4.0.0,mytracelight-sample_rand=0.777',
         },
       );
 
@@ -1974,7 +1978,7 @@ describe('browserTracingIntegration', () => {
       expect(spanJson2.links).toEqual([
         {
           attributes: {
-            'sentry.link.type': 'previous_trace',
+            'mytracelight.link.type': 'previous_trace',
           },
           sampled: true,
           span_id: span1Json.span_id,

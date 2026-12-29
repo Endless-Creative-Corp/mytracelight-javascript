@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { ExportedHandler } from '@cloudflare/workers-types';
-import { URL_PATH } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Integration } from '@mytracelight/core';
 import { SDK_VERSION } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';

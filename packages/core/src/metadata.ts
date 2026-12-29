@@ -9,7 +9,7 @@ const filenameMetadataMap = new Map<string, any>();
 const parsedStacks = new Set<string>();
 
 /**
- * Builds a map of filenames to module metadata from the global _sentryModuleMetadata object.
+ * Builds a map of filenames to module metadata from the global _mytracelightModuleMetadata object.
  * This is useful for forwarding metadata from web workers to the main thread.
  *
  * @param parser - Stack parser to use for extracting filenames from stack traces
@@ -17,15 +17,15 @@ const parsedStacks = new Set<string>();
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function getFilenameToMetadataMap(parser: StackParser): Record<string, any> {
-  if (!GLOBAL_OBJ._sentryModuleMetadata) {
+  if (!GLOBAL_OBJ._mytracelightModuleMetadata) {
     return {};
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const filenameMap: Record<string, any> = {};
 
-  for (const stack of Object.keys(GLOBAL_OBJ._sentryModuleMetadata)) {
-    const metadata = GLOBAL_OBJ._sentryModuleMetadata[stack];
+  for (const stack of Object.keys(GLOBAL_OBJ._mytracelightModuleMetadata)) {
+    const metadata = GLOBAL_OBJ._mytracelightModuleMetadata[stack];
     const frames = parser(stack);
 
     for (const frame of frames.reverse()) {
@@ -40,12 +40,12 @@ export function getFilenameToMetadataMap(parser: StackParser): Record<string, an
 }
 
 function ensureMetadataStacksAreParsed(parser: StackParser): void {
-  if (!GLOBAL_OBJ._sentryModuleMetadata) {
+  if (!GLOBAL_OBJ._mytracelightModuleMetadata) {
     return;
   }
 
-  for (const stack of Object.keys(GLOBAL_OBJ._sentryModuleMetadata)) {
-    const metadata = GLOBAL_OBJ._sentryModuleMetadata[stack];
+  for (const stack of Object.keys(GLOBAL_OBJ._mytracelightModuleMetadata)) {
+    const metadata = GLOBAL_OBJ._mytracelightModuleMetadata[stack];
 
     if (parsedStacks.has(stack)) {
       continue;

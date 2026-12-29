@@ -14,9 +14,9 @@ test('sends a pageload span with a parameterized URL', async ({ page }) => {
     name: 'route:index',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'pageload' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.ember' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.ember' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/' },
       'url.path': { type: 'string', value: '/' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/) },
@@ -42,9 +42,9 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
     name: 'route:tracing',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'navigation' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.ember' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.ember' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/tracing' },
       'url.path': { type: 'string', value: '/tracing' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/tracing$/) },
@@ -74,9 +74,9 @@ test('sends a navigation span even if the pageload span is still active', async 
     name: 'route:index',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'pageload' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.ember' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.ember' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/' },
       'url.path': { type: 'string', value: '/' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/) },
@@ -87,9 +87,9 @@ test('sends a navigation span even if the pageload span is still active', async 
     name: 'route:tracing',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'navigation' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.ember' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.ember' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/tracing' },
       'url.path': { type: 'string', value: '/tracing' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/tracing$/) },
@@ -136,9 +136,9 @@ test('captures correct spans for navigation', async ({ page }) => {
     name: 'route:slow-loading-route.index',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'navigation' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.ember' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.ember' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/slow-loading-route' },
       'url.path': { type: 'string', value: '/slow-loading-route' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/slow-loading-route$/) },
@@ -170,8 +170,8 @@ test('captures correct spans for navigation', async ({ page }) => {
   expect(transitionSpans[0]).toMatchObject({
     name: 'Router',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'router' },
-      'sentry.origin': { type: 'string', value: 'auto.ui.ember' },
+      'mytracelight.op': { type: 'string', value: 'router' },
+      'mytracelight.origin': { type: 'string', value: 'auto.ui.ember' },
     }),
   });
 
@@ -181,18 +181,18 @@ test('captures correct spans for navigation', async ({ page }) => {
         name: 'beforeModel',
         attributes: expect.objectContaining({
           'code.function.name': { type: 'string', value: 'beforeModel' },
-          'sentry.description': { type: 'string', value: 'slow-loading-route' },
-          'sentry.op': { type: 'string', value: 'function' },
-          'sentry.origin': { type: 'string', value: 'auto.ui.ember' },
+          'mytracelight.description': { type: 'string', value: 'slow-loading-route' },
+          'mytracelight.op': { type: 'string', value: 'function' },
+          'mytracelight.origin': { type: 'string', value: 'auto.ui.ember' },
         }),
       }),
       expect.objectContaining({
         name: 'beforeModel',
         attributes: expect.objectContaining({
           'code.function.name': { type: 'string', value: 'beforeModel' },
-          'sentry.description': { type: 'string', value: 'slow-loading-route.index' },
-          'sentry.op': { type: 'string', value: 'function' },
-          'sentry.origin': { type: 'string', value: 'auto.ui.ember' },
+          'mytracelight.description': { type: 'string', value: 'slow-loading-route.index' },
+          'mytracelight.op': { type: 'string', value: 'function' },
+          'mytracelight.origin': { type: 'string', value: 'auto.ui.ember' },
         }),
       }),
     ]),
@@ -204,14 +204,14 @@ test('captures correct spans for navigation', async ({ page }) => {
         name: 'model',
         attributes: expect.objectContaining({
           'code.function.name': { type: 'string', value: 'model' },
-          'sentry.description': { type: 'string', value: 'slow-loading-route' },
+          'mytracelight.description': { type: 'string', value: 'slow-loading-route' },
         }),
       }),
       expect.objectContaining({
         name: 'model',
         attributes: expect.objectContaining({
           'code.function.name': { type: 'string', value: 'model' },
-          'sentry.description': { type: 'string', value: 'slow-loading-route.index' },
+          'mytracelight.description': { type: 'string', value: 'slow-loading-route.index' },
         }),
       }),
     ]),
@@ -223,14 +223,14 @@ test('captures correct spans for navigation', async ({ page }) => {
         name: 'afterModel',
         attributes: expect.objectContaining({
           'code.function.name': { type: 'string', value: 'afterModel' },
-          'sentry.description': { type: 'string', value: 'slow-loading-route' },
+          'mytracelight.description': { type: 'string', value: 'slow-loading-route' },
         }),
       }),
       expect.objectContaining({
         name: 'afterModel',
         attributes: expect.objectContaining({
           'code.function.name': { type: 'string', value: 'afterModel' },
-          'sentry.description': { type: 'string', value: 'slow-loading-route.index' },
+          'mytracelight.description': { type: 'string', value: 'slow-loading-route.index' },
         }),
       }),
     ]),
@@ -242,9 +242,9 @@ test('captures correct spans for navigation', async ({ page }) => {
         name: 'UI task',
         attributes: expect.objectContaining({
           'ember.runloop.queue': { type: 'string', value: 'render' },
-          'sentry.op': { type: 'string', value: 'ui.task' },
-          'sentry.origin': { type: 'string', value: 'auto.ui.ember' },
-          'sentry.description': { type: 'string', value: 'runloop' },
+          'mytracelight.op': { type: 'string', value: 'ui.task' },
+          'mytracelight.origin': { type: 'string', value: 'auto.ui.ember' },
+          'mytracelight.description': { type: 'string', value: 'runloop' },
         }),
       }),
     ]),
@@ -265,16 +265,16 @@ test('captures a `ui.resolve` span alongside the `ui.render` span for a componen
 
   expect(resolveSpan).toMatchObject({
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'ui.resolve' },
-      'sentry.origin': { type: 'string', value: 'auto.ui.ember' },
+      'mytracelight.op': { type: 'string', value: 'ui.resolve' },
+      'mytracelight.origin': { type: 'string', value: 'auto.ui.ember' },
       'ui.component_name': { type: 'string', value: resolveSpan.name },
     }),
   });
 
   expect(renderSpan).toMatchObject({
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'ui.render' },
-      'sentry.origin': { type: 'string', value: 'auto.ui.ember' },
+      'mytracelight.op': { type: 'string', value: 'ui.render' },
+      'mytracelight.origin': { type: 'string', value: 'auto.ui.ember' },
       'ui.component_name': { type: 'string', value: renderSpan.name },
     }),
   });

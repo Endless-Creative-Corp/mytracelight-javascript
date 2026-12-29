@@ -1,19 +1,19 @@
 import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import {
   CLIENT_ADDRESS,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_TRACE_LIFECYCLE,
-  SENTRY_ENVIRONMENT,
-  SENTRY_RELEASE,
-  SENTRY_SDK_INTEGRATIONS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_KIND,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_INTEGRATIONS,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_KIND,
+} from '@mytracelight/conventions/attributes';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpansFromEnvelope } from '../../../spanUtils';
@@ -77,19 +77,19 @@ it('sends a streamed span envelope with correct spans for a manually started spa
   expect(childSpan).toBeDefined();
   expect(childSpan).toEqual({
     attributes: {
-      'sentry.is_localhost': { value: true, type: 'boolean' },
-      [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-      [SENTRY_OP]: {
+      'mytracelight.is_localhost': { value: true, type: 'boolean' },
+      [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+      [MYTRACELIGHT_OP]: {
         type: 'string',
         value: 'test-child',
       },
-      [SENTRY_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
-      [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-      [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
-      [SENTRY_SEGMENT_NAME]: { type: 'string', value: segmentName },
-      [SENTRY_RELEASE]: { type: 'string', value: '1.0.0' },
-      [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
-      [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
+      [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
+      [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+      [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
+      [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: segmentName },
+      [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0.0' },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
+      [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
     },
     name: 'test-child-span',
     is_segment: false,
@@ -105,20 +105,20 @@ it('sends a streamed span envelope with correct spans for a manually started spa
   expect(inactiveSpan).toBeDefined();
   expect(inactiveSpan).toEqual({
     attributes: {
-      'sentry.is_localhost': { value: true, type: 'boolean' },
-      [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-      [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
-      [SENTRY_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
-      [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-      [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
-      [SENTRY_SEGMENT_NAME]: { type: 'string', value: segmentName },
-      [SENTRY_RELEASE]: { type: 'string', value: '1.0.0' },
-      [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
+      'mytracelight.is_localhost': { value: true, type: 'boolean' },
+      [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
+      [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
+      [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+      [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
+      [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: segmentName },
+      [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0.0' },
+      [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
     },
     links: [
       {
         attributes: {
-          'sentry.link.type': {
+          'mytracelight.link.type': {
             type: 'string',
             value: 'some_relation',
           },
@@ -142,15 +142,15 @@ it('sends a streamed span envelope with correct spans for a manually started spa
   expect(manualSpan).toBeDefined();
   expect(manualSpan).toEqual({
     attributes: {
-      'sentry.is_localhost': { value: true, type: 'boolean' },
-      [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-      [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
-      [SENTRY_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
-      [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-      [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
-      [SENTRY_SEGMENT_NAME]: { type: 'string', value: segmentName },
-      [SENTRY_RELEASE]: { type: 'string', value: '1.0.0' },
-      [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
+      'mytracelight.is_localhost': { value: true, type: 'boolean' },
+      [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
+      [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
+      [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+      [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
+      [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: segmentName },
+      [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0.0' },
+      [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
     },
     name: 'test-manual-span',
     is_segment: false,
@@ -164,16 +164,16 @@ it('sends a streamed span envelope with correct spans for a manually started spa
 
   expect(parentTestSpan).toEqual({
     attributes: {
-      'sentry.is_localhost': { value: true, type: 'boolean' },
-      [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-      [SENTRY_OP]: { type: 'string', value: 'test' },
-      [SENTRY_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
-      [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-      [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
-      [SENTRY_SEGMENT_NAME]: { type: 'string', value: segmentName },
-      [SENTRY_RELEASE]: { type: 'string', value: '1.0.0' },
-      [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
-      [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
+      'mytracelight.is_localhost': { value: true, type: 'boolean' },
+      [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+      [MYTRACELIGHT_OP]: { type: 'string', value: 'test' },
+      [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
+      [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+      [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
+      [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: segmentName },
+      [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0.0' },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
+      [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
     },
     name: 'test-span',
     is_segment: false,
@@ -187,22 +187,22 @@ it('sends a streamed span envelope with correct spans for a manually started spa
 
   expect(segmentSpan).toEqual({
     attributes: {
-      'sentry.is_localhost': { value: true, type: 'boolean' },
-      [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-      [SENTRY_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
-      [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-      [SENTRY_SDK_INTEGRATIONS]: {
+      'mytracelight.is_localhost': { value: true, type: 'boolean' },
+      [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+      [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: CLOUDFLARE_SDK },
+      [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+      [MYTRACELIGHT_SDK_INTEGRATIONS]: {
         type: 'array',
         value: expect.arrayContaining(['SpanStreaming']),
       },
-      [SENTRY_RELEASE]: { type: 'string', value: '1.0.0' },
-      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.cloudflare' },
-      [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
-      [SENTRY_SEGMENT_NAME]: { type: 'string', value: segmentName },
-      [SENTRY_OP]: { type: 'string', value: 'http.server' },
+      [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0.0' },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.cloudflare' },
+      [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
+      [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: segmentName },
+      [MYTRACELIGHT_OP]: { type: 'string', value: 'http.server' },
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
-      [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
-      [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
+      [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
       'server.address': {
         type: 'string',
         value: 'localhost',
@@ -276,7 +276,7 @@ it('sends a streamed span envelope with correct spans for a manually started spa
         type: 'integer',
         value: 200,
       },
-      [SENTRY_KIND]: {
+      [MYTRACELIGHT_KIND]: {
         type: 'string',
         value: 'server',
       },

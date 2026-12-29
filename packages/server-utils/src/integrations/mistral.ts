@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
 import type { IntegrationFn, Span, SpanAttributeValue } from '@mytracelight/core';
 import { defineIntegration, startInactiveSpan } from '@mytracelight/core';
@@ -20,8 +20,8 @@ const INTEGRATION_NAME = MISTRAL_INTEGRATION_NAME;
 
 // The recording decision is made once, when the span starts, in the caller's async context.
 type MistralChannelContext = OrchestrionChannelContext & {
-  _sentryRecordOutputs?: boolean;
-  _sentryOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
+  _mytracelightRecordOutputs?: boolean;
+  _mytracelightOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
 };
 
 // Each instrumented channel maps to the gen_ai operation its span reports. Streaming methods publish
@@ -54,8 +54,8 @@ function instrumentMistral(options: MistralOptions): void {
           if ('error' in data) {
             markCancelledIfAborted(span, getMistralRequestSignal(data.arguments?.[1]));
           }
-          addResponseAttributes(span, data.result, !!data._sentryRecordOutputs);
-          data._sentryOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result });
+          addResponseAttributes(span, data.result, !!data._mytracelightRecordOutputs);
+          data._mytracelightOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result });
         },
         // Streaming: the result is an `EventStream` consumed later, so instrument it and let it end the span.
         deferSpanEnd: ({ span, data }) =>
@@ -63,9 +63,9 @@ function instrumentMistral(options: MistralOptions): void {
           instrumentEventStream(
             data.result,
             span,
-            !!data._sentryRecordOutputs,
+            !!data._mytracelightRecordOutputs,
             getMistralRequestSignal(data.arguments?.[1]),
-            data._sentryOnSpanEnd,
+            data._mytracelightOnSpanEnd,
           ),
       },
     );
@@ -91,10 +91,10 @@ function createGenAiSpan(
 
   const call: MistralCallInfo = { operation, request: params };
   const { recordInputs, recordOutputs } = resolveGenAiCallRecording(options, call);
-  data._sentryRecordOutputs = recordOutputs;
+  data._mytracelightRecordOutputs = recordOutputs;
 
   const attributes = extractRequestAttributes(args, operation, recordInputs, streaming);
-  attributes[SENTRY_ORIGIN] = MISTRAL_ORIGIN;
+  attributes[MYTRACELIGHT_ORIGIN] = MISTRAL_ORIGIN;
 
   const span = startInactiveSpan({
     name: getSpanName(operation, attributes),
@@ -107,7 +107,7 @@ function createGenAiSpan(
   }
 
   runGenAiSpanStart(options, span, call);
-  data._sentryOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
+  data._mytracelightOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
 
   return span;
 }

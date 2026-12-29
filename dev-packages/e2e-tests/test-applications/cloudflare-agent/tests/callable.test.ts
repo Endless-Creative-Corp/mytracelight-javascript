@@ -10,7 +10,10 @@ import {
 // the worker propagates its trace over the RPC binding; the worker's own segment for the same URL
 // does not. With span streaming the name is the method only, so the segment is picked by `url.path`.
 
-test('@callable() methods work correctly with MyTraceLight instrumentAgentWithMyTraceLight', async ({ page, baseURL }) => {
+test('@callable() methods work correctly with MyTraceLight instrumentAgentWithMyTraceLight', async ({
+  page,
+  baseURL,
+}) => {
   const requestSpanPromise = waitForStreamedSpan(
     'cloudflare-agent',
     span =>
@@ -49,12 +52,12 @@ test('@callable() methods work correctly with MyTraceLight instrumentAgentWithMy
     status: 'ok',
     is_segment: true,
     attributes: expect.objectContaining({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.cloudflare', type: 'string' },
-      'sentry.segment.name.source': { value: 'url', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.cloudflare', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'url', type: 'string' },
       'http.request.method': { value: 'GET', type: 'string' },
       'url.path': { value: '/agents/my-agent/user-123', type: 'string' },
-      'sentry.environment': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: expect.any(String), type: 'string' },
     }),
   });
 
@@ -69,7 +72,7 @@ test('@callable() methods work correctly with MyTraceLight instrumentAgentWithMy
     .filter(
       span =>
         span.parent_span_id === rpcSpan.span_id &&
-        span.attributes['sentry.origin']?.value === 'auto.db.cloudflare.durable_object',
+        span.attributes['mytracelight.origin']?.value === 'auto.db.cloudflare.durable_object',
     )
     .sort((a, b) => a.start_timestamp - b.start_timestamp);
 
@@ -79,8 +82,8 @@ test('@callable() methods work correctly with MyTraceLight instrumentAgentWithMy
       attributes: expect.objectContaining({
         'db.operation.name': { value: 'put', type: 'string' },
         'db.system.name': { value: 'cloudflare.durable_object.storage', type: 'string' },
-        'sentry.op': { value: 'db', type: 'string' },
-        'sentry.origin': { value: 'auto.db.cloudflare.durable_object', type: 'string' },
+        'mytracelight.op': { value: 'db', type: 'string' },
+        'mytracelight.origin': { value: 'auto.db.cloudflare.durable_object', type: 'string' },
       }),
       parent_span_id: rpcSpan.span_id,
       span_id: expect.stringMatching(/^[a-f0-9]{16}$/),
@@ -95,8 +98,8 @@ test('@callable() methods work correctly with MyTraceLight instrumentAgentWithMy
       attributes: expect.objectContaining({
         'db.operation.name': { value: 'get', type: 'string' },
         'db.system.name': { value: 'cloudflare.durable_object.storage', type: 'string' },
-        'sentry.op': { value: 'db', type: 'string' },
-        'sentry.origin': { value: 'auto.db.cloudflare.durable_object', type: 'string' },
+        'mytracelight.op': { value: 'db', type: 'string' },
+        'mytracelight.origin': { value: 'auto.db.cloudflare.durable_object', type: 'string' },
       }),
       parent_span_id: rpcSpan.span_id,
       span_id: expect.stringMatching(/^[a-f0-9]{16}$/),
@@ -111,8 +114,8 @@ test('@callable() methods work correctly with MyTraceLight instrumentAgentWithMy
       attributes: expect.objectContaining({
         'db.operation.name': { value: 'get', type: 'string' },
         'db.system.name': { value: 'cloudflare.durable_object.storage', type: 'string' },
-        'sentry.op': { value: 'db', type: 'string' },
-        'sentry.origin': { value: 'auto.db.cloudflare.durable_object', type: 'string' },
+        'mytracelight.op': { value: 'db', type: 'string' },
+        'mytracelight.origin': { value: 'auto.db.cloudflare.durable_object', type: 'string' },
       }),
       parent_span_id: rpcSpan.span_id,
       span_id: expect.stringMatching(/^[a-f0-9]{16}$/),
@@ -174,7 +177,7 @@ test('creates an rpc span named after the @callable() method', async ({ page, ba
   const rpcSpans = spans.filter(span => getSpanOp(span) === 'rpc');
   expect(rpcSpans).toHaveLength(1);
 
-  expect(rpcSpan.attributes['sentry.op']?.value).toBe('rpc');
-  expect(rpcSpan.attributes['sentry.origin']?.value).toBe('auto.faas.cloudflare.agents');
+  expect(rpcSpan.attributes['mytracelight.op']?.value).toBe('rpc');
+  expect(rpcSpan.attributes['mytracelight.origin']?.value).toBe('auto.faas.cloudflare.agents');
   expect(rpcSpan.attributes['gen_ai.agent.name']?.value).toBe('MyBaseAgent');
 });

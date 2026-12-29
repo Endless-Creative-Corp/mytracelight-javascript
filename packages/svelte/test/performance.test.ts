@@ -53,8 +53,8 @@ describe('MyTraceLight.trackComponent()', () => {
 
     expect(transaction.spans![0]).toEqual({
       data: {
-        'sentry.op': 'ui.mount',
-        'sentry.origin': 'auto.ui.svelte',
+        'mytracelight.op': 'ui.mount',
+        'mytracelight.origin': 'auto.ui.svelte',
       },
       description: '<Svelte Component>',
       exclusive_time: undefined,
@@ -98,8 +98,8 @@ describe('MyTraceLight.trackComponent()', () => {
 
     expect(transaction.spans![0]).toEqual({
       data: {
-        'sentry.op': 'ui.mount',
-        'sentry.origin': 'auto.ui.svelte',
+        'mytracelight.op': 'ui.mount',
+        'mytracelight.origin': 'auto.ui.svelte',
       },
       description: '<Svelte Component>',
       exclusive_time: undefined,
@@ -118,8 +118,8 @@ describe('MyTraceLight.trackComponent()', () => {
 
     expect(transaction.spans![1]).toEqual({
       data: {
-        'sentry.op': 'ui.update',
-        'sentry.origin': 'auto.ui.svelte',
+        'mytracelight.op': 'ui.update',
+        'mytracelight.origin': 'auto.ui.svelte',
       },
       description: '<Svelte Component>',
       exclusive_time: undefined,
@@ -138,8 +138,8 @@ describe('MyTraceLight.trackComponent()', () => {
 
     expect(transaction.spans![2]).toEqual({
       data: {
-        'sentry.op': 'ui.update',
-        'sentry.origin': 'auto.ui.svelte',
+        'mytracelight.op': 'ui.update',
+        'mytracelight.origin': 'auto.ui.svelte',
       },
       description: '<Svelte Component>',
       exclusive_time: undefined,
@@ -276,7 +276,7 @@ describe('MyTraceLight.trackComponent()', () => {
 
     getClient()?.on('spanEnd', span => {
       const json = spanToJSON(span);
-      if (json.attributes?.['sentry.origin'] === 'auto.ui.svelte') {
+      if (json.attributes?.['mytracelight.origin'] === 'auto.ui.svelte') {
         ended.push({ name: json.name, attributes: json.attributes as Record<string, unknown> });
       }
     });
@@ -289,7 +289,7 @@ describe('MyTraceLight.trackComponent()', () => {
 
     expect(ended).toHaveLength(1);
     expect(ended[0]!.name).toBe('CustomComponentName');
-    expect(ended[0]!.attributes['sentry.description']).toBe('<CustomComponentName>');
+    expect(ended[0]!.attributes['mytracelight.description']).toBe('<CustomComponentName>');
     expect(ended[0]!.attributes['ui.component_name']).toBe('CustomComponentName');
   });
 
@@ -304,7 +304,7 @@ describe('MyTraceLight.trackComponent()', () => {
     });
     getClient()?.on('spanEnd', span => {
       const json = spanToJSON(span);
-      if (json.attributes?.['sentry.origin'] === 'auto.ui.svelte') {
+      if (json.attributes?.['mytracelight.origin'] === 'auto.ui.svelte') {
         ended.push({ name: json.name, attributes: json.attributes as Record<string, unknown> });
       }
     });
@@ -316,7 +316,7 @@ describe('MyTraceLight.trackComponent()', () => {
 
     expect(ended).toHaveLength(1);
     expect(ended[0]!.name).toBe(UI_MOUNT_SPAN_NAME_FALLBACK);
-    expect(ended[0]!.attributes['sentry.description']).toBe('<Svelte Component>');
+    expect(ended[0]!.attributes['mytracelight.description']).toBe('<Svelte Component>');
     expect(ended[0]!.attributes['ui.component_name']).toBeUndefined();
   });
 });

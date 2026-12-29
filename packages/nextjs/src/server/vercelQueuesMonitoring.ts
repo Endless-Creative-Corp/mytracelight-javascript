@@ -4,7 +4,7 @@ import {
   MESSAGING_MESSAGE_ID,
   MESSAGING_OPERATION_NAME,
   MESSAGING_SYSTEM,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Span } from '@mytracelight/core';
 import { getIsolationScope, spanToJSON } from '@mytracelight/core';
 
@@ -14,7 +14,7 @@ const ATTR_MESSAGING_CONSUMER_GROUP_NAME = 'messaging.consumer.group.name';
 const ATTR_MESSAGING_MESSAGE_DELIVERY_COUNT = 'messaging.message.delivery_count';
 
 // Marker attribute to track enriched spans for cleanup
-const ATTR_MYTRACELIGHT_QUEUE_ENRICHED = 'sentry.queue.enriched';
+const ATTR_MYTRACELIGHT_QUEUE_ENRICHED = 'mytracelight.queue.enriched';
 
 /**
  * Checks if the incoming request is a Vercel Queue consumer callback (push mode)

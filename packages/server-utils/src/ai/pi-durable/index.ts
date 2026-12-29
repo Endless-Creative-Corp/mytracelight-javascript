@@ -8,14 +8,21 @@ import {
   startNewTrace,
   withActiveSpan,
 } from '@mytracelight/core';
-import { GEN_AI_CONVERSATION_ID } from '@sentry/conventions/attributes';
+import { GEN_AI_CONVERSATION_ID } from '@mytracelight/conventions/attributes';
 import type { GenAiSpanHooks } from '../core/span-hooks';
 import type { GenAiCallOptions } from '../core/utils';
 import { setPiAiDriverOptions } from '../pi-ai/recording';
 import type { PiAssistantMessage } from '../pi-ai/types';
 import { PI_DURABLE_ORIGIN, PI_TASK } from './constants';
 import type { PiRuns } from './runs';
-import { createRuns, endRun, observeRunControl, readProviderSessionId, startRun, toMyTraceLightConversationId } from './runs';
+import {
+  createRuns,
+  endRun,
+  observeRunControl,
+  readProviderSessionId,
+  startRun,
+  toMyTraceLightConversationId,
+} from './runs';
 import { getTraceCarrier, piDurableTelemetry } from './telemetry';
 import { instrumentTool, instrumentToolPhase } from './tools';
 import type {
@@ -44,8 +51,8 @@ import { bound } from './utils';
 export type PiDurableOptions = GenAiCallOptions<PiDurableCallInfo> &
   GenAiSpanHooks<PiDurableCallInfo, PiAssistantMessage | PiToolExecutionResult>;
 
-const INSTRUMENTED = Symbol.for('sentry.pi-durable.instrumented');
-const RUNS = Symbol.for('sentry.pi-durable.runs');
+const INSTRUMENTED = Symbol.for('mytracelight.pi-durable.instrumented');
+const RUNS = Symbol.for('mytracelight.pi-durable.runs');
 
 /**
  * Return pi-durable `HarnessOptions` whose task phases and tool calls are traced. The caller's

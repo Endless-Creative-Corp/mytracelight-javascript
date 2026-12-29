@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_GRAPHQL_OPERATION } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE, MYTRACELIGHT_GRAPHQL_OPERATION } from '@mytracelight/conventions/attributes';
 import type { Span, SpanAttributeValue } from '@mytracelight/core';
 import { getClient, hasSpanStreamingEnabled, isObjectLike, getRootSpan, spanToJSON } from '@mytracelight/core';
 import type { GraphqlDocumentNode, GraphqlToken } from './types';
@@ -27,7 +27,7 @@ export function renameRootSpanWithOperation(span: Span, operationType: string, o
   const newOperation = operationName ? `${operationType} ${operationName}` : operationType;
 
   // A single operation is stored as a string, multiple as an array.
-  const existingOperations = rootSpanJson.attributes[SENTRY_GRAPHQL_OPERATION];
+  const existingOperations = rootSpanJson.attributes[MYTRACELIGHT_GRAPHQL_OPERATION];
   let operations: string | string[];
   if (Array.isArray(existingOperations)) {
     operations = [...(existingOperations as string[]), newOperation];
@@ -36,7 +36,7 @@ export function renameRootSpanWithOperation(span: Span, operationType: string, o
   } else {
     operations = newOperation;
   }
-  rootSpan.setAttribute(SENTRY_GRAPHQL_OPERATION, operations);
+  rootSpan.setAttribute(MYTRACELIGHT_GRAPHQL_OPERATION, operations);
 
   const client = getClient();
   if (client && hasSpanStreamingEnabled(client)) {
@@ -51,9 +51,9 @@ export function renameRootSpanWithOperation(span: Span, operationType: string, o
   }
 
   // `updateName` stamps `source: 'custom'`, so re-set the original source afterwards to preserve it.
-  const source = rootSpanJson.attributes[SENTRY_SEGMENT_NAME_SOURCE];
+  const source = rootSpanJson.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE];
   rootSpan.updateName(`${originalDescription} (${getGraphqlOperationNamesFromAttribute(operations)})`);
-  rootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source as SpanAttributeValue);
+  rootSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source as SpanAttributeValue);
 }
 
 /** Format the accumulated operations for the root span name: up to 5 sorted names, then `+N`. */

@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import type { D1Database, D1DatabaseSession, D1PreparedStatement, D1Response } from '@cloudflare/workers-types';
 import {
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   CLOUDFLARE_D1_DURATION,
   CLOUDFLARE_D1_ROWS_READ,
   CLOUDFLARE_D1_ROWS_WRITTEN,
@@ -12,8 +12,8 @@ import {
   DB_QUERY_TEXT,
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
-} from '@sentry/conventions/attributes';
-import { DB_QUERY } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB_QUERY } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes, StartSpanOptions } from '@mytracelight/core';
 import { addBreadcrumb, getClient, hasSpanStreamingEnabled, SPAN_STATUS_ERROR, startSpan } from '@mytracelight/core';
 import { getSqlQuerySummary, sanitizeSqlQuery } from '@mytracelight/server-utils';
@@ -153,12 +153,12 @@ function createStartSpanOptions(queryText: string | undefined, type: D1QueryType
   return {
     name,
     attributes: {
-      [SENTRY_OP]: DB_QUERY,
+      [MYTRACELIGHT_OP]: DB_QUERY,
       [DB_SYSTEM_NAME]: 'cloudflare-d1',
       [DB_OPERATION_NAME]: type,
       [DB_QUERY_TEXT]: queryText,
       [DB_QUERY_SUMMARY]: querySummary,
-      [SENTRY_ORIGIN]: 'auto.db.cloudflare.d1',
+      [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.d1',
     },
   };
 }
@@ -192,12 +192,12 @@ function instrumentBatch(
         {
           name: 'D1 batch',
           attributes: {
-            [SENTRY_OP]: DB_QUERY,
+            [MYTRACELIGHT_OP]: DB_QUERY,
             [DB_SYSTEM_NAME]: 'cloudflare-d1',
             [DB_OPERATION_NAME]: 'batch',
             [DB_QUERY_TEXT]: queryText || undefined,
             [DB_OPERATION_BATCH_SIZE]: statements.length,
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.d1',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.d1',
           },
         },
         async span => {

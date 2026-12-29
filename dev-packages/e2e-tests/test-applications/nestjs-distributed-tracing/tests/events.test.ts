@@ -45,15 +45,15 @@ test('Event emitter', async () => {
     is_segment: true,
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'function' },
-      'sentry.origin': { type: 'string', value: 'auto.event.nestjs' },
-      'sentry.segment.name.source': { type: 'string', value: 'custom' },
-      'sentry.trace_lifecycle': { type: 'string', value: 'stream' },
-      'sentry.segment.name': { type: 'string', value: 'myEvent.pass' },
-      'sentry.description': { type: 'string', value: 'event myEvent.pass' },
+      'mytracelight.op': { type: 'string', value: 'function' },
+      'mytracelight.origin': { type: 'string', value: 'auto.event.nestjs' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'custom' },
+      'mytracelight.trace_lifecycle': { type: 'string', value: 'stream' },
+      'mytracelight.segment.name': { type: 'string', value: 'myEvent.pass' },
+      'mytracelight.description': { type: 'string', value: 'event myEvent.pass' },
       'code.function.name': { type: 'string', value: 'myEvent.pass' },
-      'sentry.sdk.name': { type: 'string', value: 'mytracelight.javascript.nestjs' },
-      'sentry.environment': { type: 'string', value: 'qa' },
+      'mytracelight.sdk.name': { type: 'string', value: 'mytracelight.javascript.nestjs' },
+      'mytracelight.environment': { type: 'string', value: 'qa' },
     }),
   });
 });

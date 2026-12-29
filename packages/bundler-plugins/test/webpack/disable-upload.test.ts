@@ -6,7 +6,7 @@ import type { Configuration, Stats } from 'webpack';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mytracelightWebpackPlugin } from '../../src/webpack/index';
 
-const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
+const DEBUG_ID_MARKER = /mytracelight-dbid-([0-9a-f-]{36})/;
 
 function build(config: Configuration): Promise<Stats> {
   return new Promise((resolve, reject) => {

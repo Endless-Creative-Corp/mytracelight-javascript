@@ -55,7 +55,7 @@ mytracelightTest(
     expect(pageloadSpan.attributes['thread.id']).toEqual({ type: 'string', value: '0' });
     expect(pageloadSpan.attributes['thread.name']).toEqual({ type: 'string', value: 'main' });
 
-    const profilerId = pageloadSpan.attributes['sentry.profiler_id']?.value;
+    const profilerId = pageloadSpan.attributes['mytracelight.profiler_id']?.value;
     expect(profilerId).toMatch(/^[a-f\d]{32}$/);
     expect(feedbackEvent.contexts?.profile?.profiler_id).toBe(profilerId);
   },

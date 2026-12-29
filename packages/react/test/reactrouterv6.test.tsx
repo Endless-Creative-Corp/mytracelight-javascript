@@ -2,7 +2,12 @@
  * @vitest-environment jsdom
  */
 import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
-import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { fireEvent, render } from '@testing-library/react';
 import * as React from 'react';
 import type { RouteObject } from 'react-router-6';
@@ -38,7 +43,7 @@ const mockRootSpan = {
   updateName: vi.fn(),
   setAttribute: vi.fn(),
   getSpanJSON() {
-    return { attributes: { 'sentry.op': 'pageload' } };
+    return { attributes: { 'mytracelight.op': 'pageload' } };
   },
   getStaticSpanJSON() {
     return { op: 'pageload' };
@@ -207,9 +212,9 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
     expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: 'Pageload',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-        [SENTRY_OP]: 'pageload',
-        [SENTRY_ORIGIN]: 'auto.pageload.react.reactrouter_v6',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_OP]: 'pageload',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.react.reactrouter_v6',
       },
     });
 
@@ -254,9 +259,9 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
     expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: 'Pageload',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-        [SENTRY_OP]: 'pageload',
-        [SENTRY_ORIGIN]: 'auto.pageload.react.reactrouter_v6',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_OP]: 'pageload',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.react.reactrouter_v6',
       },
     });
 
@@ -291,9 +296,9 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: 'Pageload',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-          [SENTRY_OP]: 'pageload',
-          [SENTRY_ORIGIN]: 'auto.pageload.react.reactrouter_v6',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_OP]: 'pageload',
+          [MYTRACELIGHT_ORIGIN]: 'auto.pageload.react.reactrouter_v6',
         },
       });
     });
@@ -408,10 +413,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/about',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/about',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -495,10 +500,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/about/us',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/about/us',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -533,10 +538,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/about/:page',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/about/:page',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -573,10 +578,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/stores/:storeId/products/:productId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/stores/:storeId/products/:productId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -621,10 +626,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/projects/:projectId/views/:viewId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/projects/:projectId/views/:viewId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -671,10 +676,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/projects/:projectId/views/:viewId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/projects/:projectId/views/:viewId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -723,10 +728,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/projects/:projectId/views/:viewId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/projects/:projectId/views/:viewId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -763,10 +768,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/issues/:groupId/',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/issues/:groupId/',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -803,10 +808,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/issues/:groupId/',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/issues/:groupId/',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -876,9 +881,9 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: 'Pageload',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-          [SENTRY_OP]: 'pageload',
-          [SENTRY_ORIGIN]: 'auto.pageload.react.reactrouter_v6',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_OP]: 'pageload',
+          [MYTRACELIGHT_ORIGIN]: 'auto.pageload.react.reactrouter_v6',
         },
       });
     });
@@ -1027,10 +1032,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/about',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/about',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -1079,10 +1084,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/about/us',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/about/us',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -1131,10 +1136,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/about/:page',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/about/:page',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -1189,10 +1194,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/stores/:storeId/products/:productId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/stores/:storeId/products/:productId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -1271,10 +1276,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/projects/:projectId/views/:viewId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/projects/:projectId/views/:viewId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -1351,10 +1356,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/param-page/:id/details/:superId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/param-page/:id/details/:superId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -1415,7 +1420,7 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenCalledTimes(1);
       // should be /tests not //tests
       expect(mockRootSpan.updateName).toHaveBeenLastCalledWith('/tests');
-      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
     });
 
     it('handles wildcard routes properly', () => {
@@ -1473,7 +1478,7 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
 
       expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenCalledTimes(1);
       expect(mockRootSpan.updateName).toHaveBeenLastCalledWith('/tests/:testId/*');
-      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
     });
 
     it('works under a slash route with a trailing slash', () => {
@@ -1508,10 +1513,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/issues/:groupId/',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/issues/:groupId/',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -1548,10 +1553,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/issues/:groupId/',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/issues/:groupId/',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });

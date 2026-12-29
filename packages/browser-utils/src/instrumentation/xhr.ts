@@ -2,7 +2,7 @@ import { addHandler, isString, maybeInstrument, timestampInSeconds, triggerHandl
 import type { HandlerDataXhr, MyTraceLightWrappedXMLHttpRequest } from '../types';
 import { WINDOW } from '../types';
 
-export const MYTRACELIGHT_XHR_DATA_KEY = '__sentry_xhr_v3__';
+export const MYTRACELIGHT_XHR_DATA_KEY = '__mytracelight_xhr_v3__';
 
 type WindowWithXhr = Window & { XMLHttpRequest?: typeof XMLHttpRequest };
 
@@ -62,8 +62,8 @@ export function instrumentXHR(): void {
       };
 
       // if MyTraceLight key appears in URL, don't capture it as a request
-      if (method === 'POST' && url.match(/sentry_key/)) {
-        xhrOpenThisArg.__sentry_own_request__ = true;
+      if (method === 'POST' && url.match(/mytracelight_key/)) {
+        xhrOpenThisArg.__mytracelight_own_request__ = true;
       }
 
       const onreadystatechangeHandler: () => void = () => {

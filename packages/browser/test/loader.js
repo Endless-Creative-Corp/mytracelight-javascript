@@ -112,9 +112,9 @@
       }
 
       var initAlreadyCalled = false;
-      var __sentry = _window['__MYTRACELIGHT__'];
+      var __mytracelight = _window['__MYTRACELIGHT__'];
       // If there is a global __MYTRACELIGHT__ that means that in any of the callbacks init() was already invoked
-      if (!(typeof __sentry === 'undefined') && __sentry.hub?.getClient()) {
+      if (!(typeof __mytracelight === 'undefined') && __mytracelight.hub?.getClient()) {
         initAlreadyCalled = true;
       }
 

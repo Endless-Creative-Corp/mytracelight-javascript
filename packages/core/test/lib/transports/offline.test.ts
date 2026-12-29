@@ -496,7 +496,7 @@ describe('makeOfflineTransport', () => {
       const { getSendCount, baseTransport } = createTestTransport(
         {
           statusCode: 429,
-          headers: { 'x-sentry-rate-limits': '', 'retry-after': '3' },
+          headers: { 'x-mytracelight-rate-limits': '', 'retry-after': '3' },
         },
         { statusCode: 200 },
       );
@@ -514,7 +514,7 @@ describe('makeOfflineTransport', () => {
 
       expect(result).toEqual({
         statusCode: 429,
-        headers: { 'x-sentry-rate-limits': '', 'retry-after': '3' },
+        headers: { 'x-mytracelight-rate-limits': '', 'retry-after': '3' },
       });
 
       await vi.advanceTimersByTimeAsync(2_999);

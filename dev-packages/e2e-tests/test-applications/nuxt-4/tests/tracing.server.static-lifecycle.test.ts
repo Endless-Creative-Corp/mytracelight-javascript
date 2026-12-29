@@ -1,5 +1,5 @@
-import { HTTP_ROUTE, SENTRY_OP, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+import { HTTP_ROUTE, MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN, URL_PATH } from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import { expect, test } from '@playwright/test';
 import { waitForError, waitForTransaction } from '@mytracelight-internal/test-utils';
 
@@ -15,8 +15,8 @@ test('sends a server action transaction on pageload', async ({ page }) => {
   expect(transaction.contexts.trace).toEqual(
     expect.objectContaining({
       data: expect.objectContaining({
-        [SENTRY_OP]: 'http.server',
-        [SENTRY_ORIGIN]: 'auto.http.http_server',
+        [MYTRACELIGHT_OP]: 'http.server',
+        [MYTRACELIGHT_ORIGIN]: 'auto.http.http_server',
       }),
     }),
   );

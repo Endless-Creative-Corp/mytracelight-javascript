@@ -16,7 +16,7 @@ test('a real mysql query emits a db span with orchestrion-channel attributes', a
   // With span streaming the span name is the low-cardinality query summary; the statement stays in
   // `db.query.text`.
   expect(firstQuery!.name).toBe('SELECT');
-  expect(firstQuery!.attributes['sentry.origin']?.value).toBe('auto.db.mysql');
+  expect(firstQuery!.attributes['mytracelight.origin']?.value).toBe('auto.db.mysql');
   expect(firstQuery!.attributes['db.system.name']?.value).toBe('mysql');
   expect(firstQuery!.attributes['db.query.text']?.value).toBe('SELECT ? + ? AS solution');
   expect(firstQuery!.attributes['server.address']?.value).toBe('127.0.0.1');

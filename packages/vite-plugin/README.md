@@ -41,9 +41,11 @@ option or the `MYTRACELIGHT_CLI_PATH` environment variable; by default it is loo
 
 ## Documentation
 
-- [Uploading source maps](https://docs.mytracelight.my.id/platforms/javascript/sourcemaps/uploading/)
+- [Uploading source maps](https://app.mytracelight.my.id/docs/platforms/javascript)
 
 ## Support
 
 - [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
 - [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+
+Licensed under the MIT License. See LICENSE for copyright notices.

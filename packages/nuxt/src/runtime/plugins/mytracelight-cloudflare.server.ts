@@ -80,7 +80,7 @@ function getRequestHandlerOptions(cloudflareOptions: CloudflareOptions): Cloudfl
  * }));
  * ```
  */
-// TODO(v12): Remove `mytracelightCloudflareNitroPlugin`.
+// TODO(v2): Remove `mytracelightCloudflareNitroPlugin`.
 export const mytracelightCloudflareNitroPlugin =
   (optionsOrFn: CloudflareOptions | ((nitroApp: NitroApp) => CloudflareOptions)): NitroAppPlugin =>
   (nitroApp: NitroApp): void => {

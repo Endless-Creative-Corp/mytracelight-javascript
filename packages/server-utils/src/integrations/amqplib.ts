@@ -19,17 +19,17 @@ import {
   MESSAGING_SYSTEM,
   NETWORK_PROTOCOL_NAME,
   NETWORK_PROTOCOL_VERSION,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_FULL,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   MESSAGING_MESSAGE_CONVERSATION_ID,
   MESSAGING_RABBITMQ_DESTINATION_ROUTING_KEY,
-} from '@sentry/conventions/attributes';
-import { QUEUE_PROCESS, QUEUE_PUBLISH } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { QUEUE_PROCESS, QUEUE_PUBLISH } from '@mytracelight/conventions/op';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
 import { amqplibModuleNames } from '../orchestrion/config/amqplib';
 import { invokeOrchestrionInstrumentation } from '../orchestrion/instrumentation';
@@ -64,13 +64,13 @@ const END_OP = {
 type EndOp = (typeof END_OP)[keyof typeof END_OP];
 
 // State stashed on the live amqplib objects (mirrors the vendored OTel instrumentation's symbols).
-const MESSAGE_STORED_SPAN: unique symbol = Symbol('sentry.amqplib.message.stored-span');
-const CHANNEL_SPANS_NOT_ENDED: unique symbol = Symbol('sentry.amqplib.channel.spans-not-ended');
-const CHANNEL_CONSUME_TIMEOUT_TIMER: unique symbol = Symbol('sentry.amqplib.channel.consume-timeout-timer');
-const CHANNEL_CONSUMER_INFO: unique symbol = Symbol('sentry.amqplib.channel.consumer-info');
-const CHANNEL_PENDING_CONSUMERS: unique symbol = Symbol('sentry.amqplib.channel.pending-consumers');
-const CHANNEL_IS_CONFIRM_PUBLISHING: unique symbol = Symbol('sentry.amqplib.channel.is-confirm-publishing');
-const CONNECTION_ATTRIBUTES: unique symbol = Symbol('sentry.amqplib.connection.attributes');
+const MESSAGE_STORED_SPAN: unique symbol = Symbol('mytracelight.amqplib.message.stored-span');
+const CHANNEL_SPANS_NOT_ENDED: unique symbol = Symbol('mytracelight.amqplib.channel.spans-not-ended');
+const CHANNEL_CONSUME_TIMEOUT_TIMER: unique symbol = Symbol('mytracelight.amqplib.channel.consume-timeout-timer');
+const CHANNEL_CONSUMER_INFO: unique symbol = Symbol('mytracelight.amqplib.channel.consumer-info');
+const CHANNEL_PENDING_CONSUMERS: unique symbol = Symbol('mytracelight.amqplib.channel.pending-consumers');
+const CHANNEL_IS_CONFIRM_PUBLISHING: unique symbol = Symbol('mytracelight.amqplib.channel.is-confirm-publishing');
+const CONNECTION_ATTRIBUTES: unique symbol = Symbol('mytracelight.amqplib.connection.attributes');
 
 interface MessageFields {
   deliveryTag?: number;
@@ -132,12 +132,12 @@ interface AmqpChannelContext extends OrchestrionChannelContext {
 interface AmqpDispatchContext extends AmqpChannelContext {
   // Whether the delivering consumer registered with `noAck`; set at span creation so `deferSpanEnd`
   // knows whether the helper should end the span (noAck) or leave it open until ack/nack (manual ack).
-  _sentryNoAck?: boolean;
+  _mytracelightNoAck?: boolean;
 }
 
 interface AmqpConsumeContext extends AmqpChannelContext {
   // The entry this call queued, so the error hook can drop it.
-  _sentryPendingConsumer?: PendingConsumer;
+  _mytracelightPendingConsumer?: PendingConsumer;
 }
 
 const NOOP = (): void => {};
@@ -218,15 +218,15 @@ function subscribeConsume(): void {
     const options = data.arguments[2] as { noAck?: boolean } | undefined;
     const entry = { callback, info: { noAck: !!options?.noAck, queue } };
     consumerChannel[CHANNEL_PENDING_CONSUMERS]?.push(entry);
-    data._sentryPendingConsumer = entry;
+    data._mytracelightPendingConsumer = entry;
   });
 
   // A synchronous throw, such as for invalid `arguments`, leaves the channel open. RPC failures close it.
   // A stale entry would label the next consumer that shares this callback.
   channel.error.subscribe(message => {
     const data = message as AmqpConsumeContext;
-    if (data.self && data._sentryPendingConsumer) {
-      removePendingConsumer(data.self, data._sentryPendingConsumer);
+    if (data.self && data._mytracelightPendingConsumer) {
+      removePendingConsumer(data.self, data._mytracelightPendingConsumer);
     }
   });
 }
@@ -285,7 +285,7 @@ function subscribeDispatch(): void {
       const noAck = info?.noAck ?? false;
 
       const headers = msg.properties?.headers;
-      const mytracelightTrace = getHeaderAsString(headers, 'sentry-trace');
+      const mytracelightTrace = getHeaderAsString(headers, 'mytracelight-trace');
       const baggage = getHeaderAsString(headers, 'baggage');
 
       // Continue the producer's trace so the consumer span links back to the publishing service.
@@ -298,7 +298,7 @@ function subscribeDispatch(): void {
         msg[MESSAGE_STORED_SPAN] = span;
       }
 
-      data._sentryNoAck = noAck;
+      data._mytracelightNoAck = noAck;
       return span;
     },
     {
@@ -306,7 +306,7 @@ function subscribeDispatch(): void {
       // (or timeout/close), so take ownership and don't let the helper end it here. noAck consumers
       // have no settle call, so let the helper end the span when dispatch returns.
       deferSpanEnd({ data }) {
-        return !data._sentryNoAck;
+        return !data._mytracelightNoAck;
       },
     },
   );
@@ -495,8 +495,8 @@ function startPublishSpan(data: AmqpChannelContext): Span {
   const span = startInactiveSpan({
     name: client && hasSpanStreamingEnabled(client) ? streamedName : `publish ${normalizeExchange(exchange)}`,
     attributes: {
-      [SENTRY_OP]: QUEUE_PUBLISH,
-      [SENTRY_KIND]: 'producer',
+      [MYTRACELIGHT_OP]: QUEUE_PUBLISH,
+      [MYTRACELIGHT_KIND]: 'producer',
       ...getStoredConnectionAttributes(data.self),
       [MESSAGING_DESTINATION_NAME]: destination,
       [MESSAGING_RABBITMQ_DESTINATION_ROUTING_KEY]: routingKey,
@@ -504,7 +504,7 @@ function startPublishSpan(data: AmqpChannelContext): Span {
       [MESSAGING_OPERATION_TYPE]: MESSAGING_OPERATION_VALUE_SEND,
       [MESSAGING_MESSAGE_ID]: options?.messageId as string | undefined,
       [MESSAGING_MESSAGE_CONVERSATION_ID]: options?.correlationId as string | undefined,
-      [SENTRY_ORIGIN]: PUBLISHER_ORIGIN,
+      [MYTRACELIGHT_ORIGIN]: PUBLISHER_ORIGIN,
     },
   });
 
@@ -514,8 +514,8 @@ function startPublishSpan(data: AmqpChannelContext): Span {
   }
   const headers = options.headers && typeof options.headers === 'object' ? options.headers : (options.headers = {});
   const traceData = getTraceData({ span });
-  if (traceData['sentry-trace']) {
-    headers['sentry-trace'] = traceData['sentry-trace'];
+  if (traceData['mytracelight-trace']) {
+    headers['mytracelight-trace'] = traceData['mytracelight-trace'];
   }
   if (traceData.baggage) {
     headers['baggage'] = traceData.baggage;
@@ -540,9 +540,9 @@ function startConsumeSpan(queue: string | undefined, msg: ConsumeMessage, channe
           ? `${queue} ${MESSAGING_OPERATION_VALUE_PROCESS}`
           : MESSAGING_OPERATION_VALUE_PROCESS,
     attributes: {
-      [SENTRY_OP]: QUEUE_PROCESS,
-      [SENTRY_KIND]: 'consumer',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
+      [MYTRACELIGHT_OP]: QUEUE_PROCESS,
+      [MYTRACELIGHT_KIND]: 'consumer',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
       ...getStoredConnectionAttributes(channel),
       [MESSAGING_DESTINATION_NAME]: destination,
       [MESSAGING_RABBITMQ_DESTINATION_ROUTING_KEY]: msg.fields?.routingKey,
@@ -550,7 +550,7 @@ function startConsumeSpan(queue: string | undefined, msg: ConsumeMessage, channe
       [MESSAGING_OPERATION_TYPE]: MESSAGING_OPERATION_VALUE_PROCESS,
       [MESSAGING_MESSAGE_ID]: msg.properties?.messageId as string | undefined,
       [MESSAGING_MESSAGE_CONVERSATION_ID]: msg.properties?.correlationId as string | undefined,
-      [SENTRY_ORIGIN]: CONSUMER_ORIGIN,
+      [MYTRACELIGHT_ORIGIN]: CONSUMER_ORIGIN,
     },
   });
 }

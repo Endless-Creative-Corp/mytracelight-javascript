@@ -87,21 +87,21 @@ export type MyTraceLightBuildWebpackOptions = {
    *
    * @deprecated Use `autoInstrument` instead, e.g. `autoInstrument: { serverFunctions: false }`.
    */
-  autoInstrumentServerFunctions?: boolean; // TODO(v12): remove this option
+  autoInstrumentServerFunctions?: boolean; // TODO(v2): remove this option
 
   /**
    * Automatically instrument Next.js middleware with error and performance monitoring. Defaults to `true`.
    *
    * @deprecated Use `autoInstrument` instead, e.g. `autoInstrument: { middleware: false }`.
    */
-  autoInstrumentMiddleware?: boolean; // TODO(v12): remove this option
+  autoInstrumentMiddleware?: boolean; // TODO(v2): remove this option
 
   /**
    * Automatically instrument components in the `app` directory with error monitoring. Defaults to `true`.
    *
    * @deprecated Use `autoInstrument` instead, e.g. `autoInstrument: { appDirectory: false }`.
    */
-  autoInstrumentAppDirectory?: boolean; // TODO(v12): remove this option
+  autoInstrumentAppDirectory?: boolean; // TODO(v2): remove this option
 
   /**
    * Automatically create cron monitors in MyTraceLight for your Vercel Cron Jobs if configured via `vercel.json`.
@@ -174,7 +174,7 @@ export type MyTraceLightBuildWebpackOptions = {
      * This has no effect if you did not add `replayIntegration`.
      */
     excludeReplayCompressionWorker?: boolean;
-  }; // TODO: Deprecate this option and its nested options in favor of `bundleSizeOptimizations` closer to v12
+  }; // TODO: Deprecate this option and its nested options in favor of `bundleSizeOptimizations` closer to v2
 
   /**
    * Options related to react component name annotations.
@@ -185,7 +185,7 @@ export type MyTraceLightBuildWebpackOptions = {
    *
    * @deprecated Use the top-level `reactComponentAnnotation` option instead, which works for both webpack and Turbopack builds.
    */
-  reactComponentAnnotation?: ReactComponentAnnotationOptions; // TODO(v12): remove this option
+  reactComponentAnnotation?: ReactComponentAnnotationOptions; // TODO(v2): remove this option
 };
 
 /**
@@ -216,7 +216,7 @@ export type MyTraceLightBuildOptions = Omit<
   /**
    * Options related to managing the MyTraceLight releases for a build.
    *
-   * More info: https://docs.mytracelight.my.id/product/releases/
+   * More info: https://app.mytracelight.my.id/docs
    */
   release?: Omit<NonNullable<BuildTimeOptionsBase['release']>, 'inject'> & {
     /**
@@ -274,7 +274,7 @@ export type MyTraceLightBuildOptions = Omit<
    * For webpack builds, this is forwarded to the `@mytracelight/bundler-plugins/webpack`.
    * For Turbopack builds, this injects module metadata via a custom loader.
    *
-   * @see https://docs.mytracelight.my.id/platforms/javascript/configuration/filtering/#using-thirdpartyerrorfilterintegration
+   * @see https://app.mytracelight.my.id/docs/platforms/javascript
    */
   applicationKey?: string;
 
@@ -484,7 +484,7 @@ export type MyTraceLightBuildOptions = Omit<
        * @deprecated Use the top-level `reactComponentAnnotation` option instead, which works for both webpack and Turbopack builds.
        */
       ignoredComponents?: string[];
-    }; // TODO: Deprecate this option and its nested options in favor of `bundleSizeOptimizations` closer to v12
+    }; // TODO: Deprecate this option and its nested options in favor of `bundleSizeOptimizations` closer to v2
   }>;
 
   /**
@@ -509,7 +509,7 @@ type MyTraceLightBuildSourceMapsOptions = Omit<
    */
   ignore?: string | string[];
 
-  // TODO(v12): Remove.
+  // TODO(v2): Remove.
   /**
    * @deprecated Use `sourcemaps.delete` instead. `delete: true` removes all client source maps. To delete other
    * files, run a script after the build.
@@ -519,7 +519,7 @@ type MyTraceLightBuildSourceMapsOptions = Omit<
    */
   filesToDeleteAfterUpload?: string | string[];
 
-  // TODO(v12): Remove.
+  // TODO(v2): Remove.
   /**
    * @deprecated Use `sourcemaps.delete` instead.
    *
@@ -652,7 +652,7 @@ export type ModuleRuleUseProperty = {
  * Global with values we add when we inject code into people's pages, for use at runtime.
  */
 export type EnhancedGlobal = typeof GLOBAL_OBJ & {
-  _sentryRewriteFramesDistDir?: string;
+  _mytracelightRewriteFramesDistDir?: string;
   MYTRACELIGHT_RELEASE?: { id: string };
   MYTRACELIGHT_RELEASES?: { [key: string]: { id: string } };
 };

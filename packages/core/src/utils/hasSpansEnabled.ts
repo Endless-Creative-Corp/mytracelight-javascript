@@ -15,7 +15,6 @@ declare const __MYTRACELIGHT_TRACING__: boolean | undefined;
  * continuation and propagation is separately controlled and not covered by this function.
  * If this function returns `false`, traces can still be propagated (which is what
  * we refer to by "Tracing without Performance")
- * @see https://develop.sentry.dev/sdk/telemetry/traces/tracing-without-performance/
  *
  * @param maybeOptions An SDK options object to be passed to this function.
  * If this option is not provided, the function will use the current client's options.

@@ -31,10 +31,10 @@ export type FetchHint = FetchBreadcrumbHint & {
 type XHRSendInput = unknown;
 
 export interface MyTraceLightWrappedXMLHttpRequest {
-  __sentry_xhr_v3__?: MyTraceLightXhrData;
-  __sentry_own_request__?: boolean;
+  __mytracelight_xhr_v3__?: MyTraceLightXhrData;
+  __mytracelight_own_request__?: boolean;
   // span id for the xhr request
-  __sentry_xhr_span_id__?: string;
+  __mytracelight_xhr_span_id__?: string;
   setRequestHeader?: (key: string, val: string) => void;
   getResponseHeader?: (key: string) => string | null;
 }

@@ -1,4 +1,4 @@
-import { MCP_AUTH_CLIENT_NAME, MCP_CLIENT_NAME } from '@sentry/conventions/attributes';
+import { MCP_AUTH_CLIENT_NAME, MCP_CLIENT_NAME } from '@mytracelight/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCurrentScope } from '../../../../src/currentScopes';
 import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';

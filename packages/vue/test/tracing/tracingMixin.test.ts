@@ -25,7 +25,7 @@ vi.mock('@mytracelight/browser', () => {
         op,
       };
     }),
-    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'mytracelight.origin',
   };
 });
 
@@ -56,14 +56,14 @@ describe('Vue Tracing Mixins', () => {
     mockRootInstance = {
       $root: null,
       componentName: 'RootComponent',
-      $_sentryComponentSpans: {},
+      $_mytracelightComponentSpans: {},
     };
     mockRootInstance.$root = mockRootInstance; // Self-reference for root
 
     mockVueInstance = {
       $root: mockRootInstance,
       componentName: 'TestComponent',
-      $_sentryComponentSpans: {},
+      $_mytracelightComponentSpans: {},
     };
 
     (getActiveSpan as any).mockReturnValue({ id: 'parent-span' });
@@ -132,7 +132,7 @@ describe('Vue Tracing Mixins', () => {
       expect(startInactiveSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'Application Render',
-          attributes: expect.objectContaining({ 'sentry.op': 'ui.render' }),
+          attributes: expect.objectContaining({ 'mytracelight.op': 'ui.render' }),
         }),
       );
     });
@@ -142,7 +142,7 @@ describe('Vue Tracing Mixins', () => {
       trackComponents => {
         const mixins = createTracingMixins({ trackComponents, timeout: 1000 });
         const rootMockSpan = mockSpanFactory();
-        mockRootInstance.$_sentryRootComponentSpan = rootMockSpan;
+        mockRootInstance.$_mytracelightRootComponentSpan = rootMockSpan;
 
         // Create and finish a component span
         mixins.beforeMount.call(mockVueInstance);
@@ -176,7 +176,7 @@ describe('Vue Tracing Mixins', () => {
       const mixins = createTracingMixins({ trackComponents: false, timeout: 1000 });
       clock.now = 10;
       mixins.beforeMount.call(mockRootInstance);
-      const rootSpan = mockRootInstance.$_sentryRootComponentSpan;
+      const rootSpan = mockRootInstance.$_mytracelightRootComponentSpan;
 
       clock.now = 10.8;
       mixins.mounted.call(mockVueInstance);
@@ -191,7 +191,7 @@ describe('Vue Tracing Mixins', () => {
     it('records no span when a component mounts after the root span already ended', () => {
       const mixins = createTracingMixins({ trackComponents: false, timeout: 1000 });
       mixins.beforeMount.call(mockRootInstance);
-      const rootSpan = mockRootInstance.$_sentryRootComponentSpan;
+      const rootSpan = mockRootInstance.$_mytracelightRootComponentSpan;
       vi.advanceTimersByTime(1001);
       expect(rootSpan.end).toHaveBeenCalledTimes(1);
 
@@ -201,7 +201,7 @@ describe('Vue Tracing Mixins', () => {
       vi.advanceTimersByTime(1001);
 
       expect(rootSpan.end).toHaveBeenCalledTimes(1);
-      expect(mockRootInstance.$_sentryRootComponentSpan).toBeUndefined();
+      expect(mockRootInstance.$_mytracelightRootComponentSpan).toBeUndefined();
     });
   });
 
@@ -216,13 +216,13 @@ describe('Vue Tracing Mixins', () => {
       expect(startInactiveSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'Vue TestComponent',
-          attributes: expect.objectContaining({ 'sentry.op': 'ui.mount' }),
+          attributes: expect.objectContaining({ 'mytracelight.op': 'ui.mount' }),
         }),
       );
-      expect(mockVueInstance.$_sentryComponentSpans.mount).toBeDefined();
+      expect(mockVueInstance.$_mytracelightComponentSpans.mount).toBeDefined();
 
       // 2. Get the span for verification
-      const componentSpan = mockVueInstance.$_sentryComponentSpans.mount;
+      const componentSpan = mockVueInstance.$_mytracelightComponentSpans.mount;
 
       // 3. End span in "after" hook
       mixins.mounted.call(mockVueInstance);
@@ -234,14 +234,14 @@ describe('Vue Tracing Mixins', () => {
 
       // Create an existing span first
       const oldSpan = mockSpanFactory();
-      mockVueInstance.$_sentryComponentSpans.mount = oldSpan;
+      mockVueInstance.$_mytracelightComponentSpans.mount = oldSpan;
 
       // Create a new span for the same operation
       mixins.beforeMount.call(mockVueInstance);
 
       // Verify old span was ended and new span was created
       expect(oldSpan.end).toHaveBeenCalled();
-      expect(mockVueInstance.$_sentryComponentSpans.mount).not.toBe(oldSpan);
+      expect(mockVueInstance.$_mytracelightComponentSpans.mount).not.toBe(oldSpan);
     });
 
     it('should gracefully handle when "after" hook is called without "before" hook', () => {
@@ -256,7 +256,7 @@ describe('Vue Tracing Mixins', () => {
 
       // Remove active spans
       (getActiveSpan as any).mockReturnValue(null);
-      mockRootInstance.$_sentryRootComponentSpan = null;
+      mockRootInstance.$_mytracelightRootComponentSpan = null;
 
       // Try to create a span
       mixins.beforeMount.call(mockVueInstance);
@@ -285,7 +285,7 @@ describe('Vue Tracing Mixins', () => {
       expect(startInactiveSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'Vue TestComponent',
-          attributes: expect.objectContaining({ 'sentry.op': 'ui.mount' }),
+          attributes: expect.objectContaining({ 'mytracelight.op': 'ui.mount' }),
         }),
       );
     });

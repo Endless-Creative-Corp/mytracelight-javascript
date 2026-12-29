@@ -1,5 +1,5 @@
-import { PAGELOAD } from '@sentry/conventions/op';
-import { URL_PATH } from '@sentry/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import type { Event } from '@mytracelight/core';
 import { mytracelightTest } from '../../../../utils/fixtures';

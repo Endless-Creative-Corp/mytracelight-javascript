@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_ID } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_ID } from '@mytracelight/conventions/attributes';
 import { afterAll, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../utils/runner';
 
@@ -30,7 +30,7 @@ test('bindScopeToEmitter preserves the active span for listeners firing in a dif
         // trace, matching the core SDK behavior for root spans.
         expect(
           container.items.filter(
-            span => !span.is_segment && span.attributes[SENTRY_SEGMENT_ID]?.value === childUnbound?.span_id,
+            span => !span.is_segment && span.attributes[MYTRACELIGHT_SEGMENT_ID]?.value === childUnbound?.span_id,
           ),
         ).toEqual([]);
         expect(childUnbound?.parent_span_id).toBeUndefined();

@@ -24,7 +24,7 @@ function RootComponent() {
   // handlers before clicking. `toBeVisible()` only confirms the SSR HTML is
   // rendered; on slow CI runs Playwright can click before hydration completes,
   // the onClick handler isn't yet attached, and tests asserting on the
-  // resulting client-side error time out (see #20641, #20685, #20867).
+  // resulting client-side error time out.
   useEffect(() => {
     document.documentElement.setAttribute('data-hydrated', 'true');
   }, []);

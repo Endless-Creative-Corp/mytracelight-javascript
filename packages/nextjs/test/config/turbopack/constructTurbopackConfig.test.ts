@@ -53,8 +53,8 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -81,9 +81,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRelease: 'my-app@1.2.3',
-                    _sentryRewriteFramesDistDir: 'build',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRelease: 'my-app@1.2.3',
+                    _mytracelightRewriteFramesDistDir: 'build',
                   },
                 },
               },
@@ -109,7 +109,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
                   },
                 },
               },
@@ -121,9 +121,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -172,7 +172,7 @@ describe('constructTurbopackConfig', () => {
       expect(loader).toHaveProperty('loader');
       expect(loader).toHaveProperty('options');
       expect(loader.options).toHaveProperty('values');
-      expect(loader.options.values).toHaveProperty('_sentryRouteManifest');
+      expect(loader.options.values).toHaveProperty('_mytracelightRouteManifest');
       expect(loader.loader).toBe(windowsLoaderPath);
       expect(pathResolveSpy).toHaveBeenCalledWith(expect.any(String), '..', 'loaders', 'valueInjectionLoader.js');
 
@@ -209,8 +209,8 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -249,7 +249,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
                   },
                 },
               },
@@ -261,9 +261,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -304,7 +304,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
                   },
                 },
               },
@@ -334,7 +334,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryRouteManifest: JSON.stringify(emptyManifest),
+                    _mytracelightRouteManifest: JSON.stringify(emptyManifest),
                   },
                 },
               },
@@ -346,9 +346,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRouteManifest: JSON.stringify(emptyManifest),
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRouteManifest: JSON.stringify(emptyManifest),
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -381,7 +381,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryRouteManifest: JSON.stringify(complexManifest),
+                    _mytracelightRouteManifest: JSON.stringify(complexManifest),
                   },
                 },
               },
@@ -393,9 +393,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRouteManifest: JSON.stringify(complexManifest),
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRouteManifest: JSON.stringify(complexManifest),
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -425,7 +425,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
                   },
                 },
               },
@@ -437,9 +437,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -467,7 +467,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryNextJsVersion: '15.0.0',
+                    _mytracelightNextJsVersion: '15.0.0',
                   },
                 },
               },
@@ -479,9 +479,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRewriteFramesDistDir: '.next',
-                    _sentryNextJsVersion: '15.0.0',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRewriteFramesDistDir: '.next',
+                    _mytracelightNextJsVersion: '15.0.0',
                   },
                 },
               },
@@ -523,8 +523,8 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryNextJsVersion: '14.0.0',
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightNextJsVersion: '14.0.0',
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
                   },
                 },
               },
@@ -536,10 +536,10 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
-                    _sentryRewriteFramesDistDir: '.next',
-                    _sentryNextJsVersion: '14.0.0',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRewriteFramesDistDir: '.next',
+                    _mytracelightNextJsVersion: '14.0.0',
                   },
                 },
               },
@@ -569,7 +569,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
                   },
                 },
               },
@@ -581,9 +581,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -637,7 +637,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryNextJsVersion: nextJsVersion,
+                    _mytracelightNextJsVersion: nextJsVersion,
                   },
                 },
               },
@@ -649,9 +649,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRewriteFramesDistDir: '.next',
-                    _sentryNextJsVersion: nextJsVersion,
+                    _mytracelightTurbopack: true,
+                    _mytracelightRewriteFramesDistDir: '.next',
+                    _mytracelightNextJsVersion: nextJsVersion,
                   },
                 },
               },
@@ -679,8 +679,8 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryNextJsVersion: nextJsVersion,
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightNextJsVersion: nextJsVersion,
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
                   },
                 },
               },
@@ -692,10 +692,10 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
-                    _sentryRewriteFramesDistDir: '.next',
-                    _sentryNextJsVersion: nextJsVersion,
+                    _mytracelightTurbopack: true,
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRewriteFramesDistDir: '.next',
+                    _mytracelightNextJsVersion: nextJsVersion,
                   },
                 },
               },
@@ -735,7 +735,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryNextJsVersion: nextJsVersion,
+                    _mytracelightNextJsVersion: nextJsVersion,
                   },
                 },
               },
@@ -747,9 +747,9 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRewriteFramesDistDir: '.next',
-                    _sentryNextJsVersion: nextJsVersion,
+                    _mytracelightTurbopack: true,
+                    _mytracelightRewriteFramesDistDir: '.next',
+                    _mytracelightNextJsVersion: nextJsVersion,
                   },
                 },
               },
@@ -775,7 +775,7 @@ describe('constructTurbopackConfig', () => {
 
         const rule = result.rules!['**/instrumentation.*'];
         const ruleWithLoaders = rule as { loaders: Array<{ loader: string; options: any }> };
-        expect(ruleWithLoaders.loaders[0]!.options.values._sentryNextJsVersion).toBe(version);
+        expect(ruleWithLoaders.loaders[0]!.options.values._mytracelightNextJsVersion).toBe(version);
       });
     });
 
@@ -795,8 +795,8 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -822,8 +822,8 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRewriteFramesDistDir: '.next',
+                    _mytracelightTurbopack: true,
+                    _mytracelightRewriteFramesDistDir: '.next',
                   },
                 },
               },
@@ -865,7 +865,7 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryNextJsVersion: nextJsVersion,
+                    _mytracelightNextJsVersion: nextJsVersion,
                   },
                 },
               },
@@ -907,8 +907,8 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryNextJsVersion: nextJsVersion,
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightNextJsVersion: nextJsVersion,
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
                   },
                 },
               },
@@ -920,10 +920,10 @@ describe('constructTurbopackConfig', () => {
                 loader: '/mocked/path/to/valueInjectionLoader.js',
                 options: {
                   values: {
-                    _sentryTurbopack: true,
-                    _sentryRouteManifest: JSON.stringify(mockRouteManifest),
-                    _sentryRewriteFramesDistDir: '.next',
-                    _sentryNextJsVersion: nextJsVersion,
+                    _mytracelightTurbopack: true,
+                    _mytracelightRouteManifest: JSON.stringify(mockRouteManifest),
+                    _mytracelightRewriteFramesDistDir: '.next',
+                    _mytracelightNextJsVersion: nextJsVersion,
                   },
                 },
               },
@@ -1604,7 +1604,7 @@ describe('orchestrion build-time instrumentation', () => {
     });
 
     // Turbopack runs webpack loaders out of process, per file. Without a path filter every
-    // server-side JS file — all of node_modules included — pays that cost (see #24764).
+    // server-side JS file — all of node_modules included — pays that cost.
     const { path: pathCondition } = getOrchestrionCondition(result).all[1];
 
     expect(pathCondition.test('node_modules/openai/resources/chat/completions/completions.js')).toBe(true);
@@ -1618,7 +1618,7 @@ describe('orchestrion build-time instrumentation', () => {
     expect(pathCondition.test('node_modules/hono/dist/cjs/context.js')).toBe(true);
     expect(pathCondition.test('node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js')).toBe(true);
 
-    // Other files of an instrumented package are never transformed (see #26675).
+    // Other files of an instrumented package are never transformed.
     expect(pathCondition.test('node_modules/openai/resources/models.js')).toBe(false);
     expect(pathCondition.test('node_modules/hono/dist/cjs/router.js')).toBe(false);
 

@@ -1,6 +1,6 @@
 /**
  * AWS-specific span constants used by the aws-sdk channel integration that are NOT covered by
- * `@sentry/conventions/attributes` (attribute names that exist there are imported from there
+ * `@mytracelight/conventions/attributes` (attribute names that exist there are imported from there
  * directly). These are either MyTraceLight-specific (the span origin) or attribute *values* (not keys).
  */
 

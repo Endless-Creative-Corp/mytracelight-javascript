@@ -227,7 +227,7 @@ function bindOperation(
   // Build the operation span from the wrapped call's first argument and track it (so a model call can
   // resolve it as its parent). `bindTracingChannelToSpan` calls this once at channel `start` and makes
   // the returned span the active async context for the operation's duration — that active span is what
-  // `resolveModelCallParent` reads. It also sets `data._sentrySpan`, so we don't here.
+  // `resolveModelCallParent` reads. It also sets `data._mytracelightSpan`, so we don't here.
   const buildOperationSpan = (data: TracingChannelPayloadWithSpan<OrchestrionChannelContext>): Span | undefined => {
     const callOptions = isObjectLike(data.arguments[0]) ? data.arguments[0] : {};
     const telemetry = isObjectLike(callOptions.experimental_telemetry) ? callOptions.experimental_telemetry : {};
@@ -295,7 +295,7 @@ function bindOperation(
           // the OTel path; it's a no-op when the error is handled earlier (e.g. a framework error handler).
           const callSiteSpan = operationErrorInfoBySpan.get(span)?.callSiteSpan;
           if (callSiteSpan && isObjectLike(data.error)) {
-            addNonEnumerableProperty(data.error, '_sentry_active_span', callSiteSpan);
+            addNonEnumerableProperty(data.error, '_mytracelight_active_span', callSiteSpan);
           }
         } else {
           // v6's `executeToolCall` returns the tool result/error object directly, whereas the shared core

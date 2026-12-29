@@ -9,7 +9,7 @@ MyTraceLight.startSpan(
     name: 'rootSpan3',
     links: [
       { context: rootSpan1.spanContext() },
-      { context: rootSpan2.spanContext(), attributes: { 'sentry.link.type': 'previous_trace' } },
+      { context: rootSpan2.spanContext(), attributes: { 'mytracelight.link.type': 'previous_trace' } },
     ],
   },
   async () => {

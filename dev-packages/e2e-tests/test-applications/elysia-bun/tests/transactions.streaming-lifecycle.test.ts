@@ -21,9 +21,9 @@ test('Sends a segment span for a successful route', async ({ baseURL, request })
   );
 
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto.http.elysia', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.elysia', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'http.route': { value: '/test-success', type: 'string' },
   });
 });
@@ -38,7 +38,7 @@ test('Sends a segment span with parameterized route name', async ({ baseURL, req
   const span = await spanPromise;
 
   expect(span.name).toBe('GET /test-param/:param');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Sends a segment span with multiple parameterized segments', async ({ baseURL, request }) => {
@@ -53,7 +53,7 @@ test('Sends a segment span with multiple parameterized segments', async ({ baseU
   const span = await spanPromise;
 
   expect(span.name).toBe('GET /test-multi-param/:param1/:param2');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Sends a segment span for an errored route', async ({ baseURL, request }) => {
@@ -83,7 +83,7 @@ test('Includes manually started spans with parent-child relationship', async ({ 
     expect.objectContaining({
       name: 'test-span',
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'manual', type: 'string' },
+        'mytracelight.origin': { value: 'manual', type: 'string' },
       }),
     }),
   );
@@ -93,7 +93,7 @@ test('Includes manually started spans with parent-child relationship', async ({ 
       name: 'child-span',
       parent_span_id: testSpan?.span_id,
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'manual', type: 'string' },
+        'mytracelight.origin': { value: 'manual', type: 'string' },
       }),
     }),
   );
@@ -107,7 +107,7 @@ test('Creates lifecycle spans for Elysia hooks', async ({ baseURL, request }) =>
   const spans = await spansPromise;
 
   // Elysia should produce lifecycle spans enriched with mytracelight attributes
-  const elysiaSpans = spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.http.elysia');
+  const elysiaSpans = spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.http.elysia');
   expect(elysiaSpans.length).toBeGreaterThan(0);
 
   // With span streaming, request handler spans are named after their route
@@ -115,8 +115,8 @@ test('Creates lifecycle spans for Elysia hooks', async ({ baseURL, request }) =>
     expect.objectContaining({
       name: '/test-success',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'handler', type: 'string' },
-        'sentry.origin': { value: 'auto.http.elysia', type: 'string' },
+        'mytracelight.op': { value: 'handler', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.elysia', type: 'string' },
         'http.route': { value: '/test-success', type: 'string' },
       }),
     }),
@@ -141,9 +141,9 @@ test('Names handler spans after the route instead of "<unknown>"', async ({ base
   expect(handlerSpans.every(span => span.name === '/with-middleware/test')).toBe(true);
 
   // Named Elysia lifecycle spans should still be present
-  expect(spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.http.elysia').length).toBeGreaterThan(
-    0,
-  );
+  expect(
+    spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.http.elysia').length,
+  ).toBeGreaterThan(0);
 });
 
 test('Creates lifecycle spans for route-specific middleware', async ({ baseURL, request }) => {
@@ -158,8 +158,8 @@ test('Creates lifecycle spans for route-specific middleware', async ({ baseURL, 
     expect.objectContaining({
       name: 'BeforeHandle',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'middleware', type: 'string' },
-        'sentry.origin': { value: 'auto.http.elysia', type: 'string' },
+        'mytracelight.op': { value: 'middleware', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.elysia', type: 'string' },
       }),
     }),
   );

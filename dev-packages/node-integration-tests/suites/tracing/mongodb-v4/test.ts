@@ -5,11 +5,11 @@ import {
   DB_OPERATION_NAME,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_TRACE_LIFECYCLE,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { MongoMemoryServer } from 'mongodb-memory-server-global';
 import { afterAll, beforeAll, describe, expect } from 'vitest';
 import { createMongoMemoryServer } from '../../../utils/mongoMemoryServer';
@@ -41,15 +41,15 @@ describe('MongoDB v4 auto-instrumentation', () => {
       parent_span_id: expect.stringMatching(/^[\da-f]{16}$/),
       status: 'ok',
       attributes: expect.objectContaining({
-        [SENTRY_ORIGIN]: { type: 'string', value: origin },
-        [SENTRY_OP]: { type: 'string', value: DB },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: origin },
+        [MYTRACELIGHT_OP]: { type: 'string', value: DB },
         [DB_SYSTEM_NAME]: { type: 'string', value: 'mongodb' },
         [DB_NAMESPACE]: { type: 'string', value: 'admin' },
         [DB_COLLECTION_NAME]: { type: 'string', value: 'movies' },
         [DB_OPERATION_NAME]: { type: 'string', value: operation },
         [DB_CONNECTION_STRING]: { type: 'string', value: expect.any(String) },
         [DB_QUERY_TEXT]: { type: 'string', value: expect.any(String) },
-        [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
       }),
     });
 
@@ -71,7 +71,7 @@ describe('MongoDB v4 auto-instrumentation', () => {
               expect(opIds.size).toBe(3);
               const pooledFinds = spans.filter(
                 span =>
-                  span.attributes[SENTRY_ORIGIN]?.value === origin &&
+                  span.attributes[MYTRACELIGHT_ORIGIN]?.value === origin &&
                   span.attributes[DB_OPERATION_NAME]?.value === 'find' &&
                   opIds.has(span.parent_span_id as string),
               );

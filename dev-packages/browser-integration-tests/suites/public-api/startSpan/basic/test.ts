@@ -1,22 +1,22 @@
 import {
-  SENTRY_IS_LOCALHOST,
+  MYTRACELIGHT_IS_LOCALHOST,
   CULTURE_CALENDAR,
   CULTURE_LOCALE,
   CULTURE_TIMEZONE,
   URL_FULL,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   USER_AGENT_ORIGINAL,
-  SENTRY_ENVIRONMENT,
-  SENTRY_SDK_INTEGRATIONS,
-  SENTRY_STATUS_MESSAGE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_SDK_INTEGRATIONS,
+  MYTRACELIGHT_STATUS_MESSAGE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -61,7 +61,7 @@ mytracelightTest('sends a streamed span envelope by default', async ({ getLocalT
 
   expect(envelopeItem).toEqual([
     [
-      { content_type: 'application/vnd.sentry.items.span.v2+json', item_count: 4, type: 'span' },
+      { content_type: 'application/vnd.mytracelight.items.span.v2+json', item_count: 4, type: 'span' },
       {
         version: 2,
         ingest_settings: { infer_ip: 'auto', infer_user_agent: 'auto' },
@@ -76,36 +76,36 @@ mytracelightTest('sends a streamed span envelope by default', async ({ getLocalT
   expect(spans).toEqual([
     {
       attributes: {
-        [SENTRY_IS_LOCALHOST]: { value: false, type: 'boolean' },
-        [SENTRY_OP]: {
+        [MYTRACELIGHT_IS_LOCALHOST]: { value: false, type: 'boolean' },
+        [MYTRACELIGHT_OP]: {
           type: 'string',
           value: 'test-child',
         },
-        [SENTRY_ORIGIN]: {
+        [MYTRACELIGHT_ORIGIN]: {
           type: 'string',
           value: 'manual',
         },
-        [SENTRY_SDK_NAME]: {
+        [MYTRACELIGHT_SDK_NAME]: {
           type: 'string',
           value: 'mytracelight.javascript.browser',
         },
-        [SENTRY_SDK_VERSION]: {
+        [MYTRACELIGHT_SDK_VERSION]: {
           type: 'string',
           value: SDK_VERSION,
         },
-        [SENTRY_SEGMENT_ID]: {
+        [MYTRACELIGHT_SEGMENT_ID]: {
           type: 'string',
           value: segmentSpanId,
         },
-        [SENTRY_SEGMENT_NAME]: {
+        [MYTRACELIGHT_SEGMENT_NAME]: {
           type: 'string',
           value: 'test-span',
         },
-        [SENTRY_ENVIRONMENT]: {
+        [MYTRACELIGHT_ENVIRONMENT]: {
           type: 'string',
           value: 'production',
         },
-        [SENTRY_TRACE_LIFECYCLE]: {
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: {
           type: 'string',
           value: 'stream',
         },
@@ -125,32 +125,32 @@ mytracelightTest('sends a streamed span envelope by default', async ({ getLocalT
     },
     {
       attributes: {
-        [SENTRY_IS_LOCALHOST]: { value: false, type: 'boolean' },
-        [SENTRY_ORIGIN]: {
+        [MYTRACELIGHT_IS_LOCALHOST]: { value: false, type: 'boolean' },
+        [MYTRACELIGHT_ORIGIN]: {
           type: 'string',
           value: 'manual',
         },
-        [SENTRY_SDK_NAME]: {
+        [MYTRACELIGHT_SDK_NAME]: {
           type: 'string',
           value: 'mytracelight.javascript.browser',
         },
-        [SENTRY_SDK_VERSION]: {
+        [MYTRACELIGHT_SDK_VERSION]: {
           type: 'string',
           value: SDK_VERSION,
         },
-        [SENTRY_SEGMENT_ID]: {
+        [MYTRACELIGHT_SEGMENT_ID]: {
           type: 'string',
           value: segmentSpanId,
         },
-        [SENTRY_SEGMENT_NAME]: {
+        [MYTRACELIGHT_SEGMENT_NAME]: {
           type: 'string',
           value: 'test-span',
         },
-        [SENTRY_ENVIRONMENT]: {
+        [MYTRACELIGHT_ENVIRONMENT]: {
           type: 'string',
           value: 'production',
         },
-        [SENTRY_TRACE_LIFECYCLE]: {
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: {
           type: 'string',
           value: 'stream',
         },
@@ -170,36 +170,36 @@ mytracelightTest('sends a streamed span envelope by default', async ({ getLocalT
     },
     {
       attributes: {
-        [SENTRY_IS_LOCALHOST]: { value: false, type: 'boolean' },
-        [SENTRY_ORIGIN]: {
+        [MYTRACELIGHT_IS_LOCALHOST]: { value: false, type: 'boolean' },
+        [MYTRACELIGHT_ORIGIN]: {
           type: 'string',
           value: 'manual',
         },
-        [SENTRY_SDK_NAME]: {
+        [MYTRACELIGHT_SDK_NAME]: {
           type: 'string',
           value: 'mytracelight.javascript.browser',
         },
-        [SENTRY_SDK_VERSION]: {
+        [MYTRACELIGHT_SDK_VERSION]: {
           type: 'string',
           value: SDK_VERSION,
         },
-        [SENTRY_SEGMENT_ID]: {
+        [MYTRACELIGHT_SEGMENT_ID]: {
           type: 'string',
           value: segmentSpanId,
         },
-        [SENTRY_SEGMENT_NAME]: {
+        [MYTRACELIGHT_SEGMENT_NAME]: {
           type: 'string',
           value: 'test-span',
         },
-        [SENTRY_ENVIRONMENT]: {
+        [MYTRACELIGHT_ENVIRONMENT]: {
           type: 'string',
           value: 'production',
         },
-        [SENTRY_STATUS_MESSAGE]: {
+        [MYTRACELIGHT_STATUS_MESSAGE]: {
           type: 'string',
           value: 'Connection Refused',
         },
-        [SENTRY_TRACE_LIFECYCLE]: {
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: {
           type: 'string',
           value: 'stream',
         },
@@ -219,7 +219,7 @@ mytracelightTest('sends a streamed span envelope by default', async ({ getLocalT
     },
     {
       attributes: {
-        [SENTRY_IS_LOCALHOST]: { value: false, type: 'boolean' },
+        [MYTRACELIGHT_IS_LOCALHOST]: { value: false, type: 'boolean' },
         [CULTURE_CALENDAR]: {
           type: 'string',
           value: expect.any(String),
@@ -240,11 +240,11 @@ mytracelightTest('sends a streamed span envelope by default', async ({ getLocalT
           type: 'string',
           value: expect.any(String),
         },
-        [SENTRY_OP]: {
+        [MYTRACELIGHT_OP]: {
           type: 'string',
           value: 'test',
         },
-        [SENTRY_ORIGIN]: {
+        [MYTRACELIGHT_ORIGIN]: {
           type: 'string',
           value: 'manual',
         },
@@ -252,35 +252,35 @@ mytracelightTest('sends a streamed span envelope by default', async ({ getLocalT
           type: 'integer',
           value: 1,
         },
-        [SENTRY_SDK_NAME]: {
+        [MYTRACELIGHT_SDK_NAME]: {
           type: 'string',
           value: 'mytracelight.javascript.browser',
         },
-        [SENTRY_SDK_VERSION]: {
+        [MYTRACELIGHT_SDK_VERSION]: {
           type: 'string',
           value: SDK_VERSION,
         },
-        [SENTRY_SDK_INTEGRATIONS]: {
+        [MYTRACELIGHT_SDK_INTEGRATIONS]: {
           type: 'array',
           value: expect.arrayContaining(['SpanStreaming']),
         },
-        [SENTRY_SEGMENT_ID]: {
+        [MYTRACELIGHT_SEGMENT_ID]: {
           type: 'string',
           value: segmentSpanId,
         },
-        [SENTRY_SEGMENT_NAME]: {
+        [MYTRACELIGHT_SEGMENT_NAME]: {
           type: 'string',
           value: 'test-span',
         },
-        [SENTRY_SEGMENT_NAME_SOURCE]: {
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: {
           type: 'string',
           value: 'custom',
         },
-        [SENTRY_ENVIRONMENT]: {
+        [MYTRACELIGHT_ENVIRONMENT]: {
           type: 'string',
           value: 'production',
         },
-        [SENTRY_TRACE_LIFECYCLE]: {
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: {
           type: 'string',
           value: 'stream',
         },

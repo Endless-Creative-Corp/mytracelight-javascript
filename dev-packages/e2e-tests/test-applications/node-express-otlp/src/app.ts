@@ -42,7 +42,7 @@ const otlpReceiver = express();
 otlpReceiver.use(express.json({ limit: '10mb' }));
 
 otlpReceiver.post('/v1/traces', (req, res) => {
-  const mytracelightAuthHeader = req.header('x-sentry-auth');
+  const mytracelightAuthHeader = req.header('x-mytracelight-auth');
 
   for (const resourceSpan of req.body?.resourceSpans ?? []) {
     for (const scopeSpan of resourceSpan.scopeSpans ?? []) {

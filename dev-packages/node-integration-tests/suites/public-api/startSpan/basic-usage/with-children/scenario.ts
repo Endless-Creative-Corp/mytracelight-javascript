@@ -16,7 +16,7 @@ MyTraceLight.startSpan({ name: 'test-span', op: 'test' }, segmentSpan => {
 
   const inactiveSpan = MyTraceLight.startInactiveSpan({
     name: 'test-inactive-span',
-    links: [{ context: segmentSpan.spanContext(), attributes: { 'sentry.link.type': 'some_relation' } }],
+    links: [{ context: segmentSpan.spanContext(), attributes: { 'mytracelight.link.type': 'some_relation' } }],
   });
   inactiveSpan.end();
 

@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN, SENTRY_OP, URL_DOMAIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN, MYTRACELIGHT_OP, URL_DOMAIN } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
@@ -28,8 +28,8 @@ mytracelightTest(
     expect(span.is_segment).toBe(true);
     expect(span).not.toHaveProperty('parent_span_id');
     expect(span.name).toBe('GET mytracelight-test-site.example');
-    expect(span.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: 'auto.http.browser' });
-    expect(span.attributes[SENTRY_OP]).toEqual({ type: 'string', value: 'http.client' });
+    expect(span.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: 'auto.http.browser' });
+    expect(span.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: 'http.client' });
     expect(span.attributes[URL_DOMAIN]).toEqual({ type: 'string', value: 'mytracelight-test-site.example' });
   },
 );

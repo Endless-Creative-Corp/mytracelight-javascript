@@ -156,7 +156,7 @@ assert.deepEqual(
   `Expected no client chunk in ${CLIENT_OUTPUT} to contain the release`,
 );
 
-const RELEASE_META_TAG = `<meta name="sentry-release" content="${RELEASE}"/></head>`;
+const RELEASE_META_TAG = `<meta name="mytracelight-release" content="${RELEASE}"/></head>`;
 
 // `vite.config.ts` prerenders `/prerendered` and renders the SPA shell at build time.
 for (const page of ['_shell.html', path.join('prerendered', 'index.html')]) {

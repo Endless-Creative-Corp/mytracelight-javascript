@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import * as MyTraceLight from '@mytracelight/browser';
 
 window.MyTraceLight = MyTraceLight;
@@ -17,4 +17,4 @@ MyTraceLight.addEventProcessor(event => {
   return event;
 });
 
-MyTraceLight.getActiveSpan().setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'custom');
+MyTraceLight.getActiveSpan().setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'custom');

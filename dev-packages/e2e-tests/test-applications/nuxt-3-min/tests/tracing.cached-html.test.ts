@@ -70,7 +70,9 @@ export async function testChangingTracingMetaTagsOnISRPage(
   ]);
 
   const baggageMetaTagContent1 = await page.locator('meta[name="baggage"]').getAttribute('content');
-  const mytracelightTraceMetaTagContent1 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const mytracelightTraceMetaTagContent1 = await page
+    .locator('meta[name="mytracelight-trace"]')
+    .getAttribute('content');
   const [htmlMetaTraceId1] = mytracelightTraceMetaTagContent1?.split('-') || [];
 
   // === 2. Request ===
@@ -86,14 +88,16 @@ export async function testChangingTracingMetaTagsOnISRPage(
   ]);
 
   const baggageMetaTagContent2 = await page.locator('meta[name="baggage"]').getAttribute('content');
-  const mytracelightTraceMetaTagContent2 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const mytracelightTraceMetaTagContent2 = await page
+    .locator('meta[name="mytracelight-trace"]')
+    .getAttribute('content');
   const [htmlMetaTraceId2] = mytracelightTraceMetaTagContent2?.split('-') || [];
 
   const serverSpan1TraceId = serverSpan1.trace_id;
   const serverSpan2TraceId = serverSpan2.trace_id;
 
   await test.step('Test distributed trace from 1. request', () => {
-    expect(baggageMetaTagContent1).toContain(`sentry-trace_id=${serverSpan1TraceId}`);
+    expect(baggageMetaTagContent1).toContain(`mytracelight-trace_id=${serverSpan1TraceId}`);
 
     expect(clientSpan1.trace_id).toBe(serverSpan1TraceId);
     expect(clientSpan1.parent_span_id).toBe(serverSpan1.span_id);
@@ -101,7 +105,7 @@ export async function testChangingTracingMetaTagsOnISRPage(
   });
 
   await test.step('Test distributed trace from 2. request', () => {
-    expect(baggageMetaTagContent2).toContain(`sentry-trace_id=${serverSpan2TraceId}`);
+    expect(baggageMetaTagContent2).toContain(`mytracelight-trace_id=${serverSpan2TraceId}`);
 
     expect(clientSpan2.trace_id).toBe(serverSpan2TraceId);
     expect(clientSpan2.parent_span_id).toBe(serverSpan2.span_id);
@@ -145,9 +149,9 @@ export async function testExcludeTracingMetaTagsOnCachedPage(
     expect(page.getByText(expectedPageText, { exact: true })).toBeVisible(),
   ]);
 
-  // Verify no baggage and sentry-trace meta-tags are present on first request
+  // Verify no baggage and mytracelight-trace meta-tags are present on first request
   expect(await page.locator('meta[name="baggage"]').count()).toBe(0);
-  expect(await page.locator('meta[name="sentry-trace"]').count()).toBe(0);
+  expect(await page.locator('meta[name="mytracelight-trace"]').count()).toBe(0);
 
   // === 2. Request ===
 
@@ -164,9 +168,9 @@ export async function testExcludeTracingMetaTagsOnCachedPage(
 
   const serverSpan1TraceId = serverSpan1.trace_id;
 
-  await test.step('No baggage and sentry-trace meta-tags are present on second request', async () => {
+  await test.step('No baggage and mytracelight-trace meta-tags are present on second request', async () => {
     expect(await page.locator('meta[name="baggage"]').count()).toBe(0);
-    expect(await page.locator('meta[name="sentry-trace"]').count()).toBe(0);
+    expect(await page.locator('meta[name="mytracelight-trace"]').count()).toBe(0);
   });
 
   await test.step('1. server root span and all client root spans are defined', () => {

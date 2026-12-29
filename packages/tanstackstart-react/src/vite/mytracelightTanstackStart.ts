@@ -110,7 +110,7 @@ export function mytracelightTanstackStart(options: MyTraceLightTanstackStartOpti
     );
   }
 
-  // TODO(v12): remove along with the deprecated option
+  // TODO(v2): remove along with the deprecated option
   // oxlint-disable-next-line typescript/no-deprecated
   if (options.autoInstrument !== undefined && options.autoInstrumentMiddleware !== undefined) {
     warnOnIgnoredAutoInstrumentOption('autoInstrumentMiddleware', 'autoInstrument.middleware');

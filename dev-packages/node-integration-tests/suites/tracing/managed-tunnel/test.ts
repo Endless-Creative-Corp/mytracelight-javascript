@@ -1,4 +1,4 @@
-import { URL_PATH } from '@sentry/conventions/attributes';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
 import { getTunnelPath } from '@mytracelight/core';
 import * as http from 'http';
 import type { AddressInfo } from 'net';
@@ -76,7 +76,7 @@ async function postAndLeave(
     const connection = net.connect(port, 'localhost', () => resolve(connection));
   });
   socket.write(
-    `POST ${path} HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/x-sentry-envelope\r\nContent-Length: ${Buffer.byteLength(body)}\r\n\r\n`,
+    `POST ${path} HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/x-mytracelight-envelope\r\nContent-Length: ${Buffer.byteLength(body)}\r\n\r\n`,
   );
   socket.write(body.slice(0, sentLength));
   // Leaving earlier would only test the tunnel rejecting a body that broke off before it contacted MyTraceLight.
@@ -166,7 +166,7 @@ describe('managed tunnel', () => {
 
       try {
         const answer = await runner.makeRequest<string>('post', getTunnelPath(dsn)!, {
-          headers: { 'content-type': 'application/x-sentry-envelope' },
+          headers: { 'content-type': 'application/x-mytracelight-envelope' },
           data: makeEnvelope(dsn, 'without the HTTP integration'),
         });
 
@@ -193,7 +193,7 @@ describe('managed tunnel', () => {
         expect(await runner.makeRequest<string>('get', '/replace-emit')).toBe('replaced');
 
         const answer = await runner.makeRequest<string>('post', getTunnelPath(dsn)!, {
-          headers: { 'content-type': 'application/x-sentry-envelope' },
+          headers: { 'content-type': 'application/x-mytracelight-envelope' },
           data: makeEnvelope(dsn, 'after emit was replaced'),
         });
 

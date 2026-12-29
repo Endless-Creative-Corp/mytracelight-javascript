@@ -7,7 +7,7 @@ import * as hydratedRouterModule from '../../src/client/hydratedRouter';
 import { reactRouterTracingIntegration } from '../../src/client/tracingIntegration';
 
 // Global flag used by client instrumentation API
-const MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG = '__sentryReactRouterClientInstrumentationUsed';
+const MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG = '__mytracelightReactRouterClientInstrumentationUsed';
 
 type GlobalObjWithFlag = typeof GLOBAL_OBJ & {
   [MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG]?: boolean;

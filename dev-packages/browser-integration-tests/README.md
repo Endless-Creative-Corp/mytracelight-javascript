@@ -112,3 +112,5 @@ occur while writing tests for MyTraceLight Browser SDK.
 
   Note: passing [the `-g` flag](#running-tests-locally) along with the `--ui` command doesn't give you an advantage as
   you have to filter on the test again in the UI.
+
+Licensed under the MIT License. See LICENSE for copyright notices.

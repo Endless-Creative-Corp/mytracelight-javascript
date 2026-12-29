@@ -11,18 +11,18 @@ import {
   withActiveSpan,
 } from '@mytracelight/core';
 import { DEBUG_BUILD } from './debug-build';
-import { ERROR_TYPE } from '@sentry/conventions/attributes';
+import { ERROR_TYPE } from '@mytracelight/conventions/attributes';
 
 export type TracingChannelPayloadWithSpan<TData extends object> = TData & {
   /**
    * The current active span for the traced call.
    */
-  _sentrySpan?: Span;
+  _mytracelightSpan?: Span;
 
   /**
    * The context's active store value, used to restore the context for asyncStart continuations for callback-based tracing.
    */
-  _sentryCallerStore?: unknown;
+  _mytracelightCallerStore?: unknown;
 
   /** Set by Node's tracing channel when the traced operation failed. */
   error?: unknown;
@@ -169,7 +169,7 @@ export function bindTracingChannelToSpan<TData extends object>(
       // The operation settled synchronously (returned or threw)
       // Presence checks because caller can return `undefined` result or throw a falsy value.
       if ('error' in data || 'result' in data) {
-        const span = data._sentrySpan;
+        const span = data._mytracelightSpan;
         if (span && deferSpanEnd?.({ span, data, end: makeDeferredEnd(span, data) })) {
           return;
         }
@@ -179,7 +179,7 @@ export function bindTracingChannelToSpan<TData extends object>(
     error(data) {
       // No span was bound for this payload (`getSpan` returned undefined), so there is nothing to
       // annotate and no instrumentation that owns capturing this error.
-      const span = data._sentrySpan;
+      const span = data._mytracelightSpan;
       if (!span) {
         return;
       }
@@ -187,7 +187,7 @@ export function bindTracingChannelToSpan<TData extends object>(
       annotateSpanError(span, data.error);
     },
     asyncEnd(data) {
-      const span = data._sentrySpan;
+      const span = data._mytracelightSpan;
       if (span && deferSpanEnd?.({ span, data, end: makeDeferredEnd(span, data) })) {
         return;
       }
@@ -241,15 +241,15 @@ export function bindSpanToChannelStore<TData extends object>(
   // 4. Nest: any child span started in the traced op parents to that active span.
   channel.start.bindStore(asyncLocalStorage, (data: TracingChannelPayloadWithSpan<TData>) => {
     // Stash the caller's store before we swap in the span store, so `asyncStart` can restore it for
-    // callback-style channels (see `_sentryCallerStore`).
-    data._sentryCallerStore = asyncLocalStorage.getStore();
+    // callback-style channels (see `_mytracelightCallerStore`).
+    data._mytracelightCallerStore = asyncLocalStorage.getStore();
 
     const span = getSpan(data);
     if (!span) {
       // Leave the active context untouched so nested operations keep parenting to the enclosing span.
-      return data._sentryCallerStore as TData;
+      return data._mytracelightCallerStore as TData;
     }
-    data._sentrySpan = span;
+    data._mytracelightSpan = span;
 
     return getStoreWithActiveSpan(asyncLocalStorage, span) as TData;
   });
@@ -258,7 +258,7 @@ export function bindSpanToChannelStore<TData extends object>(
   // `asyncStart` (so the callback runs inside this store). promise channels `publish` it, leaving this
   // inert, their continuation already inherits the caller's context natively.
   channel.asyncStart.bindStore(asyncLocalStorage, (data: TracingChannelPayloadWithSpan<TData>) => {
-    return data._sentryCallerStore as TData;
+    return data._mytracelightCallerStore as TData;
   });
 
   return {
@@ -275,7 +275,7 @@ function endBoundSpan<TData extends object>(
   data: TracingChannelPayloadWithSpan<TData>,
   beforeSpanEnd: TracingChannelLifeCycleOptions<TData>['beforeSpanEnd'],
 ): void {
-  const span = data._sentrySpan;
+  const span = data._mytracelightSpan;
   if (!span) {
     return;
   }

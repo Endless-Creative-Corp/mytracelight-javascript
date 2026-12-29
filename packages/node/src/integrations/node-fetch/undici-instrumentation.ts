@@ -5,7 +5,6 @@
  * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/ed97091c9890dd18e52759f2ea98e9d7593b3ae4/packages/instrumentation-undici
  * - Upstream version: @opentelemetry/instrumentation-undici@0.24.0
- * - Tracking issue: https://github.com/getsentry/sentry-javascript/issues/20165
  * - Refactored to use MyTraceLight's span APIs instead of OpenTelemetry tracing APIs
  * - Dropped the OTel metrics (no MeterProvider is wired up) and the dead
  *   `requireParentforSpans` code path (the SDK always passes `false`)
@@ -49,8 +48,8 @@ import {
   HTTP_RESPONSE_STATUS_CODE,
   NETWORK_PEER_ADDRESS,
   NETWORK_PEER_PORT,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_DOMAIN,
@@ -60,9 +59,9 @@ import {
   URL_QUERY,
   URL_SCHEME,
   USER_AGENT_ORIGINAL,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import { DEBUG_BUILD } from '../../debug-build';
 import type {
   NodeFetchOptions,
@@ -74,7 +73,7 @@ import type {
   ResponseHeadersMessage,
 } from './types';
 
-// `http.request.method_original` is not part of `@sentry/conventions`, so we keep it inline.
+// `http.request.method_original` is not part of `@mytracelight/conventions`, so we keep it inline.
 const ATTR_HTTP_REQUEST_METHOD_ORIGINAL = 'http.request.method_original';
 
 let _isInstrumented = false;
@@ -216,8 +215,8 @@ function onRequestCreated(config: NodeFetchOptions, { request }: RequestMessage)
   const urlScheme = requestUrl.protocol.replace(':', '');
   const requestMethod = getRequestMethod(request.method);
   const attributes: SpanAttributes = {
-    [SENTRY_KIND]: 'client',
-    [SENTRY_OP]: HTTP_CLIENT,
+    [MYTRACELIGHT_KIND]: 'client',
+    [MYTRACELIGHT_OP]: HTTP_CLIENT,
     [HTTP_REQUEST_METHOD]: requestMethod,
     [ATTR_HTTP_REQUEST_METHOD_ORIGINAL]: request.method,
     [URL_FULL]: filterCollectedUrl(requestUrl.toString()),
@@ -226,7 +225,7 @@ function onRequestCreated(config: NodeFetchOptions, { request }: RequestMessage)
     [URL_QUERY]: filterCollectedUrlQuery(getUrlQuery(requestUrl.search)),
     [URL_FRAGMENT]: filterCollectedUrlFragment(getUrlFragment(requestUrl.hash)),
     [URL_SCHEME]: urlScheme,
-    [SENTRY_ORIGIN]: 'auto.http.node_fetch',
+    [MYTRACELIGHT_ORIGIN]: 'auto.http.node_fetch',
   };
 
   // Sanitize data URLs to prevent long base64 strings in span attributes

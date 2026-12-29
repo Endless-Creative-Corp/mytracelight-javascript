@@ -112,10 +112,10 @@ create spans for them. These are stretch goals, though, and do not need to be pa
 We may also want to instrument additional features, if applicable, including:
 
 - Automatic cron instrumentation
-- [Cache module](https://docs.mytracelight.my.id/product/insights/caches/) - See
-  [Instrument Caches](https://docs.mytracelight.my.id/platforms/javascript/guides/connect/tracing/instrumentation/custom-instrumentation/caches-module/)
-- [Queue module](https://docs.mytracelight.my.id/product/insights/queue-monitoring/) - See
-  [Instrument Queues](https://docs.mytracelight.my.id/platforms/javascript/guides/connect/tracing/instrumentation/custom-instrumentation/queues-module/)
+- [Cache module](https://app.mytracelight.my.id/docs) - See
+  [Instrument Caches](https://app.mytracelight.my.id/docs/platforms/javascript)
+- [Queue module](https://app.mytracelight.my.id/docs) - See
+  [Instrument Queues](https://app.mytracelight.my.id/docs/platforms/javascript)
 
 ## 3. Meta SDKs
 
@@ -163,5 +163,5 @@ To add support for Cloudflare Workers or Pages in a specific SDK, you need to do
 1.  Add `@mytracelight/cloudflare` to the `dependencies` in the `package.json` of the SDK.
     This ensures that users who want to use the SDK with Cloudflare have the Cloudflare SDK automatically installed.
 
-2.  Add documentation to the [Cloudflare Frameworks docs](https://docs.mytracelight.my.id/platforms/javascript/guides/cloudflare/frameworks/) explaining how to set up the SDK for Cloudflare Workers/Pages.
+2.  Add documentation to the [Cloudflare Frameworks docs](https://app.mytracelight.my.id/docs/platforms/javascript) explaining how to set up the SDK for Cloudflare Workers/Pages.
     You can then link from the framework-specific docs pages to the Cloudflare SDK docs page by adding an entry to "Next Steps" on the "Getting Started" and "Manual Setup" pages.

@@ -5,7 +5,7 @@
  * @see https://modelcontextprotocol.io/specification/2025-06-18/basic/transports
  */
 
-import { MCP_AUTH_CLIENT_NAME, MCP_METHOD_NAME, MCP_PROTOCOL_VERSION } from '@sentry/conventions/attributes';
+import { MCP_AUTH_CLIENT_NAME, MCP_METHOD_NAME, MCP_PROTOCOL_VERSION } from '@mytracelight/conventions/attributes';
 import { getClient, getIsolationScope, withIsolationScope } from '../../currentScopes';
 import { DEBUG_BUILD } from '../../debug-build';
 import { startInactiveSpan, startSpanManual } from '../../tracing/trace';
@@ -43,7 +43,7 @@ function resolveMcpOptions(options: McpServerWrapperOptions): ResolvedMcpOptions
   }
 
   const client = getClient();
-  // TODO(v12): Drop the `genAI` fallback and read `client.getDataCollectionOptions().mcp`. Until then, the raw option
+  // TODO(v2): Drop the `genAI` fallback and read `client.getDataCollectionOptions().mcp`. Until then, the raw option
   // is read because the resolved `mcp` always has defaults applied and would hide whether the user set it.
   const userMcp = client?.getOptions().dataCollection?.mcp;
   const genAI = client?.getDataCollectionOptions().genAI;

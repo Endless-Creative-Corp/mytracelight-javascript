@@ -1,4 +1,4 @@
-import { URL_PATH } from '@sentry/conventions/attributes';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../../spanUtils';

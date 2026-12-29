@@ -11,10 +11,10 @@ import {
   GEN_AI_TOOL_NAME,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_INVOKE_AGENT, HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_INVOKE_AGENT, HTTP_CLIENT, HTTP_SERVER } from '@mytracelight/conventions/op';
 import { collectStreamedSpans, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { createConversation, RUN_CONTINUES_SUBMITTER_TRACE, sendMessage } from './utils';
 
@@ -45,7 +45,7 @@ test('traces a run as invoke_agent with chat, execute_tool and provider spans', 
   const tool = spans.find(span => span.span_id === manualSpan.parent_span_id)!;
   const providerCalls = spans.filter(span => getSpanOp(span) === HTTP_CLIENT);
 
-  expect(agent.attributes[SENTRY_ORIGIN]?.value).toBe('auto.ai.pi_durable');
+  expect(agent.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.pi_durable');
   const request = spans.find(span => getSpanOp(span) === HTTP_SERVER);
   if (RUN_CONTINUES_SUBMITTER_TRACE) {
     expect(agent.parent_span_id).toBe(request?.span_id);
@@ -55,9 +55,9 @@ test('traces a run as invoke_agent with chat, execute_tool and provider spans', 
   }
   // pi-ai sends the requests through `@anthropic-ai/sdk`, whose own integration must stay out so
   // each request is reported once.
-  expect(spans.filter(span => String(span.attributes[SENTRY_ORIGIN]?.value).startsWith('auto.ai.'))).toEqual(
+  expect(spans.filter(span => String(span.attributes[MYTRACELIGHT_ORIGIN]?.value).startsWith('auto.ai.'))).toEqual(
     spans.filter(span =>
-      ['auto.ai.pi_durable', 'auto.ai.pi_ai'].includes(String(span.attributes[SENTRY_ORIGIN]?.value)),
+      ['auto.ai.pi_durable', 'auto.ai.pi_ai'].includes(String(span.attributes[MYTRACELIGHT_ORIGIN]?.value)),
     ),
   );
 
@@ -65,7 +65,7 @@ test('traces a run as invoke_agent with chat, execute_tool and provider spans', 
   expect(chats.length).toBeGreaterThanOrEqual(2);
   for (const chat of chats) {
     expect(chat.parent_span_id).toBe(agent.span_id);
-    expect(chat.attributes[SENTRY_ORIGIN]?.value).toBe('auto.ai.pi_ai');
+    expect(chat.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.pi_ai');
     expect(chat.attributes[GEN_AI_PROVIDER_NAME]?.value).toBe('openrouter');
     expect(chat.attributes[GEN_AI_REQUEST_MODEL]?.value).toBe('anthropic/claude-haiku-4.5');
     // pi-durable retries a provider error inside the run; such a request has no usage and no HTTP span

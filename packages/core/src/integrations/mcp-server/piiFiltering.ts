@@ -5,7 +5,7 @@
  * Input/output data (request arguments, tool/prompt results) is controlled
  * separately via dataCollection.mcp and the recordInputs/recordOutputs options.
  */
-import { CLIENT_ADDRESS, CLIENT_PORT, MCP_RESOURCE_URI } from '@sentry/conventions/attributes';
+import { CLIENT_ADDRESS, CLIENT_PORT, MCP_RESOURCE_URI } from '@mytracelight/conventions/attributes';
 import type { SpanAttributeValue } from '../../types/span';
 
 /**

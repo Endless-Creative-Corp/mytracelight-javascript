@@ -112,12 +112,12 @@ Deno.test('respects opt-out: skips uptime when disabled', async () => {
   assertEquals(names.includes('deno.runtime.process.uptime'), false);
 });
 
-Deno.test('attaches correct sentry.origin attribute', async () => {
+Deno.test('attaches correct mytracelight.origin attribute', async () => {
   const items = await collectMetrics();
   const rss = items.find(i => i.name === 'deno.runtime.mem.rss');
 
   // Attributes in the serialized envelope are { type, value } objects.
-  assertEquals(rss?.attributes?.['sentry.origin']?.value, 'auto.deno.runtime_metrics');
+  assertEquals(rss?.attributes?.['mytracelight.origin']?.value, 'auto.deno.runtime_metrics');
 });
 
 Deno.test('warns and enforces minimum collectionIntervalMs', () => {

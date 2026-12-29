@@ -1,4 +1,11 @@
-import type { CheckIn, ClientOptions, MonitorConfig, Options, Scope, TracePropagationTargets } from '@mytracelight/core';
+import type {
+  CheckIn,
+  ClientOptions,
+  MonitorConfig,
+  Options,
+  Scope,
+  TracePropagationTargets,
+} from '@mytracelight/core';
 import {
   _INTERNAL_clearAiProviderSkips,
   flushLogsBuffer,
@@ -157,7 +164,7 @@ export class CloudflareClient extends ServerRuntimeClient {
     // captured in that work are still in the buffer. Without this the final flush
     // can drain (and the client be disposed) before background captures land.
     //
-    // Only per-invocation clients (`cacheClient: false`) have a flush lock; remove this with them in v12.
+    // Only per-invocation clients (`cacheClient: false`) have a flush lock; remove this with them in v2.
     // The wait is bounded by `timeout` because a user `waitUntil` task that outlives the invocation
     // would otherwise keep the flush from draining until the runtime cancels it.
     if (this._flushLock) {
@@ -454,8 +461,8 @@ interface BaseCloudflareOptions {
   /**
    * The Queue producer bindings on `env` that outgoing messages propagate trace context to.
    *
-   * Cloudflare Queues has no message headers, so the SDK adds the producer's `sentry-trace` to
-   * plain-object message bodies under `__sentry_queue_trace__`. Arrays, binary data and other
+   * Cloudflare Queues has no message headers, so the SDK adds the producer's `mytracelight-trace` to
+   * plain-object message bodies under `__mytracelight_queue_trace__`. Arrays, binary data and other
    * non-plain values are sent unchanged. A MyTraceLight-instrumented consumer removes that field before
    * your queue handler runs and links its `queue.process` span to every producer in the batch.
    * Anywhere else the field arrives as part of the message body, so list only the queues whose
@@ -555,7 +562,7 @@ interface BaseCloudflareOptions {
    */
   spotlight?: boolean | string;
 
-  // TODO(v12): Remove `cacheClient` and the per-invocation client code paths it enables.
+  // TODO(v2): Remove `cacheClient` and the per-invocation client code paths it enables.
   /**
    * Cache the client and reuse it across invocations within the same isolate.
    *
@@ -577,7 +584,7 @@ interface BaseCloudflareOptions {
    *
    * @default true
    *
-   * @deprecated `cacheClient` will be removed in the next major version (v12), and the client will always be cached.
+   * @deprecated `cacheClient` will be removed in the next major version (v2), and the client will always be cached.
    * If you set `cacheClient: false`, please open an issue at https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues
    * and tell us why `cacheClient: true` does not work for your use case.
    */

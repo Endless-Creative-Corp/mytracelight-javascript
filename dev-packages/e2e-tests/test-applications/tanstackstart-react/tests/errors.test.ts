@@ -7,13 +7,13 @@ import {
 } from '@mytracelight-internal/test-utils';
 import {
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_PATH,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, HTTP_SERVER, PAGELOAD } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, HTTP_SERVER, PAGELOAD } from '@mytracelight/conventions/op';
 
 test('Sends client-side error to MyTraceLight with auto-instrumentation', async ({ page }) => {
   const errorEventPromise = waitForError('tanstackstart-react', errorEvent => {
@@ -52,7 +52,7 @@ test('Sends client-side error to MyTraceLight with auto-instrumentation', async 
   });
 
   const pageloadSpan = (await spansPromise).find(span => span.is_segment && getSpanOp(span) === PAGELOAD)!;
-  expect(pageloadSpan.attributes[SENTRY_SEGMENT_NAME_SOURCE]).toEqual({ type: 'string', value: 'route' });
+  expect(pageloadSpan.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toEqual({ type: 'string', value: 'route' });
   expect(errorEvent.contexts?.trace?.trace_id).toBe(pageloadSpan.trace_id);
 });
 
@@ -70,7 +70,8 @@ test('Sends server-side function error to MyTraceLight with auto-instrumentation
     'tanstackstart-react',
     span => getSpanOp(span) === HTTP_SERVER && String(span.attributes[URL_PATH]?.value).startsWith('/_serverFn/'),
     span =>
-      getSpanOp(span) === FUNCTION && span.attributes[SENTRY_ORIGIN]?.value === 'auto.function.tanstackstart.server',
+      getSpanOp(span) === FUNCTION &&
+      span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.function.tanstackstart.server',
   );
 
   await page.goto(`/`);
@@ -102,12 +103,15 @@ test('Sends server-side function error to MyTraceLight with auto-instrumentation
   )!;
   const functionSpan = spans.find(
     span =>
-      getSpanOp(span) === FUNCTION && span.attributes[SENTRY_ORIGIN]?.value === 'auto.function.tanstackstart.server',
+      getSpanOp(span) === FUNCTION &&
+      span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.function.tanstackstart.server',
   )!;
-  expect(functionSpan.attributes[SENTRY_SEGMENT_ID]).toEqual({ type: 'string', value: segmentSpan.span_id });
+  expect(functionSpan.attributes[MYTRACELIGHT_SEGMENT_ID]).toEqual({ type: 'string', value: segmentSpan.span_id });
   expect(errorEvent.contexts?.trace?.trace_id).toBe(segmentSpan.trace_id);
   expect(
-    spans.filter(span => span.attributes[SENTRY_SEGMENT_ID]?.value === segmentSpan.span_id).map(span => span.span_id),
+    spans
+      .filter(span => span.attributes[MYTRACELIGHT_SEGMENT_ID]?.value === segmentSpan.span_id)
+      .map(span => span.span_id),
   ).toContain(errorEvent.contexts?.trace?.span_id);
 });
 
@@ -148,13 +152,15 @@ test('Sends API route error to MyTraceLight with auto-instrumentation', async ({
   const spans = await spansPromise;
   const segmentSpan = spans.find(span => span.is_segment && span.name === 'GET /api/error')!;
   expect(segmentSpan.attributes).toMatchObject({
-    [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
-    [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
+    [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
     [HTTP_ROUTE]: { type: 'string', value: '/api/error' },
   });
   expect(errorEvent.contexts?.trace?.trace_id).toBe(segmentSpan.trace_id);
   expect(
-    spans.filter(span => span.attributes[SENTRY_SEGMENT_ID]?.value === segmentSpan.span_id).map(span => span.span_id),
+    spans
+      .filter(span => span.attributes[MYTRACELIGHT_SEGMENT_ID]?.value === segmentSpan.span_id)
+      .map(span => span.span_id),
   ).toContain(errorEvent.contexts?.trace?.span_id);
 });
 

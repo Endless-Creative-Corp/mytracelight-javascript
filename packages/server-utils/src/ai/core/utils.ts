@@ -18,8 +18,8 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import { DEBUG_BUILD } from '../../debug-build';
 
 /** Recorded in place of file data, which never goes on a span. */

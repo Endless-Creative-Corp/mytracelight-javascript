@@ -8,8 +8,13 @@ import type {
 } from '@nestjs/common';
 import { Catch, Global, HttpException, Injectable, Logger, Module } from '@nestjs/common';
 import { APP_INTERCEPTOR, BaseExceptionFilter } from '@nestjs/core';
-import { SENTRY_OP, SENTRY_ORIGIN, WEBSOCKET_EVENT_NAME, WEBSOCKET_NAMESPACE } from '@sentry/conventions/attributes';
-import { WEBSOCKET } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  WEBSOCKET_EVENT_NAME,
+  WEBSOCKET_NAMESPACE,
+} from '@mytracelight/conventions/attributes';
+import { WEBSOCKET } from '@mytracelight/conventions/op';
 import {
   captureException,
   debug,
@@ -102,8 +107,8 @@ class MyTraceLightTracingInterceptor implements NestInterceptor {
             {
               name: transactionName,
               attributes: {
-                [SENTRY_OP]: WEBSOCKET,
-                [SENTRY_ORIGIN]: 'auto.websocket.nestjs.interceptor',
+                [MYTRACELIGHT_OP]: WEBSOCKET,
+                [MYTRACELIGHT_ORIGIN]: 'auto.websocket.nestjs.interceptor',
                 [WEBSOCKET_EVENT_NAME]: pattern,
                 [WEBSOCKET_NAMESPACE]: namespace,
               },

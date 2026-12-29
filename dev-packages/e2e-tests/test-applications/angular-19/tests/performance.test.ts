@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { expect, test } from '@playwright/test';
 import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
@@ -21,8 +21,8 @@ test('sends a pageload transaction with a parameterized URL', async ({ page }) =
         op: 'pageload',
         origin: 'auto.pageload.angular',
         data: {
-          'sentry.origin': 'auto.pageload.angular',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.pageload.angular',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/home/',
           'url.path': '/home',
           'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/home$/),
@@ -58,8 +58,8 @@ test('sends a navigation transaction with a parameterized URL', async ({ page })
         op: 'navigation',
         origin: 'auto.navigation.angular',
         data: {
-          'sentry.origin': 'auto.navigation.angular',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.navigation.angular',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/users/:id/',
           'url.path': '/users/123',
           'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/123$/),
@@ -97,8 +97,8 @@ test('sends a navigation transaction even if the pageload span is still active',
         op: 'pageload',
         origin: 'auto.pageload.angular',
         data: {
-          'sentry.origin': 'auto.pageload.angular',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.pageload.angular',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/home/',
           'url.path': '/home',
           'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/home$/),
@@ -117,8 +117,8 @@ test('sends a navigation transaction even if the pageload span is still active',
         op: 'navigation',
         origin: 'auto.navigation.angular',
         data: {
-          'sentry.origin': 'auto.navigation.angular',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.navigation.angular',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/users/:id/',
           'url.path': '/users/123',
           'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/123$/),
@@ -148,8 +148,8 @@ test('groups redirects within one navigation root span', async ({ page }) => {
         op: 'navigation',
         origin: 'auto.navigation.angular',
         data: {
-          'sentry.origin': 'auto.navigation.angular',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.navigation.angular',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/users/:id/',
           'url.path': '/users/456',
           'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/456$/),
@@ -185,8 +185,8 @@ test.describe('finish routing span', () => {
           op: 'navigation',
           origin: 'auto.navigation.angular',
           data: {
-            'sentry.origin': 'auto.navigation.angular',
-            'sentry.segment.name.source': 'url',
+            'mytracelight.origin': 'auto.navigation.angular',
+            'mytracelight.segment.name.source': 'url',
             'url.path': '/cancel',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/cancel$/),
             // url.template is not set because the navigation was cancelled before Angular fully resolved the route
@@ -223,8 +223,8 @@ test.describe('finish routing span', () => {
           op: 'navigation',
           origin: 'auto.navigation.angular',
           data: {
-            'sentry.origin': 'auto.navigation.angular',
-            'sentry.segment.name.source': 'url',
+            'mytracelight.origin': 'auto.navigation.angular',
+            'mytracelight.segment.name.source': 'url',
             'url.path': '/non-existent',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/non-existent$/),
             // url.template is not set because the navigation failed before Angular fully resolved the route
@@ -256,7 +256,7 @@ test.describe('TraceDirective', () => {
     const [_, navigationTxn] = await Promise.all([page.locator('#componentTracking').click(), navigationTxnPromise]);
 
     const traceDirectiveSpans = navigationTxn.spans?.filter(
-      span => span?.data && span?.data[SENTRY_ORIGIN] === 'auto.ui.angular.trace_directive',
+      span => span?.data && span?.data[MYTRACELIGHT_ORIGIN] === 'auto.ui.angular.trace_directive',
     );
 
     expect(traceDirectiveSpans).toHaveLength(2);
@@ -264,8 +264,8 @@ test.describe('TraceDirective', () => {
       expect.arrayContaining([
         expect.objectContaining({
           data: {
-            [SENTRY_OP]: 'ui.mount',
-            [SENTRY_ORIGIN]: 'auto.ui.angular.trace_directive',
+            [MYTRACELIGHT_OP]: 'ui.mount',
+            [MYTRACELIGHT_ORIGIN]: 'auto.ui.angular.trace_directive',
             'ui.component_name': 'sample-component',
           },
           description: '<sample-component>', // custom component name passed to trace directive
@@ -276,8 +276,8 @@ test.describe('TraceDirective', () => {
         }),
         expect.objectContaining({
           data: {
-            [SENTRY_OP]: 'ui.mount',
-            [SENTRY_ORIGIN]: 'auto.ui.angular.trace_directive',
+            [MYTRACELIGHT_OP]: 'ui.mount',
+            [MYTRACELIGHT_ORIGIN]: 'auto.ui.angular.trace_directive',
             'ui.component_name': 'app-sample-component',
           },
           description: '<app-sample-component>', // fallback selector name
@@ -303,15 +303,15 @@ test.describe('TraceClass Decorator', () => {
     const [_, navigationTxn] = await Promise.all([page.locator('#componentTracking').click(), navigationTxnPromise]);
 
     const classDecoratorSpan = navigationTxn.spans?.find(
-      span => span?.data && span?.data[SENTRY_ORIGIN] === 'auto.ui.angular.trace_class_decorator',
+      span => span?.data && span?.data[MYTRACELIGHT_ORIGIN] === 'auto.ui.angular.trace_class_decorator',
     );
 
     expect(classDecoratorSpan).toBeDefined();
     expect(classDecoratorSpan).toEqual(
       expect.objectContaining({
         data: {
-          [SENTRY_OP]: 'ui.mount',
-          [SENTRY_ORIGIN]: 'auto.ui.angular.trace_class_decorator',
+          [MYTRACELIGHT_OP]: 'ui.mount',
+          [MYTRACELIGHT_ORIGIN]: 'auto.ui.angular.trace_class_decorator',
           'ui.component_name': 'ComponentTrackingComponent',
         },
         description: '<ComponentTrackingComponent>',
@@ -343,8 +343,8 @@ test.describe('TraceMethod Decorator', () => {
     expect(ngInitSpan).toEqual(
       expect.objectContaining({
         data: {
-          [SENTRY_OP]: 'function',
-          [SENTRY_ORIGIN]: 'auto.ui.angular.trace_method_decorator',
+          [MYTRACELIGHT_OP]: 'function',
+          [MYTRACELIGHT_ORIGIN]: 'auto.ui.angular.trace_method_decorator',
           'code.function.name': 'ngOnInit',
         },
         description: '<ngOnInit>',
@@ -374,8 +374,8 @@ test.describe('TraceMethod Decorator', () => {
     expect(ngAfterViewInitSpan).toEqual(
       expect.objectContaining({
         data: {
-          [SENTRY_OP]: 'function',
-          [SENTRY_ORIGIN]: 'auto.ui.angular.trace_method_decorator',
+          [MYTRACELIGHT_OP]: 'function',
+          [MYTRACELIGHT_ORIGIN]: 'auto.ui.angular.trace_method_decorator',
           'code.function.name': 'ngAfterViewInit',
         },
         description: '<unnamed>',

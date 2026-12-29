@@ -7,7 +7,7 @@ export type ModuleMetadataInjectionLoaderOptions = {
 };
 
 /**
- * Inject `_sentryModuleMetadata` into every module so that the
+ * Inject `_mytracelightModuleMetadata` into every module so that the
  * `thirdPartyErrorFilterIntegration` can tell first-party code from
  * third-party code.
  *
@@ -32,12 +32,12 @@ export default function moduleMetadataInjectionLoader(
   // The IIFE resolves the global object and stores metadata keyed by (new Error).stack
   // so the SDK can map chunk filenames to metadata at runtime.
   // Not putting any newlines in the generated code will decrease the likelihood of sourcemaps breaking.
-  const metadata = stringifyForCodeInjection({ [`_sentryBundlerPluginAppKey:${applicationKey}`]: true });
+  const metadata = stringifyForCodeInjection({ [`_mytracelightBundlerPluginAppKey:${applicationKey}`]: true });
   const injectedCode =
     ';!function(){try{' +
     'var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};' +
-    'e._sentryModuleMetadata=e._sentryModuleMetadata||{},' +
-    `e._sentryModuleMetadata[(new e.Error).stack]=Object.assign({},e._sentryModuleMetadata[(new e.Error).stack],${metadata});` +
+    'e._mytracelightModuleMetadata=e._mytracelightModuleMetadata||{},' +
+    `e._mytracelightModuleMetadata[(new e.Error).stack]=Object.assign({},e._mytracelightModuleMetadata[(new e.Error).stack],${metadata});` +
     '}catch(e){}}();';
 
   const injectionIndex = getCodeInjectionPosition(userCode);

@@ -1,4 +1,4 @@
-import { DB_QUERY_TEXT } from '@sentry/conventions/attributes';
+import { DB_QUERY_TEXT } from '@mytracelight/conventions/attributes';
 import { getCurrentScope, setCurrentClient, startSpan } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getV3SpanAttributes, getV4SpanAttributes } from '../../src/integrations/mongodb/mongodb-span';
@@ -15,7 +15,9 @@ const SCRUBBED_UPDATE_COMMAND =
   '{"update":"?","updates":[{"q":{"_id":"?"},"u":{"$set":{"profile":{"name":"?","tags":["?","?"]}}}}]}';
 
 function initClient(tracesSampleRate: number | undefined): void {
-  const client = new TestClient(getDefaultTestClientOptions({ dsn: 'https://key@mytracelight.my.id/1', tracesSampleRate }));
+  const client = new TestClient(
+    getDefaultTestClientOptions({ dsn: 'https://key@mytracelight.my.id/1', tracesSampleRate }),
+  );
   setCurrentClient(client);
   client.init();
 }

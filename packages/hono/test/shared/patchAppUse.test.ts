@@ -41,8 +41,8 @@ describe('patchAppUse (middleware spans)', () => {
       expect.objectContaining({
         onlyIfParent: true,
         attributes: expect.objectContaining({
-          'sentry.op': 'middleware',
-          'sentry.origin': 'auto.middleware.hono',
+          'mytracelight.op': 'middleware',
+          'mytracelight.origin': 'auto.middleware.hono',
         }),
       }),
     );
@@ -123,8 +123,8 @@ describe('patchAppUse (middleware spans)', () => {
 
     expect(startInactiveSpanMock).toHaveBeenCalledTimes(3);
     const [firstCall, secondCall, thirdCall] = startInactiveSpanMock.mock.calls;
-    expect(firstCall![0]).toMatchObject({ attributes: { 'sentry.op': 'middleware' } });
-    expect(secondCall![0]).toMatchObject({ attributes: { 'sentry.op': 'middleware' } });
+    expect(firstCall![0]).toMatchObject({ attributes: { 'mytracelight.op': 'middleware' } });
+    expect(secondCall![0]).toMatchObject({ attributes: { 'mytracelight.op': 'middleware' } });
     expect(firstCall![0].name).toMatch('<anonymous>');
     expect(secondCall![0].name).toBe('namedMiddleware');
     expect(thirdCall![0].name).toBe('<anonymous>');
@@ -167,7 +167,7 @@ describe('patchAppUse (middleware spans)', () => {
     const route = (app.routes ?? []).find(r => r.path === '/test');
     expect(route).toBeDefined();
 
-    expect((route!.handler as any).__sentry_original__).toBe(handler);
+    expect((route!.handler as any).__mytracelight_original__).toBe(handler);
 
     const symbols = Object.getOwnPropertySymbols(route!.handler);
     expect(symbols).toContain(META);
@@ -206,8 +206,8 @@ describe('patchHttpMethodHandlers (inline middleware spans on main app)', () => 
         onlyIfParent: true,
         parentSpan: undefined,
         attributes: {
-          'sentry.op': 'middleware',
-          'sentry.origin': 'auto.middleware.hono',
+          'mytracelight.op': 'middleware',
+          'mytracelight.origin': 'auto.middleware.hono',
         },
       });
     },

@@ -4,25 +4,25 @@ import { DEBUG_BUILD } from '../common/debug-build';
 import type { VercelCronsConfig } from '../common/types';
 
 // Attribute keys for storing cron check-in data on spans
-const ATTR_MYTRACELIGHT_CRON_CHECK_IN_ID = 'sentry.cron.checkInId';
-const ATTR_MYTRACELIGHT_CRON_MONITOR_SLUG = 'sentry.cron.monitorSlug';
-const ATTR_MYTRACELIGHT_CRON_START_TIME = 'sentry.cron.startTime';
-const ATTR_MYTRACELIGHT_CRON_SCHEDULE = 'sentry.cron.schedule';
+const ATTR_MYTRACELIGHT_CRON_CHECK_IN_ID = 'mytracelight.cron.checkInId';
+const ATTR_MYTRACELIGHT_CRON_MONITOR_SLUG = 'mytracelight.cron.monitorSlug';
+const ATTR_MYTRACELIGHT_CRON_START_TIME = 'mytracelight.cron.startTime';
+const ATTR_MYTRACELIGHT_CRON_SCHEDULE = 'mytracelight.cron.schedule';
 
 /**
  * Gets the Vercel crons configuration that was injected at build time.
  */
 function getVercelCronsConfig(): VercelCronsConfig {
   const globalWithCronsConfig = globalThis as typeof globalThis & {
-    _sentryVercelCronsConfig?: string;
+    _mytracelightVercelCronsConfig?: string;
   };
 
-  if (!globalWithCronsConfig._sentryVercelCronsConfig) {
+  if (!globalWithCronsConfig._mytracelightVercelCronsConfig) {
     return undefined;
   }
 
   try {
-    return JSON.parse(globalWithCronsConfig._sentryVercelCronsConfig) as VercelCronsConfig;
+    return JSON.parse(globalWithCronsConfig._mytracelightVercelCronsConfig) as VercelCronsConfig;
   } catch {
     DEBUG_BUILD && debug.log('[@mytracelight/nextjs] Failed to parse Vercel crons config');
     return undefined;

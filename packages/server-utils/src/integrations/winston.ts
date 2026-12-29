@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import type { LogSeverityLevel } from '@mytracelight/core';
 import { captureLogEvent, debug, isObjectLike } from '@mytracelight/core';
@@ -112,7 +112,7 @@ export function createMyTraceLightWinstonTransport<TransportStreamInstance exten
             message: message as string,
             attributes: {
               ...attributes,
-              [SENTRY_ORIGIN]: 'auto.log.winston',
+              [MYTRACELIGHT_ORIGIN]: 'auto.log.winston',
             },
           });
         } else if (!customLevel && !winstonLogLevel) {

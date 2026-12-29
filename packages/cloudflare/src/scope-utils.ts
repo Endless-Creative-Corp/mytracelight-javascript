@@ -1,4 +1,4 @@
-import { CLOUD_PROVIDER } from '@sentry/conventions/attributes';
+import { CLOUD_PROVIDER } from '@mytracelight/conventions/attributes';
 import type { CfProperties, IncomingRequestCfProperties } from '@cloudflare/workers-types';
 import type { Scope } from '@mytracelight/core';
 

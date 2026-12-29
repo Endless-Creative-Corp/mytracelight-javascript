@@ -78,7 +78,7 @@ test.describe('Subresource Integrity (SRI)', () => {
     expect(findSubresourceIntegrityMismatches(nextDir, integrities)).toEqual([]);
     expect(
       Object.keys(integrities).some(file =>
-        /\/\/# debugId=|sentry-dbid-/.test(fs.readFileSync(path.join(nextDir, file), 'utf8')),
+        /\/\/# debugId=|mytracelight-dbid-/.test(fs.readFileSync(path.join(nextDir, file), 'utf8')),
       ),
     ).toBe(true);
   });

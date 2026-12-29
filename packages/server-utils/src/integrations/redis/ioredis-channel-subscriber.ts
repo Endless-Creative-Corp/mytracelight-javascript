@@ -3,13 +3,13 @@ import {
   DB_OPERATION_NAME,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB_QUERY, DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB_QUERY, DB } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import { startInactiveSpan } from '@mytracelight/core';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
@@ -47,7 +47,7 @@ function connectionAttributes(host: string | undefined, port: number | undefined
     [DB_SYSTEM_NAME]: DB_SYSTEM_VALUE_REDIS,
     ...(host != null ? { [SERVER_ADDRESS]: host } : {}),
     ...(port != null ? { [SERVER_PORT]: port } : {}),
-    [SENTRY_ORIGIN]: ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: ORIGIN,
   };
 }
 
@@ -82,9 +82,9 @@ export function startIORedisCommandSpan(
     port,
   });
   const attributes: SpanAttributes = {
-    [SENTRY_KIND]: 'client',
+    [MYTRACELIGHT_KIND]: 'client',
     ...connectionAttributes(host, port),
-    [SENTRY_OP]: DB_QUERY,
+    [MYTRACELIGHT_OP]: DB_QUERY,
     [DB_OPERATION_NAME]: command.name,
     ...namingAttributes,
     [DB_QUERY_TEXT]: statement,
@@ -126,9 +126,9 @@ export function instrumentIoredis(options: RedisCacheOptions): void {
       name: 'connect',
       onlyIfParent: true,
       attributes: {
-        [SENTRY_KIND]: 'client',
+        [MYTRACELIGHT_KIND]: 'client',
         ...connectionAttributes(host, port),
-        [SENTRY_OP]: DB,
+        [MYTRACELIGHT_OP]: DB,
       },
     });
   });

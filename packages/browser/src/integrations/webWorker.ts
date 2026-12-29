@@ -28,11 +28,11 @@ export const INTEGRATION_NAME = 'WebWorker' as const;
 const MAX_FORWARDED_ERRORS = 20;
 
 interface WebWorkerMessage {
-  _sentryMessage: boolean;
-  _sentryDebugIds?: Record<string, string>;
-  _sentryModuleMetadata?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-  _sentryWorkerError?: SerializedWorkerError;
-  _sentryWasmImages?: Array<DebugImage>;
+  _mytracelightMessage: boolean;
+  _mytracelightDebugIds?: Record<string, string>;
+  _mytracelightModuleMetadata?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  _mytracelightWorkerError?: SerializedWorkerError;
+  _mytracelightWasmImages?: Array<DebugImage>;
 }
 
 type WorkerErrorKind = 'error' | 'unhandledrejection';
@@ -170,55 +170,55 @@ function listenForMyTraceLightMessages(worker: Worker): void {
       event.stopImmediatePropagation(); // other listeners should not receive this message
 
       // Handle debug IDs
-      if (event.data._sentryDebugIds) {
+      if (event.data._mytracelightDebugIds) {
         DEBUG_BUILD && debug.log('MyTraceLight debugId web worker message received', event.data);
-        WINDOW._sentryDebugIds = {
-          ...event.data._sentryDebugIds,
+        WINDOW._mytracelightDebugIds = {
+          ...event.data._mytracelightDebugIds,
           // debugIds of the main thread have precedence over the worker's in case of a collision.
-          ...WINDOW._sentryDebugIds,
+          ...WINDOW._mytracelightDebugIds,
         };
       }
 
       // Handle module metadata
-      if (event.data._sentryModuleMetadata) {
+      if (event.data._mytracelightModuleMetadata) {
         DEBUG_BUILD && debug.log('MyTraceLight module metadata web worker message received', event.data);
         // Merge worker's raw metadata into the global object
         // It will be parsed lazily when needed by getMetadataForUrl
-        WINDOW._sentryModuleMetadata = {
-          ...event.data._sentryModuleMetadata,
+        WINDOW._mytracelightModuleMetadata = {
+          ...event.data._mytracelightModuleMetadata,
           // Module metadata of the main thread have precedence over the worker's in case of a collision.
-          ...WINDOW._sentryModuleMetadata,
+          ...WINDOW._mytracelightModuleMetadata,
         };
       }
 
       // Handle WASM images from worker
-      if (event.data._sentryWasmImages) {
+      if (event.data._mytracelightWasmImages) {
         DEBUG_BUILD && debug.log('MyTraceLight WASM images web worker message received', event.data);
         const existingImages =
-          (WINDOW as typeof WINDOW & { _sentryWasmImages?: Array<DebugImage> })._sentryWasmImages || [];
-        const newImages = event.data._sentryWasmImages.filter(
+          (WINDOW as typeof WINDOW & { _mytracelightWasmImages?: Array<DebugImage> })._mytracelightWasmImages || [];
+        const newImages = event.data._mytracelightWasmImages.filter(
           (newImg: unknown) =>
             isPlainObject(newImg) &&
             typeof newImg.code_file === 'string' &&
             !existingImages.some(existing => existing.code_file === newImg.code_file),
         );
-        (WINDOW as typeof WINDOW & { _sentryWasmImages?: Array<DebugImage> })._sentryWasmImages = [
+        (WINDOW as typeof WINDOW & { _mytracelightWasmImages?: Array<DebugImage> })._mytracelightWasmImages = [
           ...existingImages,
           ...newImages,
         ];
       }
 
       // Handle errors and unhandled rejections forwarded from worker
-      if (event.data._sentryWorkerError) {
-        DEBUG_BUILD && debug.log('MyTraceLight worker error message received', event.data._sentryWorkerError);
-        const { kind, message, url, lineno, colno } = event.data._sentryWorkerError;
+      if (event.data._mytracelightWorkerError) {
+        DEBUG_BUILD && debug.log('MyTraceLight worker error message received', event.data._mytracelightWorkerError);
+        const { kind, message, url, lineno, colno } = event.data._mytracelightWorkerError;
         if (kind === 'error') {
           // Bounded because a worker that cancels its own errors never bubbles them.
           if (forwardedErrors.push({ message, url, lineno, colno }) > MAX_FORWARDED_ERRORS) {
             forwardedErrors.shift();
           }
         }
-        handleForwardedWorkerError(event.data._sentryWorkerError);
+        handleForwardedWorkerError(event.data._mytracelightWorkerError);
       }
     }
   });
@@ -303,8 +303,8 @@ interface MinimalDedicatedWorkerGlobalScope {
 
 interface RegisterWebWorkerOptions {
   self: MinimalDedicatedWorkerGlobalScope & {
-    _sentryDebugIds?: Record<string, string>;
-    _sentryModuleMetadata?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    _mytracelightDebugIds?: Record<string, string>;
+    _mytracelightModuleMetadata?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   };
 }
 
@@ -342,9 +342,9 @@ export function registerWebWorker({ self }: RegisterWebWorkerOptions): void {
   // Send debug IDs and raw module metadata to parent thread
   // The metadata will be parsed lazily on the main thread when needed
   self.postMessage({
-    _sentryMessage: true,
-    _sentryDebugIds: self._sentryDebugIds ?? undefined,
-    _sentryModuleMetadata: self._sentryModuleMetadata ?? undefined,
+    _mytracelightMessage: true,
+    _mytracelightDebugIds: self._mytracelightDebugIds ?? undefined,
+    _mytracelightModuleMetadata: self._mytracelightModuleMetadata ?? undefined,
   });
 
   const forward = (serializedError: Omit<SerializedWorkerError, 'filename' | 'name'>): void => {
@@ -395,8 +395,8 @@ function postSerializedWorkerError(
 ): void {
   try {
     self.postMessage({
-      _sentryMessage: true,
-      _sentryWorkerError: serializedError,
+      _mytracelightMessage: true,
+      _mytracelightWorkerError: serializedError,
     });
     return;
   } catch {
@@ -409,8 +409,8 @@ function postSerializedWorkerError(
 
   try {
     self.postMessage({
-      _sentryMessage: true,
-      _sentryWorkerError: { ...serializedError, reason: plainReason, plainError },
+      _mytracelightMessage: true,
+      _mytracelightWorkerError: { ...serializedError, reason: plainReason, plainError },
     });
   } catch {
     // Dropping the forward is better than throwing out of the worker's error handler.
@@ -424,43 +424,46 @@ function errorFromPlain(plain: Record<string, unknown>): Error {
 }
 
 function isMyTraceLightMessage(eventData: unknown): eventData is WebWorkerMessage {
-  if (!isPlainObject(eventData) || eventData._sentryMessage !== true) {
+  if (!isPlainObject(eventData) || eventData._mytracelightMessage !== true) {
     return false;
   }
 
   // Must have at least one of: debug IDs, module metadata, worker error, or WASM images
-  const hasDebugIds = '_sentryDebugIds' in eventData;
-  const hasModuleMetadata = '_sentryModuleMetadata' in eventData;
-  const hasWorkerError = '_sentryWorkerError' in eventData;
-  const hasWasmImages = '_sentryWasmImages' in eventData;
+  const hasDebugIds = '_mytracelightDebugIds' in eventData;
+  const hasModuleMetadata = '_mytracelightModuleMetadata' in eventData;
+  const hasWorkerError = '_mytracelightWorkerError' in eventData;
+  const hasWasmImages = '_mytracelightWasmImages' in eventData;
 
   if (!hasDebugIds && !hasModuleMetadata && !hasWorkerError && !hasWasmImages) {
     return false;
   }
 
   // Validate debug IDs if present
-  if (hasDebugIds && !(isPlainObject(eventData._sentryDebugIds) || eventData._sentryDebugIds === undefined)) {
+  if (
+    hasDebugIds &&
+    !(isPlainObject(eventData._mytracelightDebugIds) || eventData._mytracelightDebugIds === undefined)
+  ) {
     return false;
   }
 
   // Validate module metadata if present
   if (
     hasModuleMetadata &&
-    !(isPlainObject(eventData._sentryModuleMetadata) || eventData._sentryModuleMetadata === undefined)
+    !(isPlainObject(eventData._mytracelightModuleMetadata) || eventData._mytracelightModuleMetadata === undefined)
   ) {
     return false;
   }
 
   // Validate worker error if present
-  if (hasWorkerError && !isPlainObject(eventData._sentryWorkerError)) {
+  if (hasWorkerError && !isPlainObject(eventData._mytracelightWorkerError)) {
     return false;
   }
 
   // Validate WASM images if present
   if (
     hasWasmImages &&
-    (!Array.isArray(eventData._sentryWasmImages) ||
-      !eventData._sentryWasmImages.every(
+    (!Array.isArray(eventData._mytracelightWasmImages) ||
+      !eventData._mytracelightWasmImages.every(
         (img: unknown) => isPlainObject(img) && typeof (img as { code_file?: unknown }).code_file === 'string',
       ))
   ) {

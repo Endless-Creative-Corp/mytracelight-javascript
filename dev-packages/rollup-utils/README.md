@@ -5,3 +5,5 @@ create standardized configs, custom rollup plugins, and other things that might 
 polyfill snippets.
 
 This package will not be published and is only intended to be used inside this repository.
+
+Licensed under the MIT License. See LICENSE for copyright notices.

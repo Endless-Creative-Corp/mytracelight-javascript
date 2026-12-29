@@ -28,7 +28,7 @@ mytracelightTest(
     if (hasDebugLogs()) {
       expect(errorLogs.length).toEqual(1);
       expect(errorLogs[0]).toEqual(
-        '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://docs.mytracelight.my.id/platforms/javascript/best-practices/browser-extensions/',
+        '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://app.mytracelight.my.id/docs/platforms/javascript',
       );
     } else {
       expect(errorLogs.length).toEqual(0);

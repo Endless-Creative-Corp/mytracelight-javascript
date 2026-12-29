@@ -78,13 +78,13 @@ for (const lifecycle of ['stream', 'static'] as const) {
         }
 
         const headers = await (await outgoingRequestPromise).allHeaders();
-        expect(headers['sentry-trace']).toMatch(new RegExp(`^${SAMPLED_TRACE_ID}-[a-f0-9]{16}-1$`));
+        expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${SAMPLED_TRACE_ID}-[a-f0-9]{16}-1$`));
         expect(parseBaggageHeader(headers['baggage'])).toEqual({
-          'sentry-trace_id': SAMPLED_TRACE_ID,
-          'sentry-sample_rate': '1',
-          'sentry-sampled': 'true',
-          'sentry-public_key': 'public',
-          'sentry-sample_rand': '0.42',
+          'mytracelight-trace_id': SAMPLED_TRACE_ID,
+          'mytracelight-sample_rate': '1',
+          'mytracelight-sampled': 'true',
+          'mytracelight-public_key': 'public',
+          'mytracelight-sample_rand': '0.42',
         });
       },
     );
@@ -115,15 +115,15 @@ for (const lifecycle of ['stream', 'static'] as const) {
         });
 
         const headers = await (await outgoingRequestPromise).allHeaders();
-        expect(headers['sentry-trace']).toMatch(new RegExp(`^${UNSAMPLED_TRACE_ID}-[a-f0-9]{16}-0$`));
+        expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${UNSAMPLED_TRACE_ID}-[a-f0-9]{16}-0$`));
         expect(parseBaggageHeader(headers['baggage'])).toEqual({
-          'sentry-trace_id': UNSAMPLED_TRACE_ID,
-          'sentry-public_key': 'public',
-          'sentry-environment': 'production',
-          'sentry-transaction': 'continued-unsampled',
-          'sentry-sampled': 'false',
-          'sentry-sample_rate': '0',
-          'sentry-sample_rand': traceHeader?.sample_rand,
+          'mytracelight-trace_id': UNSAMPLED_TRACE_ID,
+          'mytracelight-public_key': 'public',
+          'mytracelight-environment': 'production',
+          'mytracelight-transaction': 'continued-unsampled',
+          'mytracelight-sampled': 'false',
+          'mytracelight-sample_rate': '0',
+          'mytracelight-sample_rand': traceHeader?.sample_rand,
         });
 
         if (lifecycle === 'stream') {
@@ -176,15 +176,15 @@ for (const lifecycle of ['stream', 'static'] as const) {
         }
 
         const headers = await (await outgoingRequestPromise).allHeaders();
-        expect(headers['sentry-trace']).toMatch(new RegExp(`^${DEFERRED_TRACE_ID}-[a-f0-9]{16}-1$`));
+        expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${DEFERRED_TRACE_ID}-[a-f0-9]{16}-1$`));
         expect(parseBaggageHeader(headers['baggage'])).toEqual({
-          'sentry-trace_id': DEFERRED_TRACE_ID,
-          'sentry-public_key': 'public',
-          'sentry-environment': 'production',
-          'sentry-transaction': 'continued-deferred',
-          'sentry-sampled': 'true',
-          'sentry-sample_rate': '1',
-          'sentry-sample_rand': expect.stringMatching(/^0\.\d+$/),
+          'mytracelight-trace_id': DEFERRED_TRACE_ID,
+          'mytracelight-public_key': 'public',
+          'mytracelight-environment': 'production',
+          'mytracelight-transaction': 'continued-deferred',
+          'mytracelight-sampled': 'true',
+          'mytracelight-sample_rate': '1',
+          'mytracelight-sample_rand': expect.stringMatching(/^0\.\d+$/),
         });
       },
     );

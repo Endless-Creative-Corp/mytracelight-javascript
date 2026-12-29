@@ -20,7 +20,7 @@ export function createLogContainerEnvelopeItem(items: Array<SerializedLog>, infe
     {
       type: 'log',
       item_count: items.length,
-      content_type: 'application/vnd.sentry.items.log+json',
+      content_type: 'application/vnd.mytracelight.items.log+json',
     },
     {
       version: 2,

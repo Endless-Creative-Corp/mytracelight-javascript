@@ -91,7 +91,10 @@ describe('express multiple routers', () => {
             span: container => {
               const serverSpan = container.items.find(item => item.is_segment);
               expect(serverSpan?.name).toBe('GET /api/api/v1/sub-router/users/:userId/posts/:postId');
-              expect(serverSpan?.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+              expect(serverSpan?.attributes['mytracelight.segment.name.source']).toEqual({
+                type: 'string',
+                value: 'route',
+              });
             },
           })
           .start();
@@ -106,7 +109,10 @@ describe('express multiple routers', () => {
             span: container => {
               const serverSpan = container.items.find(item => item.is_segment);
               expect(serverSpan?.name).toBe('GET /api/api/v1/sub-router/users/:userId/posts/:postId');
-              expect(serverSpan?.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+              expect(serverSpan?.attributes['mytracelight.segment.name.source']).toEqual({
+                type: 'string',
+                value: 'route',
+              });
             },
           })
           .start();
@@ -121,7 +127,10 @@ describe('express multiple routers', () => {
             span: container => {
               const serverSpan = container.items.find(item => item.is_segment);
               expect(serverSpan?.name).toBe('GET /api/api/v1/sub-router/users/:userId/posts/:postId');
-              expect(serverSpan?.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+              expect(serverSpan?.attributes['mytracelight.segment.name.source']).toEqual({
+                type: 'string',
+                value: 'route',
+              });
             },
           })
           .start();
@@ -141,7 +150,10 @@ describe('express multiple routers', () => {
             span: container => {
               const serverSpan = container.items.find(item => item.is_segment);
               expect(serverSpan?.name).toBe('GET /api/v1/users/:userId/posts/:postId');
-              expect(serverSpan?.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+              expect(serverSpan?.attributes['mytracelight.segment.name.source']).toEqual({
+                type: 'string',
+                value: 'route',
+              });
             },
           })
           .start();

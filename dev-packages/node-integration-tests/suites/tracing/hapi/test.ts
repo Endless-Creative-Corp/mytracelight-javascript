@@ -2,10 +2,10 @@ import {
   HAPI_EXT_TYPE,
   HAPI_TYPE,
   HTTP_REQUEST_METHOD,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   SERVER_EXT_TYPE,
-} from '@sentry/conventions/attributes';
-import { ROUTER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { ROUTER } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
@@ -65,7 +65,7 @@ describe('hapi auto-instrumentation', () => {
         const container = await getScenario(`${httpMethod} ${path}`);
         expect(container.items.find(item => item.is_segment)?.name).toBe(`${httpMethod} ${path}`);
 
-        const routerSpans = container.items.filter(item => item.attributes[SENTRY_OP]?.value === ROUTER);
+        const routerSpans = container.items.filter(item => item.attributes[MYTRACELIGHT_OP]?.value === ROUTER);
         expect(routerSpans).toHaveLength(1);
         expect(routerSpans[0]?.name).toBe(path);
         expect(routerSpans[0]?.attributes[HTTP_REQUEST_METHOD]).toEqual({ type: 'string', value: httpMethod });
@@ -85,8 +85,8 @@ describe('hapi auto-instrumentation', () => {
             'http.route': { type: 'string', value: '/' },
             'http.request.method': { type: 'string', value: 'GET' },
             'hapi.type': { type: 'string', value: 'router' },
-            'sentry.origin': { type: 'string', value: origin },
-            'sentry.op': { type: 'string', value: 'router' },
+            'mytracelight.origin': { type: 'string', value: origin },
+            'mytracelight.op': { type: 'string', value: 'router' },
           }),
         }),
       );
@@ -96,7 +96,7 @@ describe('hapi auto-instrumentation', () => {
       const container = await getScenario('GET /plugin-route');
       expect(container.items.find(item => item.is_segment)?.name).toBe('GET /plugin-route');
 
-      const handlerSpan = container.items.find(item => item.attributes['sentry.op']?.value === 'handler');
+      const handlerSpan = container.items.find(item => item.attributes['mytracelight.op']?.value === 'handler');
       expect(handlerSpan).toMatchObject({
         // The route alone, without the `GET ` prefix the static name carried.
         name: '/plugin-route',
@@ -105,8 +105,8 @@ describe('hapi auto-instrumentation', () => {
           'http.route': { type: 'string', value: '/plugin-route' },
           'hapi.type': { type: 'string', value: 'plugin' },
           'hapi.plugin.name': { type: 'string', value: 'testPlugin' },
-          'sentry.op': { type: 'string', value: 'handler' },
-          'sentry.origin': { type: 'string', value: origin },
+          'mytracelight.op': { type: 'string', value: 'handler' },
+          'mytracelight.origin': { type: 'string', value: origin },
         }),
       });
 
@@ -119,8 +119,8 @@ describe('hapi auto-instrumentation', () => {
             [HAPI_EXT_TYPE]: { type: 'string', value: 'onPreResponse' },
             // oxlint-disable-next-line typescript/no-deprecated
             [SERVER_EXT_TYPE]: { type: 'string', value: 'onPreResponse' },
-            'sentry.op': { type: 'string', value: 'middleware' },
-            'sentry.origin': { type: 'string', value: origin },
+            'mytracelight.op': { type: 'string', value: 'middleware' },
+            'mytracelight.origin': { type: 'string', value: origin },
           }),
         }),
       );

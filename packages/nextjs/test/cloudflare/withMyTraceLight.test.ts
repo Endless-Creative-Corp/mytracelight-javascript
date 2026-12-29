@@ -1,5 +1,5 @@
 import { context, createContextKey, propagation, ROOT_CONTEXT, trace } from '@opentelemetry/api';
-import { HTTP_ROUTE, SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { HTTP_ROUTE, MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import type { Client, Span } from '@mytracelight/core';
 import {
   getActiveSpan,
@@ -26,10 +26,11 @@ const DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 describe('withMyTraceLight', () => {
   afterEach(() => {
     getMainCarrier().__MYTRACELIGHT__ = undefined;
-    (GLOBAL_OBJ as typeof GLOBAL_OBJ & { __MYTRACELIGHT_CLOUDFLARE_CLIENT__?: unknown }).__MYTRACELIGHT_CLOUDFLARE_CLIENT__ =
-      undefined;
-    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryTunnelRoute?: string })._sentryTunnelRoute;
-    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRelease?: string })._sentryRelease;
+    (
+      GLOBAL_OBJ as typeof GLOBAL_OBJ & { __MYTRACELIGHT_CLOUDFLARE_CLIENT__?: unknown }
+    ).__MYTRACELIGHT_CLOUDFLARE_CLIENT__ = undefined;
+    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightTunnelRoute?: string })._mytracelightTunnelRoute;
+    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRelease?: string })._mytracelightRelease;
     vi.restoreAllMocks();
     trace.disable();
     context.disable();
@@ -187,7 +188,7 @@ describe('withMyTraceLight', () => {
   });
 
   it('does not sample the request span of a request to the tunnel route', async () => {
-    (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryTunnelRoute?: string })._sentryTunnelRoute = '/monitoring';
+    (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightTunnelRoute?: string })._mytracelightTunnelRoute = '/monitoring';
     const sampledByPath: Record<string, boolean> = {};
     const handler = withMyTraceLight(() => ({ dsn: DSN, tracesSampleRate: 1 }), {
       fetch: (request: Request) => {
@@ -212,7 +213,7 @@ describe('withMyTraceLight', () => {
   });
 
   it('does not sample the request span of a request to the tunnel route when a `tracesSampler` samples every span', async () => {
-    (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryTunnelRoute?: string })._sentryTunnelRoute = '/monitoring';
+    (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightTunnelRoute?: string })._mytracelightTunnelRoute = '/monitoring';
     const sampledByPath: Record<string, boolean> = {};
     const handler = withMyTraceLight(() => ({ dsn: DSN, tracesSampler: () => 1 }), {
       fetch: (request: Request) => {
@@ -253,7 +254,9 @@ describe('withMyTraceLight', () => {
       props: {},
     } as never);
 
-    expect(carrier['sentry-trace']).toBe(`${activeSpan?.spanContext().traceId}-${activeSpan?.spanContext().spanId}-1`);
+    expect(carrier['mytracelight-trace']).toBe(
+      `${activeSpan?.spanContext().traceId}-${activeSpan?.spanContext().spanId}-1`,
+    );
   });
 
   it('injects no meta tags while Next.js prerenders a page in a request', async () => {
@@ -290,7 +293,7 @@ describe('withMyTraceLight', () => {
       { key: 'mytracelight-cache-origin', value: expect.stringMatching(/-1$/) },
       { key: 'mytracelight-render-start', value: expect.stringMatching(/^\d+$/) },
     ]);
-    expect(requestCarrier['sentry-trace']).toMatch(/^[0-9a-f]{32}-[0-9a-f]{16}-1$/);
+    expect(requestCarrier['mytracelight-trace']).toMatch(/^[0-9a-f]{32}-[0-9a-f]{16}-1$/);
   });
 
   it('does not set the global propagator when the callback turns off the OpenTelemetry setup', async () => {
@@ -314,12 +317,15 @@ describe('withMyTraceLight', () => {
     let consumerSpan: Span | undefined;
     const handler = withMyTraceLight(() => ({ dsn: DSN, tracesSampleRate: 1 }), {
       fetch: () => {
-        context.with(propagation.extract(ROOT_CONTEXT, { 'sentry-trace': `${traceId}-${parentSpanId}-1` }), () => {
-          trace.getTracer('test').startActiveSpan('consumer', span => {
-            consumerSpan = span as Span;
-            span.end();
-          });
-        });
+        context.with(
+          propagation.extract(ROOT_CONTEXT, { 'mytracelight-trace': `${traceId}-${parentSpanId}-1` }),
+          () => {
+            trace.getTracer('test').startActiveSpan('consumer', span => {
+              consumerSpan = span as Span;
+              span.end();
+            });
+          },
+        );
         return new Response('ok');
       },
     });
@@ -360,7 +366,7 @@ describe('withMyTraceLight', () => {
 
     const response = await handler.fetch?.(
       new Request('https://example.com/about', {
-        headers: { 'sentry-trace': `${traceId}-${parentSpanId}-1` },
+        headers: { 'mytracelight-trace': `${traceId}-${parentSpanId}-1` },
       }) as never,
       {},
       { waitUntil: vi.fn(), passThroughOnException: vi.fn(), props: {} } as never,
@@ -450,7 +456,7 @@ describe('withMyTraceLight', () => {
     expect(spanToJSON(rootSpan!).name).toBe('GET /api/users/[id]');
     expect(spanToJSON(rootSpan!).attributes).toMatchObject({
       [HTTP_ROUTE]: '/api/users/[id]',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
     });
   });
 
@@ -459,7 +465,7 @@ describe('withMyTraceLight', () => {
     const handler = withMyTraceLight(() => ({ dsn: DSN, tracesSampleRate: 1 }), {
       fetch: () => {
         rootSpan = getRootSpan(getActiveSpan()!);
-        rootSpan.setAttribute('sentry.route_backfill', '/api/users/[id]');
+        rootSpan.setAttribute('mytracelight.route_backfill', '/api/users/[id]');
         return new Response('ok', { headers: { 'content-length': '2' } });
       },
     });
@@ -473,7 +479,7 @@ describe('withMyTraceLight', () => {
     expect(spanToJSON(rootSpan!).name).toBe('POST /api/users/[id]');
     expect(spanToJSON(rootSpan!).attributes).toMatchObject({
       [HTTP_ROUTE]: '/api/users/[id]',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
     });
   });
 
@@ -506,7 +512,7 @@ describe('withMyTraceLight', () => {
     });
     initEdge({ release: 'build' });
 
-    await handler.fetch?.(new Request('https://example.com/') as never, { SENTRY_RELEASE: 'env' }, {
+    await handler.fetch?.(new Request('https://example.com/') as never, { MYTRACELIGHT_RELEASE: 'env' }, {
       waitUntil: vi.fn(),
       passThroughOnException: vi.fn(),
       props: {},
@@ -548,7 +554,6 @@ describe('withMyTraceLight', () => {
     ).toHaveLength(0);
   });
 
-  // https://github.com/getsentry/sentry-javascript/issues/24603
   it('keeps its async context strategy when `MyTraceLight.init` of the edge build runs during a request', async () => {
     const handler = withMyTraceLight(() => ({ dsn: DSN, tracesSampleRate: 1 }), {
       fetch: () => {
@@ -570,7 +575,7 @@ describe('withMyTraceLight', () => {
   });
 
   it('keeps OpenTelemetry context values and parents when `MyTraceLight.init` of the edge build runs during a request', async () => {
-    const contextKey = createContextKey('sentry.test.tenant');
+    const contextKey = createContextKey('mytracelight.test.tenant');
     let contextValue: unknown;
     let outerSpanId: string | undefined;
     let innerParentSpanId: string | undefined;

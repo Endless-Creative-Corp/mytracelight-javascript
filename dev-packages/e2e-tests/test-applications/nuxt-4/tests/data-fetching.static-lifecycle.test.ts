@@ -1,5 +1,5 @@
-import { SENTRY_DESCRIPTION, URL_PATH } from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+import { MYTRACELIGHT_DESCRIPTION, URL_PATH } from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import { expect, test } from '@playwright/test';
 import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
@@ -17,6 +17,6 @@ test('sends a span for each data composable as a child of the render span', asyn
   expect(dataSpans.map(span => span.description).sort()).toEqual(['useAsyncData', 'useAsyncData', 'useLazyAsyncData']);
   expect(dataSpans.map(span => span.op)).toEqual([FUNCTION, FUNCTION, FUNCTION]);
   // Relay replaces the description of a transaction span with the span name, so the SDK sends no key.
-  expect(dataSpans.map(span => span.data[SENTRY_DESCRIPTION])).toEqual([undefined, undefined, undefined]);
+  expect(dataSpans.map(span => span.data[MYTRACELIGHT_DESCRIPTION])).toEqual([undefined, undefined, undefined]);
   expect(dataSpans.map(span => span.parent_span_id)).toEqual(Array(3).fill(renderSpan?.span_id));
 });

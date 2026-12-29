@@ -18,10 +18,10 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_GENERATE_CONTENT, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_GENERATE_CONTENT, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../../../../../../packages/server-utils/src/ai/core/gen-ai-attributes';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 import { getStringAttributeValue } from '../../../../utils';
@@ -48,13 +48,16 @@ describe('Vercel AI integration (v4)', () => {
                 span.attributes[GEN_AI_INPUT_MESSAGES] === undefined &&
                 span.attributes[GEN_AI_USAGE_INPUT_TOKENS].value === 10,
             );
-            expect(firstInvokeAgentSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(firstInvokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+              type: 'string',
+              value: expectedOrigin,
+            });
             expect(firstInvokeAgentSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'invoke_agent',
             });
             expect(firstInvokeAgentSpan!.status).toBe('ok');
-            expect(firstInvokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(firstInvokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(firstInvokeAgentSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('mock-model-id');
             expect(firstInvokeAgentSpan!.attributes[GEN_AI_RESPONSE_MODEL].value).toBe('mock-model-id');
             expect(firstInvokeAgentSpan!.attributes[GEN_AI_USAGE_OUTPUT_TOKENS].value).toBe(20);
@@ -67,7 +70,7 @@ describe('Vercel AI integration (v4)', () => {
                 span.attributes[GEN_AI_INPUT_MESSAGES] === undefined &&
                 span.attributes[GEN_AI_USAGE_INPUT_TOKENS].value === 10,
             );
-            expect(firstGenerateContentSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+            expect(firstGenerateContentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
               type: 'string',
               value: expectedOrigin,
             });
@@ -92,7 +95,7 @@ describe('Vercel AI integration (v4)', () => {
               value: 'mock-model-id',
             });
             expect(firstGenerateContentSpan!.status).toBe('ok');
-            expect(firstGenerateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(firstGenerateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(firstGenerateContentSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('mock-provider');
 
             const secondInvokeAgentSpan = container.items.find(
@@ -101,7 +104,10 @@ describe('Vercel AI integration (v4)', () => {
                 span.attributes[GEN_AI_INPUT_MESSAGES]?.value ===
                   '[{"role":"user","content":"Where is the second span?"}]',
             );
-            expect(secondInvokeAgentSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(secondInvokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+              type: 'string',
+              value: expectedOrigin,
+            });
             expect(secondInvokeAgentSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'invoke_agent',
@@ -123,7 +129,7 @@ describe('Vercel AI integration (v4)', () => {
               value: 'mock-model-id',
             });
             expect(secondInvokeAgentSpan!.status).toBe('ok');
-            expect(secondInvokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(secondInvokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(secondInvokeAgentSpan!.attributes[GEN_AI_OUTPUT_MESSAGES].value).toBe(
               '[{"role":"assistant","parts":[{"type":"text","content":"Second span here!"}],"finish_reason":"stop"}]',
             );
@@ -134,14 +140,17 @@ describe('Vercel AI integration (v4)', () => {
                 getStringAttributeValue(span.attributes[GEN_AI_OUTPUT_MESSAGES]?.value)?.includes('Second span here!'),
             );
             expect(secondGenerateContentSpan!.status).toBe('ok');
-            expect(secondGenerateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(secondGenerateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(secondGenerateContentSpan!.attributes[GEN_AI_INPUT_MESSAGES]).toBeDefined();
             expect(secondGenerateContentSpan!.attributes[GEN_AI_OUTPUT_MESSAGES].value).toContain('Second span here!');
 
             const toolInvokeAgentSpan = container.items.find(
               span => span.name === 'invoke_agent' && span.attributes[GEN_AI_USAGE_INPUT_TOKENS]?.value === 15,
             );
-            expect(toolInvokeAgentSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(toolInvokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+              type: 'string',
+              value: expectedOrigin,
+            });
             expect(toolInvokeAgentSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'invoke_agent',
@@ -151,7 +160,7 @@ describe('Vercel AI integration (v4)', () => {
               value: 'mock-model-id',
             });
             expect(toolInvokeAgentSpan!.status).toBe('ok');
-            expect(toolInvokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(toolInvokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(toolInvokeAgentSpan!.attributes[GEN_AI_USAGE_OUTPUT_TOKENS].value).toBe(25);
             expect(toolInvokeAgentSpan!.attributes[GEN_AI_USAGE_TOTAL_TOKENS].value).toBe(40);
 
@@ -160,7 +169,7 @@ describe('Vercel AI integration (v4)', () => {
                 span.name === 'generate_content mock-model-id' &&
                 span.attributes[GEN_AI_USAGE_INPUT_TOKENS]?.value === 15,
             );
-            expect(toolGenerateContentSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+            expect(toolGenerateContentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
               type: 'string',
               value: expectedOrigin,
             });
@@ -181,16 +190,19 @@ describe('Vercel AI integration (v4)', () => {
               value: 'mock-model-id',
             });
             expect(toolGenerateContentSpan!.status).toBe('ok');
-            expect(toolGenerateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(toolGenerateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
 
             const toolExecutionSpan = container.items.find(span => span.name === 'execute_tool getWeather');
-            expect(toolExecutionSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(toolExecutionSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+              type: 'string',
+              value: expectedOrigin,
+            });
             expect(toolExecutionSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'execute_tool',
             });
             expect(toolExecutionSpan!.status).toBe('ok');
-            expect(toolExecutionSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.execute_tool');
+            expect(toolExecutionSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.execute_tool');
             expect(toolExecutionSpan!.attributes[GEN_AI_TOOL_NAME].value).toBe('getWeather');
             expect(toolExecutionSpan!.attributes[GEN_AI_TOOL_CALL_ID_ATTRIBUTE].value).toBe('call-1');
           },
@@ -213,7 +225,10 @@ describe('Vercel AI integration (v4)', () => {
                 span.attributes[GEN_AI_INPUT_MESSAGES]?.value ===
                   '[{"role":"user","content":"Where is the first span?"}]',
             );
-            expect(firstInvokeAgentSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(firstInvokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+              type: 'string',
+              value: expectedOrigin,
+            });
             expect(firstInvokeAgentSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'invoke_agent',
@@ -233,7 +248,7 @@ describe('Vercel AI integration (v4)', () => {
               value: 'mock-model-id',
             });
             expect(firstInvokeAgentSpan!.status).toBe('ok');
-            expect(firstInvokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(firstInvokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(firstInvokeAgentSpan!.attributes['vercel.ai.operationId'].value).toBe('ai.generateText');
             expect(firstInvokeAgentSpan!.attributes[GEN_AI_OUTPUT_MESSAGES].value).toBe(
               '[{"role":"assistant","parts":[{"type":"text","content":"First span here!"}],"finish_reason":"stop"}]',
@@ -244,7 +259,7 @@ describe('Vercel AI integration (v4)', () => {
                 span.name === 'generate_content mock-model-id' &&
                 getStringAttributeValue(span.attributes[GEN_AI_OUTPUT_MESSAGES]?.value)?.includes('First span here!'),
             );
-            expect(firstGenerateContentSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+            expect(firstGenerateContentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
               type: 'string',
               value: expectedOrigin,
             });
@@ -273,7 +288,7 @@ describe('Vercel AI integration (v4)', () => {
               value: 'mock-model-id',
             });
             expect(firstGenerateContentSpan!.status).toBe('ok');
-            expect(firstGenerateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(firstGenerateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(firstGenerateContentSpan!.attributes['vercel.ai.operationId'].value).toBe(
               'ai.generateText.doGenerate',
             );
@@ -290,7 +305,10 @@ describe('Vercel AI integration (v4)', () => {
                 span.attributes[GEN_AI_INPUT_MESSAGES]?.value ===
                   '[{"role":"user","content":"Where is the second span?"}]',
             );
-            expect(secondInvokeAgentSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(secondInvokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+              type: 'string',
+              value: expectedOrigin,
+            });
             expect(secondInvokeAgentSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'invoke_agent',
@@ -317,7 +335,7 @@ describe('Vercel AI integration (v4)', () => {
                 '[{"role":"assistant","parts":[{"type":"text","content":"Second span here!"}],"finish_reason":"stop"}]',
             });
             expect(secondInvokeAgentSpan!.status).toBe('ok');
-            expect(secondInvokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(secondInvokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
 
             const secondGenerateContentSpan = container.items.find(
               span =>
@@ -325,7 +343,7 @@ describe('Vercel AI integration (v4)', () => {
                 getStringAttributeValue(span.attributes[GEN_AI_OUTPUT_MESSAGES]?.value)?.includes('Second span here!'),
             );
             expect(secondGenerateContentSpan!.status).toBe('ok');
-            expect(secondGenerateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(secondGenerateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
 
             const toolInvokeAgentSpan = container.items.find(
               span =>
@@ -333,7 +351,10 @@ describe('Vercel AI integration (v4)', () => {
                 span.attributes[GEN_AI_INPUT_MESSAGES]?.value ===
                   '[{"role":"user","content":"What is the weather in San Francisco?"}]',
             );
-            expect(toolInvokeAgentSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(toolInvokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+              type: 'string',
+              value: expectedOrigin,
+            });
             expect(toolInvokeAgentSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'invoke_agent',
@@ -346,7 +367,7 @@ describe('Vercel AI integration (v4)', () => {
               value: 'mock-model-id',
             });
             expect(toolInvokeAgentSpan!.status).toBe('ok');
-            expect(toolInvokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(toolInvokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(toolInvokeAgentSpan!.attributes[GEN_AI_OUTPUT_MESSAGES]).toEqual({
               type: 'string',
               value: `[{"role":"assistant","parts":[{"type":"text","content":"Tool call completed!"},{"type":"tool_call","id":"call-1","name":"getWeather","arguments":"${toolCallArgs}"}],"finish_reason":"tool_call"}]`,
@@ -357,7 +378,7 @@ describe('Vercel AI integration (v4)', () => {
                 span.name === 'generate_content mock-model-id' &&
                 getStringAttributeValue(span.attributes[GEN_AI_TOOL_DEFINITIONS]?.value)?.includes('getWeather'),
             );
-            expect(toolGenerateContentSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+            expect(toolGenerateContentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
               type: 'string',
               value: expectedOrigin,
             });
@@ -378,7 +399,7 @@ describe('Vercel AI integration (v4)', () => {
               value: 'mock-model-id',
             });
             expect(toolGenerateContentSpan!.status).toBe('ok');
-            expect(toolGenerateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(toolGenerateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(toolGenerateContentSpan!.attributes[GEN_AI_TOOL_DEFINITIONS]).toEqual({
               type: 'string',
               value: expect.stringContaining('getWeather'),
@@ -386,7 +407,10 @@ describe('Vercel AI integration (v4)', () => {
             expect(toolGenerateContentSpan!.attributes[GEN_AI_USAGE_INPUT_TOKENS].value).toBe(15);
 
             const toolExecutionSpan = container.items.find(span => span.name === 'execute_tool getWeather');
-            expect(toolExecutionSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(toolExecutionSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+              type: 'string',
+              value: expectedOrigin,
+            });
             expect(toolExecutionSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'execute_tool',
@@ -396,7 +420,7 @@ describe('Vercel AI integration (v4)', () => {
               value: 'call-1',
             });
             expect(toolExecutionSpan!.status).toBe('ok');
-            expect(toolExecutionSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.execute_tool');
+            expect(toolExecutionSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.execute_tool');
             expect(toolExecutionSpan!.attributes[GEN_AI_TOOL_NAME].value).toBe('getWeather');
             expect(toolExecutionSpan!.attributes[GEN_AI_TOOL_DESCRIPTION].value).toBe(
               'Get the current weather for a location',
@@ -430,16 +454,19 @@ describe('Vercel AI integration (v4)', () => {
             const invokeAgentSpan = container.items.find(
               span => span.name === 'invoke_agent' && span.status === 'error',
             );
-            expect(invokeAgentSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
             expect(invokeAgentSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'invoke_agent',
             });
-            expect(invokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(invokeAgentSpan!.attributes['vercel.ai.operationId'].value).toBe('ai.generateText');
 
             const generateContentSpan = container.items.find(span => span.name === 'generate_content mock-model-id');
-            expect(generateContentSpan!.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: expectedOrigin });
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+              type: 'string',
+              value: expectedOrigin,
+            });
             expect(generateContentSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({
               type: 'string',
               value: 'generate_content',
@@ -452,15 +479,15 @@ describe('Vercel AI integration (v4)', () => {
               value: 'mock-model-id',
             });
             expect(generateContentSpan!.status).toBe('ok');
-            expect(generateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(generateContentSpan!.attributes['vercel.ai.operationId'].value).toBe('ai.generateText.doGenerate');
 
             const toolSpan = container.items.find(span => span.name === 'execute_tool getWeather');
             expect(toolSpan!.attributes[GEN_AI_OPERATION_NAME]).toEqual({ type: 'string', value: 'execute_tool' });
             expect(toolSpan!.attributes[GEN_AI_TOOL_CALL_ID_ATTRIBUTE]).toEqual({ type: 'string', value: 'call-1' });
             expect(toolSpan!.status).toBe('error');
-            expect(toolSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.execute_tool');
-            expect(toolSpan!.attributes[SENTRY_ORIGIN].value).toBe(expectedOrigin);
+            expect(toolSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.execute_tool');
+            expect(toolSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe(expectedOrigin);
             expect(toolSpan!.attributes[GEN_AI_TOOL_NAME].value).toBe('getWeather');
           },
         })
@@ -513,16 +540,16 @@ describe('Vercel AI integration (v4)', () => {
             const invokeAgentSpan = container.items.find(
               span => span.name === 'invoke_agent' && span.status === 'error',
             );
-            expect(invokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(invokeAgentSpan!.attributes['vercel.ai.operationId'].value).toBe('ai.generateText');
 
             const generateContentSpan = container.items.find(span => span.name === 'generate_content mock-model-id');
             expect(generateContentSpan!.status).toBe('ok');
-            expect(generateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
 
             const toolSpan = container.items.find(span => span.name === 'execute_tool getWeather');
             expect(toolSpan!.status).toBe('error');
-            expect(toolSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.execute_tool');
+            expect(toolSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.execute_tool');
             expect(toolSpan!.attributes[GEN_AI_TOOL_NAME].value).toBe('getWeather');
           },
         })
@@ -576,13 +603,13 @@ describe('Vercel AI integration (v4)', () => {
             span: container => {
               expect(container.items).toHaveLength(2);
               const invokeAgentSpan = container.items.find(span => span.name === 'invoke_agent');
-              expect(invokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+              expect(invokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
               expect(invokeAgentSpan!.attributes[GEN_AI_SYSTEM_INSTRUCTIONS].value).toBe(
                 JSON.stringify([{ type: 'text', content: 'You are a helpful assistant' }]),
               );
 
               const generateContentSpan = container.items.find(span => span.name === 'generate_content mock-model-id');
-              expect(generateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+              expect(generateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             },
           })
           .start()
@@ -601,7 +628,7 @@ describe('Vercel AI integration (v4)', () => {
             const embedSpan = container.items.find(span => span.attributes[GEN_AI_USAGE_INPUT_TOKENS]?.value === 10);
             expect(embedSpan!.name).toBe('embeddings mock-model-id');
             expect(embedSpan!.status).toBe('ok');
-            expect(embedSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.embeddings');
+            expect(embedSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.embeddings');
             expect(embedSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('mock-model-id');
 
             const embedManySpan = container.items.find(
@@ -609,7 +636,7 @@ describe('Vercel AI integration (v4)', () => {
             );
             expect(embedManySpan!.name).toBe('embeddings mock-model-id');
             expect(embedManySpan!.status).toBe('ok');
-            expect(embedManySpan!.attributes[SENTRY_OP].value).toBe('gen_ai.embeddings');
+            expect(embedManySpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.embeddings');
           },
         })
         .start()
@@ -629,14 +656,14 @@ describe('Vercel AI integration (v4)', () => {
             );
             expect(embedSpan!.name).toBe('embeddings mock-model-id');
             expect(embedSpan!.status).toBe('ok');
-            expect(embedSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.embeddings');
+            expect(embedSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.embeddings');
 
             const embedManySpan = container.items.find(
               span => span.attributes[GEN_AI_EMBEDDINGS_INPUT]?.value === '["First input","Second input"]',
             );
             expect(embedManySpan!.name).toBe('embeddings mock-model-id');
             expect(embedManySpan!.status).toBe('ok');
-            expect(embedManySpan!.attributes[SENTRY_OP].value).toBe('gen_ai.embeddings');
+            expect(embedManySpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.embeddings');
           },
         })
         .start()
@@ -652,11 +679,11 @@ describe('Vercel AI integration (v4)', () => {
           span: container => {
             expect(container.items).toHaveLength(2);
             const invokeAgentSpan = container.items.find(span => span.name === 'invoke_agent');
-            expect(invokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(invokeAgentSpan!.attributes[GEN_AI_CONVERSATION_ID].value).toBe('conv-a');
 
             const generateContentSpan = container.items.find(span => span.name === 'generate_content mock-model-id');
-            expect(generateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(generateContentSpan!.attributes[GEN_AI_CONVERSATION_ID].value).toBe('conv-a');
           },
         })
@@ -675,8 +702,8 @@ describe('Vercel AI integration (v4)', () => {
 
             const invokeAgentSpan = container.items.find(span => span.name === 'invoke_agent');
             expect(invokeAgentSpan!.status).toBe('ok');
-            expect(invokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
-            expect(invokeAgentSpan!.attributes[SENTRY_ORIGIN].value).toBe(expectedOrigin);
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe(expectedOrigin);
             expect(invokeAgentSpan!.attributes['vercel.ai.operationId'].value).toBe('ai.streamText');
             expect(invokeAgentSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('mock-model-id');
             // Aggregated over the drained stream: v4 reports `promptTokens`/`completionTokens`, which the
@@ -688,8 +715,8 @@ describe('Vercel AI integration (v4)', () => {
 
             const generateContentSpan = container.items.find(span => span.name === 'generate_content mock-model-id');
             expect(generateContentSpan!.status).toBe('ok');
-            expect(generateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
-            expect(generateContentSpan!.attributes[SENTRY_ORIGIN].value).toBe(expectedOrigin);
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe(expectedOrigin);
             expect(generateContentSpan!.attributes['vercel.ai.operationId'].value).toBe('ai.streamText.doStream');
           },
         })
@@ -705,20 +732,24 @@ describe('Vercel AI integration (v4)', () => {
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
 
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === expectedOrigin);
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === expectedOrigin,
+            );
             expect(spans).toHaveLength(2);
 
-            const invokeAgentSpan = spans.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_INVOKE_AGENT)!;
+            const invokeAgentSpan = spans.find(
+              span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_INVOKE_AGENT,
+            )!;
             expect(invokeAgentSpan.status).toBe('ok');
-            expect(invokeAgentSpan.attributes[SENTRY_OP].value).toBe(GEN_AI_INVOKE_AGENT);
-            expect(invokeAgentSpan.attributes[SENTRY_ORIGIN].value).toBe(expectedOrigin);
+            expect(invokeAgentSpan.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_INVOKE_AGENT);
+            expect(invokeAgentSpan.attributes[MYTRACELIGHT_ORIGIN].value).toBe(expectedOrigin);
             expect(invokeAgentSpan.attributes['vercel.ai.operationId'].value).toBe('ai.streamObject');
             expect(invokeAgentSpan.attributes[GEN_AI_USAGE_INPUT_TOKENS].value).toBe(15);
             expect(invokeAgentSpan.attributes[GEN_AI_USAGE_OUTPUT_TOKENS].value).toBe(25);
             expect(invokeAgentSpan.attributes[GEN_AI_USAGE_TOTAL_TOKENS].value).toBe(40);
 
             const generateContentSpan = spans.find(
-              span => span.attributes[SENTRY_OP]?.value === GEN_AI_GENERATE_CONTENT,
+              span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_GENERATE_CONTENT,
             )!;
             expect(generateContentSpan.status).toBe('ok');
             expect(generateContentSpan.parent_span_id).toBe(invokeAgentSpan.span_id);
@@ -744,9 +775,9 @@ describe('Vercel AI integration (v4)', () => {
             // generateObject (invoke_agent)
             const invokeAgentSpan = container.items.find(span => span.name === 'invoke_agent');
             expect(invokeAgentSpan!.status).toBe('ok');
-            expect(invokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(invokeAgentSpan!.attributes['vercel.ai.operationId'].value).toBe('ai.generateObject');
-            expect(invokeAgentSpan!.attributes[SENTRY_ORIGIN].value).toBe(expectedOrigin);
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe(expectedOrigin);
             expect(invokeAgentSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('invoke_agent');
             expect(invokeAgentSpan!.attributes[GEN_AI_RESPONSE_MODEL].value).toBe('mock-model-id');
             expect(invokeAgentSpan!.attributes[GEN_AI_USAGE_INPUT_TOKENS].value).toBe(15);
@@ -756,9 +787,9 @@ describe('Vercel AI integration (v4)', () => {
             // generateObject.doGenerate (generate_content)
             const generateContentSpan = container.items.find(span => span.name === 'generate_content mock-model-id');
             expect(generateContentSpan!.status).toBe('ok');
-            expect(generateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(generateContentSpan!.attributes['vercel.ai.operationId'].value).toBe('ai.generateObject.doGenerate');
-            expect(generateContentSpan!.attributes[SENTRY_ORIGIN].value).toBe(expectedOrigin);
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe(expectedOrigin);
             expect(generateContentSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('generate_content');
             expect(generateContentSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('mock-provider');
             expect(generateContentSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('mock-model-id');

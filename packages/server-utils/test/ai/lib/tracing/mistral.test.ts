@@ -10,7 +10,7 @@ import {
   GEN_AI_RESPONSE_TEXT,
   GEN_AI_RESPONSE_TOOL_CALLS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { instrumentMistralAiClient } from '../../../../src/ai/mistral';
 import { getDefaultTestClientOptions, TestClient } from '../../../mocks/client';
 

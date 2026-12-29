@@ -1,15 +1,15 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
   URL_FULL,
   URL_PATH,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, HTTP_SERVER, MIDDLEWARE } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, HTTP_SERVER, MIDDLEWARE } from '@mytracelight/conventions/op';
 import {
   debug,
   getActiveSpan,
@@ -81,9 +81,9 @@ export function createMyTraceLightServerInstrumentation(
           if (existingRootSpan) {
             updateSpanName(existingRootSpan, unparameterizedName);
             existingRootSpan.setAttributes({
-              [SENTRY_OP]: HTTP_SERVER,
-              [SENTRY_ORIGIN]: 'auto.http.react_router.instrumentation_api',
-              [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+              [MYTRACELIGHT_OP]: HTTP_SERVER,
+              [MYTRACELIGHT_ORIGIN]: 'auto.http.react_router.instrumentation_api',
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
               [URL_FULL]: filterCollectedUrl(info.request.url),
               [URL_PATH]: pathname,
             });
@@ -105,9 +105,9 @@ export function createMyTraceLightServerInstrumentation(
               {
                 name: unparameterizedName,
                 attributes: {
-                  [SENTRY_OP]: HTTP_SERVER,
-                  [SENTRY_ORIGIN]: 'auto.http.react_router.instrumentation_api',
-                  [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+                  [MYTRACELIGHT_OP]: HTTP_SERVER,
+                  [MYTRACELIGHT_ORIGIN]: 'auto.http.react_router.instrumentation_api',
+                  [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
                   [HTTP_REQUEST_METHOD]: info.request.method,
                   [URL_PATH]: pathname,
                   [URL_FULL]: filterCollectedUrl(info.request.url),
@@ -154,11 +154,11 @@ export function createMyTraceLightServerInstrumentation(
               // `routePattern` falls back to the raw request path for routes without a pattern.
               name: hasSpanStreaming ? 'loader' : routePattern,
               attributes: {
-                [SENTRY_OP]: FUNCTION,
+                [MYTRACELIGHT_OP]: FUNCTION,
                 [CODE_FUNCTION_NAME]: 'loader',
-                [SENTRY_ORIGIN]: 'auto.function.react_router.instrumentation_api',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.react_router.instrumentation_api',
                 // Relay infers a `function` span's description from `code.function.name` alone, which drops the route.
-                ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: routePattern }),
+                ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: routePattern }),
               },
             },
             async span => {
@@ -189,11 +189,11 @@ export function createMyTraceLightServerInstrumentation(
               // `routePattern` falls back to the raw request path for routes without a pattern.
               name: hasSpanStreaming ? 'action' : routePattern,
               attributes: {
-                [SENTRY_OP]: FUNCTION,
+                [MYTRACELIGHT_OP]: FUNCTION,
                 [CODE_FUNCTION_NAME]: 'action',
-                [SENTRY_ORIGIN]: 'auto.function.react_router.instrumentation_api',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.react_router.instrumentation_api',
                 // Relay infers a `function` span's description from `code.function.name` alone, which drops the route.
-                ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: routePattern }),
+                ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: routePattern }),
               },
             },
             async span => {
@@ -235,9 +235,9 @@ export function createMyTraceLightServerInstrumentation(
             {
               name: `middleware ${middlewareName || routeId}`,
               attributes: {
-                [SENTRY_OP]: MIDDLEWARE,
+                [MYTRACELIGHT_OP]: MIDDLEWARE,
                 [CODE_FUNCTION_NAME]: 'middleware',
-                [SENTRY_ORIGIN]: 'auto.function.react_router.instrumentation_api',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.react_router.instrumentation_api',
                 'react_router.route.id': routeId,
                 [HTTP_ROUTE]: routePattern,
                 'react_router.middleware.name': middlewareName,
@@ -262,9 +262,9 @@ export function createMyTraceLightServerInstrumentation(
             {
               name: 'Lazy Route Load',
               attributes: {
-                [SENTRY_OP]: FUNCTION,
+                [MYTRACELIGHT_OP]: FUNCTION,
                 [CODE_FUNCTION_NAME]: 'lazy',
-                [SENTRY_ORIGIN]: 'auto.function.react_router.instrumentation_api',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.react_router.instrumentation_api',
               },
             },
             async span => {
@@ -307,7 +307,7 @@ function updateRootSpanWithRoute(method: string, pattern: string | undefined, ur
   );
   rootSpan.setAttributes({
     [HTTP_ROUTE]: routeName,
-    [SENTRY_SEGMENT_NAME_SOURCE]: hasPattern ? 'route' : 'url',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: hasPattern ? 'route' : 'url',
   });
 
   // Also update the scope's transaction name so errors captured during this request

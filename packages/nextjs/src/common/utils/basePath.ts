@@ -1,7 +1,7 @@
 import { GLOBAL_OBJ } from '@mytracelight/core';
 
 const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryBasePath?: string;
+  _mytracelightBasePath?: string;
 };
 
 /**
@@ -9,5 +9,5 @@ const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
  * `@mytracelight/nextjs` is external, so `env` isn't inlined there and it reads the injected global instead.
  */
 export function getInjectedBasePath(): string | undefined {
-  return process.env._sentryBasePath || globalWithInjectedValues._sentryBasePath;
+  return process.env._mytracelightBasePath || globalWithInjectedValues._mytracelightBasePath;
 }

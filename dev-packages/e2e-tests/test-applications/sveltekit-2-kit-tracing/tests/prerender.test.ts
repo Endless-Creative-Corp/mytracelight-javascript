@@ -5,10 +5,10 @@ test("Doesn't add trace meta tags to prerendered pages", async ({ request }) => 
   const ssrHtml = await (await request.get('/')).text();
 
   expect(prerenderedHtml).toContain('Prerendered page');
-  expect(prerenderedHtml).not.toContain('<meta name="sentry-trace"');
+  expect(prerenderedHtml).not.toContain('<meta name="mytracelight-trace"');
   expect(prerenderedHtml).not.toContain('<meta name="baggage"');
 
   // SSR pages still get the meta tags
-  expect(ssrHtml).toContain('<meta name="sentry-trace"');
+  expect(ssrHtml).toContain('<meta name="mytracelight-trace"');
   expect(ssrHtml).toContain('<meta name="baggage"');
 });

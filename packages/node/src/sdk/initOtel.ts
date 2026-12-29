@@ -15,8 +15,8 @@ const OTEL_API_GLOBAL_KEY = Symbol.for('opentelemetry.js.api.1');
  *
  * Some host runtimes (e.g. Neon Functions) pre-create the registry with their own API version.
  * `registerGlobal` requires an exact version match, so every registration through the SDK's copy
- * of `@opentelemetry/api` is rejected and tracing is silently disabled
- * (https://github.com/getsentry/sentry-javascript/issues/22338). This case is identified by a
+ * of `@opentelemetry/api` is rejected and tracing is silently disabled.
+ * This case is identified by a
  * failed registration with an empty `trace` slot: `registerGlobal` checks the slot before the
  * version, so an empty slot means the version gate rejected us and recreating the registry
  * clobbers no other tracer provider. If the slot is occupied (another provider registered first,

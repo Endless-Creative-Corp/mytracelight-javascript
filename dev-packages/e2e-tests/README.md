@@ -8,7 +8,7 @@
 > - Known security vulnerabilities in dependencies that we intentionally test against
 > - Non-production-ready configurations and code patterns
 >
-> For official examples and best practices, please refer to our [official documentation](https://docs.mytracelight.my.id/).
+> For official examples and best practices, please refer to our [official documentation](https://app.mytracelight.my.id/docs).
 
 E2E tests enable us to verify the behavior of the packages in this repository as if they were to be published in their
 current state.
@@ -252,7 +252,7 @@ is the reference setup.
   the build (for example Express behind `react-router-serve`), so those produce no spans on Bun. Where a test depends on them, branch
   on `RUNTIME` and say why in a comment. An app that starts its own server can instead bundle it with
   `@mytracelight/bun/plugin`, as `nestjs-12/bun-build.mjs` and `express-5/bun-build.mjs` do. Bun 1.3 renames classes in
-  bundles (`class Foo2`), which changes span names taken from class names, so `nestjs-12` pins Bun 1.4 (see #26289).
+  bundles (`class Foo2`), which changes span names taken from class names, so `nestjs-12` pins Bun 1.4.
   `nuxt-4` and `nuxt-5` build with `bun --bun nuxt build` on Bun, because the Nitro prerenderer loads its `bun-sqlite`
   connector in the build process. On Bun, Nitro 3 selects its `bun` preset, which serves with `Bun.serve`, so the Bun
   config of `nuxt-5` adds `bunServerIntegration` and not `bunHttpServerIntegration`.
@@ -442,3 +442,5 @@ The following test cases for connected tracing should be implemented in the test
   - The client pageload should include an `http.client` span that is the parent of the server API request span
   - All three transactions and the `http.client` span should share the same `trace_id`
   - All `transaction` names and the `span` description should be parameterized, e.g. `/user/5` should be captured as `/user/:id` route
+
+Licensed under the MIT License. See LICENSE for copyright notices.

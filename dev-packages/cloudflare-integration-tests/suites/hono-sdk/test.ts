@@ -60,9 +60,9 @@ it('Hono app captures parametrized errors (Hono SDK)', async ({ signal }) => {
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
       expect(segmentSpan?.attributes).toEqual(
         expect.objectContaining({
-          'sentry.status.message': { type: 'string', value: 'internal_error' },
-          'sentry.origin': { type: 'string', value: 'auto.http.cloudflare' },
-          'sentry.segment.name.source': { type: 'string', value: 'route' },
+          'mytracelight.status.message': { type: 'string', value: 'internal_error' },
+          'mytracelight.origin': { type: 'string', value: 'auto.http.cloudflare' },
+          'mytracelight.segment.name.source': { type: 'string', value: 'route' },
           'http.request.method': { type: 'string', value: 'GET' },
           'url.path': { type: 'string', value: '/error/param-123' },
         }),
@@ -85,8 +85,8 @@ it('Hono app captures parametrized names', async ({ signal }) => {
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
       expect(segmentSpan?.attributes).toEqual(
         expect.objectContaining({
-          'sentry.origin': { type: 'string', value: 'auto.http.cloudflare' },
-          'sentry.segment.name.source': { type: 'string', value: 'route' },
+          'mytracelight.origin': { type: 'string', value: 'auto.http.cloudflare' },
+          'mytracelight.segment.name.source': { type: 'string', value: 'route' },
           'http.request.method': { type: 'string', value: 'GET' },
           'url.path': { type: 'string', value: '/hello/:name' },
         }),

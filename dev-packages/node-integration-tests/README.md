@@ -103,3 +103,5 @@ When `DEBUG` is enabled, the test runner will output:
 - Line-by-line output from test scenarios
 
 This is particularly useful when debugging failing tests or understanding the test execution flow.
+
+Licensed under the MIT License. See LICENSE for copyright notices.

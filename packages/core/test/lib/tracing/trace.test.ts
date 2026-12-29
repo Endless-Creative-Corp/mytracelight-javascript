@@ -31,7 +31,11 @@ import { getActiveSpan, getRootSpan, getSpanDescendants, spanIsSampled } from '.
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 import { SUPPRESS_TRACING_KEY } from '../../../src/tracing/constants';
 import { resetGlobals } from '../../testutils';
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 
 const enum Type {
   Sync = 'sync',
@@ -108,14 +112,14 @@ describe('startSpan', () => {
       });
       try {
         await startSpan({ name: 'GET users/[id]' }, span => {
-          span.setAttribute(SENTRY_OP, 'http.server');
+          span.setAttribute(MYTRACELIGHT_OP, 'http.server');
           return callback();
         });
       } catch {
         //
       }
 
-      expect(spanToJSON(_span!).attributes[SENTRY_OP]).toEqual('http.server');
+      expect(spanToJSON(_span!).attributes[MYTRACELIGHT_OP]).toEqual('http.server');
     });
 
     it('creates a span with correct description', async () => {
@@ -154,7 +158,7 @@ describe('startSpan', () => {
       try {
         await startSpan({ name: 'GET users/[id]' }, () => {
           return startSpan({ name: 'SELECT * from users' }, childSpan => {
-            childSpan.setAttribute(SENTRY_OP, 'db.query');
+            childSpan.setAttribute(MYTRACELIGHT_OP, 'db.query');
             return callback();
           });
         });
@@ -166,7 +170,7 @@ describe('startSpan', () => {
       const spans = getSpanDescendants(_span!);
 
       expect(spans).toHaveLength(2);
-      expect(spanToJSON(spans[1]!).attributes[SENTRY_OP]).toEqual('db.query');
+      expect(spanToJSON(spans[1]!).attributes[MYTRACELIGHT_OP]).toEqual('db.query');
     });
 
     it('correctly sets the span origin', async () => {
@@ -178,7 +182,7 @@ describe('startSpan', () => {
         await startSpan(
           {
             name: 'GET users/[id]',
-            attributes: { [SENTRY_ORIGIN]: 'auto.http.browser' },
+            attributes: { [MYTRACELIGHT_ORIGIN]: 'auto.http.browser' },
           },
           () => {
             return callback();
@@ -192,10 +196,10 @@ describe('startSpan', () => {
       const jsonSpan = spanToJSON(_span!);
       expect(jsonSpan).toEqual({
         attributes: {
-          'sentry.origin': 'auto.http.browser',
-          'sentry.sample_rate': 1,
-          'sentry.segment.name.source': 'custom',
-          ...(isError && { 'sentry.status.message': 'internal_error' }),
+          'mytracelight.origin': 'auto.http.browser',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.segment.name.source': 'custom',
+          ...(isError && { 'mytracelight.status.message': 'internal_error' }),
         },
         name: 'GET users/[id]',
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -283,7 +287,7 @@ describe('startSpan', () => {
     const span = startSpan(
       {
         name: '/users/123e4567-e89b-12d3-a456-426614174000',
-        attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' },
+        attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' },
       },
       span => span,
     );
@@ -491,13 +495,13 @@ describe('startSpan', () => {
       rawSpan2.addLink({
         context: rawSpan1.spanContext(),
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
       });
 
       const span2LinkJSON = spanToJSON(rawSpan2).links?.[0];
 
-      expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
+      expect(span2LinkJSON?.attributes?.['mytracelight.link.type']).toBe('previous_trace');
 
       // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2._links?.[0].context.traceId).toEqual(rawSpan1._traceId);
@@ -569,9 +573,9 @@ describe('startSpan', () => {
     expect(outerTransaction?.contexts).toEqual({
       trace: {
         data: {
-          'sentry.segment.name.source': 'custom',
-          'sentry.sample_rate': 1,
-          'sentry.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.origin': 'manual',
         },
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
         trace_id: expect.stringMatching(/[a-f0-9]{32}/),
@@ -595,8 +599,8 @@ describe('startSpan', () => {
     expect(innerTransaction?.contexts).toEqual({
       trace: {
         data: {
-          'sentry.segment.name.source': 'custom',
-          'sentry.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
+          'mytracelight.origin': 'manual',
         },
         parent_span_id: innerParentSpanId,
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -879,7 +883,7 @@ describe('startSpan', () => {
     expect.assertions(1);
     startSpan({ name: 'outer' }, (outerSpan: any) => {
       startSpan({ name: 'inner' }, innerSpan => {
-        const childSpans = Array.from(outerSpan._sentryChildSpans);
+        const childSpans = Array.from(outerSpan._mytracelightChildSpans);
         expect(childSpans).toContain(innerSpan);
       });
     });
@@ -1093,13 +1097,13 @@ describe('startSpanManual', () => {
       rawSpan2.addLink({
         context: rawSpan1.spanContext(),
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
       });
 
       const span2LinkJSON = spanToJSON(rawSpan2).links?.[0];
 
-      expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
+      expect(span2LinkJSON?.attributes?.['mytracelight.link.type']).toBe('previous_trace');
 
       // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2?._links?.[0].context.traceId).toEqual(rawSpan1._traceId);
@@ -1175,9 +1179,9 @@ describe('startSpanManual', () => {
     expect(outerTransaction?.contexts).toEqual({
       trace: {
         data: {
-          'sentry.segment.name.source': 'custom',
-          'sentry.sample_rate': 1,
-          'sentry.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.origin': 'manual',
         },
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
         trace_id: expect.stringMatching(/[a-f0-9]{32}/),
@@ -1201,8 +1205,8 @@ describe('startSpanManual', () => {
     expect(innerTransaction?.contexts).toEqual({
       trace: {
         data: {
-          'sentry.segment.name.source': 'custom',
-          'sentry.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
+          'mytracelight.origin': 'manual',
         },
         parent_span_id: innerParentSpanId,
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -1384,7 +1388,7 @@ describe('startSpanManual', () => {
     expect.assertions(1);
     startSpan({ name: 'outer' }, (outerSpan: any) => {
       startSpanManual({ name: 'inner' }, innerSpan => {
-        const childSpans = Array.from(outerSpan._sentryChildSpans);
+        const childSpans = Array.from(outerSpan._mytracelightChildSpans);
         expect(childSpans).toContain(innerSpan);
       });
     });
@@ -1558,7 +1562,7 @@ describe('startInactiveSpan', () => {
       links: [
         {
           context: rawSpan1.spanContext(),
-          attributes: { 'sentry.link.type': 'previous_trace' },
+          attributes: { 'mytracelight.link.type': 'previous_trace' },
         },
       ],
     });
@@ -1567,7 +1571,7 @@ describe('startInactiveSpan', () => {
     const span2JSON = spanToJSON(rawSpan2);
     const span2LinkJSON = span2JSON.links?.[0];
 
-    expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
+    expect(span2LinkJSON?.attributes?.['mytracelight.link.type']).toBe('previous_trace');
 
     // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
     expect(rawSpan2?._links?.[0].context.traceId).toEqual(rawSpan1._traceId);
@@ -1582,7 +1586,7 @@ describe('startInactiveSpan', () => {
     expect(span2LinkJSON?.span_id).toBe(span1JSON.span_id);
 
     // sampling decision is inherited
-    expect(span2LinkJSON?.sampled).toBe(Boolean(spanToJSON(rawSpan1).attributes['sentry.sample_rate']));
+    expect(span2LinkJSON?.sampled).toBe(Boolean(spanToJSON(rawSpan1).attributes['mytracelight.sample_rate']));
   });
 
   it('allows to force a transaction with forceTransaction=true', async () => {
@@ -1638,9 +1642,9 @@ describe('startInactiveSpan', () => {
     expect(outerTransaction?.contexts).toEqual({
       trace: {
         data: {
-          'sentry.segment.name.source': 'custom',
-          'sentry.sample_rate': 1,
-          'sentry.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.origin': 'manual',
         },
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
         trace_id: expect.stringMatching(/[a-f0-9]{32}/),
@@ -1664,8 +1668,8 @@ describe('startInactiveSpan', () => {
     expect(innerTransaction?.contexts).toEqual({
       trace: {
         data: {
-          'sentry.segment.name.source': 'custom',
-          'sentry.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
+          'mytracelight.origin': 'manual',
         },
         parent_span_id: innerParentSpanId,
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -1888,7 +1892,7 @@ describe('startInactiveSpan', () => {
     expect.assertions(1);
     startSpan({ name: 'outer' }, (outerSpan: any) => {
       const innerSpan = startInactiveSpan({ name: 'inner' });
-      const childSpans = Array.from(outerSpan._sentryChildSpans);
+      const childSpans = Array.from(outerSpan._mytracelightChildSpans);
       expect(childSpans).toContain(innerSpan);
     });
   });
@@ -1946,7 +1950,7 @@ describe('continueTrace', () => {
     const scope = continueTrace(
       {
         mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
-        baggage: 'sentry-version=1.0,sentry-environment=production',
+        baggage: 'mytracelight-version=1.0,mytracelight-environment=production',
       },
       () => {
         return getCurrentScope();
@@ -1972,7 +1976,7 @@ describe('continueTrace', () => {
     const scope = continueTrace(
       {
         mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
-        baggage: 'sentry-version=1.0,sentry-environment=production,dogs=great,cats=boring',
+        baggage: 'mytracelight-version=1.0,mytracelight-environment=production,dogs=great,cats=boring',
       },
       () => {
         return getCurrentScope();
@@ -2027,7 +2031,7 @@ describe('continueTrace', () => {
       const scope = continueTrace(
         {
           mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
-          baggage: 'sentry-org_id=123',
+          baggage: 'mytracelight-org_id=123',
         },
         () => {
           return getCurrentScope();
@@ -2044,7 +2048,7 @@ describe('continueTrace', () => {
       const scope = continueTrace(
         {
           mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
-          baggage: 'sentry-org_id=456',
+          baggage: 'mytracelight-org_id=456',
         },
         () => {
           return getCurrentScope();
@@ -2065,7 +2069,7 @@ describe('continueTrace', () => {
         const scope = continueTrace(
           {
             mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
-            baggage: 'sentry-environment=production',
+            baggage: 'mytracelight-environment=production',
           },
           () => {
             return getCurrentScope();
@@ -2083,7 +2087,7 @@ describe('continueTrace', () => {
         const scope = continueTrace(
           {
             mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
-            baggage: 'sentry-org_id=123',
+            baggage: 'mytracelight-org_id=123',
           },
           () => {
             return getCurrentScope();
@@ -2101,7 +2105,7 @@ describe('continueTrace', () => {
         const scope = continueTrace(
           {
             mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
-            baggage: 'sentry-environment=production',
+            baggage: 'mytracelight-environment=production',
           },
           () => {
             return getCurrentScope();
@@ -2123,7 +2127,7 @@ describe('continueTrace', () => {
         const scope = continueTrace(
           {
             mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
-            baggage: 'sentry-environment=production',
+            baggage: 'mytracelight-environment=production',
           },
           () => {
             return getCurrentScope();
@@ -2140,7 +2144,7 @@ describe('continueTrace', () => {
         const scope = continueTrace(
           {
             mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
-            baggage: 'sentry-org_id=123',
+            baggage: 'mytracelight-org_id=123',
           },
           () => {
             return getCurrentScope();
@@ -2165,7 +2169,7 @@ describe('continueTrace', () => {
 
     const mytracelightTrace = '12312012123120121231201212312012-1121201211212012-1';
     const mytracelightTraceId = '12312012123120121231201212312012';
-    const mytracelightBaggage = 'sentry-org_id=123';
+    const mytracelightBaggage = 'mytracelight-org_id=123';
 
     startSpan({ name: 'outer' }, () => {
       continueTrace(
@@ -2175,7 +2179,7 @@ describe('continueTrace', () => {
         },
         () => {
           const traceDataInContinuedTrace = getTraceData();
-          const traceIdInContinuedTrace = traceDataInContinuedTrace['sentry-trace']?.split('-')[0];
+          const traceIdInContinuedTrace = traceDataInContinuedTrace['mytracelight-trace']?.split('-')[0];
           const traceIdInCurrentScope = getCurrentScope().getPropagationContext().traceId;
 
           expect(getActiveSpan()).toBeUndefined();
@@ -2199,7 +2203,7 @@ describe('continueTrace', () => {
     const mytracelightTrace = '12312012123120121231201212312012-1121201211212012-1';
     const mytracelightTraceId = '12312012123120121231201212312012';
     const mytracelightSpanId = '1121201211212012';
-    const mytracelightBaggage = 'sentry-org_id=123';
+    const mytracelightBaggage = 'mytracelight-org_id=123';
 
     startSpan({ name: 'outer' }, () => {
       continueTrace(

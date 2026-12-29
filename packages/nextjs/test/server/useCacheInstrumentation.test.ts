@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => {
   const setAttribute = vi.fn();
   const addLink = vi.fn();
   const state = { spanCount: 0, recording: true };
-  // Valid hex ids, because the SDK parses the stored origin as a `sentry-trace` header.
+  // Valid hex ids, because the SDK parses the stored origin as a `mytracelight-trace` header.
   const spanContextOf = (n: number) => ({
     traceId: `${n}`.padStart(32, 'a'),
     spanId: `${n}`.padStart(16, 'b'),
@@ -53,9 +53,9 @@ import { _instrumentUseCacheHandlers } from '../../src/server/useCacheInstrument
 const NEXT_CACHE_HANDLERS_MAP = Symbol.for('@next/cache-handlers-map');
 const NEXT_PRIVATE_CACHE_HANDLER = Symbol.for('@next/cache-handlers-private');
 const NEXT_MANIFESTS_SINGLETON = Symbol.for('next.server.manifests');
-const MYTRACELIGHT_CACHE_INSTRUMENTED = Symbol.for('sentry.nextjs.cacheHandlersInstrumented');
-const MYTRACELIGHT_WRAPPED_HANDLERS = Symbol.for('sentry.nextjs.wrappedCacheHandlers');
-const MYTRACELIGHT_CACHE_ORIGINS = Symbol.for('sentry.nextjs.cacheOrigins');
+const MYTRACELIGHT_CACHE_INSTRUMENTED = Symbol.for('mytracelight.nextjs.cacheHandlersInstrumented');
+const MYTRACELIGHT_WRAPPED_HANDLERS = Symbol.for('mytracelight.nextjs.wrappedCacheHandlers');
+const MYTRACELIGHT_CACHE_ORIGINS = Symbol.for('mytracelight.nextjs.cacheOrigins');
 
 function createHandler(entry?: unknown) {
   return {
@@ -157,7 +157,7 @@ describe('instrumentUseCacheHandlers', () => {
           op: 'cache.get',
           name: expect.stringMatching(/^[0-9a-f]{12}$/),
           attributes: expect.objectContaining({
-            'sentry.origin': 'auto.cache.nextjs',
+            'mytracelight.origin': 'auto.cache.nextjs',
             'cache.operation': 'get',
             'cache.key': [expect.stringMatching(/^[0-9a-f]{12}$/)],
           }),
@@ -368,7 +368,7 @@ describe('instrumentUseCacheHandlers', () => {
         op: 'cache.get',
         name: 'cache.get',
         attributes: {
-          'sentry.origin': 'auto.cache.nextjs',
+          'mytracelight.origin': 'auto.cache.nextjs',
           'cache.key': [expect.stringMatching(/^[0-9a-f]{12}$/)],
           'cache.operation': 'get',
         },
@@ -380,7 +380,7 @@ describe('instrumentUseCacheHandlers', () => {
         op: 'cache.put',
         name: 'cache.put',
         attributes: {
-          'sentry.origin': 'auto.cache.nextjs',
+          'mytracelight.origin': 'auto.cache.nextjs',
           'cache.key': [expect.stringMatching(/^[0-9a-f]{12}$/)],
           'cache.operation': 'put',
         },
@@ -392,7 +392,7 @@ describe('instrumentUseCacheHandlers', () => {
   describe('origin links', () => {
     const originLink = (n: number) => ({
       context: mocks.spanContextOf(n),
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     });
 
     it('links a cache hit to the `cache.put` span of the fill', async () => {
@@ -505,7 +505,7 @@ describe('instrumentUseCacheHandlers', () => {
       { name: 'malformed', storedOrigin: 'not-a-mytracelight-trace-header' },
       { name: 'an unsampled fill', storedOrigin: `${'a'.repeat(32)}-${'b'.repeat(16)}-0` },
     ])('does not link a hit whose stored origin is $name', async ({ storedOrigin }) => {
-      const handler = installWithDefaultHandler({ timestamp: nowMs(), __sentryCacheOrigin: storedOrigin });
+      const handler = installWithDefaultHandler({ timestamp: nowMs(), __mytracelightCacheOrigin: storedOrigin });
 
       await handler.get('cache-key');
 

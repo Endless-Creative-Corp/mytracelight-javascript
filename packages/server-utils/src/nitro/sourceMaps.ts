@@ -70,7 +70,7 @@ export function setupNitroSourceMaps(
   if (
     nitro.options.dev ||
     nitro.options.preset === 'nitro-prerender' ||
-    // TODO(v12): Remove along with `sourcemaps.disable`.
+    // TODO(v2): Remove along with `sourcemaps.disable`.
     resolveSourceMapsFeatures(options.sourcemaps).legacyDisable === true
   ) {
     return;
@@ -128,7 +128,7 @@ export function setupNitroSourceMaps(
         manager.logger.error('The source maps were not uploaded, so they stay in the build output.');
       }
     }
-    // TODO(v12): Remove along with `sourcemaps.filesToDeleteAfterUpload`, whose files this deletes.
+    // TODO(v2): Remove along with `sourcemaps.filesToDeleteAfterUpload`, whose files this deletes.
     if (upload || options.sourcemaps?.delete === true) {
       await manager.deleteArtifacts();
     }

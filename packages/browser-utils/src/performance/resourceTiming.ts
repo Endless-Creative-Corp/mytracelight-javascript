@@ -14,7 +14,7 @@ import {
   HTTP_REQUEST_WORKER_START,
   NETWORK_PROTOCOL_NAME,
   NETWORK_PROTOCOL_VERSION,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { SpanAttributes } from '@mytracelight/core';
 import { _INTERNAL_performanceTimeToSeconds } from '@mytracelight/core';
 import { extractNetworkProtocol, msToSec } from './utils';

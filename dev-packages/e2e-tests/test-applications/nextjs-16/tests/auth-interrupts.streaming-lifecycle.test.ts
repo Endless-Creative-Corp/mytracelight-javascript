@@ -43,7 +43,7 @@ for (const { kind, label, status, statusMessage } of cases) {
           name: `render route (app) /auth-interrupts/${kind}`,
           status: 'error',
           attributes: expect.objectContaining({
-            'sentry.status.message': { value: statusMessage, type: 'string' },
+            'mytracelight.status.message': { value: statusMessage, type: 'string' },
           }),
         }),
       );
@@ -65,7 +65,7 @@ for (const { kind, label, status, statusMessage } of cases) {
 
     const span = await spanPromise;
     expect(span.status).toBe('error');
-    expect(span.attributes['sentry.status.message']?.value).toBe(statusMessage);
+    expect(span.attributes['mytracelight.status.message']?.value).toBe(statusMessage);
 
     await expectNoError(errorPromise);
   });
@@ -81,7 +81,7 @@ for (const { kind, label, status, statusMessage } of cases) {
 
     const span = await spanPromise;
     expect(span.status).toBe('error');
-    expect(span.attributes['sentry.status.message']?.value).toBe(statusMessage);
+    expect(span.attributes['mytracelight.status.message']?.value).toBe(statusMessage);
     expect(span.attributes['http.response.status_code']?.value).toBe(status);
 
     await expectNoError(errorPromise);

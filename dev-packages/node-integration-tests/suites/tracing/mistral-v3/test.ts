@@ -3,8 +3,8 @@ import {
   GEN_AI_RESPONSE_ID,
   GEN_AI_RESPONSE_STREAMING,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmTests } from '../../../utils/runner';
 
@@ -32,7 +32,7 @@ describe('Mistral integration (v3)', () => {
               );
               expect(chatSpan).toBeDefined();
               expect(chatSpan!.attributes[GEN_AI_OPERATION_NAME]?.value).toBe('chat');
-              expect(chatSpan!.attributes[SENTRY_ORIGIN]?.value).toBe(ORIGIN);
+              expect(chatSpan!.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe(ORIGIN);
               expect(chatSpan!.attributes[GEN_AI_USAGE_TOTAL_TOKENS]?.value).toBe(25);
 
               const streamSpan = container.items.find(
@@ -64,7 +64,7 @@ describe('Mistral integration (v3)', () => {
                 s => s.attributes[GEN_AI_OPERATION_NAME]?.value === 'embeddings',
               );
               expect(embeddingsSpan).toBeDefined();
-              expect(embeddingsSpan!.attributes[SENTRY_ORIGIN]?.value).toBe(ORIGIN);
+              expect(embeddingsSpan!.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe(ORIGIN);
             },
           })
           .unordered()

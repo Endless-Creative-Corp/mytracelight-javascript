@@ -26,8 +26,8 @@ describe('startAndEndSpan()', () => {
     expect(span).toBeDefined();
     expect(span).toBeInstanceOf(MyTraceLightSpan);
     expect(spanToJSON(span).name).toBe('evaluation');
-    expect(spanToJSON(span).attributes['sentry.op']).toBe('script');
-    expect(spanToJSON(span).attributes['sentry.op']).toBe('script');
+    expect(spanToJSON(span).attributes['mytracelight.op']).toBe('script');
+    expect(spanToJSON(span).attributes['mytracelight.op']).toBe('script');
   });
 
   it('adjusts the start timestamp if child span starts before transaction', () => {

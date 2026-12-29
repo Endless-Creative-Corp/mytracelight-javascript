@@ -1,15 +1,15 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   CLOUDFLARE_WORKFLOW_ATTEMPT,
   CLOUDFLARE_WORKFLOW_RETRIES_BACKOFF,
   CLOUDFLARE_WORKFLOW_RETRIES_DELAY,
   CLOUDFLARE_WORKFLOW_RETRIES_LIMIT,
   CLOUDFLARE_WORKFLOW_TIMEOUT,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import type { PropagationContext, Scope } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
@@ -158,7 +158,7 @@ class WrappedWorkflowStep implements WorkflowStep {
             name,
             scope: scopeForStep,
             attributes: {
-              [SENTRY_OP]: FUNCTION,
+              [MYTRACELIGHT_OP]: FUNCTION,
               [CODE_FUNCTION_NAME]: name,
               'workflow.step.name': name,
               [CLOUDFLARE_WORKFLOW_TIMEOUT]: config?.timeout,
@@ -168,8 +168,8 @@ class WrappedWorkflowStep implements WorkflowStep {
                 typeof config?.retries?.delay === 'function' ? undefined : config?.retries?.delay,
               [CLOUDFLARE_WORKFLOW_RETRIES_LIMIT]: config?.retries?.limit,
               [CLOUDFLARE_WORKFLOW_ATTEMPT]: attempt,
-              [SENTRY_ORIGIN]: 'auto.faas.cloudflare.workflow',
-              [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
+              [MYTRACELIGHT_ORIGIN]: 'auto.faas.cloudflare.workflow',
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
             },
           },
           async span => {

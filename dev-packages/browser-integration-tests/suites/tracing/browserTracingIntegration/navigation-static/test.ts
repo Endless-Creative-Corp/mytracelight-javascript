@@ -1,10 +1,10 @@
-import { PAGELOAD, NAVIGATION } from '@sentry/conventions/op';
+import { PAGELOAD, NAVIGATION } from '@mytracelight/conventions/op';
 import {
-  SENTRY_IDLE_SPAN_FINISH_REASON,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import type { Event } from '@mytracelight/core';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
@@ -41,18 +41,18 @@ mytracelightTest('should create a navigation transaction on page navigation', as
   expect(navigationRequest.transaction).toEqual('/index.html');
 
   expect(pageloadRequest.contexts?.trace?.data).toMatchObject({
-    [SENTRY_ORIGIN]: 'auto.pageload.browser',
+    [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
     [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-    [SENTRY_OP]: PAGELOAD,
-    [SENTRY_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+    [MYTRACELIGHT_OP]: PAGELOAD,
+    [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
   });
   expect(navigationRequest.contexts?.trace?.data).toMatchObject({
-    [SENTRY_ORIGIN]: 'auto.navigation.browser',
+    [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser',
     [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-    [SENTRY_OP]: NAVIGATION,
-    [SENTRY_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+    [MYTRACELIGHT_OP]: NAVIGATION,
+    [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
   });
   expect(pageloadRequest.request).toEqual({
     headers: {
@@ -115,11 +115,11 @@ mytracelightTest('should handle pushState with full URL', async ({ getLocalTestU
   expect(navigationRequest.transaction).toEqual('/sub-page');
 
   expect(navigationRequest.contexts?.trace?.data).toMatchObject({
-    [SENTRY_ORIGIN]: 'auto.navigation.browser',
+    [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser',
     [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-    [SENTRY_OP]: NAVIGATION,
-    [SENTRY_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+    [MYTRACELIGHT_OP]: NAVIGATION,
+    [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
   });
   expect(navigationRequest.request).toEqual({
     headers: {
@@ -135,11 +135,11 @@ mytracelightTest('should handle pushState with full URL', async ({ getLocalTestU
   expect(navigationRequest2.transaction).toEqual('/sub-page-2');
 
   expect(navigationRequest2.contexts?.trace?.data).toMatchObject({
-    [SENTRY_ORIGIN]: 'auto.navigation.browser',
+    [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser',
     [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-    [SENTRY_OP]: NAVIGATION,
-    [SENTRY_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+    [MYTRACELIGHT_OP]: NAVIGATION,
+    [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
   });
   expect(navigationRequest2.request).toEqual({
     headers: {

@@ -1,4 +1,4 @@
-import { PAGELOAD, HTTP_CLIENT } from '@sentry/conventions/op';
+import { PAGELOAD, HTTP_CLIENT } from '@mytracelight/conventions/op';
 import {
   URL_FULL,
   HTTP_REQUEST_REDIRECT_START,
@@ -15,7 +15,7 @@ import {
   HTTP_REQUEST_RESPONSE_END,
   HTTP_REQUEST_TIME_TO_FIRST_BYTE,
   NETWORK_PROTOCOL_VERSION,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';

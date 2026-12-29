@@ -4,8 +4,8 @@ import {
   GEN_AI_RESPONSE_FINISH_REASONS,
   GEN_AI_RESPONSE_STREAMING,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { collectStreamedSpans } from '@mytracelight-internal/test-utils';
 import { APP } from './constants';
@@ -55,5 +55,5 @@ test('anthropic: a streamed message records its output usage', async ({ baseURL 
   expect(attr(span, GEN_AI_USAGE_OUTPUT_TOKENS)).toBeGreaterThan(0);
   expect(attr(span, GEN_AI_RESPONSE_FINISH_REASONS)).toContain('end_turn');
   expect(attr(span, GEN_AI_PROVIDER_NAME)).toBe(ANTHROPIC.provider);
-  expect(attr(span, SENTRY_ORIGIN)).toBe(ANTHROPIC.origin);
+  expect(attr(span, MYTRACELIGHT_ORIGIN)).toBe(ANTHROPIC.origin);
 });

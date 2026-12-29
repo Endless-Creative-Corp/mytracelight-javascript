@@ -86,23 +86,23 @@ Deno.test('should capture spans emitted via @opentelemetry/api', async () => {
 
   assertEquals(transactionEvent?.spans?.length, 0);
   assertEquals(transactionEvent?.transaction, 'test');
-  assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.deno_tracer'], true);
-  assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.origin'], 'manual');
-  assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.sample_rate'], 1);
-  assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.segment.name.source'], 'custom');
+  assertEquals(transactionEvent?.contexts?.trace?.data?.['mytracelight.deno_tracer'], true);
+  assertEquals(transactionEvent?.contexts?.trace?.data?.['mytracelight.origin'], 'manual');
+  assertEquals(transactionEvent?.contexts?.trace?.data?.['mytracelight.sample_rate'], 1);
+  assertEquals(transactionEvent?.contexts?.trace?.data?.['mytracelight.segment.name.source'], 'custom');
 
   assertEquals(transactionEvent2?.spans?.length, 1);
   assertEquals(transactionEvent2?.transaction, 'test 2');
-  assertEquals(transactionEvent2?.contexts?.trace?.data?.['sentry.deno_tracer'], true);
-  assertEquals(transactionEvent2?.contexts?.trace?.data?.['sentry.origin'], 'manual');
-  assertEquals(transactionEvent2?.contexts?.trace?.data?.['sentry.sample_rate'], 1);
-  assertEquals(transactionEvent2?.contexts?.trace?.data?.['sentry.segment.name.source'], 'custom');
+  assertEquals(transactionEvent2?.contexts?.trace?.data?.['mytracelight.deno_tracer'], true);
+  assertEquals(transactionEvent2?.contexts?.trace?.data?.['mytracelight.origin'], 'manual');
+  assertEquals(transactionEvent2?.contexts?.trace?.data?.['mytracelight.sample_rate'], 1);
+  assertEquals(transactionEvent2?.contexts?.trace?.data?.['mytracelight.segment.name.source'], 'custom');
   assertEquals(transactionEvent2?.contexts?.trace?.data?.['test.attribute'], 'test');
 
   const childSpan = transactionEvent2?.spans?.[0];
   assertEquals(childSpan?.description, 'test 3');
-  assertEquals(childSpan?.data?.['sentry.deno_tracer'], true);
-  assertEquals(childSpan?.data?.['sentry.origin'], 'manual');
+  assertEquals(childSpan?.data?.['mytracelight.deno_tracer'], true);
+  assertEquals(childSpan?.data?.['mytracelight.origin'], 'manual');
   assertEquals(childSpan?.data?.['test.attribute'], 'test2');
 });
 
@@ -134,16 +134,16 @@ Deno.test('opentelemetry spans should interop with MyTraceLight spans', async ()
 
   assertEquals(transactionEvent?.spans?.length, 1);
   assertEquals(transactionEvent?.transaction, 'mytracelight span');
-  assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.origin'], 'manual');
-  assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.sample_rate'], 1);
-  assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.segment.name.source'], 'custom');
+  assertEquals(transactionEvent?.contexts?.trace?.data?.['mytracelight.origin'], 'manual');
+  assertEquals(transactionEvent?.contexts?.trace?.data?.['mytracelight.sample_rate'], 1);
+  assertEquals(transactionEvent?.contexts?.trace?.data?.['mytracelight.segment.name.source'], 'custom');
   // Note: MyTraceLight-created spans don't have the deno_tracer marker
-  assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.deno_tracer'], undefined);
+  assertEquals(transactionEvent?.contexts?.trace?.data?.['mytracelight.deno_tracer'], undefined);
 
   const otelSpan = transactionEvent?.spans?.[0];
   assertEquals(otelSpan?.description, 'otel span');
-  assertEquals(otelSpan?.data?.['sentry.deno_tracer'], true);
-  assertEquals(otelSpan?.data?.['sentry.origin'], 'manual');
+  assertEquals(otelSpan?.data?.['mytracelight.deno_tracer'], true);
+  assertEquals(otelSpan?.data?.['mytracelight.origin'], 'manual');
 });
 
 Deno.test('should override pre-existing OTel provider with MyTraceLight provider', async () => {
@@ -179,7 +179,7 @@ Deno.test('should override pre-existing OTel provider with MyTraceLight provider
 
   assertEquals(transactionEvents.length, 1);
   assertEquals(transactionEvents[0]?.transaction, 'test-span');
-  assertEquals(transactionEvents[0]?.contexts?.trace?.data?.['sentry.deno_tracer'], true);
+  assertEquals(transactionEvents[0]?.contexts?.trace?.data?.['mytracelight.deno_tracer'], true);
 });
 
 // Test that name parameter takes precedence over options.name for both startSpan and startActiveSpan
@@ -275,7 +275,7 @@ Deno.test('should override native Deno OpenTelemetry when enabled', async () => 
 
     assertEquals(transactionEvents.length, 1);
     assertEquals(transactionEvents[0]?.transaction, 'verification-span');
-    assertEquals(transactionEvents[0]?.contexts?.trace?.data?.['sentry.deno_tracer'], true);
+    assertEquals(transactionEvents[0]?.contexts?.trace?.data?.['mytracelight.deno_tracer'], true);
   } finally {
     // Restore original environment
     if (originalValue === undefined) {

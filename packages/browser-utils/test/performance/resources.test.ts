@@ -1,5 +1,5 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
-import { NAVIGATION, PAGELOAD, UI_ACTION_CLICK } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
+import { NAVIGATION, PAGELOAD, UI_ACTION_CLICK } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import { getMainCarrier, MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -50,7 +50,7 @@ describe('resourcesIntegration', () => {
     client.emit('beforeIdleSpanEnd', span);
 
     expect(
-      endedSpans.map(s => spanToJSON(s).attributes?.[SENTRY_OP]).filter(o => o === 'resource.script'),
+      endedSpans.map(s => spanToJSON(s).attributes?.[MYTRACELIGHT_OP]).filter(o => o === 'resource.script'),
     ).toHaveLength(count);
   });
 
@@ -59,7 +59,10 @@ describe('resourcesIntegration', () => {
     const botClient = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1 }));
     resourcesIntegration().setup?.(botClient);
 
-    botClient.emit('beforeIdleSpanEnd', new MyTraceLightSpan({ op: PAGELOAD, name: '/', sampled: true, startTimestamp: 1 }));
+    botClient.emit(
+      'beforeIdleSpanEnd',
+      new MyTraceLightSpan({ op: PAGELOAD, name: '/', sampled: true, startTimestamp: 1 }),
+    );
 
     expect(endedSpans).toHaveLength(0);
   });

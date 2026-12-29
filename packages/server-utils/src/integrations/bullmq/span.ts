@@ -30,7 +30,7 @@ import {
   MESSAGING_MESSAGE_ID,
   MESSAGING_MESSAGE_RETRY_COUNT,
   MESSAGING_OPERATION_NAME,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Scope } from '@mytracelight/core';
 import { captureException, SPAN_STATUS_ERROR } from '@mytracelight/core';
 import type { AttributeValue, TelemetrySpan } from './types';

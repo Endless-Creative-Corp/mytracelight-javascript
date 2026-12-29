@@ -38,7 +38,7 @@ mytracelightTest(
       expect(logMessages).toEqual(
         expect.arrayContaining([
           expect.stringContaining(
-            'MyTraceLight Logger [log]: Failed to add non-enumerable property "__sentry_wrapped__" to object function callback()',
+            'MyTraceLight Logger [log]: Failed to add non-enumerable property "__mytracelight_wrapped__" to object function callback()',
           ),
         ]),
       );

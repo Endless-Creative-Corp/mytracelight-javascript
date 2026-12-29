@@ -48,7 +48,7 @@ it('omits the span name from the DSC for url-source spans when tracing is enable
         expect.not.objectContaining({ trace: expect.objectContaining({ transaction: expect.anything() }) }),
       );
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
-      expect(segmentSpan?.attributes['sentry.segment.name.source']?.value).toBe('url');
+      expect(segmentSpan?.attributes['mytracelight.segment.name.source']?.value).toBe('url');
       // A `url` source is high cardinality, so the streamed span name keeps the method only.
       expect(segmentSpan?.name).toBe('GET');
     })

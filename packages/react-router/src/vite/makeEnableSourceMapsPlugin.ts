@@ -87,7 +87,7 @@ export function getUpdatedSourceMapSettings(
         `[MyTraceLight] We discovered \`${settingKey}\` is set to \`${viteSourceMap.toString()}\`. MyTraceLight will keep this source map setting. This will un-minify the code snippet on the MyTraceLight Issue page.`,
       );
   } else if (
-    // TODO(v12): Remove the `legacyDisable` case along with `sourcemaps.disable`.
+    // TODO(v2): Remove the `legacyDisable` case along with `sourcemaps.disable`.
     legacyDisable ||
     upload ||
     (deleteOption === false && injectDebugIds)

@@ -487,7 +487,7 @@ describe('change Nuxt source map settings', () => {
       [{ MYTRACELIGHT_ORG: '' }, {}, undefined],
       [{ MYTRACELIGHT_PROJECT: '' }, {}, undefined],
       [{ MYTRACELIGHT_AUTH_TOKEN: '' }, { authToken: 'token' }, 'hidden'],
-      [{ MYTRACELIGHT_ORG: '', MYTRACELIGHT_AUTH_TOKEN: 'sntrys_token' }, {}, 'hidden'],
+      [{ MYTRACELIGHT_ORG: '', MYTRACELIGHT_AUTH_TOKEN: 'mtlorg_token' }, {}, 'hidden'],
       [{ MYTRACELIGHT_AUTH_TOKEN: '' }, { sourcemaps: { delete: false } }, 'hidden'],
       [{ MYTRACELIGHT_AUTH_TOKEN: '' }, { sourcemaps: { disable: 'disable-upload' } }, 'hidden'],
     ] as const)(

@@ -9,7 +9,7 @@ test.describe.configure({ mode: 'serial' });
 test('Sends a parameterized span name to MyTraceLight', async ({ page }) => {
   const requestStart = Number(process.hrtime.bigint());
   await page.goto('/user/123');
-  const traceId = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))?.split('-')[0];
+  const traceId = (await page.locator('meta[name="mytracelight-trace"]').getAttribute('content'))?.split('-')[0];
 
   const spanPromise = waitForStreamedSpan(
     APP_NAME,
@@ -27,12 +27,12 @@ test('Sends a parameterized span name to MyTraceLight', async ({ page }) => {
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Sends two linked spans (server & client) to MyTraceLight', async ({ page }) => {
   // Streamed spans are buffered before they flush, so spans from an earlier page load can still be
-  // arriving here. The document advertises its own trace in the `sentry-trace` meta tag, so that is
+  // arriving here. The document advertises its own trace in the `mytracelight-trace` meta tag, so that is
   // what tells this page load's spans apart rather than the op or the URL.
   const streamedSpans: SerializedStreamedSpan[] = [];
   void waitForStreamedSpans(APP_NAME, spans => {
@@ -42,7 +42,7 @@ test('Sends two linked spans (server & client) to MyTraceLight', async ({ page }
 
   await page.goto('/');
 
-  const mytracelightTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+  const mytracelightTrace = await page.getAttribute('meta[name="mytracelight-trace"]', 'content');
   const [traceId] = (mytracelightTrace ?? '').split('-');
   expect(traceId).toMatch(/^[a-f0-9]{32}$/);
 

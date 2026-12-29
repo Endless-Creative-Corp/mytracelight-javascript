@@ -101,7 +101,7 @@ describe('instrumentContext', () => {
 
   it('adds trace headers to fetch calls on an entrypoint called with props through exports', async () => {
     vi.spyOn(MyTraceLightCore, '_INTERNAL_getTracingHeadersForFetchRequest').mockReturnValue({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
     });
     const fetch = vi.fn().mockResolvedValue(new Response('ok'));
     const entrypoint = createRpcStub(vi.fn((_options: { props: { id: number } }) => createRpcStub({ fetch })));
@@ -112,7 +112,7 @@ describe('instrumentContext', () => {
 
     expect(entrypoint).toHaveBeenCalledWith({ props: { id: 1 } });
     expect(fetch).toHaveBeenCalledWith('https://loopback/', {
-      headers: { 'sentry-trace': '12345678901234567890123456789012-1234567890123456-1' },
+      headers: { 'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1' },
     });
     expect(context.exports.Entrypoint).toBe(entrypoint);
   });

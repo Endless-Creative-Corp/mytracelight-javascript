@@ -23,7 +23,7 @@ exports.handler = async event => {
   const response = await fetch('http://localhost:9000/envelope', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/x-sentry-envelope',
+      'Content-Type': 'application/x-mytracelight-envelope',
     },
     body: envelope,
   });

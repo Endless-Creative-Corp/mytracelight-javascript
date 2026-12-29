@@ -42,15 +42,15 @@ import { generateMyTraceLightServerTimingHeader, injectServerTimingHeaderValue }
 import {
   CODE_FUNCTION_NAME,
   ROUTER_NAVIGATION_ROUTE_ID,
-  SENTRY_DESCRIPTION,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   HTTP_ROUTE,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_FULL,
   URL_PATH,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, HTTP_SERVER } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, HTTP_SERVER } from '@mytracelight/conventions/op';
 
 type AppData = unknown;
 type RemixRequest = Parameters<RequestHandler>[0];
@@ -115,7 +115,7 @@ function getTraceAndBaggage(): {
     const traceData = getTraceData();
 
     return {
-      mytracelightTrace: traceData['sentry-trace'],
+      mytracelightTrace: traceData['mytracelight-trace'],
       mytracelightBaggage: traceData.baggage,
     };
   }
@@ -145,9 +145,9 @@ function makeWrappedDocumentRequestFunction(instrumentTracing?: boolean) {
             attributes: {
               method: request.method,
               [URL_FULL]: filterCollectedUrl(request.url),
-              [SENTRY_ORIGIN]: 'auto.function.remix',
-              [SENTRY_OP]: FUNCTION,
-              [SENTRY_DESCRIPTION]: description,
+              [MYTRACELIGHT_ORIGIN]: 'auto.function.remix',
+              [MYTRACELIGHT_OP]: FUNCTION,
+              [MYTRACELIGHT_DESCRIPTION]: description,
               [CODE_FUNCTION_NAME]: 'documentRequest',
             },
           },
@@ -198,7 +198,7 @@ function updateSpanWithRoute(args: DataFunctionArgs, build: ServerBuild): void {
     if (!isUnparameterizedStreamedSpan) {
       rootSpan.updateName(newSpanName);
     }
-    rootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source);
+    rootSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source);
     if (source === 'route') {
       rootSpan.setAttribute(HTTP_ROUTE, transactionName);
     }
@@ -231,9 +231,9 @@ function makeWrappedDataFunction(
           // module id stays on `router.navigation.route.id`.
           name: client && hasSpanStreamingEnabled(client) ? name : id,
           attributes: {
-            [SENTRY_ORIGIN]: 'auto.ui.remix',
-            [SENTRY_OP]: FUNCTION,
-            [SENTRY_DESCRIPTION]: id,
+            [MYTRACELIGHT_ORIGIN]: 'auto.ui.remix',
+            [MYTRACELIGHT_OP]: FUNCTION,
+            [MYTRACELIGHT_DESCRIPTION]: id,
             [CODE_FUNCTION_NAME]: name,
             [ROUTER_NAVIGATION_ROUTE_ID]: id,
           },
@@ -386,7 +386,7 @@ function wrapRequestHandler<T extends ServerBuild | (() => ServerBuild | Promise
           const rootSpan = getRootSpan(parentSpan);
           rootSpan?.updateName(spanName);
           rootSpan?.setAttributes({
-            [SENTRY_SEGMENT_NAME_SOURCE]: source,
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
             ...(source === 'route' && {
               [HTTP_ROUTE]: name,
             }),
@@ -402,7 +402,7 @@ function wrapRequestHandler<T extends ServerBuild | (() => ServerBuild | Promise
 
       return continueTrace(
         {
-          mytracelightTrace: request.headers.get('sentry-trace') || '',
+          mytracelightTrace: request.headers.get('mytracelight-trace') || '',
           baggage: request.headers.get('baggage') || '',
         },
         async () => {
@@ -410,14 +410,14 @@ function wrapRequestHandler<T extends ServerBuild | (() => ServerBuild | Promise
             const parentSpan = getActiveSpan();
             const rootSpan = parentSpan && getRootSpan(parentSpan);
             rootSpan?.updateName(spanName);
-            rootSpan?.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source);
+            rootSpan?.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source);
             return startSpan(
               {
                 name: spanName,
                 attributes: {
-                  [SENTRY_ORIGIN]: 'auto.http.remix',
-                  [SENTRY_SEGMENT_NAME_SOURCE]: source,
-                  [SENTRY_OP]: HTTP_SERVER,
+                  [MYTRACELIGHT_ORIGIN]: 'auto.http.remix',
+                  [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
+                  [MYTRACELIGHT_OP]: HTTP_SERVER,
                   [URL_FULL]: filterCollectedUrl(url.href),
                   [URL_PATH]: url.pathname,
                   method: request.method,
@@ -464,32 +464,32 @@ function instrumentBuildCallback(
   // So if there is a new `loader` or`action` or `documentRequest` after build.
   // We should be able to wrap them, as they may not be wrapped before.
   const defaultExport = wrappedEntry.module.default as undefined | WrappedFunction;
-  if (defaultExport && !defaultExport.__sentry_original__) {
+  if (defaultExport && !defaultExport.__mytracelight_original__) {
     fill(wrappedEntry.module, 'default', makeWrappedDocumentRequestFunction(options?.instrumentTracing));
   }
 
   for (const [id, route] of Object.entries(build.routes)) {
     const wrappedRoute = { ...route, module: { ...route.module } };
 
-    // Entry module should have a loader function to provide `sentry-trace` and `baggage`
+    // Entry module should have a loader function to provide `mytracelight-trace` and `baggage`
     // They will be available for the root `meta` function as `data.mytracelightTrace` and `data.mytracelightBaggage`
     if (!wrappedRoute.parentId) {
       if (!wrappedRoute.module.loader) {
         wrappedRoute.module.loader = () => ({});
       }
 
-      if (!(wrappedRoute.module.loader as WrappedFunction).__sentry_original__) {
+      if (!(wrappedRoute.module.loader as WrappedFunction).__mytracelight_original__) {
         fill(wrappedRoute.module, 'loader', makeWrappedRootLoader(options?.instrumentTracing, build));
       }
     }
 
     const routeAction = wrappedRoute.module.action as undefined | WrappedFunction;
-    if (routeAction && !routeAction.__sentry_original__) {
+    if (routeAction && !routeAction.__mytracelight_original__) {
       fill(wrappedRoute.module, 'action', makeWrappedAction(id, options?.instrumentTracing, build));
     }
 
     const routeLoader = wrappedRoute.module.loader as undefined | WrappedFunction;
-    if (routeLoader && !routeLoader.__sentry_original__) {
+    if (routeLoader && !routeLoader.__mytracelight_original__) {
       fill(wrappedRoute.module, 'loader', makeWrappedLoader(id, options?.instrumentTracing, build));
     }
 
@@ -557,7 +557,7 @@ export function instrumentServer(options?: { instrumentTracing?: boolean }): voi
   }
 
   // `init()` runs this again after `close()`, so skip a handler that is already wrapped.
-  if ((pkg.createRequestHandler as WrappedFunction).__sentry_original__) {
+  if ((pkg.createRequestHandler as WrappedFunction).__mytracelight_original__) {
     return;
   }
 

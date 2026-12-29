@@ -11,7 +11,7 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 
 /**
  * Token counts and costs of a pi-ai response. `input` and `cost.input` leave the cache tokens out;

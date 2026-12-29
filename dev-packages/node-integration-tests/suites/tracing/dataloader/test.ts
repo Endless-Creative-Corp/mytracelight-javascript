@@ -3,11 +3,11 @@ import {
   CACHE_OPERATION,
   DB_COLLECTION_NAME,
   DB_OPERATION_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
@@ -33,21 +33,21 @@ describe('dataloader auto-instrumentation', () => {
 
             const loadSpan = spans.find(span => span.attributes[DB_OPERATION_NAME]?.value === 'load');
             expect(loadSpan).toBeDefined();
-            expect(loadSpan?.attributes[SENTRY_OP]?.value).toBe(CACHE_GET);
-            expect(loadSpan?.attributes[SENTRY_ORIGIN]?.value).toBe(ORIGIN);
+            expect(loadSpan?.attributes[MYTRACELIGHT_OP]?.value).toBe(CACHE_GET);
+            expect(loadSpan?.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe(ORIGIN);
             expect(loadSpan?.status).toBe('ok');
             expect(loadSpan?.attributes[CACHE_KEY]?.value).toEqual(['user-1']);
             expect(loadSpan?.attributes[DB_OPERATION_NAME]?.value).toBe('load');
             // A direct operation is a client call; the deferred `batch` below gets no kind
-            expect(loadSpan?.attributes[SENTRY_KIND]?.value).toBe('client');
+            expect(loadSpan?.attributes[MYTRACELIGHT_KIND]?.value).toBe('client');
 
             const batchSpan = spans.find(span => span.attributes[DB_OPERATION_NAME]?.value === 'batch');
             expect(batchSpan).toBeDefined();
-            expect(batchSpan?.attributes[SENTRY_OP]?.value).toBe(CACHE_GET);
-            expect(batchSpan?.attributes[SENTRY_ORIGIN]?.value).toBe(ORIGIN);
+            expect(batchSpan?.attributes[MYTRACELIGHT_OP]?.value).toBe(CACHE_GET);
+            expect(batchSpan?.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe(ORIGIN);
             expect(batchSpan?.status).toBe('ok');
             expect(batchSpan?.attributes[CACHE_KEY]?.value).toEqual(['user-1']);
-            expect(batchSpan?.attributes[SENTRY_KIND]?.value).toBeUndefined();
+            expect(batchSpan?.attributes[MYTRACELIGHT_KIND]?.value).toBeUndefined();
 
             // The batch span links back to the load span that triggered it
             expect(batchSpan?.links).toEqual([
@@ -69,8 +69,8 @@ describe('dataloader auto-instrumentation', () => {
 
             const loadManySpan = container.items.find(span => span.attributes[DB_OPERATION_NAME]?.value === 'loadMany');
             expect(loadManySpan).toBeDefined();
-            expect(loadManySpan?.attributes[SENTRY_OP]?.value).toBe(CACHE_GET);
-            expect(loadManySpan?.attributes[SENTRY_ORIGIN]?.value).toBe(ORIGIN);
+            expect(loadManySpan?.attributes[MYTRACELIGHT_OP]?.value).toBe(CACHE_GET);
+            expect(loadManySpan?.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe(ORIGIN);
             expect(loadManySpan?.status).toBe('ok');
             expect(loadManySpan?.attributes[CACHE_KEY]?.value).toEqual(['user-1', 'user-2']);
           },
@@ -85,10 +85,10 @@ describe('dataloader auto-instrumentation', () => {
             for (const [operation, op] of Object.entries(CACHE_MUTATION_OPS)) {
               const span = spans.find(s => s.attributes[DB_OPERATION_NAME]?.value === operation);
               expect(span, `expected a dataloader.${operation} span`).toBeDefined();
-              expect(span?.attributes[SENTRY_ORIGIN]?.value).toBe(ORIGIN);
+              expect(span?.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe(ORIGIN);
               expect(span?.status).toBe('ok');
               expect(span?.name).toBe(op);
-              expect(span?.attributes[SENTRY_OP]?.value).toBe(op);
+              expect(span?.attributes[MYTRACELIGHT_OP]?.value).toBe(op);
               expect(span?.attributes[DB_OPERATION_NAME]?.value).toBe(operation);
             }
 
@@ -110,8 +110,8 @@ describe('dataloader auto-instrumentation', () => {
 
             const namedLoadSpan = container.items.find(span => span.attributes[DB_OPERATION_NAME]?.value === 'load');
             expect(namedLoadSpan).toBeDefined();
-            expect(namedLoadSpan?.attributes[SENTRY_OP]?.value).toBe(CACHE_GET);
-            expect(namedLoadSpan?.attributes[SENTRY_ORIGIN]?.value).toBe(ORIGIN);
+            expect(namedLoadSpan?.attributes[MYTRACELIGHT_OP]?.value).toBe(CACHE_GET);
+            expect(namedLoadSpan?.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe(ORIGIN);
             expect(namedLoadSpan?.status).toBe('ok');
             expect(namedLoadSpan?.name).toBe(CACHE_GET);
             expect(namedLoadSpan?.attributes[CACHE_OPERATION]?.value).toBe('get');

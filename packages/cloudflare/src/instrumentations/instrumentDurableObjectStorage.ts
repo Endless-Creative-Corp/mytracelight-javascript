@@ -1,6 +1,11 @@
 import type { DurableObjectStorage, SyncKvStorage, SqlStorage } from '@cloudflare/workers-types';
-import { SENTRY_OP, SENTRY_ORIGIN, DB_OPERATION_NAME, DB_SYSTEM_NAME } from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  DB_OPERATION_NAME,
+  DB_SYSTEM_NAME,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { getClient, isThenable, startSpan } from '@mytracelight/core';
 import type { CloudflareClientOptions } from '../client';
 import { getStorageKeys, targetsCloudflareInternalKey } from '../utils/internalStorageKey';
@@ -74,8 +79,8 @@ export function instrumentDurableObjectStorage(
             // Use underscore naming to match Cloudflare's native instrumentation (e.g., "durable_object_storage_get")
             name: `durable_object_storage_${methodName}`,
             attributes: {
-              [SENTRY_OP]: DB,
-              [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+              [MYTRACELIGHT_OP]: DB,
+              [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
               [DB_SYSTEM_NAME]: 'cloudflare.durable_object.storage',
               [DB_OPERATION_NAME]: methodName,
             },

@@ -6,12 +6,12 @@ import {
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { describe, expect } from 'vitest';
 import { createEsmAndCjsTests, describeWithDockerCompose } from '../../../../utils/runner';
 
@@ -30,8 +30,8 @@ describeWithDockerCompose('knex auto instrumentation', { workingDirectory: [__di
               [DB_SYSTEM_NAME]: { type: 'string', value: 'mysql2' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
               [DB_USER]: { type: 'string', value: 'root' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
               [SERVER_PORT]: { type: 'integer', value: 3307 },
               [DB_QUERY_TEXT]: {
@@ -50,8 +50,8 @@ describeWithDockerCompose('knex auto instrumentation', { workingDirectory: [__di
               [DB_SYSTEM_NAME]: { type: 'string', value: 'mysql2' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
               [DB_USER]: { type: 'string', value: 'root' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
               [SERVER_PORT]: { type: 'integer', value: 3307 },
               [DB_QUERY_TEXT]: { type: 'string', value: 'insert into `User` (`email`, `name`) values (?, ?)' },
@@ -71,8 +71,8 @@ describeWithDockerCompose('knex auto instrumentation', { workingDirectory: [__di
               [DB_QUERY_TEXT]: { type: 'string', value: 'select * from `User`' },
               [DB_RESPONSE_RETURNED_ROWS]: { type: 'integer', value: 1 },
               [DB_USER]: { type: 'string', value: 'root' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [DB_QUERY_SUMMARY]: { type: 'string', value: 'select `User`' },
             }),
             status: 'ok',
@@ -91,7 +91,7 @@ describeWithDockerCompose('knex auto instrumentation', { workingDirectory: [__di
           .expect({
             span: container => {
               expect(container.items.find(span => span.is_segment)?.name).toBe('Test Transaction');
-              const knexSpans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === ORIGIN);
+              const knexSpans = container.items.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === ORIGIN);
               expect(knexSpans).toEqual(EXPECTED_SPANS);
             },
           })

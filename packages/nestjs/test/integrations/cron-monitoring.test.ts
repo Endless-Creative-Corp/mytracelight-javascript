@@ -82,7 +82,7 @@ function cronJobOnTick(method: AnyFn): AnyFn {
 }
 
 const isMarkedMonitored = (onTick: AnyFn): boolean =>
-  !!(onTick as AnyFn & Record<symbol, unknown>)[Symbol.for('sentry.cron.monitored')];
+  !!(onTick as AnyFn & Record<symbol, unknown>)[Symbol.for('mytracelight.cron.monitored')];
 
 function sentCheckIns(): Array<[string, string, unknown]> {
   return captureCheckIn.mock.calls.map(([checkIn, config]) => [checkIn.monitorSlug, checkIn.status, config]);
@@ -233,9 +233,18 @@ describe('@Cron() monitoring', () => {
     });
 
     it.each([
-      ['@MyTraceLightCron(), another decorator, @Cron()', (c: MethodDecorator, s: MethodDecorator) => [s, wrapMethod, c]],
-      ['another decorator, @MyTraceLightCron(), @Cron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, s, c]],
-      ['another decorator, @Cron(), @MyTraceLightCron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, c, s]],
+      [
+        '@MyTraceLightCron(), another decorator, @Cron()',
+        (c: MethodDecorator, s: MethodDecorator) => [s, wrapMethod, c],
+      ],
+      [
+        'another decorator, @MyTraceLightCron(), @Cron()',
+        (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, s, c],
+      ],
+      [
+        'another decorator, @Cron(), @MyTraceLightCron()',
+        (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, c, s],
+      ],
     ])('when the method has %s', (_, order) => {
       initClient({});
       const onTick = cronJobOnTick(
@@ -254,7 +263,9 @@ describe('@Cron() monitoring', () => {
 
     it('when the method has @MyTraceLightCron()', () => {
       initClient({});
-      const onTick = cronJobOnTick(decorate('Jobs', [cron('* * * * *', { name: 'job' }), MyTraceLightCron('explicit-slug')]));
+      const onTick = cronJobOnTick(
+        decorate('Jobs', [cron('* * * * *', { name: 'job' }), MyTraceLightCron('explicit-slug')]),
+      );
 
       expect(isMarkedMonitored(onTick)).toBe(true);
     });

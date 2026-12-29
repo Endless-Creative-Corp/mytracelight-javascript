@@ -5,30 +5,33 @@ import { shouldSkipTracingTest } from '../../../../utils/helpers';
 
 mytracelightTest.skip(shouldSkipTracingTest());
 
-mytracelightTest('preserves baggage property values with equal signs in XHR requests', async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname });
+mytracelightTest(
+  'preserves baggage property values with equal signs in XHR requests',
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/1');
+    const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/1');
 
-  await page.goto(url);
+    await page.goto(url);
 
-  const request = await requestPromise;
+    const request = await requestPromise;
 
-  const requestHeaders = request.headers();
+    const requestHeaders = request.headers();
 
-  expect(requestHeaders).toMatchObject({
-    'sentry-trace': expect.stringMatching(TRACEPARENT_REGEXP),
-  });
+    expect(requestHeaders).toMatchObject({
+      'mytracelight-trace': expect.stringMatching(TRACEPARENT_REGEXP),
+    });
 
-  const baggageHeader = requestHeaders.baggage;
-  expect(baggageHeader).toBeDefined();
-  const baggageItems = baggageHeader.split(',').map(item => decodeURIComponent(item.trim()));
+    const baggageHeader = requestHeaders.baggage;
+    expect(baggageHeader).toBeDefined();
+    const baggageItems = baggageHeader.split(',').map(item => decodeURIComponent(item.trim()));
 
-  // Verify property values with = signs are preserved
-  expect(baggageItems).toContainEqual(expect.stringContaining('key1=value1;property1;property2'));
-  expect(baggageItems).toContainEqual(expect.stringContaining('key2=value2'));
-  expect(baggageItems).toContainEqual(expect.stringContaining('key3=value3; propertyKey=propertyValue'));
+    // Verify property values with = signs are preserved
+    expect(baggageItems).toContainEqual(expect.stringContaining('key1=value1;property1;property2'));
+    expect(baggageItems).toContainEqual(expect.stringContaining('key2=value2'));
+    expect(baggageItems).toContainEqual(expect.stringContaining('key3=value3; propertyKey=propertyValue'));
 
-  // Verify MyTraceLight baggage is also present
-  expect(baggageHeader).toMatch(/sentry-/);
-});
+    // Verify MyTraceLight baggage is also present
+    expect(baggageHeader).toMatch(/mytracelight-/);
+  },
+);

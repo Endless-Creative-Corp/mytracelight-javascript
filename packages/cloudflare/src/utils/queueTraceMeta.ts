@@ -1,6 +1,6 @@
 import { extractTraceparentData } from '@mytracelight/core';
 
-const MYTRACELIGHT_QUEUE_TRACE_KEY = '__sentry_queue_trace__';
+const MYTRACELIGHT_QUEUE_TRACE_KEY = '__mytracelight_queue_trace__';
 
 function isQueueTraceCarrier(body: unknown): body is Record<string, unknown> {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
@@ -24,7 +24,7 @@ export function addQueueTraceContext(body: unknown, mytracelightTrace: string | 
 
   // Cloudflare rejects messages over 128 KB (https://developers.cloudflare.com/queues/platform/limits/),
   // and the field adds about 80 bytes, so a payload right under the limit can start failing to send.
-  // Span links only need `sentry-trace`, so baggage would only cost more of that budget. Copy instead
+  // Span links only need `mytracelight-trace`, so baggage would only cost more of that budget. Copy instead
   // of mutating, because callers may reuse a payload after enqueueing it.
   return { ...body, [MYTRACELIGHT_QUEUE_TRACE_KEY]: mytracelightTrace };
 }

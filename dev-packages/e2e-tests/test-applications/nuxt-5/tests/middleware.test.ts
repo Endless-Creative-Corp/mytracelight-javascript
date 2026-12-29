@@ -1,4 +1,4 @@
-import { MIDDLEWARE as MIDDLEWARE_OP } from '@sentry/conventions/op';
+import { MIDDLEWARE as MIDDLEWARE_OP } from '@mytracelight/conventions/op';
 import { expect, test } from '@playwright/test';
 import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
@@ -80,8 +80,8 @@ IMPORT_SURFACES.forEach(({ name, apiPrefix }) => {
 
         expect(span?.name).toBe(middlewareName);
         expect(span?.is_segment).toBe(false);
-        expect(span?.attributes['sentry.op']).toEqual({ type: 'string', value: 'middleware' });
-        expect(span?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.middleware.nuxt' });
+        expect(span?.attributes['mytracelight.op']).toEqual({ type: 'string', value: 'middleware' });
+        expect(span?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.middleware.nuxt' });
         expect(span?.attributes['http.request.method']).toEqual({ type: 'string', value: 'GET' });
         expect(span?.attributes['http.route']).toEqual({ type: 'string', value: path });
       });

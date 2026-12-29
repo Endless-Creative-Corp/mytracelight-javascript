@@ -9,14 +9,14 @@ export const SPAN_NAME_EXECUTE = 'graphql.execute';
 export const SPAN_NAME_SUBSCRIBE = 'graphql.subscribe';
 export const SPAN_NAME_RESOLVE = 'graphql.resolve';
 
-export { GRAPHQL_PROCESSING_TYPE } from '@sentry/conventions/attributes';
+export { GRAPHQL_PROCESSING_TYPE } from '@mytracelight/conventions/attributes';
 
 export const PROCESSING_TYPE_PARSE = 'parse';
 export const PROCESSING_TYPE_VALIDATE = 'validate';
 export const PROCESSING_TYPE_EXECUTE = 'execute';
 export const PROCESSING_TYPE_RESOLVE = 'resolve';
 
-// Field-level resolver-span attributes; not in `@sentry/conventions`.
+// Field-level resolver-span attributes; not in `@mytracelight/conventions`.
 export const GRAPHQL_FIELD_NAME = 'graphql.field.name';
 export const GRAPHQL_FIELD_PATH = 'graphql.field.path';
 export const GRAPHQL_FIELD_TYPE = 'graphql.field.type';

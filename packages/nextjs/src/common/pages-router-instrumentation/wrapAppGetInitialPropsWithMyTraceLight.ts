@@ -55,14 +55,14 @@ export function wrapAppGetInitialPropsWithMyTraceLight(origAppGetInitialProps: A
             appGetInitialProps.pageProps = {};
           }
 
-          // The Next.js serializer throws on undefined values so we need to guard for it (#12102)
+          // The Next.js serializer throws on undefined values so we need to guard for it
           if (mytracelightTrace) {
-            (appGetInitialProps.pageProps as Record<string, unknown>)._sentryTraceData = mytracelightTrace;
+            (appGetInitialProps.pageProps as Record<string, unknown>)._mytracelightTraceData = mytracelightTrace;
           }
 
-          // The Next.js serializer throws on undefined values so we need to guard for it (#12102)
+          // The Next.js serializer throws on undefined values so we need to guard for it
           if (baggage) {
-            (appGetInitialProps.pageProps as Record<string, unknown>)._sentryBaggage = baggage;
+            (appGetInitialProps.pageProps as Record<string, unknown>)._mytracelightBaggage = baggage;
           }
         }
 

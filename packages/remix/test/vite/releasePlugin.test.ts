@@ -57,8 +57,8 @@ describe('makeReleasePlugin', () => {
     const result = callHook(plugin.transform, undefined, SERVER_BUILD_CODE, SERVER_BUILD_ID) as { code: string };
 
     expect(result.code).toBe(
-      `import { wrapHandleRequest as __sentryWrapHandleRequest } from "virtual:mytracelight-remix-release";${SERVER_BUILD_CODE}
-entry.module = { ...entry.module, default: __sentryWrapHandleRequest(entry.module.default) };
+      `import { wrapHandleRequest as __mytracelightWrapHandleRequest } from "virtual:mytracelight-remix-release";${SERVER_BUILD_CODE}
+entry.module = { ...entry.module, default: __mytracelightWrapHandleRequest(entry.module.default) };
 `,
     );
   });
@@ -82,7 +82,9 @@ entry.module = { ...entry.module, default: __sentryWrapHandleRequest(entry.modul
     expect(callHook(plugin.resolveId, undefined, 'virtual:mytracelight-remix-release')).toBe(
       '\0virtual:mytracelight-remix-release',
     );
-    expect(callHook(plugin.load, undefined, '\0virtual:mytracelight-remix-release')).toBe(getReleaseModuleCode('my-release'));
+    expect(callHook(plugin.load, undefined, '\0virtual:mytracelight-remix-release')).toBe(
+      getReleaseModuleCode('my-release'),
+    );
   });
 
   it('warns when an SSR build never loaded the Remix server build', () => {
@@ -155,7 +157,11 @@ describe('getReleaseModuleCode', () => {
 
     expect(result).toBe('response');
     expect(handleRequest).toHaveBeenCalledWith(request, 200, headers, context, loadContext);
-    expect(JSON.parse(context.serverHandoffString)).toEqual({ mytracelightRelease: 'my-release', basename: '/', future: {} });
+    expect(JSON.parse(context.serverHandoffString)).toEqual({
+      mytracelightRelease: 'my-release',
+      basename: '/',
+      future: {},
+    });
   });
 
   it('adds the release to an empty handoff', async () => {
@@ -175,7 +181,9 @@ describe('getReleaseModuleCode', () => {
     wrapHandleRequest(vi.fn())({}, 200, {}, context);
 
     expect(context.serverHandoffString).not.toContain('<');
-    expect(JSON.parse(context.serverHandoffString)).toEqual({ mytracelightRelease: '</script><script>alert(1)</script>' });
+    expect(JSON.parse(context.serverHandoffString)).toEqual({
+      mytracelightRelease: '</script><script>alert(1)</script>',
+    });
   });
 
   it('leaves a context without a handoff string alone', async () => {

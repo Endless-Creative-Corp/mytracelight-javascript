@@ -28,8 +28,8 @@ test('Sends a log of a server route in the trace of the request', async ({ reque
   expect(logs[0]!.body).toBe('tanstackstart-react server log');
   expect(logs[0]!.level).toBe('info');
   expect(logs[0]!.attributes?.['e2e.attr']).toEqual({ value: 'value', type: 'string' });
-  expect(logs[0]!.attributes?.['sentry.environment']).toEqual({ value: 'qa', type: 'string' });
-  expect(logs[0]!.attributes?.['sentry.sdk.name']).toEqual({
+  expect(logs[0]!.attributes?.['mytracelight.environment']).toEqual({ value: 'qa', type: 'string' });
+  expect(logs[0]!.attributes?.['mytracelight.sdk.name']).toEqual({
     value: 'mytracelight.javascript.tanstackstart-react',
     type: 'string',
   });

@@ -1,4 +1,4 @@
-import { SENTRY_STATUS_MESSAGE, SENTRY_CANCELLATION_REASON } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_STATUS_MESSAGE, MYTRACELIGHT_CANCELLATION_REASON } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import type { StreamedSpanJSON } from '@mytracelight/core';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -31,6 +31,6 @@ mytracelightTest('should finish a custom span when the page goes background', as
   expect(name_after).toBe(name_before);
   // a cancelled span is reported as `ok`, with the raw status kept as an attribute
   expect(spanJsonAfter.status).toBe('ok');
-  expect(attributes_after[SENTRY_STATUS_MESSAGE]).toBeUndefined();
-  expect(attributes_after[SENTRY_CANCELLATION_REASON]).toBe('document.hidden');
+  expect(attributes_after[MYTRACELIGHT_STATUS_MESSAGE]).toBeUndefined();
+  expect(attributes_after[MYTRACELIGHT_CANCELLATION_REASON]).toBe('document.hidden');
 });

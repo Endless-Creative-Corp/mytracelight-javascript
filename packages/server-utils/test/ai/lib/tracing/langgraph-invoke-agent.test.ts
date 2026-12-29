@@ -8,7 +8,7 @@ import {
   startSpan,
 } from '@mytracelight/core';
 import type { Span } from '@mytracelight/core';
-import { GEN_AI_CONVERSATION_ID } from '@sentry/conventions/attributes';
+import { GEN_AI_CONVERSATION_ID } from '@mytracelight/conventions/attributes';
 import { instrumentCompiledGraphInvoke } from '../../../../src/ai/langgraph';
 import type { CompiledGraph } from '../../../../src/ai/langgraph/types';
 import { wrapToolsWithSpans } from '../../../../src/ai/langgraph/utils';
@@ -130,7 +130,7 @@ describe('LangGraph conversation id', () => {
     expect(receivedConfig?.metadata).toEqual({
       sessionId: 'session-1',
       user: 'u',
-      __sentry_langgraph__: { recordInputs: true, recordOutputs: true },
+      __mytracelight_langgraph__: { recordInputs: true, recordOutputs: true },
     });
   });
 

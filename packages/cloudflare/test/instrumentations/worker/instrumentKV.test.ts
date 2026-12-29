@@ -5,10 +5,10 @@ import {
   DB_COLLECTION_NAME,
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@mytracelight/conventions/op';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { instrumentKV } from '../../../src/instrumentations/worker/instrumentKV';
@@ -50,8 +50,8 @@ describe('instrumentKV', () => {
       {
         name: CACHE_GET,
         attributes: {
-          [SENTRY_OP]: CACHE_GET,
-          [SENTRY_ORIGIN]: 'auto.cache.cloudflare.kv',
+          [MYTRACELIGHT_OP]: CACHE_GET,
+          [MYTRACELIGHT_ORIGIN]: 'auto.cache.cloudflare.kv',
           [CACHE_OPERATION]: MyTraceLightCore.CACHE_OPERATION_NAMES[CACHE_GET],
           [CACHE_KEY]: ['test-key'],
           [DB_OPERATION_NAME]: 'get',
@@ -83,8 +83,8 @@ describe('instrumentKV', () => {
       {
         name: CACHE_GET,
         attributes: {
-          [SENTRY_OP]: CACHE_GET,
-          [SENTRY_ORIGIN]: 'auto.cache.cloudflare.kv',
+          [MYTRACELIGHT_OP]: CACHE_GET,
+          [MYTRACELIGHT_ORIGIN]: 'auto.cache.cloudflare.kv',
           [CACHE_OPERATION]: MyTraceLightCore.CACHE_OPERATION_NAMES[CACHE_GET],
           [CACHE_KEY]: ['first', 'second'],
           [DB_OPERATION_NAME]: 'get',
@@ -107,8 +107,8 @@ describe('instrumentKV', () => {
       {
         name: CACHE_GET,
         attributes: {
-          [SENTRY_OP]: CACHE_GET,
-          [SENTRY_ORIGIN]: 'auto.cache.cloudflare.kv',
+          [MYTRACELIGHT_OP]: CACHE_GET,
+          [MYTRACELIGHT_ORIGIN]: 'auto.cache.cloudflare.kv',
           [CACHE_OPERATION]: MyTraceLightCore.CACHE_OPERATION_NAMES[CACHE_GET],
           [CACHE_KEY]: ['test-key'],
           [DB_OPERATION_NAME]: 'getWithMetadata',
@@ -134,8 +134,8 @@ describe('instrumentKV', () => {
       {
         name: CACHE_PUT,
         attributes: {
-          [SENTRY_OP]: CACHE_PUT,
-          [SENTRY_ORIGIN]: 'auto.cache.cloudflare.kv',
+          [MYTRACELIGHT_OP]: CACHE_PUT,
+          [MYTRACELIGHT_ORIGIN]: 'auto.cache.cloudflare.kv',
           [CACHE_OPERATION]: MyTraceLightCore.CACHE_OPERATION_NAMES[CACHE_PUT],
           [CACHE_KEY]: ['put-key'],
           [DB_OPERATION_NAME]: 'put',
@@ -150,8 +150,8 @@ describe('instrumentKV', () => {
       {
         name: CACHE_REMOVE,
         attributes: {
-          [SENTRY_OP]: CACHE_REMOVE,
-          [SENTRY_ORIGIN]: 'auto.cache.cloudflare.kv',
+          [MYTRACELIGHT_OP]: CACHE_REMOVE,
+          [MYTRACELIGHT_ORIGIN]: 'auto.cache.cloudflare.kv',
           [CACHE_OPERATION]: MyTraceLightCore.CACHE_OPERATION_NAMES[CACHE_REMOVE],
           [CACHE_KEY]: ['delete-key'],
           [DB_OPERATION_NAME]: 'delete',
@@ -166,8 +166,8 @@ describe('instrumentKV', () => {
       {
         name: CACHE_GET,
         attributes: {
-          [SENTRY_OP]: CACHE_GET,
-          [SENTRY_ORIGIN]: 'auto.cache.cloudflare.kv',
+          [MYTRACELIGHT_OP]: CACHE_GET,
+          [MYTRACELIGHT_ORIGIN]: 'auto.cache.cloudflare.kv',
           [CACHE_OPERATION]: MyTraceLightCore.CACHE_OPERATION_NAMES[CACHE_GET],
           [DB_OPERATION_NAME]: 'list',
           [DB_COLLECTION_NAME]: 'MY_KV',

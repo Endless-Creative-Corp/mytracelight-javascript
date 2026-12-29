@@ -1,4 +1,4 @@
-import { URL_FULL, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { URL_FULL, MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -25,12 +25,12 @@ mytracelightTest('clamps pre-SDK measures to the document request start', async 
   expect(measure.parent_span_id).toBe(pageload.span_id);
   expect(request.start_timestamp).toBeLessThanOrEqual(measure.start_timestamp);
   expect(measure.attributes).toMatchObject({
-    'sentry.browser.measure_happened_before_request': { type: 'boolean', value: true },
-    'sentry.browser.measure_start_time': {
+    'mytracelight.browser.measure_happened_before_request': { type: 'boolean', value: true },
+    'mytracelight.browser.measure_start_time': {
       type: expect.stringMatching(/^(double|integer)$/),
       value: expect.any(Number),
     },
-    [SENTRY_OP]: { type: 'string', value: 'measure' },
-    [SENTRY_ORIGIN]: { type: 'string', value: 'auto.browser.user_timing.measure' },
+    [MYTRACELIGHT_OP]: { type: 'string', value: 'measure' },
+    [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.browser.user_timing.measure' },
   });
 });

@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { context, trace, TraceFlags } from '@opentelemetry/api';
 import type { ErrorEvent, TransactionEvent } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -36,8 +36,8 @@ describe('Integration | Transactions', () => {
         op: 'test op',
         name: 'test name',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
-          [SENTRY_ORIGIN]: 'auto.test',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
+          [MYTRACELIGHT_ORIGIN]: 'auto.test',
         },
       },
       span => {
@@ -75,10 +75,10 @@ describe('Integration | Transactions', () => {
 
     expect(transaction.contexts?.trace).toEqual({
       data: {
-        'sentry.op': 'test op',
-        'sentry.origin': 'auto.test',
-        'sentry.segment.name.source': 'task',
-        'sentry.sample_rate': 1,
+        'mytracelight.op': 'test op',
+        'mytracelight.origin': 'auto.test',
+        'mytracelight.segment.name.source': 'task',
+        'mytracelight.sample_rate': 1,
         'test.outer': 'test value',
       },
       op: 'test op',
@@ -123,7 +123,7 @@ describe('Integration | Transactions', () => {
     expect(spans).toEqual([
       {
         data: {
-          'sentry.origin': 'manual',
+          'mytracelight.origin': 'manual',
         },
         description: 'inner span 1',
         origin: 'manual',
@@ -137,7 +137,7 @@ describe('Integration | Transactions', () => {
       {
         data: {
           'test.inner': 'test value',
-          'sentry.origin': 'manual',
+          'mytracelight.origin': 'manual',
         },
         description: 'inner span 2',
         origin: 'manual',
@@ -166,8 +166,8 @@ describe('Integration | Transactions', () => {
           op: 'test op',
           name: 'test name',
           attributes: {
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
-            [SENTRY_ORIGIN]: 'auto.test',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
+            [MYTRACELIGHT_ORIGIN]: 'auto.test',
           },
         },
         span => {
@@ -229,11 +229,11 @@ describe('Integration | Transactions', () => {
         contexts: expect.objectContaining({
           trace: {
             data: {
-              'sentry.op': 'test op',
-              'sentry.origin': 'auto.test',
-              'sentry.segment.name.source': 'task',
+              'mytracelight.op': 'test op',
+              'mytracelight.origin': 'auto.test',
+              'mytracelight.segment.name.source': 'task',
               'test.outer': 'test value',
-              'sentry.sample_rate': 1,
+              'mytracelight.sample_rate': 1,
             },
             op: 'test op',
             span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -267,11 +267,11 @@ describe('Integration | Transactions', () => {
         contexts: expect.objectContaining({
           trace: {
             data: {
-              'sentry.op': 'test op b',
-              'sentry.origin': 'manual',
-              'sentry.segment.name.source': 'custom',
+              'mytracelight.op': 'test op b',
+              'mytracelight.origin': 'manual',
+              'mytracelight.segment.name.source': 'custom',
               'test.outer': 'test value b',
-              'sentry.sample_rate': 1,
+              'mytracelight.sample_rate': 1,
             },
             op: 'test op b',
             span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -372,10 +372,10 @@ describe('Integration | Transactions', () => {
         contexts: expect.objectContaining({
           trace: {
             data: {
-              'sentry.origin': 'manual',
-              'sentry.segment.name.source': 'custom',
+              'mytracelight.origin': 'manual',
+              'mytracelight.segment.name.source': 'custom',
               'test.outer': 'test value',
-              'sentry.sample_rate': 1,
+              'mytracelight.sample_rate': 1,
             },
             span_id: expect.stringMatching(/[a-f0-9]{16}/),
             status: 'ok',
@@ -407,10 +407,10 @@ describe('Integration | Transactions', () => {
         contexts: expect.objectContaining({
           trace: {
             data: {
-              'sentry.origin': 'manual',
-              'sentry.segment.name.source': 'custom',
+              'mytracelight.origin': 'manual',
+              'mytracelight.segment.name.source': 'custom',
               'test.outer': 'test value b',
-              'sentry.sample_rate': 1,
+              'mytracelight.sample_rate': 1,
             },
             span_id: expect.stringMatching(/[a-f0-9]{16}/),
             status: 'ok',
@@ -458,8 +458,8 @@ describe('Integration | Transactions', () => {
           op: 'test op',
           name: 'test name',
           attributes: {
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
-            [SENTRY_ORIGIN]: 'auto.test',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
+            [MYTRACELIGHT_ORIGIN]: 'auto.test',
           },
         },
         () => {
@@ -479,9 +479,9 @@ describe('Integration | Transactions', () => {
         contexts: expect.objectContaining({
           trace: {
             data: {
-              'sentry.op': 'test op',
-              'sentry.origin': 'auto.test',
-              'sentry.segment.name.source': 'task',
+              'mytracelight.op': 'test op',
+              'mytracelight.origin': 'auto.test',
+              'mytracelight.segment.name.source': 'task',
             },
             op: 'test op',
             span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -514,7 +514,7 @@ describe('Integration | Transactions', () => {
     expect(spans).toEqual([
       {
         data: {
-          'sentry.origin': 'manual',
+          'mytracelight.origin': 'manual',
         },
         description: 'inner span 1',
         origin: 'manual',
@@ -527,7 +527,7 @@ describe('Integration | Transactions', () => {
       },
       {
         data: {
-          'sentry.origin': 'manual',
+          'mytracelight.origin': 'manual',
         },
         description: 'inner span 2',
         origin: 'manual',

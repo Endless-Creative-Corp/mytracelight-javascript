@@ -1,5 +1,5 @@
 import { afterAll, expect, describe } from 'vitest';
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../../../utils/runner';
 import { registerVercelAiGenerationTests } from '../../suite';
 import { join } from 'node:path';
@@ -35,7 +35,7 @@ describe('Vercel AI telemetry metadata (v6)', () => {
                     span.name === name &&
                     span.attributes['vercel.ai.telemetry.metadata.requestId']?.value === requestId,
                 );
-                expect(span?.attributes[SENTRY_OP]).toEqual({ type: 'string', value: op });
+                expect(span?.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: op });
                 expect(span?.attributes['vercel.ai.telemetry.metadata.tenantId']).toEqual({
                   type: 'string',
                   value: 'acme',
@@ -72,7 +72,7 @@ describe('Vercel AI span hooks (v6)', () => {
           .expect({
             span: container => {
               const hooks = container.items
-                .filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.vercelai')
+                .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.vercelai')
                 .map(span => [
                   span.attributes['vercel.ai.operationId']?.value,
                   span.attributes['test.start']?.value,

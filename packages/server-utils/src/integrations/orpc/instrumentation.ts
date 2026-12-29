@@ -3,10 +3,10 @@ import {
   HTTP_REQUEST_METHOD,
   RPC_METHOD,
   RPC_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER, RPC } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER, RPC } from '@mytracelight/conventions/op';
 import {
   captureException,
   getActiveSpan,
@@ -39,7 +39,7 @@ const procedureErrors = new WeakMap<object, ProcedureOptions | undefined>();
 
 // Set on the output of an event iterator procedure. `handlerOwned` is set once `RPCHandler` streams it, because
 // only then does oRPC swallow its errors. A server-side client hands them to the code that consumes the iterator.
-const STREAM_STATE = Symbol('sentry.orpc.stream');
+const STREAM_STATE = Symbol('mytracelight.orpc.stream');
 
 interface StreamState {
   handlerOwned: boolean;
@@ -146,7 +146,7 @@ function startProcedureSpan(options: ProcedureOptions | undefined): ReturnType<t
   const activeSpan = getActiveSpan();
   if (path && activeSpan) {
     const rootSpan = getRootSpan(activeSpan);
-    if (!renamedRootSpans.has(rootSpan) && spanToJSON(rootSpan).attributes[SENTRY_OP] === HTTP_SERVER) {
+    if (!renamedRootSpans.has(rootSpan) && spanToJSON(rootSpan).attributes[MYTRACELIGHT_OP] === HTTP_SERVER) {
       renamedRootSpans.add(rootSpan);
       const method = spanToJSON(rootSpan).attributes[HTTP_REQUEST_METHOD];
       const transactionName = typeof method === 'string' ? `${method} ${path}` : path;
@@ -159,8 +159,8 @@ function startProcedureSpan(options: ProcedureOptions | undefined): ReturnType<t
   return startInactiveSpan({
     name,
     attributes: {
-      [SENTRY_OP]: RPC,
-      [SENTRY_ORIGIN]: ORPC_ORIGIN,
+      [MYTRACELIGHT_OP]: RPC,
+      [MYTRACELIGHT_ORIGIN]: ORPC_ORIGIN,
       [RPC_SYSTEM_NAME]: 'orpc',
       ...(path && { [RPC_METHOD]: path }),
     },

@@ -21,7 +21,7 @@ import {
   URL_PATH,
   URL_PORT,
   URL_SCHEME,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 
 function makeMockRequest(overrides: Partial<Record<string, unknown>> = {}): HttpClientRequest {
   return {
@@ -66,14 +66,14 @@ describe('getOutgoingRequestSpanData', () => {
     expect(result.onlyIfParent).toBe(true);
   });
 
-  it('sets sentry.op to "http.client"', () => {
+  it('sets mytracelight.op to "http.client"', () => {
     const result = getOutgoingRequestSpanData(makeMockRequest());
-    expect(result.attributes!['sentry.op']).toBe('http.client');
+    expect(result.attributes!['mytracelight.op']).toBe('http.client');
   });
 
-  it('sets sentry.kind to "CLIENT"', () => {
+  it('sets mytracelight.kind to "CLIENT"', () => {
     const result = getOutgoingRequestSpanData(makeMockRequest());
-    expect(result.attributes!['sentry.kind']).toBe('client');
+    expect(result.attributes!['mytracelight.kind']).toBe('client');
   });
 
   it('builds the span name from method and URL', () => {

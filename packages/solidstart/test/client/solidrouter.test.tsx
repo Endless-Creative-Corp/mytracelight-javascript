@@ -1,4 +1,8 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { spanToJSON } from '@mytracelight/browser';
 import type { Span } from '@mytracelight/core';
 import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
@@ -67,9 +71,9 @@ describe('solidRouterBrowserTracingIntegration', () => {
       expect.objectContaining({
         name: 'Pageload',
         attributes: expect.objectContaining({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-          [SENTRY_OP]: 'pageload',
-          [SENTRY_ORIGIN]: 'auto.pageload.browser',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_OP]: 'pageload',
+          [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
         }),
       }),
     );
@@ -98,9 +102,9 @@ describe('solidRouterBrowserTracingIntegration', () => {
       expect.objectContaining({
         name: '/',
         attributes: expect.objectContaining({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-          [SENTRY_OP]: 'pageload',
-          [SENTRY_ORIGIN]: 'auto.pageload.browser',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_OP]: 'pageload',
+          [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
         }),
       }),
     );
@@ -137,15 +141,15 @@ describe('solidRouterBrowserTracingIntegration', () => {
 
       // Wait for the router transition to complete (Navigate redirects are async)
       await waitFor(() => {
-        const navSpan = spans.find(s => spanToJSON(s).attributes['sentry.op'] === 'navigation');
+        const navSpan = spans.find(s => spanToJSON(s).attributes['mytracelight.op'] === 'navigation');
         expect(navSpan).toBeDefined();
 
         const span = spanToJSON(navSpan!);
         expect(span.name).toBe(parametrizedRoute);
         expect(span.attributes).toMatchObject({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.solidstart.solidrouter',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.solidstart.solidrouter',
         });
 
         for (const [key, value] of Object.entries(expectedParams as Record<string, string>)) {
@@ -179,9 +183,9 @@ describe('solidRouterBrowserTracingIntegration', () => {
       expect.objectContaining({
         name: '/about',
         attributes: expect.objectContaining({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.solidstart.solidrouter',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.solidstart.solidrouter',
         }),
       }),
     );

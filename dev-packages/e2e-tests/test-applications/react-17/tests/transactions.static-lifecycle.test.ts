@@ -16,7 +16,7 @@ test('sends a pageload transaction with a parameterized URL', async ({ page }) =
         op: 'pageload',
         origin: 'auto.pageload.react.reactrouter_v6',
         data: {
-          'sentry.segment.name.source': 'route',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/',
           'url.path': '/',
           'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/$/),
@@ -53,7 +53,7 @@ test('sends a navigation transaction with a parameterized URL', async ({ page })
         op: 'navigation',
         origin: 'auto.navigation.react.reactrouter_v6',
         data: {
-          'sentry.segment.name.source': 'route',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/user/:id',
           'url.path': '/user/5',
           'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/user\/5$/),
@@ -104,17 +104,17 @@ test('sends an INP span', async ({ page }) => {
   // the stable subset rather than the exhaustive attribute set.
   expect(inpSpan.attributes).toEqual(
     expect.objectContaining({
-      'sentry.op': { value: 'ui.interaction.click', type: 'string' },
-      'sentry.origin': { value: 'auto.ui.browser.inp', type: 'string' },
-      'sentry.exclusive_time': { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
+      'mytracelight.op': { value: 'ui.interaction.click', type: 'string' },
+      'mytracelight.origin': { value: 'auto.ui.browser.inp', type: 'string' },
+      'mytracelight.exclusive_time': { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
       'browser.web_vital.inp.value': { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
-      'sentry.transaction': { value: '/', type: 'string' },
-      'sentry.segment.name': { value: '/', type: 'string' },
-      'sentry.segment.id': { value: pageloadSpanId, type: 'string' },
-      'sentry.pageload.span_id': { value: pageloadSpanId, type: 'string' },
-      'sentry.trace_lifecycle': { value: 'stream', type: 'string' },
-      'sentry.release': { value: 'e2e-test', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
+      'mytracelight.transaction': { value: '/', type: 'string' },
+      'mytracelight.segment.name': { value: '/', type: 'string' },
+      'mytracelight.segment.id': { value: pageloadSpanId, type: 'string' },
+      'mytracelight.pageload.span_id': { value: pageloadSpanId, type: 'string' },
+      'mytracelight.trace_lifecycle': { value: 'stream', type: 'string' },
+      'mytracelight.release': { value: 'e2e-test', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
       'user_agent.original': { value: expect.stringContaining('Chrome'), type: 'string' },
     }),
   );

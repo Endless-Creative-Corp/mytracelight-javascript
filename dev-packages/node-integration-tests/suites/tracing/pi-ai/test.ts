@@ -12,10 +12,10 @@ import {
   GEN_AI_TOOL_DEFINITIONS,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { supports } from '../../../utils';
 import { cleanupChildProcesses, createEsmTests } from '../../../utils/runner';
@@ -23,11 +23,11 @@ import { cleanupChildProcesses, createEsmTests } from '../../../utils/runner';
 /** The chat spans under `rootSpanId`, in request order, with what every pi-ai request reports. */
 function chatSpans(spans: SerializedStreamedSpan[], rootSpanId: string): SerializedStreamedSpan[] {
   const chats = spans
-    .filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_CHAT)
+    .filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT)
     .sort((a, b) => a.start_timestamp - b.start_timestamp);
   for (const chat of chats) {
     expect(chat.parent_span_id).toBe(rootSpanId);
-    expect(chat.attributes[SENTRY_ORIGIN]?.value).toBe('auto.ai.pi_ai');
+    expect(chat.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.pi_ai');
     expect(chat.attributes[GEN_AI_OPERATION_NAME]?.value).toBe('chat');
     expect(chat.attributes[GEN_AI_USAGE_INPUT_TOKENS]?.value).toBeGreaterThan(0);
     expect(chat.attributes[GEN_AI_USAGE_OUTPUT_TOKENS]?.value).toBeGreaterThan(0);
@@ -97,9 +97,9 @@ describe.runIf(supports({ min: 22 }))('pi-ai integration', () => {
         .unordered()
         .expect({
           span: container => {
-            const spans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_CHAT);
+            const spans = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT);
             const namesFrom = (origin: string): (string | undefined)[] =>
-              spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === origin).map(span => span.name);
+              spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === origin).map(span => span.name);
 
             expect(namesFrom('auto.ai.pi_ai')).toEqual(['chat pi-model', 'chat pi-model']);
             expect(namesFrom('auto.ai.openai')).toEqual(['chat direct-model', 'chat direct-model']);
@@ -117,15 +117,15 @@ describe.runIf(supports({ min: 22 }))('pi-ai integration', () => {
         .unordered()
         .expect({
           span: container => {
-            const chats = container.items.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_CHAT);
-            expect(chats.map(span => [span.name, span.attributes[SENTRY_ORIGIN]?.value])).toEqual([
+            const chats = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT);
+            expect(chats.map(span => [span.name, span.attributes[MYTRACELIGHT_ORIGIN]?.value])).toEqual([
               ['chat pi-bedrock-model', 'auto.ai.pi_ai'],
             ]);
 
             // The AWS SDK call that pi-ai makes keeps its plain client span, under the chat span.
             const awsCall = container.items.find(span => span.name === 'BedrockRuntime.ConverseStream');
-            expect(awsCall?.attributes[SENTRY_OP]?.value).toBe('rpc');
-            expect(awsCall?.attributes[SENTRY_ORIGIN]?.value).toBe('auto.rpc.aws_sdk');
+            expect(awsCall?.attributes[MYTRACELIGHT_OP]?.value).toBe('rpc');
+            expect(awsCall?.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.rpc.aws_sdk');
             expect(awsCall?.attributes[GEN_AI_USAGE_INPUT_TOKENS]).toBeUndefined();
             expect(awsCall?.parent_span_id).toBe(chats[0]?.span_id);
           },
@@ -172,7 +172,7 @@ describe.runIf(supports({ min: 22 }))('pi-ai integration', () => {
           .expect({
             span: container => {
               const recorded = container.items
-                .filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.pi_ai')
+                .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.pi_ai')
                 .sort((a, b) => a.start_timestamp - b.start_timestamp)
                 .map(({ attributes }) => [
                   attributes[GEN_AI_RESPONSE_STREAMING]?.value === true,
@@ -203,7 +203,7 @@ describe.runIf(supports({ min: 22 }))('pi-ai integration', () => {
           .expect({
             span: container => {
               const hooks = container.items
-                .filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.pi_ai')
+                .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.pi_ai')
                 .sort((a, b) => a.start_timestamp - b.start_timestamp)
                 .map(({ attributes }) => [attributes['test.start']?.value, attributes['test.end']?.value]);
               expect(hooks).toEqual([

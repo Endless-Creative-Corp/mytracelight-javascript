@@ -10,7 +10,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const { traceId, spanId } = span.spanContext();
 
     MyTraceLight.logger.info(`This is a log with id ${id}`);
-    MyTraceLight.metrics.count('sentry.test.count', 1, { attributes: { id } });
+    MyTraceLight.metrics.count('mytracelight.test.count', 1, { attributes: { id } });
     MyTraceLight.captureException(new Error(`This is an exception with id ${id}`));
 
     span.end();

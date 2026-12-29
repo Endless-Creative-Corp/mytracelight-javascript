@@ -120,18 +120,18 @@ export function makeMinifierOptions() {
         // We store SDK metadata in the options
         '_metadata',
         // Object we inject debug IDs into with bundler plugins
-        '_sentryDebugIds',
+        '_mytracelightDebugIds',
         // These are used by instrument.ts in utils for identifying HTML elements & events
-        '_sentryCaptured',
-        '_sentryId',
+        '_mytracelightCaptured',
+        '_mytracelightId',
         // Keeps the frozen DSC on a MyTraceLight Span
         '_frozenDsc',
         // These are used to keep span & scope relationships
-        '_sentryRootSpan',
-        '_sentryChildSpans',
-        '_sentrySpan',
-        '_sentryScope',
-        '_sentryIsolationScope',
+        '_mytracelightRootSpan',
+        '_mytracelightChildSpans',
+        '_mytracelightSpan',
+        '_mytracelightScope',
+        '_mytracelightIsolationScope',
         // require-in-the-middle calls `Module._resolveFilename`. We cannot mangle this (AWS lambda layer bundle).
         '_resolveFilename',
         // Set on e.g. the shim feedbackIntegration to be able to detect it
@@ -139,7 +139,7 @@ export function makeMinifierOptions() {
         // Marker used to detect `beforeSendSpan` callbacks expecting the static span format
         '_static',
         // This is used in metadata integration
-        '_sentryModuleMetadata',
+        '_mytracelightModuleMetadata',
       ],
     },
   };

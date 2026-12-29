@@ -18,7 +18,7 @@ it('propagates trace from Worker (ExportedHandler) to WorkerEntrypoint via servi
 
       // Main worker HTTP server segment span
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
       expect(segmentSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/call-entrypoint' });
       workerSpan = segmentSpan;
     })
@@ -27,7 +27,7 @@ it('propagates trace from Worker (ExportedHandler) to WorkerEntrypoint via servi
 
       // WorkerEntrypoint HTTP server segment span (from service binding fetch)
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
       expect(segmentSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/answer' });
       entrypointSpan = segmentSpan;
     })
@@ -88,7 +88,7 @@ it('instruments inherited custom WorkerEntrypoint RPC methods and strips metadat
       const segmentSpan = getSpansFromEnvelope(envelope).find(span => span.is_segment);
 
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
       expect(segmentSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/call-entrypoint-rpc' });
       callerSpan = segmentSpan;
     })
@@ -97,7 +97,7 @@ it('instruments inherited custom WorkerEntrypoint RPC methods and strips metadat
 
       expect(segmentSpan?.name).toBe('get');
       expect(getSpanOp(segmentSpan!)).toBe('rpc');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.worker_entrypoint',
       });
@@ -108,7 +108,7 @@ it('instruments inherited custom WorkerEntrypoint RPC methods and strips metadat
 
       expect(segmentSpan?.name).toBe('inherited');
       expect(getSpanOp(segmentSpan!)).toBe('rpc');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.worker_entrypoint',
       });
@@ -161,7 +161,7 @@ it('captures errors thrown by custom WorkerEntrypoint RPC methods', async ({ sig
   await runner.completed();
 });
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/23233: a receiver that
+// Regression test: a receiver that
 // is not instrumented never strips MyTraceLight's trailing metadata argument, so a caller must only
 // propagate to bindings it was explicitly told about.
 it('does not change RPC method arguments for a binding left off the allowlist', async ({ signal }) => {
@@ -186,7 +186,7 @@ it('does not inject RPC trace metadata into receiver calls when rpcTracePropagat
       const segmentSpan = getSpansFromEnvelope(envelope).find(span => span.is_segment);
 
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
       expect(segmentSpan?.attributes['url.path']).toEqual({
         type: 'string',
         value: '/call-entrypoint-rpc-no-propagation',
@@ -255,7 +255,6 @@ it('captures errors from loopback WorkerEntrypoint RPC without trace propagation
   await runner.completed();
 });
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/27091
 it('passes a ctx.exports entrypoint called with props as an RPC argument', async ({ signal }) => {
   const runner = createRunner(__dirname)
     .expect(envelope => {

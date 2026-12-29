@@ -7,13 +7,13 @@ import {
   DB_RESPONSE_STATUS_CODE,
   DB_SYSTEM_NAME,
   ERROR_TYPE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_STATUS_MESSAGE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_STATUS_MESSAGE,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { Scope, Span } from '@mytracelight/core';
 import {
   _INTERNAL_setSpanForScope,
@@ -257,8 +257,8 @@ describe('postgresjs diagnostics-channel subscriber', () => {
           parent_span_id: parentSpanId,
           status: 'ok',
           attributes: expect.objectContaining({
-            [SENTRY_ORIGIN]: 'auto.db.postgresjs',
-            [SENTRY_OP]: DB,
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.postgresjs',
+            [MYTRACELIGHT_OP]: DB,
             [DB_SYSTEM_NAME]: 'postgres',
             [DB_QUERY_TEXT]: 'SELECT * FROM "User" WHERE "email" = $1 AND "name" = ?',
             [DB_OPERATION_NAME]: 'SELECT',
@@ -285,7 +285,7 @@ describe('postgresjs diagnostics-channel subscriber', () => {
         expect.objectContaining({
           status: 'error',
           attributes: expect.objectContaining({
-            [SENTRY_STATUS_MESSAGE]: 'relation "User" does not exist',
+            [MYTRACELIGHT_STATUS_MESSAGE]: 'relation "User" does not exist',
             [DB_RESPONSE_STATUS_CODE]: '42P01',
             [ERROR_TYPE]: 'PostgresError',
           }),
@@ -314,7 +314,7 @@ describe('postgresjs diagnostics-channel subscriber', () => {
 
     it('skips queries already spanned by instrumentPostgresJsSql', () => {
       startSpan({ name: 'wrapper' }, wrapperSpan => {
-        addNonEnumerableProperty(wrapperSpan, Symbol.for('sentry.postgresjs.wrapper.span'), true);
+        addNonEnumerableProperty(wrapperSpan, Symbol.for('mytracelight.postgresjs.wrapper.span'), true);
         const span = publishQuery(newContext('SELECT 1'), { result: [] });
 
         expect(span).toBe(wrapperSpan);

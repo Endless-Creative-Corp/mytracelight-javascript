@@ -20,9 +20,9 @@ test('sends a pageload span with a parameterized URL', async ({ page }) => {
     name: '/users/:id',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.vue' },
-      'sentry.op': { type: 'string', value: 'pageload' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
       'params.id': { type: 'string', value: '456' },
       'url.template': { type: 'string', value: '/users/:id' },
       'url.path': { type: 'string', value: '/users/456' },
@@ -49,9 +49,9 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
     name: '/users/:id',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.vue' },
-      'sentry.op': { type: 'string', value: 'navigation' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.vue' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
       'params.id': { type: 'string', value: '123' },
       'url.template': { type: 'string', value: '/users/:id' },
       'url.path': { type: 'string', value: '/users/123' },
@@ -73,9 +73,9 @@ test('sends a pageload span with a nested route URL', async ({ page }) => {
     name: '/categories/:id',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.vue' },
-      'sentry.op': { type: 'string', value: 'pageload' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
       'params.id': { type: 'string', value: '123' },
       'url.template': { type: 'string', value: '/categories/:id' },
       'url.path': { type: 'string', value: '/categories/123' },
@@ -97,9 +97,9 @@ test('sends a pageload span with a route name as span name if available', async 
     name: 'AboutView',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'custom' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.vue' },
-      'sentry.op': { type: 'string', value: 'pageload' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'custom' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
       'router.navigation.route.id': { type: 'string', value: 'AboutView' },
       'url.path': { type: 'string', value: '/about' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/about$/) },
@@ -138,33 +138,33 @@ test('sends a pageload span with a route name as span name if available', async 
     await page.goto(route);
 
     const spans = await spansPromise;
-    const uiSpans = spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.ui.vue');
+    const uiSpans = spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.ui.vue');
 
     expect(uiSpans.map(span => span.name).sort()).toEqual(expectedUiSpanNames);
 
     const applicationRenderSpan = uiSpans.find(
-      span => span.name === 'Root' && span.attributes['sentry.op']?.value === 'ui.render',
+      span => span.name === 'Root' && span.attributes['mytracelight.op']?.value === 'ui.render',
     );
     expect(applicationRenderSpan).toMatchObject({
       name: 'Root',
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'ui.render' },
-        'sentry.origin': { type: 'string', value: 'auto.ui.vue' },
+        'mytracelight.op': { type: 'string', value: 'ui.render' },
+        'mytracelight.origin': { type: 'string', value: 'auto.ui.vue' },
         'ui.component_name': { type: 'string', value: 'Root' },
-        'sentry.description': { type: 'string', value: 'Application Render' },
+        'mytracelight.description': { type: 'string', value: 'Application Render' },
       }),
     });
 
     const rootComponentSpan = uiSpans.find(
-      span => span.name === 'Root' && span.attributes['sentry.op']?.value === 'ui.mount',
+      span => span.name === 'Root' && span.attributes['mytracelight.op']?.value === 'ui.mount',
     );
     expect(rootComponentSpan).toMatchObject({
       name: 'Root',
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'ui.mount' },
-        'sentry.origin': { type: 'string', value: 'auto.ui.vue' },
+        'mytracelight.op': { type: 'string', value: 'ui.mount' },
+        'mytracelight.origin': { type: 'string', value: 'auto.ui.vue' },
         'ui.component_name': { type: 'string', value: 'Root' },
-        'sentry.description': { type: 'string', value: 'Vue <Root>' },
+        'mytracelight.description': { type: 'string', value: 'Vue <Root>' },
       }),
     });
   });
@@ -188,12 +188,12 @@ test('ends the application render span at the last observed render activity', as
   await expect(page.locator('#delayed-child')).toBeVisible();
 
   const spans = await spansPromise;
-  const uiSpans = spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.ui.vue');
+  const uiSpans = spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.ui.vue');
 
   // Neither `DelayedView` nor its child is in `trackComponents`, so both variants expect the same set.
   expect(uiSpans.map(span => span.name).sort()).toEqual(['Root', 'Root']);
 
-  const applicationRenderSpan = uiSpans.find(span => span.attributes['sentry.op']?.value === 'ui.render');
+  const applicationRenderSpan = uiSpans.find(span => span.attributes['mytracelight.op']?.value === 'ui.render');
   expect(applicationRenderSpan?.start_timestamp).toEqual(expect.any(Number));
   expect(applicationRenderSpan?.end_timestamp).toEqual(expect.any(Number));
 
@@ -228,61 +228,61 @@ test('sends a lifecycle span for the root and for each tracked component only', 
     name: '/components',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.vue' },
-      'sentry.op': { type: 'string', value: 'pageload' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
       'url.template': { type: 'string', value: '/components' },
       'url.path': { type: 'string', value: '/components' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/components$/) },
     },
   });
 
-  const uiSpans = spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.ui.vue');
+  const uiSpans = spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.ui.vue');
   const uiSpanNames = uiSpans.map(span => span.name).sort();
 
   expect(uiSpanNames).toEqual(expectedUiSpanNames);
 
   const applicationRenderSpan = uiSpans.find(
-    span => span.name === 'Root' && span.attributes['sentry.op']?.value === 'ui.render',
+    span => span.name === 'Root' && span.attributes['mytracelight.op']?.value === 'ui.render',
   );
   expect(applicationRenderSpan).toMatchObject({
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'ui.render' },
-      'sentry.origin': { type: 'string', value: 'auto.ui.vue' },
+      'mytracelight.op': { type: 'string', value: 'ui.render' },
+      'mytracelight.origin': { type: 'string', value: 'auto.ui.vue' },
       'ui.component_name': { type: 'string', value: 'Root' },
-      'sentry.description': { type: 'string', value: 'Application Render' },
+      'mytracelight.description': { type: 'string', value: 'Application Render' },
     }),
   });
 
   const rootComponentSpan = uiSpans.find(
-    span => span.name === 'Root' && span.attributes['sentry.op']?.value === 'ui.mount',
+    span => span.name === 'Root' && span.attributes['mytracelight.op']?.value === 'ui.mount',
   );
   expect(rootComponentSpan).toMatchObject({
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'ui.mount' },
-      'sentry.origin': { type: 'string', value: 'auto.ui.vue' },
+      'mytracelight.op': { type: 'string', value: 'ui.mount' },
+      'mytracelight.origin': { type: 'string', value: 'auto.ui.vue' },
       'ui.component_name': { type: 'string', value: 'Root' },
-      'sentry.description': { type: 'string', value: 'Vue <Root>' },
+      'mytracelight.description': { type: 'string', value: 'Vue <Root>' },
     }),
   });
 
   const componentMainViewSpan = uiSpans.find(span => span.name === 'ComponentMainView');
   expect(componentMainViewSpan).toMatchObject({
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'ui.mount' },
-      'sentry.origin': { type: 'string', value: 'auto.ui.vue' },
+      'mytracelight.op': { type: 'string', value: 'ui.mount' },
+      'mytracelight.origin': { type: 'string', value: 'auto.ui.vue' },
       'ui.component_name': { type: 'string', value: 'ComponentMainView' },
-      'sentry.description': { type: 'string', value: 'Vue <ComponentMainView>' },
+      'mytracelight.description': { type: 'string', value: 'Vue <ComponentMainView>' },
     }),
   });
 
   const componentOneViewSpan = uiSpans.find(span => span.name === 'ComponentOneView');
   expect(componentOneViewSpan).toMatchObject({
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'ui.mount' },
-      'sentry.origin': { type: 'string', value: 'auto.ui.vue' },
+      'mytracelight.op': { type: 'string', value: 'ui.mount' },
+      'mytracelight.origin': { type: 'string', value: 'auto.ui.vue' },
       'ui.component_name': { type: 'string', value: 'ComponentOneView' },
-      'sentry.description': { type: 'string', value: 'Vue <ComponentOneView>' },
+      'mytracelight.description': { type: 'string', value: 'Vue <ComponentOneView>' },
     }),
   });
 

@@ -166,8 +166,8 @@ function buildConfigAttributes(client: Client): Record<string, string> {
   });
 
   return {
-    'sentry.sdk_config.hash': fnv1a32(payload),
-    'sentry.sdk_config.payload': payload,
+    'mytracelight.sdk_config.hash': fnv1a32(payload),
+    'mytracelight.sdk_config.payload': payload,
   };
 }
 

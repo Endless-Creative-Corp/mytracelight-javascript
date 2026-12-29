@@ -64,9 +64,6 @@ Uses **Git Flow** (see `docs/gitflow.md`).
 - Never apply the `Accept Bundlesize Increase` label.
 - When you review, do not ask for a regression test on a `fix(deps)` PR that only bumps a first-party package (`mytracelight`,
   `@mytracelight/*`) to a version with the fix, or on an early PR of a stack when a later PR of the stack adds the tests.
-- Junior (`mytracelight-junior[bot]`), on a PR that you opened: a comment that only asks `@mytracelight-junior` for a review starts
-  a separate review run, and that run posts the review. Do not review, post a review, or push in answer to that comment.
-  Act on all other comments as usual, for example a reply that asks you to fix a finding.
 - **Keep PR descriptions condensed** — usually a few sentences. Explain the _reasoning_: why the change is needed, and any non-obvious decisions or tradeoffs made along the way. Do **not** walk through the implementation or describe what changed file-by-file — the diff already shows that. Only go longer when the decisions genuinely warrant it.
 
 ## Architecture
@@ -102,8 +99,3 @@ Before even proposing lazy loading:
 1. Reproduce the failure and read the **actual** error — not a plausible theory about it. If the error is swallowed, extract it (debug logging, running the server/bundle directly) before choosing a fix.
 2. Fix the root cause at the layer it lives in, in roughly this order: build output shape (rollup/commonjs options like `interop`, `strictRequires`, `requireReturnsDefault`, `output.paths`), module resolution (`exports` maps, self-references, absolute-path externals), packaging (what ships in the tarball, bundled vs external deps), and only then consumer-side configuration.
 3. If, after exhausting these, lazy loading still seems necessary, stop and ask — explain what was tried and why nothing else works. Do not implement it first.
-
-## Reference Documentation
-
-- [Span Attributes](https://develop.sentry.dev/sdk/telemetry/attributes.md)
-- [Scopes (global, isolation, current)](https://develop.sentry.dev/sdk/telemetry/scopes.md)

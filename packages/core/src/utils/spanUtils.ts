@@ -6,11 +6,11 @@ import { getMainCarrier } from '../carrier';
 import { getCurrentScope } from '../currentScopes';
 import type { Scope } from '../scope';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_STATUS_MESSAGE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_STATUS_MESSAGE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME } from '../semanticAttributes';
 import type { MyTraceLightSpan } from '../tracing/mytracelightSpan';
 import { isStatusErrorMessageValid, SPAN_STATUS_OK, SPAN_STATUS_UNSET } from '../tracing/spanstatus';
@@ -208,8 +208,8 @@ export function spanToStaticSpanJSON(span: Span): SpanJSON {
       // This is [0,0] by default in OTEL, in which case we want to interpret this as no end time
       timestamp: spanTimeInputToSeconds(endTime) || undefined,
       status: getStatusMessage(status),
-      op: attributes[SENTRY_OP],
-      origin: attributes[SENTRY_ORIGIN] as SpanOrigin | undefined,
+      op: attributes[MYTRACELIGHT_OP],
+      origin: attributes[MYTRACELIGHT_ORIGIN] as SpanOrigin | undefined,
       links: convertSpanLinksForEnvelope(links),
     };
   }
@@ -363,7 +363,7 @@ export function getSimpleStatus(status: SpanStatus | undefined): 'ok' | 'error' 
 }
 
 /**
- * Returns the span's attributes with the SENTRY_STATUS_MESSAGE attribute added
+ * Returns the span's attributes with the MYTRACELIGHT_STATUS_MESSAGE attribute added
  * if the span has an error status message worth preserving.
  *
  * An explicitly set attribute is never overwritten.
@@ -374,13 +374,13 @@ export function addStatusMessageAttribute(
 ): RawAttributes<Record<string, unknown>> {
   const statusMessage = getSimpleStatus(status) === 'error' ? status?.message : undefined;
   return {
-    ...(statusMessage && { [SENTRY_STATUS_MESSAGE]: statusMessage }),
+    ...(statusMessage && { [MYTRACELIGHT_STATUS_MESSAGE]: statusMessage }),
     ...attributes,
   };
 }
 
-const CHILD_SPANS_FIELD = '_sentryChildSpans';
-const ROOT_SPAN_FIELD = '_sentryRootSpan';
+const CHILD_SPANS_FIELD = '_mytracelightChildSpans';
+const ROOT_SPAN_FIELD = '_mytracelightRootSpan';
 
 type SpanWithPotentialChildren = Span & {
   [CHILD_SPANS_FIELD]?: Set<Span>;
@@ -398,9 +398,9 @@ export function addChildSpanToSpan(span: SpanWithPotentialChildren, childSpan: S
 
   // Name source is exclusive to segment spans. Constructor-time attribute bags can leak it onto
   // children before this link exists, so drop it once the span is known not to be the segment.
-  childSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, undefined);
+  childSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, undefined);
 
-  // `_sentryChildSpans` exists only so `getSpanDescendants()` can walk the tree when the segment span
+  // `_mytracelightChildSpans` exists only so `getSpanDescendants()` can walk the tree when the segment span
   // is sent, and that walk stops at an unsampled span without ever visiting its children. So a child
   // tracked here would be held for the parent's lifetime and never read.
   if (!spanIsSampled(span)) {
@@ -515,11 +515,11 @@ export function updateSpanName(span: Span, name: string): void {
 }
 
 /**
- * Sets `sentry.segment.name.source` only when `span` is the segment span.
+ * Sets `mytracelight.segment.name.source` only when `span` is the segment span.
  * No-op for child spans — the attribute must exclusively live on the segment.
  */
 export function INTERNAL_setSegmentNameSourceIfSegment(span: Span, source: TransactionSource): void {
   if (spanIsSegment(span)) {
-    span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source);
+    span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source);
   }
 }

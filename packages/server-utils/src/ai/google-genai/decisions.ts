@@ -1,5 +1,5 @@
 // Google's questions and answers already use Jev's layout, so only the evaluated input is mapped.
-import { GEN_AI_OUTPUT_MESSAGES } from '@sentry/conventions/attributes';
+import { GEN_AI_OUTPUT_MESSAGES } from '@mytracelight/conventions/attributes';
 import type { Span } from '@mytracelight/core';
 import { isObjectLike } from '@mytracelight/core';
 import { getEvaluationInputMessages, getEvaluationOutputMessages } from '../core/decide';

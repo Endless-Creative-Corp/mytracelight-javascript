@@ -1,12 +1,12 @@
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import {
   HTTP_REQUEST_METHOD,
   HTTP_RESPONSE_STATUS_CODE,
   NETWORK_PEER_ADDRESS,
   NETWORK_PEER_PORT,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_FULL,
@@ -14,7 +14,7 @@ import {
   URL_QUERY,
   URL_SCHEME,
   USER_AGENT_ORIGINAL,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { createTestServer } from '@mytracelight-internal/test-utils';
 import { afterAll, describe, expect } from 'vitest';
 import { EXPECTED_FETCH_SPAN_ORIGIN, INSTRUMENTS_UNDICI_FETCH } from '../../../../utils';
@@ -53,10 +53,10 @@ describe('outgoing fetch spans - strip query', () => {
                 [URL_SCHEME]: { type: 'string', value: 'http' },
                 [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
                 [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                [SENTRY_KIND]: { type: 'string', value: 'client' },
+                [MYTRACELIGHT_KIND]: { type: 'string', value: 'client' },
                 [SERVER_PORT]: { type: 'integer', value: expect.any(Number) },
-                [SENTRY_OP]: { type: 'string', value: HTTP_CLIENT },
-                [SENTRY_ORIGIN]: { type: 'string', value: EXPECTED_FETCH_SPAN_ORIGIN },
+                [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_CLIENT },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: EXPECTED_FETCH_SPAN_ORIGIN },
                 [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
                 ...expectSpanAttributes(SERVER_URL),
               },

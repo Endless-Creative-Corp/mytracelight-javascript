@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { URL_FULL, USER_AGENT_ORIGINAL } from '@sentry/conventions/attributes';
+import { URL_FULL, USER_AGENT_ORIGINAL } from '@mytracelight/conventions/attributes';
 import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForErrorRequest } from '../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../utils/spanUtils';
@@ -25,17 +25,20 @@ mytracelightTest('httpContextIntegration captures user-agent and referrer', asyn
   });
 });
 
-mytracelightTest('httpContextIntegration filters sensitive query params in the URL', async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname });
+mytracelightTest(
+  'httpContextIntegration filters sensitive query params in the URL',
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const errorEventPromise = waitForErrorRequest(page);
+    const errorEventPromise = waitForErrorRequest(page);
 
-  await page.goto(`${url}?jwt=sensitive-jwt-value&page=1`);
+    await page.goto(`${url}?jwt=sensitive-jwt-value&page=1`);
 
-  const errorEvent = envelopeRequestParser(await errorEventPromise);
+    const errorEvent = envelopeRequestParser(await errorEventPromise);
 
-  expect(errorEvent.request?.url).toBe(`${url}?jwt=[Filtered]&page=1`);
-});
+    expect(errorEvent.request?.url).toBe(`${url}?jwt=[Filtered]&page=1`);
+  },
+);
 
 mytracelightTest(
   'httpContextIntegration filters sensitive query params in the Referer header',
@@ -73,25 +76,28 @@ mytracelightTest.describe('tracing', () => {
     },
   );
 
-  mytracelightTest('httpContextIntegration captures url, user-agent, and referer', async ({ getLocalTestUrl, page }) => {
-    const url = await getLocalTestUrl({ testDir: __dirname });
+  mytracelightTest(
+    'httpContextIntegration captures url, user-agent, and referer',
+    async ({ getLocalTestUrl, page }) => {
+      const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const spanPromise = waitForStreamedSpan(page, span => span.is_segment && getSpanOp(span) === 'pageload');
+      const spanPromise = waitForStreamedSpan(page, span => span.is_segment && getSpanOp(span) === 'pageload');
 
-    await page.goto(url, { referer: 'https://mytracelight.my.id/' });
+      await page.goto(url, { referer: 'https://mytracelight.my.id/' });
 
-    const pageloadSpan = await spanPromise;
+      const pageloadSpan = await spanPromise;
 
-    expect(pageloadSpan.attributes[URL_FULL]).toEqual({ type: 'string', value: expect.any(String) });
-    expect(pageloadSpan.attributes[USER_AGENT_ORIGINAL]).toEqual({
-      type: 'string',
-      value: expect.any(String),
-    });
-    expect(pageloadSpan.attributes['http.request.header.referer']).toEqual({
-      type: 'array',
-      value: ['https://mytracelight.my.id/'],
-    });
-  });
+      expect(pageloadSpan.attributes[URL_FULL]).toEqual({ type: 'string', value: expect.any(String) });
+      expect(pageloadSpan.attributes[USER_AGENT_ORIGINAL]).toEqual({
+        type: 'string',
+        value: expect.any(String),
+      });
+      expect(pageloadSpan.attributes['http.request.header.referer']).toEqual({
+        type: 'array',
+        value: ['https://mytracelight.my.id/'],
+      });
+    },
+  );
 
   mytracelightTest(
     'httpContextIntegration only attaches the user agent to non-segment spans',

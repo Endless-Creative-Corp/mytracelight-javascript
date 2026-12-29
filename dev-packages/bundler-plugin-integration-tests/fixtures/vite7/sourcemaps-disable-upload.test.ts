@@ -14,7 +14,7 @@ test(import.meta.url, ({ runBundler, outDir }) => {
 
   for (const fileName of ["dynamic-import.js", "import.js"]) {
     const chunk = readFileSync(join(outDir, fileName), "utf-8");
-    const debugId = chunk.match(/sentry-dbid-([0-9a-f-]{36})/)?.[1];
+    const debugId = chunk.match(/mytracelight-dbid-([0-9a-f-]{36})/)?.[1];
     const map = JSON.parse(readFileSync(join(outDir, `${fileName}.map`), "utf-8"));
 
     expect(debugId).toBeDefined();

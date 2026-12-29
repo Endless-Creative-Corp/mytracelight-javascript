@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
 
-// Regression for #23040. A Durable Object using native private fields must stay functional when
+// A Durable Object using native private fields must stay functional when
 // instrumented with MyTraceLight. Native RPC dispatch (Durable Object facets,
 // the Agents SDK bootstrap) invokes prototype methods with the stored instance as the receiver,
 // so the instrumented instance must not be a Proxy: a Proxy does not carry the private-field
@@ -16,7 +16,7 @@ it('keeps native private fields working when a prototype method is invoked with 
 
       expect(segmentSpan?.name).toBe('bootstrap');
       expect(getSpanOp(segmentSpan!)).toBe('rpc');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.durable_object',
       });
@@ -28,7 +28,7 @@ it('keeps native private fields working when a prototype method is invoked with 
       expect(segmentSpan?.name).toBe('GET');
       expect(segmentSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/prototype-dispatch' });
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
     })
     .unordered()
     .start(signal);
@@ -46,7 +46,7 @@ it('propagates trace and preserves the result for a regular RPC method call', as
 
       expect(segmentSpan?.name).toBe('setName');
       expect(getSpanOp(segmentSpan!)).toBe('rpc');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.durable_object',
       });
@@ -57,7 +57,7 @@ it('propagates trace and preserves the result for a regular RPC method call', as
       expect(segmentSpan?.name).toBe('GET');
       expect(segmentSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/rpc/set-name' });
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
     })
     .unordered()
     .start(signal);

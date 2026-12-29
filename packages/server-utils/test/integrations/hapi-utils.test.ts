@@ -4,11 +4,11 @@ import {
   HAPI_TYPE,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_EXT_TYPE,
-} from '@sentry/conventions/attributes';
-import { ROUTER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { ROUTER } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import { setCurrentClient, spanToJSON, startSpan } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -102,14 +102,16 @@ describe('wrapRouteArguments', () => {
     const response = startSpan({ name: 'incoming' }, () => route.handler(request, {}));
 
     expect(response).toBe('ok');
-    const routerSpan = endedSpans.map(span => spanToJSON(span)).find(span => span.attributes[SENTRY_OP] === ROUTER);
+    const routerSpan = endedSpans
+      .map(span => spanToJSON(span))
+      .find(span => span.attributes[MYTRACELIGHT_OP] === ROUTER);
     expect(routerSpan?.name).toBe(name);
     expect(routerSpan?.attributes).toEqual({
       [HTTP_ROUTE]: '/multi',
       [HTTP_REQUEST_METHOD]: method,
       [HAPI_TYPE]: 'router',
-      [SENTRY_OP]: ROUTER,
-      [SENTRY_ORIGIN]: 'auto.http.hapi',
+      [MYTRACELIGHT_OP]: ROUTER,
+      [MYTRACELIGHT_ORIGIN]: 'auto.http.hapi',
     });
   });
 });

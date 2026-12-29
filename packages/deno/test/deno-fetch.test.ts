@@ -86,13 +86,13 @@ Deno.test({
       assertExists(httpClientSpan);
 
       assertExists(receivedHeaders);
-      const mytracelightTrace = receivedHeaders.get('sentry-trace');
+      const mytracelightTrace = receivedHeaders.get('mytracelight-trace');
       const baggage = receivedHeaders.get('baggage');
       assertExists(mytracelightTrace);
       assertExists(baggage);
       assertEquals(mytracelightTrace.split('-')[0], parent.contexts?.trace?.trace_id);
       assertEquals(mytracelightTrace.split('-')[1], httpClientSpan.span_id);
-      assert(baggage.includes(`sentry-trace_id=${parent.contexts?.trace?.trace_id}`));
+      assert(baggage.includes(`mytracelight-trace_id=${parent.contexts?.trace?.trace_id}`));
 
       captureMessage('capture fetch breadcrumb');
       const event = await withTimeout(capturedEvent, 5_000, 'event containing fetch breadcrumb');
@@ -128,8 +128,8 @@ Deno.test({
           for (const [header, body] of envelope[1] as [{ type: string }, Record<string, any>][]) {
             if (header.type !== 'span') continue;
             for (const span of (body.items ?? [body]) as Record<string, any>[]) {
-              if (span.attributes?.['sentry.op']?.value === 'http.client') {
-                resolveSpan?.(span.attributes['sentry.origin']?.value);
+              if (span.attributes?.['mytracelight.op']?.value === 'http.client') {
+                resolveSpan?.(span.attributes['mytracelight.origin']?.value);
               }
             }
           }

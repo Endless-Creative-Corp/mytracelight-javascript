@@ -2,13 +2,13 @@ import type { EmailMessage } from '@cloudflare/workers-types';
 import type { AnyExportedHandler } from '../../types';
 import type { env as cloudflareEnv } from 'cloudflare:workers';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   FAAS_TRIGGER,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import { captureException, startSpan, withIsolationScope } from '@mytracelight/core';
 import type { CloudflareOptions } from '../../client';
 import { flushAndDispose } from '../../flush';
@@ -45,11 +45,11 @@ function wrapEmailHandler(
       {
         name: 'email',
         attributes: {
-          [SENTRY_OP]: FUNCTION,
+          [MYTRACELIGHT_OP]: FUNCTION,
           [CODE_FUNCTION_NAME]: 'email',
           [FAAS_TRIGGER]: 'email',
-          [SENTRY_ORIGIN]: 'auto.faas.cloudflare.email',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
+          [MYTRACELIGHT_ORIGIN]: 'auto.faas.cloudflare.email',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
         },
       },
       async () => {

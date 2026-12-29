@@ -23,7 +23,7 @@ export async function waitForStreamedSpanEnvelope(
 
       if (
         envelopeItemHeader?.type !== 'span' ||
-        envelopeItemHeader?.content_type !== 'application/vnd.sentry.items.span.v2+json'
+        envelopeItemHeader?.content_type !== 'application/vnd.mytracelight.items.span.v2+json'
       ) {
         return false;
       }
@@ -104,7 +104,7 @@ export async function observeStreamedSpan(
 
       if (
         envelopeItemHeader?.type !== 'span' ||
-        envelopeItemHeader?.content_type !== 'application/vnd.sentry.items.span.v2+json'
+        envelopeItemHeader?.content_type !== 'application/vnd.mytracelight.items.span.v2+json'
       ) {
         return false;
       }
@@ -125,7 +125,7 @@ export async function observeStreamedSpan(
 }
 
 export function getSpanOp(span: SerializedStreamedSpan): string | undefined {
-  return span.attributes['sentry.op']?.type === 'string' ? span.attributes['sentry.op']?.value : undefined;
+  return span.attributes['mytracelight.op']?.type === 'string' ? span.attributes['mytracelight.op']?.value : undefined;
 }
 
 export function getSpansFromEnvelope(envelope: StreamedSpanEnvelope): SerializedStreamedSpan[] {
@@ -161,7 +161,7 @@ export function collectStreamedSpans(page: Page): SerializedStreamedSpan[] {
     try {
       const envelope = properFullEnvelopeParser<StreamedSpanEnvelope>(request);
       const header = envelope[1][0][0];
-      if (header.type === 'span' && header.content_type === 'application/vnd.sentry.items.span.v2+json') {
+      if (header.type === 'span' && header.content_type === 'application/vnd.mytracelight.items.span.v2+json') {
         spans.push(...envelope[1][0][1].items);
       }
     } catch {

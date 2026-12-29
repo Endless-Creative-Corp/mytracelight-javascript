@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { Envelope } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
@@ -29,8 +29,8 @@ it('instruments sync KV operations on Durable Object storage', async ({ signal }
           expect.objectContaining({
             name: 'durable_object_storage_kv_put',
             attributes: expect.objectContaining({
-              [SENTRY_OP]: { type: 'string', value: 'db' },
-              [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.cloudflare.durable_object' },
+              [MYTRACELIGHT_OP]: { type: 'string', value: 'db' },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.cloudflare.durable_object' },
               'db.system.name': { type: 'string', value: 'cloudflare-durable-object-sql' },
               'db.operation.name': { type: 'string', value: 'put' },
             }),

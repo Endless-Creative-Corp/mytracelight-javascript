@@ -26,7 +26,10 @@ it('auto-instruments multiple Durable Object classes in one entry', async ({ sig
     expect(workerSpan?.attributes['url.path']).toEqual({ type: 'string', value: path });
 
     expect(getSpanOp(durableObjectSpan!)).toBe('http.server');
-    expect(durableObjectSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+    expect(durableObjectSpan?.attributes['mytracelight.origin']).toEqual({
+      type: 'string',
+      value: 'auto.http.cloudflare',
+    });
     expect(durableObjectSpan?.parent_span_id).toBe(workerSpan?.span_id);
 
     // The `auto.db.cloudflare.durable_object` storage pair (`get` + `put`) is the fingerprint of an
@@ -34,7 +37,7 @@ it('auto-instruments multiple Durable Object classes in one entry', async ({ sig
     expect(
       spans
         .filter(span => span.parent_span_id === durableObjectSpan?.span_id)
-        .map(span => ({ name: span.name, op: getSpanOp(span), origin: span.attributes['sentry.origin']?.value })),
+        .map(span => ({ name: span.name, op: getSpanOp(span), origin: span.attributes['mytracelight.origin']?.value })),
     ).toEqual([
       { name: 'durable_object_storage_get', op: 'db', origin: 'auto.db.cloudflare.durable_object' },
       { name: 'durable_object_storage_put', op: 'db', origin: 'auto.db.cloudflare.durable_object' },

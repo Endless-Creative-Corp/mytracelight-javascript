@@ -1,4 +1,4 @@
-import { HTTP_RESPONSE_STATUS_CODE, HTTP_STATUS_CODE } from '@sentry/conventions/attributes';
+import { HTTP_RESPONSE_STATUS_CODE, HTTP_STATUS_CODE } from '@mytracelight/conventions/attributes';
 
 /**
  * Next.js' OTel instrumentation only sets the deprecated `http.status_code` attribute on its request

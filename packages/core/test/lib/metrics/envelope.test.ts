@@ -39,7 +39,7 @@ describe('createMetricContainerEnvelopeItem', () => {
     expect(result[0]).toEqual({
       type: 'trace_metric',
       item_count: 1,
-      content_type: 'application/vnd.sentry.items.trace-metric+json',
+      content_type: 'application/vnd.mytracelight.items.trace-metric+json',
     });
     expect(result[1]).toEqual({
       version: 2,
@@ -220,7 +220,7 @@ describe('createMetricEnvelope', () => {
       expect.anything(),
       expect.arrayContaining([
         expect.arrayContaining([
-          { type: 'trace_metric', item_count: 2, content_type: 'application/vnd.sentry.items.trace-metric+json' },
+          { type: 'trace_metric', item_count: 2, content_type: 'application/vnd.mytracelight.items.trace-metric+json' },
           { version: 2, items: mockMetrics },
         ]),
       ]),

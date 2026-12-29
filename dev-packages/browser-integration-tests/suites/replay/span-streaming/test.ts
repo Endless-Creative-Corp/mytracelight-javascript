@@ -34,8 +34,8 @@ mytracelightTest(
 
     expect(pageloadSpan).toBeDefined();
 
-    // Span attribute: sentry.replay_id
-    expect(pageloadSpan!.attributes['sentry.replay_id']).toEqual({
+    // Span attribute: mytracelight.replay_id
+    expect(pageloadSpan!.attributes['mytracelight.replay_id']).toEqual({
       type: 'string',
       value: replay.session?.id,
     });

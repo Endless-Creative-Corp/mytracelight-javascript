@@ -7,7 +7,11 @@
  * empty interface.
  */
 import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint } from 'cloudflare:workers';
-import { instrumentDurableObjectWithMyTraceLight, instrumentWorkflowWithMyTraceLight, withMyTraceLight } from '@mytracelight/cloudflare';
+import {
+  instrumentDurableObjectWithMyTraceLight,
+  instrumentWorkflowWithMyTraceLight,
+  withMyTraceLight,
+} from '@mytracelight/cloudflare';
 import { expectTypeOf } from 'vitest';
 
 // Simulates `wrangler types` output.

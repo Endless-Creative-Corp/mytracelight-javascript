@@ -16,15 +16,15 @@ test('instruments RegExp router routes', async ({ baseURL }) => {
 
   expect(
     segmentEventSpans.filter(
-      span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+      span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
     ),
   ).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         attributes: expect.objectContaining({
           'koa.type': { value: 'router', type: 'string' },
-          'sentry.op': { value: 'router', type: 'string' },
-          'sentry.origin': { value: 'auto.http.koa', type: 'string' },
+          'mytracelight.op': { value: 'router', type: 'string' },
+          'mytracelight.origin': { value: 'auto.http.koa', type: 'string' },
           'http.route': { value: '/^\\/test-regexp/', type: 'string' },
         }),
       }),
@@ -47,7 +47,7 @@ test('instruments nested routers with the composed http.route', async ({ baseURL
 
   expect(
     segmentEventSpans.filter(
-      span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+      span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
     ),
   ).toEqual(
     expect.arrayContaining([
@@ -56,8 +56,8 @@ test('instruments nested routers with the composed http.route', async ({ baseURL
         attributes: expect.objectContaining({
           'koa.type': { value: 'router', type: 'string' },
           'http.route': { value: '/:first/details/:id', type: 'string' },
-          'sentry.op': { value: 'router', type: 'string' },
-          'sentry.origin': { value: 'auto.http.koa', type: 'string' },
+          'mytracelight.op': { value: 'router', type: 'string' },
+          'mytracelight.origin': { value: 'auto.http.koa', type: 'string' },
         }),
       }),
     ]),
@@ -80,7 +80,7 @@ test('does not instrument the same middleware twice', async ({ baseURL }) => {
   // The route stack is [sharedRouteMiddleware, sharedRouteMiddleware, handler]; the repeated
   // middleware instance is skipped, leaving one span for it plus the handler span.
   const dedupSpans = segmentEventSpans
-    .filter(span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id)
+    .filter(span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id)
     .filter(span => getSpanOp(span) === 'router' && span.name === '/test-dedup');
   expect(dedupSpans).toHaveLength(2);
 });
@@ -100,15 +100,15 @@ test('marks the layer span as errored when a handler throws', async ({ baseURL }
 
   expect(
     segmentEventSpans.filter(
-      span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+      span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
     ),
   ).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         status: 'error',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'router', type: 'string' },
-          'sentry.origin': { value: 'auto.http.koa', type: 'string' },
+          'mytracelight.op': { value: 'router', type: 'string' },
+          'mytracelight.origin': { value: 'auto.http.koa', type: 'string' },
         }),
       }),
     ]),

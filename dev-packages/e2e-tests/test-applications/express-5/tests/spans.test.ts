@@ -21,9 +21,9 @@ test('Sends an API route span', async ({ baseURL }) => {
       status: 'ok',
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.segment.name.source': { value: 'route', type: 'string' },
-        'sentry.op': { value: 'http.server', type: 'string' },
-        'sentry.sample_rate': { value: 1, type: 'integer' },
+        'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+        'mytracelight.op': { value: 'http.server', type: 'string' },
+        'mytracelight.sample_rate': { value: 1, type: 'integer' },
         'http.response.status_code': { value: 200, type: 'integer' },
         'url.full': { value: 'http://localhost:3030/test-transaction', type: 'string' },
         'url.path': { value: '/test-transaction', type: 'string' },
@@ -40,17 +40,17 @@ test('Sends an API route span', async ({ baseURL }) => {
         'http.request.header.host': { value: [expect.any(String)], type: 'array' },
         'http.request.header.sec-fetch-mode': { value: ['cors'], type: 'array' },
         'http.request.header.user-agent': { value: ['node'], type: 'array' },
-        'sentry.kind': { value: 'server', type: 'string' },
+        'mytracelight.kind': { value: 'server', type: 'string' },
         // On Cloudflare, `withMyTraceLight` creates the `http.server` span from the worker's `Request`, not from `node:http`.
         // Known defect: the span has no `http.response.status_text`.
         ...(RUNTIME === 'cloudflare'
           ? {
-              'sentry.origin': { value: 'auto.http.cloudflare', type: 'string' },
+              'mytracelight.origin': { value: 'auto.http.cloudflare', type: 'string' },
               'url.port': { value: 3030, type: 'integer' },
               'http.request.header.accept-encoding': { value: ['br, gzip'], type: 'array' },
             }
           : {
-              'sentry.origin': { value: 'auto.http.http_server', type: 'string' },
+              'mytracelight.origin': { value: 'auto.http.http_server', type: 'string' },
               'client.port': { value: expect.any(Number), type: 'integer' },
               'network.transport': { value: 'tcp', type: 'string' },
               'network.local.address': { value: expect.any(String), type: 'string' },
@@ -74,12 +74,12 @@ test('Sends an API route span', async ({ baseURL }) => {
     expect.objectContaining({
       name: 'GET /test-transaction',
       is_segment: true,
-      attributes: expect.objectContaining({ 'sentry.segment.name.source': { value: 'route', type: 'string' } }),
+      attributes: expect.objectContaining({ 'mytracelight.segment.name.source': { value: 'route', type: 'string' } }),
     }),
   );
 
   const spans = segmentEventSpans.filter(
-    span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+    span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
   );
 
   // Manually started span
@@ -92,7 +92,7 @@ test('Sends an API route span', async ({ baseURL }) => {
       status: 'ok',
       end_timestamp: expect.any(Number),
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
-      attributes: expect.objectContaining({ 'sentry.origin': { value: 'manual', type: 'string' } }),
+      attributes: expect.objectContaining({ 'mytracelight.origin': { value: 'manual', type: 'string' } }),
     }),
   ]);
 
@@ -107,8 +107,8 @@ test('Sends an API route span', async ({ baseURL }) => {
       end_timestamp: expect.any(Number),
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'handler', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'handler', type: 'string' },
         'http.route': { value: '/test-transaction', type: 'string' },
         'express.name': { value: '/test-transaction', type: 'string' },
         'express.type': { value: 'request_handler', type: 'string' },

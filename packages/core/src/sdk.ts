@@ -47,7 +47,7 @@ export function warnIfClientIsActive(): void {
   const client = getClient();
   if (client && !isClientClosed(client)) {
     consoleSandbox(() => {
-      // TODO(#24883): Point apps that share a page with another app to the
+      // TODO: Point apps that share a page with another app to the
       // isolated client helper, once that PR settles its name.
       console.warn(
         '[MyTraceLight] `MyTraceLight.init()` was called more than once. The new client replaces the active client, but the active client is not closed, so state from both can mix. Call `MyTraceLight.init()` only once, or call `await MyTraceLight.close()` before you call it again.',

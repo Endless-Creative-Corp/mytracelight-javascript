@@ -19,7 +19,7 @@ export type RouteHookHandle = {
 
 type HonoBaseProto = {
   route?: (path: string, app: HonoAny) => HonoAny;
-  __sentryRouteHook__?: RouteHookHandle;
+  __mytracelightRouteHook__?: RouteHookHandle;
 };
 
 /**
@@ -74,7 +74,7 @@ export function installRouteHookOnPrototype(honoBaseProto: HonoBaseProto): Route
 
   // Already patched
   if (getOriginalFunction(honoBaseProto.route as unknown as WrappedFunction)) {
-    return honoBaseProto.__sentryRouteHook__ ?? noopHandle;
+    return honoBaseProto.__mytracelightRouteHook__ ?? noopHandle;
   }
 
   const originalRoute = honoBaseProto.route;
@@ -91,7 +91,7 @@ export function installRouteHookOnPrototype(honoBaseProto: HonoBaseProto): Route
     },
     ...mytracelightOriginalTraps(originalRoute),
   });
-  honoBaseProto.__sentryRouteHook__ = handle;
+  honoBaseProto.__mytracelightRouteHook__ = handle;
 
   DEBUG_BUILD && debug.log('[hono] Installed route hook on HonoBase.prototype.');
 

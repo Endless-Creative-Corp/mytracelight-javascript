@@ -15,7 +15,7 @@ import {
   MCP_PROTOCOL_VERSION,
   MCP_TOOL_RESULT_IS_ERROR,
   RPC_RESPONSE_STATUS_CODE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { SPAN_STATUS_ERROR, withActiveSpan } from '../../tracing';
 import type { Span } from '../../types/span';
 import { captureJsonRpcErrorResponse, isJsonRpcServerError } from './errorCapture';

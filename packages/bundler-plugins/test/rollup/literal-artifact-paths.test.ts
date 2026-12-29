@@ -64,7 +64,7 @@ test.each([
 
   expect(existsSync(output)).toBe(true);
   expect(existsSync(`${output}.map`)).toBe(true);
-  expect(readFileSync(output, 'utf8')).toContain('sentry-dbid-');
+  expect(readFileSync(output, 'utf8')).toContain('mytracelight-dbid-');
   expect(uploadedFiles.filter(name => name.endsWith('.js'))).toHaveLength(ignored ? 0 : 1);
   expect(uploadedFiles.filter(name => name.endsWith('.js.map'))).toHaveLength(ignored ? 0 : 1);
 });

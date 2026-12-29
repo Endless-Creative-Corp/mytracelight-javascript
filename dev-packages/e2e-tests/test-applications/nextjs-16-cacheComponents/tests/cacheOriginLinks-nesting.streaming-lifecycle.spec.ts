@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 import { CACHE_ORIGIN_LINK_ATTRIBUTES, findCacheSpan } from './cacheOriginLinks-utils';
 
-// Origin links (`sentry.link.type: 'cache_origin'` on `cache.get` hit spans, pointing at the
+// Origin links (`mytracelight.link.type: 'cache_origin'` on `cache.get` hit spans, pointing at the
 // filling `cache.put`) for `use cache` in nested layout trees under `app/(cached-nesting)/`.
 
 // A `use cache` layout between dynamic segments. The layout entry is keyed by the awaited [id]

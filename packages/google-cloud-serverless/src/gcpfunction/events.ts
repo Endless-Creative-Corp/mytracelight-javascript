@@ -1,15 +1,15 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   FAAS_NAME,
   FAAS_TRIGGER,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   GCP_FUNCTION_CONTEXT_EVENT_TYPE,
   GCP_FUNCTION_CONTEXT_EVENT_ID,
   GCP_FUNCTION_CONTEXT_RESOURCE,
   GCP_FUNCTION_CONTEXT_TIMESTAMP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION_GCP } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION_GCP } from '@mytracelight/conventions/op';
 import {
   debug,
   getClient,
@@ -62,11 +62,11 @@ function _wrapEventFunction<F extends EventFunction | EventFunctionWithCallback>
       {
         name,
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: functionName,
           [FAAS_TRIGGER]: 'event',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_event',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_event',
           [GCP_FUNCTION_CONTEXT_EVENT_TYPE]: context.eventType,
           [GCP_FUNCTION_CONTEXT_EVENT_ID]: context.eventId,
           [GCP_FUNCTION_CONTEXT_RESOURCE]: context.resource,

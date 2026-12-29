@@ -1,4 +1,4 @@
-import { GEN_AI_RESPONSE_ID, GEN_AI_RESPONSE_STREAMING } from '@sentry/conventions/attributes';
+import { GEN_AI_RESPONSE_ID, GEN_AI_RESPONSE_STREAMING } from '@mytracelight/conventions/attributes';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';

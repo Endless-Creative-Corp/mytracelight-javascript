@@ -3,16 +3,22 @@ import {
   DB_NAMESPACE,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   DB_CONNECTION_STRING,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { IntegrationFn, Scope, SpanAttributes } from '@mytracelight/core';
-import { isObjectLike, bindScopeToEmitter, defineIntegration, getCurrentScope, startInactiveSpan } from '@mytracelight/core';
+import {
+  isObjectLike,
+  bindScopeToEmitter,
+  defineIntegration,
+  getCurrentScope,
+  startInactiveSpan,
+} from '@mytracelight/core';
 import { getSqlQueryAttributes, getSqlSpanName } from '../utils/sql';
 import { setMysqlReturnedRows } from '../utils/returned-rows';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
@@ -34,7 +40,7 @@ const DB_SYSTEM_NAME_VALUE_MYSQL = 'mysql' as const;
 interface MysqlQueryChannelContext extends OrchestrionChannelContext {
   self?: MysqlConnection;
   // The caller's scope, captured at `start` and replayed onto the streamed `Query` emitter (see below).
-  _sentryCallerScope?: Scope;
+  _mytracelightCallerScope?: Scope;
 }
 
 interface MysqlConnectionConfig {
@@ -70,13 +76,13 @@ function instrumentMysql(): void {
 
       // For the streamed path: mysql emits the `Query` emitter's events from its socket data
       // handler with the caller's context lost. `deferSpanEnd` replays this scope onto the emitter.
-      data._sentryCallerScope = getCurrentScope();
+      data._mytracelightCallerScope = getCurrentScope();
 
       const attributes: SpanAttributes = {
-        [SENTRY_OP]: DB,
-        [SENTRY_KIND]: 'client',
+        [MYTRACELIGHT_OP]: DB,
+        [MYTRACELIGHT_KIND]: 'client',
         [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_VALUE_MYSQL,
-        [SENTRY_ORIGIN]: 'auto.db.mysql',
+        [MYTRACELIGHT_ORIGIN]: 'auto.db.mysql',
         // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
         [DB_CONNECTION_STRING]: getJDBCString(host, portIsNumber ? portNumber : undefined, database),
         [DB_NAMESPACE]: database,
@@ -105,7 +111,7 @@ function instrumentMysql(): void {
         }
 
         // Replay the caller's scope so user listeners on the emitter nest under it, not a new trace.
-        const callerScope = data._sentryCallerScope;
+        const callerScope = data._mytracelightCallerScope;
         if (callerScope) {
           bindScopeToEmitter(result, callerScope);
         }

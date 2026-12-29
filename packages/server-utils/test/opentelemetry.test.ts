@@ -2,7 +2,12 @@ import type { Context, ContextManager } from '@opentelemetry/api';
 import { context, INVALID_SPAN_CONTEXT, ROOT_CONTEXT, trace, TraceFlags } from '@opentelemetry/api';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Envelope } from '@mytracelight/core';
-import { getCurrentScope, getMainCarrier, registerExternalPropagationContext, setCurrentClient } from '@mytracelight/core';
+import {
+  getCurrentScope,
+  getMainCarrier,
+  registerExternalPropagationContext,
+  setCurrentClient,
+} from '@mytracelight/core';
 import { getOtlpTracesEndpoint, openTelemetryIntegration } from '../src/opentelemetry';
 import { getDefaultTestClientOptions, TestClient } from './mocks/client';
 
@@ -168,7 +173,7 @@ describe('getOtlpTracesEndpoint', () => {
   it('builds the traces URL and auth header from a DSN', () => {
     expect(getOtlpTracesEndpoint(DSN)).toEqual({
       url: 'https://dsn.ingest.mytracelight.my.id/api/1337/integration/otlp/v1/traces/',
-      headers: { 'X-Sentry-Auth': 'Sentry sentry_version=7, sentry_key=public' },
+      headers: { 'X-MyTraceLight-Auth': 'MyTraceLight mytracelight_version=7, mytracelight_key=public' },
     });
   });
 

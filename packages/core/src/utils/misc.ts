@@ -41,7 +41,6 @@ export function uuid4(crypto = getCrypto()): string {
     }
   } catch {
     // some runtimes can crash invoking crypto
-    // https://github.com/getsentry/sentry-javascript/issues/8935
   }
 
   if (!emptyUuid) {
@@ -243,7 +242,7 @@ export function checkOrSetAlreadyCaught(exception: unknown): boolean {
   try {
     // set it this way rather than by assignment so that it's not ennumerable and therefore isn't recorded by the
     // `ExtraErrorData` integration
-    addNonEnumerableProperty(exception as { [key: string]: unknown }, '__sentry_captured__', true);
+    addNonEnumerableProperty(exception as { [key: string]: unknown }, '__mytracelight_captured__', true);
   } catch {
     // `exception` is a primitive, so we can't mark it seen
   }
@@ -253,12 +252,12 @@ export function checkOrSetAlreadyCaught(exception: unknown): boolean {
 
 /**
  * Checks whether we've already captured the given exception (note: not an identical exception - the very object).
- * It is considered already captured if it has the `__sentry_captured__` property set to `true`.
+ * It is considered already captured if it has the `__mytracelight_captured__` property set to `true`.
  *
  * @internal Only considered for internal usage
  */
 export function isAlreadyCaptured(exception: unknown): boolean | void {
   try {
-    return (exception as { __sentry_captured__?: boolean }).__sentry_captured__;
+    return (exception as { __mytracelight_captured__?: boolean }).__mytracelight_captured__;
   } catch {} // eslint-disable-line no-empty
 }

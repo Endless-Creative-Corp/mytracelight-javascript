@@ -1,14 +1,19 @@
 import {
   CODE_FUNCTION_NAME,
   HTTP_ROUTE,
-  SENTRY_DESCRIPTION,
-  SENTRY_NEXTJS_SSR_FUNCTION_ROUTE,
-  SENTRY_NEXTJS_SSR_FUNCTION_TYPE,
-  SENTRY_OP,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_NEXTJS_SSR_FUNCTION_ROUTE,
+  MYTRACELIGHT_NEXTJS_SSR_FUNCTION_TYPE,
+  MYTRACELIGHT_OP,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import type { Client, PropagationContext, RawAttributes, Span } from '@mytracelight/core';
-import { isObjectLike, Scope, INTERNAL_setSegmentNameSourceIfSegment, hasSpanStreamingEnabled } from '@mytracelight/core';
+import {
+  isObjectLike,
+  Scope,
+  INTERNAL_setSegmentNameSourceIfSegment,
+  hasSpanStreamingEnabled,
+} from '@mytracelight/core';
 import { ATTR_NEXT_SEGMENT, ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../nextSpanAttributes';
 
 const commonPropagationContextMap = new WeakMap<object, PropagationContext>();
@@ -122,10 +127,10 @@ export function maybeEnhanceServerComponentSpanName(
 
   activeSpan.updateName(hasSpanStreamingEnabled(client) ? enhancedName : enhancedDescription);
   activeSpan.setAttributes({
-    [SENTRY_NEXTJS_SSR_FUNCTION_TYPE]: segment === PAGE_SEGMENT ? 'Page' : 'Layout',
-    [SENTRY_NEXTJS_SSR_FUNCTION_ROUTE]: route as string | undefined,
-    [SENTRY_OP]: FUNCTION,
-    [SENTRY_DESCRIPTION]: enhancedDescription,
+    [MYTRACELIGHT_NEXTJS_SSR_FUNCTION_TYPE]: segment === PAGE_SEGMENT ? 'Page' : 'Layout',
+    [MYTRACELIGHT_NEXTJS_SSR_FUNCTION_ROUTE]: route as string | undefined,
+    [MYTRACELIGHT_OP]: FUNCTION,
+    [MYTRACELIGHT_DESCRIPTION]: enhancedDescription,
     [CODE_FUNCTION_NAME]: enhancedName,
     [HTTP_ROUTE]: route as string | undefined,
   });

@@ -21,7 +21,6 @@ function requireFresh(entry: string): unknown {
  * The bundler entries must load in Node even when a `document` global exists, which is the case
  * under jsdom/happy-dom: the vendored code must never treat `document` as proof of a browser.
  * Runs against `build/cjs` because that guard lives in the emitted code, not the sources.
- * Reference Issue: https://github.com/getsentry/sentry-javascript/issues/23789
  */
 describe('built CJS bundler entries load under DOM test environments', () => {
   afterEach(() => {

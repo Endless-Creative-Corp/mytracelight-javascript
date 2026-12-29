@@ -420,14 +420,14 @@ export function waitForMetric(
 function isStreamedSpanEnvelopeItem(
   envelopeItem: EnvelopeItem,
 ): envelopeItem is [
-  { type: 'span'; content_type: 'application/vnd.sentry.items.span.v2+json'; item_count: number },
+  { type: 'span'; content_type: 'application/vnd.mytracelight.items.span.v2+json'; item_count: number },
   { items: SerializedStreamedSpan[] },
 ] {
   const [header] = envelopeItem;
   return (
     header.type === 'span' &&
     'content_type' in header &&
-    header.content_type === 'application/vnd.sentry.items.span.v2+json'
+    header.content_type === 'application/vnd.mytracelight.items.span.v2+json'
   );
 }
 
@@ -713,7 +713,7 @@ export function collectSpanNamesUntilSegment(
  * ```
  */
 export function getSpanOp(span: SerializedStreamedSpan): string | undefined {
-  return span.attributes['sentry.op']?.type === 'string' ? span.attributes['sentry.op'].value : undefined;
+  return span.attributes['mytracelight.op']?.type === 'string' ? span.attributes['mytracelight.op'].value : undefined;
 }
 
 const TEMP_FILE_PREFIX = 'event-proxy-server-';

@@ -13,7 +13,7 @@ test('Outbound fetch inside MyTraceLight span creates streamed span', async ({ b
       name: 'test-outgoing-fetch',
       is_segment: false,
       attributes: expect.objectContaining({
-        'sentry.origin': { type: 'string', value: 'manual' },
+        'mytracelight.origin': { type: 'string', value: 'manual' },
       }),
     }),
   );

@@ -6,7 +6,7 @@ const globalWithBasePath = GLOBAL_OBJ as { [NUXT_BASE_PATH_GLOBAL]?: string };
 
 describe('applyNuxtTunnelBasePath', () => {
   afterEach(() => {
-    delete globalWithBasePath.__sentry_nuxt_base_path;
+    delete globalWithBasePath.__mytracelight_nuxt_base_path;
   });
 
   it('serves the managed tunnel under `app.baseURL`', () => {

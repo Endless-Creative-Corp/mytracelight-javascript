@@ -71,7 +71,7 @@ function _getMyTraceLightBreadcrumbHandler(client: Client): (event: MyTraceLight
 
     addBreadcrumb(
       {
-        category: `sentry.${event.type === 'transaction' ? 'transaction' : 'event'}`,
+        category: `mytracelight.${event.type === 'transaction' ? 'transaction' : 'event'}`,
         event_id: event.event_id,
         level: event.level,
         message: getEventDescription(event),

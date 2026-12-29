@@ -4,8 +4,8 @@
 
 We welcome suggested improvements and bug fixes to the `@mytracelight/*` family of packages. If you're not on the MyTraceLight
 team, read [External contributors](#external-contributors) before you open a pull request. The guide below will help
-you get started, but if you have further questions, please feel free to reach out on
-[SDK Development Guide](https://develop.sentry.dev/sdk/) in the MyTraceLight Developer Documentation.
+you get started, but if you have further questions, please
+[open an issue](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose).
 
 ## Setting up an Environment
 

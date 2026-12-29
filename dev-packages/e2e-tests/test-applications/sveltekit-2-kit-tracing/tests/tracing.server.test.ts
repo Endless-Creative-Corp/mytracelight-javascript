@@ -12,9 +12,9 @@ test('server pageload request span has nested request span for sub request', asy
 
   expect(serverSpan.status).toBe('ok');
   expect(serverSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'http.method': { value: 'GET', type: 'string' },
     'http.request.method': { value: 'GET', type: 'string' },
     'http.route': { value: '/server-load-fetch', type: 'string' },
@@ -35,8 +35,8 @@ test('server pageload request span has nested request span for sub request', asy
         name: 'sveltekit.resolve',
         status: 'ok',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'function', type: 'string' },
-          'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
+          'mytracelight.op': { value: 'function', type: 'string' },
+          'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
           'http.route': { value: '/server-load-fetch', type: 'string' },
         }),
       }),
@@ -46,8 +46,8 @@ test('server pageload request span has nested request span for sub request', asy
         name: 'sveltekit.handle.sequenced.mytracelightRequestHandler',
         status: 'ok',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'function', type: 'string' },
-          'sentry.origin': { value: 'auto.function.sveltekit.handle', type: 'string' },
+          'mytracelight.op': { value: 'function', type: 'string' },
+          'mytracelight.origin': { value: 'auto.function.sveltekit.handle', type: 'string' },
         }),
       }),
 
@@ -56,8 +56,8 @@ test('server pageload request span has nested request span for sub request', asy
         name: 'sveltekit.load',
         status: 'ok',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'function', type: 'string' },
-          'sentry.origin': { value: 'auto.function.sveltekit.load', type: 'string' },
+          'mytracelight.op': { value: 'function', type: 'string' },
+          'mytracelight.origin': { value: 'auto.function.sveltekit.load', type: 'string' },
           'http.route': { value: '/server-load-fetch', type: 'string' },
           'sveltekit.load.environment': { value: 'server', type: 'string' },
           'sveltekit.load.node_id': { value: 'src/routes/server-load-fetch/+page.server.ts', type: 'string' },
@@ -70,8 +70,8 @@ test('server pageload request span has nested request span for sub request', asy
         name: 'GET /api/users',
         status: 'ok',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'http.server', type: 'string' },
-          'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
+          'mytracelight.op': { value: 'http.server', type: 'string' },
+          'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
           'http.method': { value: 'GET', type: 'string' },
           'http.route': { value: '/api/users', type: 'string' },
           'url.full': { value: 'http://localhost:3030/api/users', type: 'string' },
@@ -87,8 +87,8 @@ test('server pageload request span has nested request span for sub request', asy
         name: 'sveltekit.handle.sequenced.mytracelightRequestHandler',
         status: 'ok',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'function', type: 'string' },
-          'sentry.origin': { value: 'auto.function.sveltekit.handle', type: 'string' },
+          'mytracelight.op': { value: 'function', type: 'string' },
+          'mytracelight.origin': { value: 'auto.function.sveltekit.handle', type: 'string' },
         }),
       }),
 
@@ -97,8 +97,8 @@ test('server pageload request span has nested request span for sub request', asy
         name: 'sveltekit.resolve',
         status: 'ok',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'function', type: 'string' },
-          'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
+          'mytracelight.op': { value: 'function', type: 'string' },
+          'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
           'http.route': { value: '/api/users', type: 'string' },
         }),
       }),
@@ -118,9 +118,9 @@ test('server trace includes form action span', async ({ page }) => {
   const serverSpan = serverTraceSpans.find(span => span.name === 'POST /form-action' && span.is_segment)!;
 
   expect(serverSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
   });
 
   const spans = getSegmentChildSpans(serverTraceSpans, serverSpan);
@@ -133,8 +133,8 @@ test('server trace includes form action span', async ({ page }) => {
       expect.objectContaining({
         name: 'sveltekit.handle.sequenced.mytracelightRequestHandler',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'function', type: 'string' },
-          'sentry.origin': { value: 'auto.function.sveltekit.handle', type: 'string' },
+          'mytracelight.op': { value: 'function', type: 'string' },
+          'mytracelight.origin': { value: 'auto.function.sveltekit.handle', type: 'string' },
         }),
       }),
 
@@ -142,8 +142,8 @@ test('server trace includes form action span', async ({ page }) => {
       expect.objectContaining({
         name: 'sveltekit.resolve',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'function', type: 'string' },
-          'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
+          'mytracelight.op': { value: 'function', type: 'string' },
+          'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
         }),
       }),
 
@@ -151,8 +151,8 @@ test('server trace includes form action span', async ({ page }) => {
       expect.objectContaining({
         name: 'sveltekit.form_action',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'function', type: 'string' },
-          'sentry.origin': { value: 'auto.function.sveltekit.action', type: 'string' },
+          'mytracelight.op': { value: 'function', type: 'string' },
+          'mytracelight.origin': { value: 'auto.function.sveltekit.action', type: 'string' },
           'sveltekit.form_action.name': { value: 'default', type: 'string' },
         }),
       }),

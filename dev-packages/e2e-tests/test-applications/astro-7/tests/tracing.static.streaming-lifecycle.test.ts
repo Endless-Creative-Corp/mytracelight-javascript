@@ -20,7 +20,7 @@ test.describe('tracing in static/pre-rendered routes', () => {
 
     const clientPageloadSpan = await clientPageloadSpanPromise;
 
-    const mytracelightTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
+    const mytracelightTraceMetaTags = await page.locator('meta[name="mytracelight-trace"]').count();
     expect(mytracelightTraceMetaTags).toBe(0);
 
     const baggageMetaTags = await page.locator('meta[name="baggage"]').count();
@@ -32,9 +32,9 @@ test.describe('tracing in static/pre-rendered routes', () => {
     expect(await page.locator('meta[name="mytracelight-cache-origin"]').getAttribute('content')).toBe('');
 
     expect(clientPageloadSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.origin': { value: 'auto.pageload.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.origin': { value: 'auto.pageload.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'page.server_rendering.type': { value: 'static', type: 'string' },
     });
     // The build rendered the page, so the age is the time since the build.

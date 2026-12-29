@@ -15,11 +15,11 @@ describe('API', () => {
   describe('getEnvelopeEndpointWithUrlEncodedAuth', () => {
     it.each([
       [
-        "doesn't include `sentry_client` when called with only DSN",
+        "doesn't include `mytracelight_client` when called with only DSN",
         dsnPublicComponents,
         undefined,
         undefined,
-        'https://mytracelight.my.id:1234/subpath/api/123/envelope/?sentry_version=7&sentry_key=abc',
+        'https://mytracelight.my.id:1234/subpath/api/123/envelope/?mytracelight_version=7&mytracelight_key=abc',
       ],
       ['uses `tunnel` value when called with `tunnel` option', dsnPublicComponents, tunnel, undefined, tunnel],
       [
@@ -30,11 +30,11 @@ describe('API', () => {
         tunnel,
       ],
       [
-        'includes `sentry_client` when called with `sdkInfo` in options and no tunnel',
+        'includes `mytracelight_client` when called with `sdkInfo` in options and no tunnel',
         dsnPublicComponents,
         undefined,
         sdkInfo,
-        'https://mytracelight.my.id:1234/subpath/api/123/envelope/?sentry_version=7&sentry_key=abc&sentry_client=mytracelight.javascript.browser%2F12.31.12',
+        'https://mytracelight.my.id:1234/subpath/api/123/envelope/?mytracelight_version=7&mytracelight_key=abc&mytracelight_client=mytracelight.javascript.browser%2F12.31.12',
       ],
     ])(
       '%s',

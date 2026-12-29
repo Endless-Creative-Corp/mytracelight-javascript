@@ -1,9 +1,9 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_IDLE_SPAN_FINISH_REASON,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/browser';
 
@@ -27,11 +27,11 @@ mytracelightTest(
     const spanDurationSeconds = pageloadSpan.end_timestamp - pageloadSpan.start_timestamp;
 
     expect(pageloadSpan.attributes).toMatchObject({
-      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.pageload.browser' },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.pageload.browser' },
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: expect.objectContaining({ value: 1 }),
-      [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'url' },
-      [SENTRY_OP]: { type: 'string', value: 'pageload' },
-      [SENTRY_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'reportPageLoaded' },
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'url' },
+      [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' },
+      [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'reportPageLoaded' },
     });
 
     // We wait for 2.5 seconds before calling MyTraceLight.reportPageLoaded(). The span starts at navigation start,

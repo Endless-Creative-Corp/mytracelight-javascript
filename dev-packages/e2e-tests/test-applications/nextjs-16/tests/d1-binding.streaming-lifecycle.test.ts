@@ -19,5 +19,5 @@ test('Should create a span for a D1 query through the `env` of `getCloudflareCon
   expect(d1Span.status).toBe('ok');
   expect(d1Span.attributes['db.system.name']?.value).toBe('cloudflare-d1');
   expect(d1Span.attributes['db.query.text']?.value).toBe('SELECT ? AS one');
-  expect(d1Span.attributes['sentry.origin']?.value).toBe('auto.db.cloudflare.d1');
+  expect(d1Span.attributes['mytracelight.origin']?.value).toBe('auto.db.cloudflare.d1');
 });

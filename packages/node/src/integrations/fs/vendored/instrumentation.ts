@@ -18,8 +18,8 @@
  *   formats, so patching it reaches every other consumer of `require('fs')` / `import 'fs'`.
  */
 
-import { ERROR_TYPE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { FILE } from '@sentry/conventions/op';
+import { ERROR_TYPE, MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { FILE } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   SPAN_STATUS_ERROR,
@@ -110,8 +110,8 @@ function getSpanAttributes(
   config: FsInstrumentationConfig,
 ): SpanAttributes {
   const attributes: SpanAttributes = {
-    [SENTRY_OP]: SPAN_OP,
-    [SENTRY_ORIGIN]: SPAN_ORIGIN,
+    [MYTRACELIGHT_OP]: SPAN_OP,
+    [MYTRACELIGHT_ORIGIN]: SPAN_ORIGIN,
   };
 
   if (!config.recordFilePaths) {

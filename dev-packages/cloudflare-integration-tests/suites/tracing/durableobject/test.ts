@@ -9,7 +9,7 @@ it('traces a durable object method', async ({ signal }) => {
 
       expect(segmentSpan?.name).toBe('sayHello');
       expect(getSpanOp(segmentSpan!)).toBe('rpc');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.durable_object',
       });
@@ -20,7 +20,6 @@ it('traces a durable object method', async ({ signal }) => {
   await runner.completed();
 });
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/17127
 // The RPC receiver does not implement the method error on consecutive calls
 it('handles consecutive RPC calls without throwing "RPC receiver does not implement method" error', async ({
   signal,

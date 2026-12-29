@@ -14,6 +14,6 @@ test('Keeps OpenTelemetry context values and parents', async ({ request }) => {
 
   expect(spans.some(span => span.span_id === outerSpan.parent_span_id)).toBe(true);
   expect(innerSpan.parent_span_id).toBe(outerSpan.span_id);
-  expect(outerSpan.attributes['sentry.segment.id']?.value).toBe(segmentSpan.span_id);
+  expect(outerSpan.attributes['mytracelight.segment.id']?.value).toBe(segmentSpan.span_id);
   expect(innerSpan.attributes['e2e.context.value']?.value).toBe('e2e-value');
 });

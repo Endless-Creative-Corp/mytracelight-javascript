@@ -1,4 +1,4 @@
-import { SENTRY_STATUS_MESSAGE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_STATUS_MESSAGE } from '@mytracelight/conventions/attributes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setCurrentClient, spanToJSON, startInactiveSpan, startSpan } from '../../../src';
 import * as globalErrorModule from '../../../src/instrument/globalError';
@@ -62,7 +62,7 @@ describe('registerErrorHandlers()', () => {
       mockErrorCallback({} as HandlerDataError);
       const { status, attributes } = spanToJSON(span);
       expect(status).toBe('error');
-      expect(attributes[SENTRY_STATUS_MESSAGE]).toBe('internal_error');
+      expect(attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe('internal_error');
     });
   });
 
@@ -73,7 +73,7 @@ describe('registerErrorHandlers()', () => {
       mockUnhandledRejectionCallback({});
       const { status, attributes } = spanToJSON(span);
       expect(status).toBe('error');
-      expect(attributes[SENTRY_STATUS_MESSAGE]).toBe('internal_error');
+      expect(attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe('internal_error');
     });
   });
 });

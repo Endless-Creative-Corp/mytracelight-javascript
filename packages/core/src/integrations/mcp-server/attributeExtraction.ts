@@ -19,7 +19,7 @@ import {
   MCP_REQUEST_ID,
   MCP_RESOURCE_PROTOCOL,
   MCP_RESOURCE_URI,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { isURLObjectRelative, parseStringToURLObject } from '../../utils/url';
 import { extractTargetInfo, getRequestArguments } from './methodConfig';
 import type { JsonRpcNotification, JsonRpcRequest, McpSpanType } from './types';

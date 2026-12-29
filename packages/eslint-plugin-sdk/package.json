@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/eslint-plugin-sdk",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "description": "Official MyTraceLight SDK eslint plugin",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/eslint-plugin-sdk",

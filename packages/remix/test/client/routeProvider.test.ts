@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRemixRouteProvider } from '../../src/client/routeProvider';
 
 const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRemixRouteManifest: string | undefined;
+  _mytracelightRemixRouteManifest: string | undefined;
 };
 
 const MANIFEST = JSON.stringify({
@@ -15,14 +15,14 @@ let originalDocument: unknown;
 
 describe('createRemixRouteProvider', () => {
   beforeEach(() => {
-    globalWithInjectedManifest._sentryRemixRouteManifest = MANIFEST;
+    globalWithInjectedManifest._mytracelightRemixRouteManifest = MANIFEST;
     originalDocument = (GLOBAL_OBJ as { document?: unknown }).document;
     // `resolveCurrentRoute` reads `document.location.href`.
     (GLOBAL_OBJ as { document?: unknown }).document = { location: { href: 'https://example.com/users/42' } };
   });
 
   afterEach(() => {
-    globalWithInjectedManifest._sentryRemixRouteManifest = undefined;
+    globalWithInjectedManifest._mytracelightRemixRouteManifest = undefined;
     (GLOBAL_OBJ as { document?: unknown }).document = originalDocument;
   });
 
@@ -43,7 +43,7 @@ describe('createRemixRouteProvider', () => {
   });
 
   it('returns undefined when the manifest was never injected', () => {
-    globalWithInjectedManifest._sentryRemixRouteManifest = undefined;
+    globalWithInjectedManifest._mytracelightRemixRouteManifest = undefined;
 
     expect(createRemixRouteProvider().resolveRoute(new URL('https://example.com/users/42'))).toBeUndefined();
   });

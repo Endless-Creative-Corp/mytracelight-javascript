@@ -35,12 +35,14 @@ test.describe('distributed tracing', () => {
 
     // Parametrization does not work in Nuxt 3.7 yet (only in newer versions)
     // Without route attribute, the transaction name is not set on the baggage
-    expect(baggageMetaTagContent).not.toContain('sentry-transaction=');
-    expect(baggageMetaTagContent).toContain(`sentry-trace_id=${serverSpan.trace_id}`);
-    expect(baggageMetaTagContent).toContain('sentry-sampled=true');
-    expect(baggageMetaTagContent).toContain('sentry-sample_rate=1');
+    expect(baggageMetaTagContent).not.toContain('mytracelight-transaction=');
+    expect(baggageMetaTagContent).toContain(`mytracelight-trace_id=${serverSpan.trace_id}`);
+    expect(baggageMetaTagContent).toContain('mytracelight-sampled=true');
+    expect(baggageMetaTagContent).toContain('mytracelight-sample_rate=1');
 
-    const mytracelightTraceMetaTagContent = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+    const mytracelightTraceMetaTagContent = await page
+      .locator('meta[name="mytracelight-trace"]')
+      .getAttribute('content');
     const [metaTraceId, metaParentSpanId, metaSampled] = mytracelightTraceMetaTagContent?.split('-') || [];
 
     expect(metaSampled).toBe('1');
@@ -51,9 +53,9 @@ test.describe('distributed tracing', () => {
       trace_id: metaTraceId,
       parent_span_id: metaParentSpanId,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'pageload' },
-        'sentry.origin': { type: 'string', value: 'auto.pageload.vue' },
-        'sentry.segment.name.source': { type: 'string', value: 'route' },
+        'mytracelight.op': { type: 'string', value: 'pageload' },
+        'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue' },
+        'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       }),
     });
 
@@ -61,9 +63,9 @@ test.describe('distributed tracing', () => {
       name: 'GET', // method-only because the URL cannot be parametrized in Nuxt 3.7
       is_segment: true,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'http.server' },
-        'sentry.origin': { type: 'string', value: 'auto.http.http_server' },
-        'sentry.segment.name.source': { type: 'string', value: 'url' },
+        'mytracelight.op': { type: 'string', value: 'http.server' },
+        'mytracelight.origin': { type: 'string', value: 'auto.http.http_server' },
+        'mytracelight.segment.name.source': { type: 'string', value: 'url' },
       }),
     });
 
@@ -114,9 +116,9 @@ test.describe('distributed tracing', () => {
       name: '/test-param/user/:userId()',
       is_segment: true,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'pageload' },
-        'sentry.origin': { type: 'string', value: 'auto.pageload.vue' },
-        'sentry.segment.name.source': { type: 'string', value: 'route' },
+        'mytracelight.op': { type: 'string', value: 'pageload' },
+        'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue' },
+        'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       }),
     });
 
@@ -127,8 +129,8 @@ test.describe('distributed tracing', () => {
       parent_span_id: pageloadSpan?.span_id, // pageload span is parent
       attributes: expect.objectContaining({
         type: { type: 'string', value: 'fetch' },
-        'sentry.op': { type: 'string', value: 'http.client' },
-        'sentry.origin': { type: 'string', value: 'auto.http.browser' },
+        'mytracelight.op': { type: 'string', value: 'http.client' },
+        'mytracelight.origin': { type: 'string', value: 'auto.http.browser' },
         'http.request.method': { type: 'string', value: 'GET' },
         'url.full': { type: 'string', value: expect.stringContaining(API_PATH) },
         'url.domain': { type: 'string', value: 'localhost' },
@@ -139,9 +141,9 @@ test.describe('distributed tracing', () => {
       name: 'GET', // method-only because the URL cannot be parametrized in Nuxt 3.7
       is_segment: true,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'http.server' },
-        'sentry.origin': { type: 'string', value: 'auto.http.http_server' },
-        'sentry.segment.name.source': { type: 'string', value: 'url' },
+        'mytracelight.op': { type: 'string', value: 'http.server' },
+        'mytracelight.origin': { type: 'string', value: 'auto.http.http_server' },
+        'mytracelight.segment.name.source': { type: 'string', value: 'url' },
       }),
     });
 
@@ -150,8 +152,8 @@ test.describe('distributed tracing', () => {
       is_segment: true,
       parent_span_id: httpClientSpan?.span_id, // http.client span is parent
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'http.server' },
-        'sentry.origin': { type: 'string', value: 'auto.http.http_server' },
+        'mytracelight.op': { type: 'string', value: 'http.server' },
+        'mytracelight.origin': { type: 'string', value: 'auto.http.http_server' },
       }),
     });
 

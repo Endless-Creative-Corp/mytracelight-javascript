@@ -1,6 +1,6 @@
 import { spanToJSON, timestampInSeconds } from '@mytracelight/core';
 import type { Span } from '@mytracelight/core';
-import { GEN_AI_RESPONSE_TIME_TO_FIRST_CHUNK } from '@sentry/conventions/attributes';
+import { GEN_AI_RESPONSE_TIME_TO_FIRST_CHUNK } from '@mytracelight/conventions/attributes';
 
 /**
  * Sets `gen_ai.response.time_to_first_chunk` on a streamed span, in seconds from the span start.

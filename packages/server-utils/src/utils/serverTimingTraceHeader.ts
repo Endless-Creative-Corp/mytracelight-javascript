@@ -19,7 +19,7 @@ export function addServerTimingTraceHeader(client: Client): void {
 /**
  * Adds the trace of the current context to the `Server-Timing` header of a document response that
  * no shared cache may store, as `@mytracelight/node` does. A cache would replay the trace, and the sampling
- * decision, of one visitor to everyone who gets the cached copy. An existing `sentry-trace` entry of
+ * decision, of one visitor to everyone who gets the cached copy. An existing `mytracelight-trace` entry of
  * the app is left alone.
  *
  * A `fetch` response has immutable headers, so it is copied then.
@@ -37,7 +37,7 @@ export function withServerTimingTraceHeader<R extends Response | undefined>(clie
     }
 
     const existingValue = getHeader(SERVER_TIMING_HEADER);
-    if (existingValue?.includes('sentry-trace')) {
+    if (existingValue?.includes('mytracelight-trace')) {
       return response;
     }
 

@@ -15,7 +15,7 @@ class MyDurableObjectBase extends DurableObject<Env> {
   }
 
   bootstrap(name: string): string {
-    // Regression for #23040 — native Durable Object RPC (facets, the Agents SDK bootstrap
+    // Regression: native Durable Object RPC (facets, the Agents SDK bootstrap
     // calling PartyServer's `setName()`) resolves the method on the prototype and invokes it
     // with the stored Durable Object instance as the receiver. When the instrumented
     // constructor returned a Proxy of the instance, native private field access failed:

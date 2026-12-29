@@ -17,5 +17,5 @@ mytracelightTest('should create a pageload span', async ({ getLocalTestUrl, page
 
   expect(pageloadSpan.start_timestamp).toBeCloseTo(timeOrigin, 1);
 
-  expect(pageloadSpan.attributes?.['sentry.segment.name.source'].value).toEqual('url');
+  expect(pageloadSpan.attributes?.['mytracelight.segment.name.source'].value).toEqual('url');
 });

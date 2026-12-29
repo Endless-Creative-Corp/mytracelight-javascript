@@ -24,7 +24,7 @@ test.describe('low-quality transaction filter', () => {
     await navigationPromise;
 
     // Force the server to flush any in-flight transactions before we assert
-    await page.evaluate(() => fetch('/__sentry-flush'));
+    await page.evaluate(() => fetch('/__mytracelight-flush'));
 
     const targetIsManifest = (t: (typeof serverTxns)[number]) =>
       typeof t.contexts?.trace?.data?.['url.path'] === 'string' &&

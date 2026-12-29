@@ -45,18 +45,18 @@ async function runCase(
     .start();
 
   const response = await runner.makeRequest<{ headers: Record<string, string> }>('get', path, {
-    headers: { 'sentry-trace': mytracelightTrace, ...(baggage ? { baggage } : {}) },
+    headers: { 'mytracelight-trace': mytracelightTrace, ...(baggage ? { baggage } : {}) },
   });
 
   const sampledFlag = dsc.sampled === 'true' ? '1' : '0';
-  expect(response?.headers['sentry-trace']).toMatch(new RegExp(`^${TRACE_ID}-[\\da-f]{16}-${sampledFlag}$`));
+  expect(response?.headers['mytracelight-trace']).toMatch(new RegExp(`^${TRACE_ID}-[\\da-f]{16}-${sampledFlag}$`));
 
   const outgoingBaggage = parseBaggageHeader(response?.headers.baggage) ?? {};
   expect(outgoingBaggage).toEqual(
-    Object.fromEntries(Object.entries(trace).map(([key, value]) => [`sentry-${key}`, value])),
+    Object.fromEntries(Object.entries(trace).map(([key, value]) => [`mytracelight-${key}`, value])),
   );
 
-  const sampleRand = Number(outgoingBaggage['sentry-sample_rand']);
+  const sampleRand = Number(outgoingBaggage['mytracelight-sample_rand']);
   expect(sampleRand < Number(dsc.sample_rate)).toBe(dsc.sampled === 'true');
 
   await runner.completed();

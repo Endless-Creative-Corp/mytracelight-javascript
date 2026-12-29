@@ -30,13 +30,13 @@ describe('startIORedisCommandSpan', () => {
       expect.objectContaining({
         name: 'set test-key [1 other arguments]',
         attributes: expect.objectContaining({
-          'sentry.op': 'db.query',
+          'mytracelight.op': 'db.query',
           'db.system.name': 'redis',
           'db.operation.name': 'set',
           'db.query.text': 'set test-key [1 other arguments]',
           'server.address': 'localhost',
           'server.port': 6379,
-          'sentry.origin': 'auto.db.redis',
+          'mytracelight.origin': 'auto.db.redis',
         }),
       }),
     );
@@ -51,7 +51,7 @@ describe('startIORedisCommandSpan', () => {
       expect.objectContaining({
         name: 'ioredis-cache:test-key',
         attributes: expect.objectContaining({
-          'sentry.op': 'cache.get',
+          'mytracelight.op': 'cache.get',
           'cache.operation': 'get',
           'cache.key': ['ioredis-cache:test-key'],
           'network.peer.address': 'localhost',

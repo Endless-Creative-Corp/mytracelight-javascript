@@ -48,7 +48,7 @@ export type MyTraceLightSolidStartOptions = BuildTimeOptionsBase;
  * @returns An array of Vite plugins
  */
 export function mytracelightSolidStart(options: MyTraceLightSolidStartOptions = {}): Plugin[] {
-  warnOnRemovedBuildOptions(options, ['unstable_sentryVitePluginOptions']);
+  warnOnRemovedBuildOptions(options, ['unstable_mytracelightVitePluginOptions']);
 
   const runtimeRelease = getRuntimeRelease(options);
   const plugins: Plugin[] = [makeMyTraceLightNitroPlugin(options, runtimeRelease), makeServerEntryPlugin()];
@@ -66,7 +66,7 @@ export function mytracelightSolidStart(options: MyTraceLightSolidStartOptions = 
     plugins.push(makeReleaseDefinePlugin(runtimeRelease));
   }
 
-  // TODO(v12): Add the MyTraceLight plugin with `sourcemaps.disable: true` too, like with the options that replace it.
+  // TODO(v2): Add the MyTraceLight plugin with `sourcemaps.disable: true` too, like with the options that replace it.
   if (resolveSourceMapsFeatures(options.sourcemaps).legacyDisable !== true) {
     const sourceMapState: SourceMapState = { sdkEnabledSourceMaps: false };
 
@@ -143,7 +143,10 @@ type ViteConfigWithNitro = UserConfig & {
  * `enforce: 'pre'` is load-bearing: Nitro creates its instance inside its own `config` hook, so a
  * normal-priority hook sorting after it would be read too late and silently ignored.
  */
-function makeMyTraceLightNitroPlugin(options: MyTraceLightSolidStartOptions, runtimeRelease: string | undefined): Plugin {
+function makeMyTraceLightNitroPlugin(
+  options: MyTraceLightSolidStartOptions,
+  runtimeRelease: string | undefined,
+): Plugin {
   return {
     name: 'mytracelight-solidstart-nitro',
     enforce: 'pre',

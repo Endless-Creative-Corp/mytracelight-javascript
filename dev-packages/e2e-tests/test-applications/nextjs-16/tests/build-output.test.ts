@@ -21,10 +21,10 @@ test('excludes dependency metadata while preserving application metadata', () =>
   expect(dependencyChunks.length).toBeGreaterThan(0);
   expect(applicationChunks.length).toBeGreaterThan(0);
   for (const chunk of dependencyChunks) {
-    expect(chunk).not.toContain('_sentryBundlerPluginAppKey:nextjs-16-e2e');
+    expect(chunk).not.toContain('_mytracelightBundlerPluginAppKey:nextjs-16-e2e');
   }
   for (const chunk of applicationChunks) {
-    expect(chunk).toContain('_sentryBundlerPluginAppKey:nextjs-16-e2e');
+    expect(chunk).toContain('_mytracelightBundlerPluginAppKey:nextjs-16-e2e');
   }
 });
 
@@ -57,7 +57,7 @@ test('does not ship the Pages Router runtime in the App Router client bundle', (
   expect(appClientBundle).not.toContain('beforeHistoryChange');
 });
 
-// Turbopack kept `browserTracingIntegration` with `excludeTracing` (#27053). The other builds prove that the marker
+// Turbopack kept `browserTracingIntegration` with `excludeTracing`. The other builds prove that the marker
 // still matches.
 test('ships browserTracingIntegration only when tracing is not excluded', () => {
   test.skip(isDevMode, 'Only production builds are tree-shaken');

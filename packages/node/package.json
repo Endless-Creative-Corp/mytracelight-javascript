@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/node",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "description": "MyTraceLight Node SDK using OpenTelemetry for performance instrumentation",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/node",
@@ -120,15 +120,15 @@
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
-    "@sentry/conventions": "^0.38.0",
-    "@mytracelight/core": "11.27.0",
-    "@mytracelight/opentelemetry": "11.27.0",
-    "@mytracelight/server-runtime-injection": "11.27.0",
-    "@mytracelight/server-utils": "11.27.0",
-    "@mytracelight/bundler-plugins": "11.27.0"
+    "@mytracelight/conventions": "1.0.0",
+    "@mytracelight/core": "1.0.0",
+    "@mytracelight/opentelemetry": "1.0.0",
+    "@mytracelight/server-runtime-injection": "1.0.0",
+    "@mytracelight/server-utils": "1.0.0",
+    "@mytracelight/bundler-plugins": "1.0.0"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "1.0.0",
     "@types/node": "^20.19.0"
   },
   "scripts": {

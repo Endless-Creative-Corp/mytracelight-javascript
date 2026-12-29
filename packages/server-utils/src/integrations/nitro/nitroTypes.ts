@@ -21,7 +21,7 @@ export interface NitroH3Event {
     matchedRoute?: { route?: string };
     params?: unknown;
     /** Set by the Server-Timing instrumentation so trace headers are only appended once per request. */
-    _sentryServerTimingSet?: boolean;
+    _mytracelightServerTimingSet?: boolean;
   };
 }
 

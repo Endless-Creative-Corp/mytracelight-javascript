@@ -29,7 +29,7 @@ app.get('/test/:id/updateSpanNameAndSource', (_req, res) => {
   const span = MyTraceLight.getActiveSpan();
   const rootSpan = MyTraceLight.getRootSpan(span);
   MyTraceLight.updateSpanName(rootSpan, 'new-name');
-  rootSpan.setAttribute('sentry.segment.name.source', 'component');
+  rootSpan.setAttribute('mytracelight.segment.name.source', 'component');
   res.send({ response: 'response 4' });
 });
 

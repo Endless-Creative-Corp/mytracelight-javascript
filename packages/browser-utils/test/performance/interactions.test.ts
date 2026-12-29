@@ -67,7 +67,7 @@ describe('interactionsIntegration', () => {
   }
 
   function getInteractionSpans(): Span[] {
-    return endedSpans.filter(span => spanToJSON(span).attributes['sentry.op'] === 'ui.action.click');
+    return endedSpans.filter(span => spanToJSON(span).attributes['mytracelight.op'] === 'ui.action.click');
   }
 
   it('listens for clicks in the capture phase', () => {
@@ -106,7 +106,7 @@ describe('interactionsIntegration', () => {
     expect(spans).toHaveLength(1);
     expect(spanToJSON(spans[0]!).name).toBe('/users/:id');
     expect(spanToJSON(spans[0]!).attributes).toMatchObject({
-      'sentry.origin': 'auto.browser.interactions',
+      'mytracelight.origin': 'auto.browser.interactions',
       'url.template': '/users/:id',
     });
   });
@@ -130,8 +130,8 @@ describe('interactionsIntegration', () => {
     expect(spanToJSON(spans[0]!).attributes).toMatchObject({
       'router.navigation.route.id': 'UserProfile',
       'url.template': '/users/:id',
-      'sentry.segment.name': 'UserProfile',
-      'sentry.segment.name.source': 'custom',
+      'mytracelight.segment.name': 'UserProfile',
+      'mytracelight.segment.name.source': 'custom',
     });
   });
 
@@ -144,8 +144,8 @@ describe('interactionsIntegration', () => {
 
     expect(spanToJSON(getInteractionSpans()[0]!).name).toBe('Click');
     expect(spanToJSON(getInteractionSpans()[0]!).attributes).toMatchObject({
-      'sentry.segment.name': 'Click',
-      'sentry.segment.name.source': 'custom',
+      'mytracelight.segment.name': 'Click',
+      'mytracelight.segment.name.source': 'custom',
     });
   });
 
@@ -157,7 +157,7 @@ describe('interactionsIntegration', () => {
         name: '/users/:id',
         sampled: true,
         attributes: {
-          'sentry.segment.name.source': 'route',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/users/:id',
         },
       }),
@@ -167,7 +167,7 @@ describe('interactionsIntegration', () => {
     flushIdleSpan();
 
     expect(spanToJSON(getInteractionSpans()[0]!).attributes).toMatchObject({
-      'sentry.segment.name.source': 'route',
+      'mytracelight.segment.name.source': 'route',
     });
   });
 
@@ -179,7 +179,7 @@ describe('interactionsIntegration', () => {
     flushIdleSpan();
 
     expect(spanToJSON(getInteractionSpans()[0]!).attributes).toMatchObject({
-      'sentry.segment.name.source': 'custom',
+      'mytracelight.segment.name.source': 'custom',
     });
   });
 
@@ -249,9 +249,9 @@ describe('interactionsIntegration', () => {
     const spans = getInteractionSpans();
     expect(spans).toHaveLength(2);
     expect(spanToJSON(spans[0]!).attributes).toMatchObject({
-      'sentry.idle_span_finish_reason': 'interactionInterrupted',
+      'mytracelight.idle_span_finish_reason': 'interactionInterrupted',
     });
-    expect(spanToJSON(spans[1]!).attributes).toMatchObject({ 'sentry.idle_span_finish_reason': 'idleTimeout' });
+    expect(spanToJSON(spans[1]!).attributes).toMatchObject({ 'mytracelight.idle_span_finish_reason': 'idleTimeout' });
   });
 
   it('honors custom idle span timeouts', () => {
@@ -294,7 +294,7 @@ describe('interactionsIntegration', () => {
       });
       flushIdleSpan();
 
-      return endedSpans.filter(span => spanToJSON(span).attributes['sentry.op'] === 'ui.interaction.click');
+      return endedSpans.filter(span => spanToJSON(span).attributes['mytracelight.op'] === 'ui.interaction.click');
     }
 
     function appendButton(attributes: Record<string, string>): HTMLButtonElement {
@@ -314,7 +314,7 @@ describe('interactionsIntegration', () => {
       const spans = clickAndReportEventTiming(document.body);
 
       expect(spans).toHaveLength(1);
-      expect(spanToJSON(spans[0]!).attributes).toMatchObject({ 'sentry.origin': 'auto.browser.interactions' });
+      expect(spanToJSON(spans[0]!).attributes).toMatchObject({ 'mytracelight.origin': 'auto.browser.interactions' });
     });
 
     it('names the span after the DOM tree and omits the component name for unannotated elements', () => {
@@ -386,6 +386,6 @@ describe('interactionsIntegration', () => {
     flushIdleSpan();
 
     expect(spanToJSON(getInteractionSpans()[0]!).name).toBe('Pageload');
-    expect(spanToJSON(getInteractionSpans()[0]!).attributes).not.toHaveProperty('sentry.description');
+    expect(spanToJSON(getInteractionSpans()[0]!).attributes).not.toHaveProperty('mytracelight.description');
   });
 });

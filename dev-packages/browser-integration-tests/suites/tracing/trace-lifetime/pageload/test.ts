@@ -11,32 +11,35 @@ import { getSpanOp, waitForStreamedSpan, waitForStreamedSpanEnvelope } from '../
 
 mytracelightTest.skip(shouldSkipTracingTest());
 
-mytracelightTest('creates a new trace for a navigation after the initial pageload', async ({ getLocalTestUrl, page }) => {
-  const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
-  const navigationSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'navigation');
+mytracelightTest(
+  'creates a new trace for a navigation after the initial pageload',
+  async ({ getLocalTestUrl, page }) => {
+    const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
+    const navigationSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'navigation');
 
-  const url = await getLocalTestUrl({ testDir: __dirname });
-  await page.goto(url);
+    const url = await getLocalTestUrl({ testDir: __dirname });
+    await page.goto(url);
 
-  const pageloadSpan = await pageloadSpanPromise;
+    const pageloadSpan = await pageloadSpanPromise;
 
-  await page.goto(`${url}#foo`);
+    await page.goto(`${url}#foo`);
 
-  const navigationSpan = await navigationSpanPromise;
+    const navigationSpan = await navigationSpanPromise;
 
-  expect(getSpanOp(pageloadSpan)).toEqual('pageload');
-  expect(pageloadSpan.trace_id).toMatch(/^[\da-f]{32}$/);
-  expect(pageloadSpan.span_id).toMatch(/^[\da-f]{16}$/);
-  expect(pageloadSpan.parent_span_id).toBeUndefined();
+    expect(getSpanOp(pageloadSpan)).toEqual('pageload');
+    expect(pageloadSpan.trace_id).toMatch(/^[\da-f]{32}$/);
+    expect(pageloadSpan.span_id).toMatch(/^[\da-f]{16}$/);
+    expect(pageloadSpan.parent_span_id).toBeUndefined();
 
-  expect(getSpanOp(navigationSpan)).toEqual('navigation');
-  expect(navigationSpan.trace_id).toMatch(/^[\da-f]{32}$/);
-  expect(navigationSpan.span_id).toMatch(/^[\da-f]{16}$/);
-  expect(navigationSpan.parent_span_id).toBeUndefined();
+    expect(getSpanOp(navigationSpan)).toEqual('navigation');
+    expect(navigationSpan.trace_id).toMatch(/^[\da-f]{32}$/);
+    expect(navigationSpan.span_id).toMatch(/^[\da-f]{16}$/);
+    expect(navigationSpan.parent_span_id).toBeUndefined();
 
-  expect(pageloadSpan.span_id).not.toEqual(navigationSpan.span_id);
-  expect(pageloadSpan.trace_id).not.toEqual(navigationSpan.trace_id);
-});
+    expect(pageloadSpan.span_id).not.toEqual(navigationSpan.span_id);
+    expect(pageloadSpan.trace_id).not.toEqual(navigationSpan.trace_id);
+  },
+);
 
 mytracelightTest('error after pageload has pageload traceId', async ({ getLocalTestUrl, page }) => {
   const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
@@ -139,9 +142,9 @@ mytracelightTest(
     const headers = request.headers();
 
     // sampling decision is propagated from active span sampling decision
-    expect(headers['sentry-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
+    expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
     expect(headers['baggage']).toBe(
-      `sentry-environment=production,sentry-public_key=public,sentry-trace_id=${pageloadTraceId},sentry-sampled=true,sentry-sample_rand=${sampleRand},sentry-sample_rate=1`,
+      `mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=${pageloadTraceId},mytracelight-sampled=true,mytracelight-sample_rand=${sampleRand},mytracelight-sample_rate=1`,
     );
   },
 );
@@ -176,43 +179,46 @@ mytracelightTest(
     const headers = request.headers();
 
     // sampling decision is propagated from active span sampling decision
-    expect(headers['sentry-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
+    expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
     expect(headers['baggage']).toBe(
-      `sentry-environment=production,sentry-public_key=public,sentry-trace_id=${pageloadTraceId},sentry-sampled=true,sentry-sample_rand=${sampleRand},sentry-sample_rate=1`,
+      `mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=${pageloadTraceId},mytracelight-sampled=true,mytracelight-sample_rand=${sampleRand},mytracelight-sample_rate=1`,
     );
   },
 );
 
-mytracelightTest('user feedback event after pageload has pageload traceId in headers', async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true });
+mytracelightTest(
+  'user feedback event after pageload has pageload traceId in headers',
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true });
 
-  const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
-  await page.goto(url);
-  const pageloadSpan = await pageloadSpanPromise;
-  const pageloadTraceId = pageloadSpan.trace_id;
+    const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
+    await page.goto(url);
+    const pageloadSpan = await pageloadSpanPromise;
+    const pageloadTraceId = pageloadSpan.trace_id;
 
-  expect(getSpanOp(pageloadSpan)).toEqual('pageload');
-  expect(pageloadTraceId).toMatch(/^[\da-f]{32}$/);
-  expect(pageloadSpan.span_id).toMatch(/^[\da-f]{16}$/);
-  expect(pageloadSpan.parent_span_id).toBeUndefined();
+    expect(getSpanOp(pageloadSpan)).toEqual('pageload');
+    expect(pageloadTraceId).toMatch(/^[\da-f]{32}$/);
+    expect(pageloadSpan.span_id).toMatch(/^[\da-f]{16}$/);
+    expect(pageloadSpan.parent_span_id).toBeUndefined();
 
-  const feedbackEventsPromise = getMultipleMyTraceLightEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
+    const feedbackEventsPromise = getMultipleMyTraceLightEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
 
-  await page.getByText('Report a Bug').click();
-  expect(await page.locator(':visible:text-is("Report a Bug")').count()).toEqual(1);
-  await page.locator('[name="name"]').fill('Jane Doe');
-  await page.locator('[name="email"]').fill('janedoe@example.org');
-  await page.locator('[name="message"]').fill('my example feedback');
-  await page.locator('[data-mytracelight-feedback] .btn--primary').click();
+    await page.getByText('Report a Bug').click();
+    expect(await page.locator(':visible:text-is("Report a Bug")').count()).toEqual(1);
+    await page.locator('[name="name"]').fill('Jane Doe');
+    await page.locator('[name="email"]').fill('janedoe@example.org');
+    await page.locator('[name="message"]').fill('my example feedback');
+    await page.locator('[data-mytracelight-feedback] .btn--primary').click();
 
-  const [feedbackEvent] = await feedbackEventsPromise;
+    const [feedbackEvent] = await feedbackEventsPromise;
 
-  expect(feedbackEvent.type).toEqual('feedback');
+    expect(feedbackEvent.type).toEqual('feedback');
 
-  const feedbackTraceContext = feedbackEvent.contexts?.trace;
+    const feedbackTraceContext = feedbackEvent.contexts?.trace;
 
-  expect(feedbackTraceContext).toMatchObject({
-    trace_id: pageloadTraceId,
-    span_id: expect.stringMatching(/^[\da-f]{16}$/),
-  });
-});
+    expect(feedbackTraceContext).toMatchObject({
+      trace_id: pageloadTraceId,
+      span_id: expect.stringMatching(/^[\da-f]{16}$/),
+    });
+  },
+);

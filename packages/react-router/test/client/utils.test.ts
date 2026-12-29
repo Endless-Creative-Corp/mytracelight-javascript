@@ -138,7 +138,7 @@ describe('updateNavigationSpanUrlFromLocation', () => {
 
     expect(span.updateName).toHaveBeenCalledWith('/foo');
     expect(span.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'url',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/foo',
       'url.full': 'https://example.com/foo?bar=1#section',
     });
@@ -153,7 +153,7 @@ describe('updateNavigationSpanUrlFromLocation', () => {
     // The URL stays on the attributes, only the name is low cardinality.
     expect(span.updateName).toHaveBeenCalledWith('Navigation');
     expect(span.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'url',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/foo',
       'url.full': 'https://example.com/foo?bar=1#section',
     });
@@ -180,7 +180,7 @@ describe('updateSpanWithParameterizedRoute', () => {
 
     expect(span.updateName).toHaveBeenCalledWith(expected);
     expect(span.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'route',
+      'mytracelight.segment.name.source': 'route',
       'url.template': expected,
     });
   });
@@ -208,7 +208,7 @@ describe('updateSpanWithParameterizedRoute', () => {
 
     expect(span.updateName).toHaveBeenCalledWith('/users/123');
     expect(span.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'route',
+      'mytracelight.segment.name.source': 'route',
       'url.template': '/users/123',
     });
   });
@@ -246,7 +246,7 @@ describe('finalizeNavigationSpanFromRouterState', () => {
 
     expect(span.updateName).toHaveBeenLastCalledWith('/performance');
     expect(span.setAttributes).toHaveBeenLastCalledWith({
-      'sentry.segment.name.source': 'route',
+      'mytracelight.segment.name.source': 'route',
       'url.template': '/performance',
     });
   });
@@ -263,7 +263,7 @@ describe('finalizeNavigationSpanFromRouterState', () => {
     expect(span.updateName).toHaveBeenCalledWith('/performance/');
     expect(span.updateName).toHaveBeenCalledTimes(1);
     expect(span.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'url',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/performance/',
       'url.full': 'https://example.com/performance/',
     });
@@ -283,7 +283,7 @@ describe('finalizeNavigationSpanFromRouterState', () => {
     expect(span.updateName).toHaveBeenCalledWith('Navigation');
     expect(span.updateName).toHaveBeenCalledTimes(1);
     expect(span.setAttributes).toHaveBeenLastCalledWith({
-      'sentry.segment.name.source': 'url',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/performance/',
       'url.full': 'https://example.com/performance/',
     });

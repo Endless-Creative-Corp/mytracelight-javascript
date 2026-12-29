@@ -3,11 +3,11 @@ import {
   MESSAGING_DESTINATION_NAME,
   MESSAGING_OPERATION_TYPE,
   MESSAGING_SYSTEM,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, MIDDLEWARE, QUEUE_PROCESS } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, MIDDLEWARE, QUEUE_PROCESS } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
@@ -26,7 +26,7 @@ export type AnyFn = (this: unknown, ...args: unknown[]) => unknown;
  * Marks a function as already wrapped so repeated subscriptions/decoration
  * don't double-wrap it.
  */
-const MYTRACELIGHT_WRAPPED = Symbol.for('sentry.nestjs.wrapped');
+const MYTRACELIGHT_WRAPPED = Symbol.for('mytracelight.nestjs.wrapped');
 
 /** Whether `fn` has already been wrapped by this integration. */
 export function isWrapped(fn: AnyFn): boolean {
@@ -40,7 +40,7 @@ export function markWrapped(fn: AnyFn): void {
 
 // `@nestjs/schedule`'s metadata key for the `@Cron()` options.
 const SCHEDULE_CRON_OPTIONS = 'SCHEDULE_CRON_OPTIONS';
-const MYTRACELIGHT_CRON_METADATA = 'mytracelight:nestjs:sentry_cron';
+const MYTRACELIGHT_CRON_METADATA = 'mytracelight:nestjs:mytracelight_cron';
 
 /** The options `@Cron()` stored as metadata on `fn`, if any. */
 export function getCronOptions(fn: object): object | undefined {
@@ -119,7 +119,10 @@ export function copyReflectMetadata(from: object, to: object): void {
  * Mark a target class as patched (for the given pass) so it's instrumented
  * only once, and to stay idempotent across repeated subscriptions/decoration.
  */
-export function isTargetPatched(target: object, flag: 'mytracelightPatchedInjectable' | 'mytracelightPatchedCatch'): boolean {
+export function isTargetPatched(
+  target: object,
+  flag: 'mytracelightPatchedInjectable' | 'mytracelightPatchedCatch',
+): boolean {
   if ((target as Record<string, unknown>)[flag]) {
     return true;
   }
@@ -148,8 +151,8 @@ export function getMiddlewareSpanOptions(
   return {
     name: name ?? target.name ?? 'unknown',
     attributes: {
-      [SENTRY_OP]: MIDDLEWARE,
-      [SENTRY_ORIGIN]: middlewareOrigin(componentType),
+      [MYTRACELIGHT_OP]: MIDDLEWARE,
+      [MYTRACELIGHT_ORIGIN]: middlewareOrigin(componentType),
     },
   };
 }
@@ -171,11 +174,11 @@ export function getEventSpanOptions(event: string): {
     // identified by the event it listens to, so that doubles as its `code.function.name`.
     name: isStreamed ? event : description,
     attributes: {
-      [SENTRY_OP]: FUNCTION,
+      [MYTRACELIGHT_OP]: FUNCTION,
       [CODE_FUNCTION_NAME]: event,
-      [SENTRY_ORIGIN]: 'auto.event.nestjs',
+      [MYTRACELIGHT_ORIGIN]: 'auto.event.nestjs',
       // Relay infers a `function` span's description from `code.function.name` alone, which drops the prefix.
-      ...(isStreamed && { [SENTRY_DESCRIPTION]: description }),
+      ...(isStreamed && { [MYTRACELIGHT_DESCRIPTION]: description }),
     },
     // oxlint-disable-next-line typescript/no-deprecated
     forceTransaction: true,
@@ -205,8 +208,8 @@ export function getBullMQProcessSpanOptions(queueName: string | undefined): {
   return {
     name,
     attributes: {
-      [SENTRY_OP]: QUEUE_PROCESS,
-      [SENTRY_ORIGIN]: 'auto.queue.nestjs.bullmq',
+      [MYTRACELIGHT_OP]: QUEUE_PROCESS,
+      [MYTRACELIGHT_ORIGIN]: 'auto.queue.nestjs.bullmq',
       [MESSAGING_SYSTEM]: 'bullmq',
       [MESSAGING_OPERATION_TYPE]: PROCESS_OPERATION,
       [MESSAGING_DESTINATION_NAME]: queueName,

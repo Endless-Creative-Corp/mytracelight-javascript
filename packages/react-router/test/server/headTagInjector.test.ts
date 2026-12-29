@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createHeadTagInjector } from '../../src/server/headTagInjector';
 
-const TAG = '<meta name="sentry-trace" content="x">';
+const TAG = '<meta name="mytracelight-trace" content="x">';
 const HEAD = '</head>';
 
 function makeInjector() {

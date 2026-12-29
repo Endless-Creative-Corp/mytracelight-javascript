@@ -3,12 +3,12 @@ import {
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
   HTTP_TARGET,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_PATH,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER, MIDDLEWARE } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER, MIDDLEWARE } from '@mytracelight/conventions/op';
 import { stripUrlQueryAndFragment } from '@mytracelight/core';
 import { getMiddlewareSegmentNameForPath, MIDDLEWARE_SPAN_NAME_REGEX } from '../common/utils/middlewareSegmentName';
 import { ATTR_NEXT_ROUTE, ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../common/nextSpanAttributes';
@@ -39,12 +39,12 @@ export function enhanceHandleRequestRootSpan(span: MutableRootSpan): void {
   // On Cloudflare Workers, the `http.server` span of `withMyTraceLight` from `@mytracelight/cloudflare` is the request root span.
   if (
     attributes[ATTR_NEXT_SPAN_TYPE] !== 'BaseServer.handleRequest' &&
-    attributes[SENTRY_ORIGIN] !== 'auto.http.cloudflare'
+    attributes[MYTRACELIGHT_ORIGIN] !== 'auto.http.cloudflare'
   ) {
     return;
   }
 
-  attributes[SENTRY_OP] = HTTP_SERVER;
+  attributes[MYTRACELIGHT_OP] = HTTP_SERVER;
   span.setOp(HTTP_SERVER);
 
   backfillHttpResponseStatusCode(attributes);
@@ -66,7 +66,7 @@ export function enhanceHandleRequestRootSpan(span: MutableRootSpan): void {
   if (typeof method === 'string' && typeof route === 'string' && !route.startsWith('middleware')) {
     const cleanRoute = route.replace(/\/route$/, '');
     span.setName(`${method} ${cleanRoute}`);
-    attributes[SENTRY_SEGMENT_NAME_SOURCE] = 'route';
+    attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] = 'route';
     attributes[HTTP_ROUTE] = cleanRoute;
     // Preserve next.route in case it did not get hoisted
     attributes[ATTR_NEXT_ROUTE] = cleanRoute;
@@ -76,7 +76,7 @@ export function enhanceHandleRequestRootSpan(span: MutableRootSpan): void {
   const routeBackfill = attributes[TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL];
   if (typeof routeBackfill === 'string' && span.getName() !== 'GET /_app') {
     span.setName(`${typeof method === 'string' ? method : 'GET'} ${routeBackfill}`);
-    attributes[SENTRY_SEGMENT_NAME_SOURCE] = 'route';
+    attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] = 'route';
     attributes[HTTP_ROUTE] = attributes[HTTP_ROUTE] ?? routeBackfill;
   }
 
@@ -86,7 +86,7 @@ export function enhanceHandleRequestRootSpan(span: MutableRootSpan): void {
     // Unlike the path of the proxy, the path of the request span of next-server includes the `basePath`.
     span.setName(getMiddlewareSegmentNameForPath(middlewareMethod, typeof target === 'string' ? target : undefined));
     span.setOp(MIDDLEWARE);
-    attributes[SENTRY_SEGMENT_NAME_SOURCE] = 'route';
+    attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] = 'route';
   }
 
   // Next.js overrides transaction names for page loads that throw an error

@@ -13,9 +13,9 @@ test('sends a pageload span with a parameterized URL', async ({ page }) => {
   expect((await page.innerHTML('#root')).includes('Details')).toBe(true);
   expect(span.name).toBe('/projects/:projectId/views/:viewId/:detailId');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/projects/:projectId/views/:viewId/:detailId', type: 'string' },
     'url.path': { value: '/projects/123/views/234/567', type: 'string' },
     'url.full': {
@@ -37,9 +37,9 @@ test('sends a pageload span with a parameterized URL - alternative route', async
   expect((await page.innerHTML('#root')).includes('Details')).toBe(true);
   expect(span.name).toBe('/projects/:projectId/old-views/:viewId/:detailId');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/projects/:projectId/old-views/:viewId/:detailId', type: 'string' },
     'url.path': { value: '/projects/234/old-views/234/567', type: 'string' },
     'url.full': {
@@ -63,9 +63,9 @@ test('keeps the parent path prefix for a descendant route with non-wildcard nest
   expect((await page.innerHTML('#root')).includes('Child')).toBe(true);
   expect(span.name).toBe('/child/:id');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/child/:id', type: 'string' },
     'url.path': { value: '/child/abc123', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/child\/abc123$/), type: 'string' },
@@ -86,9 +86,9 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
 
   expect(pageloadSpan.name).toBe('/');
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -101,9 +101,9 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
   expect((await page.innerHTML('#root')).includes('Details')).toBe(true);
   expect(navigationSpan.name).toBe('/projects/:projectId/views/:viewId/:detailId');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/projects/:projectId/views/:viewId/:detailId', type: 'string' },
     'url.path': { value: '/projects/123/views/456/789', type: 'string' },
     'url.full': {
@@ -127,9 +127,9 @@ test('sends a navigation span with a parameterized URL - alternative route', asy
 
   expect(pageloadSpan.name).toBe('/');
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -142,9 +142,9 @@ test('sends a navigation span with a parameterized URL - alternative route', asy
   expect((await page.innerHTML('#root')).includes('Details')).toBe(true);
   expect(navigationSpan.name).toBe('/projects/:projectId/old-views/:viewId/:detailId');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/projects/:projectId/old-views/:viewId/:detailId', type: 'string' },
     'url.path': { value: '/projects/123/old-views/345/654', type: 'string' },
     'url.full': {
@@ -170,9 +170,9 @@ test('keeps the parent path prefix for a descendant route with non-wildcard nest
 
   expect(pageloadSpan.name).toBe('/');
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -185,9 +185,9 @@ test('keeps the parent path prefix for a descendant route with non-wildcard nest
   expect((await page.innerHTML('#root')).includes('Child')).toBe(true);
   expect(navigationSpan.name).toBe('/child/:id');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/child/:id', type: 'string' },
     'url.path': { value: '/child/abc123', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/child\/abc123$/), type: 'string' },
@@ -206,9 +206,9 @@ test('resolves deep wildcard chain with three levels of nesting - pageload', asy
   expect((await page.innerHTML('#root')).includes('Deep Member')).toBe(true);
   expect(span.name).toBe('/workspace/:teamId/:memberId');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/workspace/:teamId/:memberId', type: 'string' },
     'url.path': { value: '/workspace/team/u123', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/workspace\/team\/u123$/), type: 'string' },
@@ -239,7 +239,7 @@ test('does not mix param names across independent descendant routers', async ({ 
 
   expect((await page.innerHTML('#root')).includes('Foo')).toBe(true);
   expect(fooNavigationSpan.name).toBe('/foo/:fooId');
-  expect(fooNavigationSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(fooNavigationSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 
   // Return to the index so we can navigate into the second, unrelated descendant router client-side.
   // A fresh page load would reset the module-level `allRoutes` and hide the bug.
@@ -256,9 +256,9 @@ test('does not mix param names across independent descendant routers', async ({ 
   expect((await page.innerHTML('#root')).includes('Bar')).toBe(true);
   expect(barNavigationSpan.name).toBe('/bar/:barId');
   expect(barNavigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/bar/:barId', type: 'string' },
     'url.path': { value: '/bar/456', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/bar\/456$/), type: 'string' },
@@ -284,9 +284,9 @@ test('resolves deep wildcard chain with three levels of nesting - navigation', a
   expect((await page.innerHTML('#root')).includes('Deep Member')).toBe(true);
   expect(navigationSpan.name).toBe('/workspace/:teamId/:memberId');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/workspace/:teamId/:memberId', type: 'string' },
     'url.path': { value: '/workspace/team/u123', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/workspace\/team\/u123$/), type: 'string' },

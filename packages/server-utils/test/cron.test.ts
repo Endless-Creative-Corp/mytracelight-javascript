@@ -301,7 +301,7 @@ describe('cron check-ins', () => {
       });
 
       const callback = scheduleWithCheckIn.scheduleJob('my-cron-job', '* * * * *', () => {}) as Record<symbol, unknown>;
-      expect(callback[Symbol.for('sentry.cron.monitored')]).toBe(true);
+      expect(callback[Symbol.for('mytracelight.cron.monitored')]).toBe(true);
     });
   });
 });

@@ -104,7 +104,7 @@ describe('makeCustomMyTraceLightVitePlugins()', () => {
   describe('Custom source map settings update plugin', () => {
     beforeEach(() => {
       // @ts-expect-error - this global variable is set/accessed in src/vite/sourceMaps.ts
-      globalThis._sentry_sourceMapSetting = undefined;
+      globalThis._mytracelight_sourceMapSetting = undefined;
     });
 
     it('returns the custom mytracelight source maps plugin', async () => {
@@ -354,7 +354,9 @@ describe('_getUpdatedSourceMapSettings', () => {
       expect(result).toBe(false);
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
-        expect.stringContaining('[MyTraceLight] Source map generation is currently disabled in your Vite configuration'),
+        expect.stringContaining(
+          '[MyTraceLight] Source map generation is currently disabled in your Vite configuration',
+        ),
       );
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
@@ -544,7 +546,7 @@ describe('debug IDs without an upload', () => {
     outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-sveltekit-stamp-'));
     fs.writeFileSync(
       path.join(outDir, 'entry.js'),
-      `globalThis._sentryDebugIdIdentifier="sentry-dbid-${DEBUG_ID}";\n//# sourceMappingURL=entry.js.map\n`,
+      `globalThis._mytracelightDebugIdIdentifier="mytracelight-dbid-${DEBUG_ID}";\n//# sourceMappingURL=entry.js.map\n`,
     );
     // What the flattening step leaves behind: a map without the debug ID fields.
     fs.writeFileSync(
@@ -555,7 +557,9 @@ describe('debug IDs without an upload', () => {
     return () => fs.rmSync(outDir, { recursive: true, force: true });
   });
 
-  async function runUpload(sourcemaps: NonNullable<Parameters<typeof makeCustomMyTraceLightVitePlugins>[0]>['sourcemaps']) {
+  async function runUpload(
+    sourcemaps: NonNullable<Parameters<typeof makeCustomMyTraceLightVitePlugins>[0]>['sourcemaps'],
+  ) {
     vi.mocked(mytracelightVitePlugin).mockReturnValueOnce([{ ...mockedMainPlugin }] as any);
     const plugins = await makeCustomMyTraceLightVitePlugins(
       { authToken: 'token', org: 'org', project: 'project', sourcemaps },

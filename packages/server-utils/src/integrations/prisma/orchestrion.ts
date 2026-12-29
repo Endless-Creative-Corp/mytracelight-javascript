@@ -1,8 +1,13 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
 import type { Span } from '@mytracelight/core';
 import { getActiveSpan, startInactiveSpan, withActiveSpan } from '@mytracelight/core';
-import { DB_COLLECTION_NAME, DB_OPERATION_NAME, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+import {
+  DB_COLLECTION_NAME,
+  DB_OPERATION_NAME,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
 import { prismaChannels, PRISMA_LAZY_TERMINALS } from '../../orchestrion/config/prisma';
 import type { TracingChannelLifeCycleOptions } from '../../tracing-channel';
@@ -71,8 +76,8 @@ function startOperationSpan(method: string, data: PrismaTerminalChannelContext):
     onlyIfParent: true,
     parentSpan,
     attributes: {
-      [SENTRY_ORIGIN]: PRISMA_ORIGIN,
-      [SENTRY_OP]: DB,
+      [MYTRACELIGHT_ORIGIN]: PRISMA_ORIGIN,
+      [MYTRACELIGHT_OP]: DB,
       [DB_OPERATION_NAME]: method,
       [DB_COLLECTION_NAME]: table ?? model,
       // Prisma v5–v7's own attributes, kept so existing queries keep matching across the major.

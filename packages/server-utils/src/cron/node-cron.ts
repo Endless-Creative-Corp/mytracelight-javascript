@@ -60,7 +60,9 @@ export function instrumentNodeCron<T>(
             const timezone = options?.timezone;
 
             if (!name) {
-              throw new Error('Missing "name" for scheduled job. A name is required for MyTraceLight check-in monitoring.');
+              throw new Error(
+                'Missing "name" for scheduled job. A name is required for MyTraceLight check-in monitoring.',
+              );
             }
 
             // The node-cron version is unknown here, so check for node-cron 3 quirks, which include those before 4.6.
@@ -96,7 +98,7 @@ export function instrumentNodeCron<T>(
             };
 
             // Tells `nodeCronIntegration` that this task is already monitored.
-            addNonEnumerableProperty(monitoredCallback, Symbol.for('sentry.cron.monitored'), true);
+            addNonEnumerableProperty(monitoredCallback, Symbol.for('mytracelight.cron.monitored'), true);
 
             return target.apply(thisArg, [expression, monitoredCallback, options]);
           },

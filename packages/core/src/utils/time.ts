@@ -89,7 +89,6 @@ function createUnixTimestampInSecondsFunc(): () => number {
       // `performance.now()` stops while the device sleeps, and the wall clock can be changed by NTP or the user. In
       // both cases `timeOrigin + performance.now()` no longer matches `Date.now()`, so we correct the time origin.
       // We still use `performance.now()` for elapsed time to keep sub-millisecond precision.
-      // See: https://github.com/getsentry/sentry-javascript/issues/2590
       // See: https://github.com/mdn/content/issues/4713
       // See: https://dev.to/noamr/when-a-millisecond-is-not-a-millisecond-3h6
       if (Math.abs(correctedTimeOrigin + performanceNow - dateNow) > CLOCK_DRIFT_THRESHOLD_MS) {
@@ -152,7 +151,6 @@ export function performanceTimeToSeconds(
  *
  * If the Performance API time and `Date.now()` differ by more than {@link CLOCK_DRIFT_THRESHOLD_MS} (e.g. after the
  * device slept), the time origin is corrected based on `Date.now()`.
- * See https://github.com/getsentry/sentry-javascript/issues/2590.
  */
 export function timestampInSeconds(): number {
   // We store this in a closure so that we don't have to create a new function every time this is called.

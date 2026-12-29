@@ -9,8 +9,8 @@ import {
   GEN_AI_REQUEST_MODEL,
   GEN_AI_RESPONSE_ID,
   GEN_AI_RESPONSE_MODEL,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { GenAiSpanResult } from '../core/span-hooks';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import { getEvaluationInputMessages, getEvaluationOutputMessages } from '../core/decide';
@@ -40,7 +40,7 @@ export function startTanstackAIActivitySpan(
     name: `${operation} ${adapter.model}`,
     op: getGenAiSpanOp(operation),
     attributes: {
-      [SENTRY_ORIGIN]: TANSTACK_AI_ORIGIN,
+      [MYTRACELIGHT_ORIGIN]: TANSTACK_AI_ORIGIN,
       [GEN_AI_OPERATION_NAME]: operation,
       [GEN_AI_PROVIDER_NAME]: adapter.name as string,
       [GEN_AI_REQUEST_MODEL]: adapter.model as string,

@@ -37,8 +37,6 @@ mytracelightTest('tags event if contains at least one third-party frame', async 
  * When using `captureConsoleIntegration` in combination with `thirdPartyErrorFilterIntegration`
  * and `attachStacktrace: true`, the stack trace includes native code stack frames which previously broke
  * the third party error filtering logic.
- *
- * see https://github.com/getsentry/sentry-javascript/issues/17674
  */
 mytracelightTest(
   "doesn't tag event if doesn't contain third-party frames",

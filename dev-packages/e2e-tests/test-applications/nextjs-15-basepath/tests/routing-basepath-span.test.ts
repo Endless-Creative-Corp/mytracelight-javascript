@@ -53,9 +53,9 @@ test('Creates a navigation span for basePath router with prefix', async ({ page 
   expect(navigationSpan).toBeDefined();
 
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.nextjs.app_router_instrumentation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.nextjs.app_router_instrumentation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.full': {
       value: expect.stringMatching(/^https?:\/\/localhost:\d+\/my-app\/navigation\/42\/router-push$/),
       type: 'string',
@@ -95,7 +95,7 @@ test('Does not prepend basePath to absolute router.push URLs', async ({ page }) 
 
   expect(navigationSpan.name).toBe('/my-app/navigation/:param/router-push');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.path': { value: '/my-app/navigation/42/router-push', type: 'string' },
   });
 });

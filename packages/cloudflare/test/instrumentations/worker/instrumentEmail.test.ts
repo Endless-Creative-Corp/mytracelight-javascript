@@ -265,12 +265,12 @@ describe('instrumentEmail', () => {
       expect(mytracelightEvent.spans).toHaveLength(0);
       expect(mytracelightEvent.contexts?.trace).toEqual({
         data: {
-          'sentry.origin': 'auto.faas.cloudflare.email',
-          'sentry.op': 'function',
+          'mytracelight.origin': 'auto.faas.cloudflare.email',
+          'mytracelight.op': 'function',
           'code.function.name': 'email',
           'faas.trigger': 'email',
-          'sentry.sample_rate': 1,
-          'sentry.segment.name.source': 'task',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.segment.name.source': 'task',
         },
         op: 'function',
         origin: 'auto.faas.cloudflare.email',

@@ -1,4 +1,4 @@
-import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
+import { NAVIGATION, PAGELOAD } from '@mytracelight/conventions/op';
 import type { Client, StartSpanOptions } from '@mytracelight/core';
 import type { isNuxtError as nuxtIsNuxtError, NuxtApp } from 'nuxt/app';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,7 +18,7 @@ const nuxtVueOptions = vi.hoisted(() => ({
   attachProps: false,
 }));
 const globalObj = vi.hoisted(() => ({
-  _sentryNuxtVueIntegrationOptions: nuxtVueOptions,
+  _mytracelightNuxtVueIntegrationOptions: nuxtVueOptions,
 }));
 
 vi.mock(import('@mytracelight/core'), async importOriginal => {
@@ -214,7 +214,7 @@ describe('MyTraceLight Nuxt client plugin', () => {
       const appCreatedCb = appCreatedCall![1] as (app: unknown) => void;
       appCreatedCb(vueApp);
 
-      // Nuxt-specific: _sentryNuxtVueIntegrationOptions from GLOBAL_OBJ must
+      // Nuxt-specific: _mytracelightNuxtVueIntegrationOptions from GLOBAL_OBJ must
       // flow into vueIntegration alongside the fixed Nuxt options.
       expect(vueIntegration).toHaveBeenCalledWith(
         expect.objectContaining({

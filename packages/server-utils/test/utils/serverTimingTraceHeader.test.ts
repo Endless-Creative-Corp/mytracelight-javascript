@@ -56,18 +56,18 @@ describe('addServerTimingTraceHeader', () => {
   it('adds the trace of the request to a document response', async () => {
     const { serve } = setup();
 
-    const response = await serve(() => html(), { 'sentry-trace': INCOMING_TRACE });
+    const response = await serve(() => html(), { 'mytracelight-trace': INCOMING_TRACE });
 
     const value = response.headers.get('server-timing');
-    expect(value).toMatch(new RegExp(`^sentry-trace;desc="${TRACE_ID}-[0-9a-f]{16}-1", baggage;desc=".*"$`));
+    expect(value).toMatch(new RegExp(`^mytracelight-trace;desc="${TRACE_ID}-[0-9a-f]{16}-1", baggage;desc=".*"$`));
   });
 
   it('adds the trace when tracing is off', async () => {
     const { serve } = setup({ tracesSampleRate: undefined as unknown as number });
 
-    const response = await serve(() => html(), { 'sentry-trace': INCOMING_TRACE });
+    const response = await serve(() => html(), { 'mytracelight-trace': INCOMING_TRACE });
 
-    expect(response.headers.get('server-timing')).toContain(`sentry-trace;desc="${TRACE_ID}-`);
+    expect(response.headers.get('server-timing')).toContain(`mytracelight-trace;desc="${TRACE_ID}-`);
   });
 
   it('does nothing for a client that did not turn it on', async () => {
@@ -103,15 +103,15 @@ describe('addServerTimingTraceHeader', () => {
 
     const response = await serve(() => html({ headers: { 'server-timing': 'db;dur=53' } }));
 
-    expect(response.headers.get('server-timing')).toMatch(/^db;dur=53, sentry-trace;desc="/);
+    expect(response.headers.get('server-timing')).toMatch(/^db;dur=53, mytracelight-trace;desc="/);
   });
 
-  it('leaves a sentry-trace entry of the app alone', async () => {
+  it('leaves a mytracelight-trace entry of the app alone', async () => {
     const { serve } = setup();
 
-    const response = await serve(() => html({ headers: { 'server-timing': 'sentry-trace;desc="own"' } }));
+    const response = await serve(() => html({ headers: { 'server-timing': 'mytracelight-trace;desc="own"' } }));
 
-    expect(response.headers.get('server-timing')).toBe('sentry-trace;desc="own"');
+    expect(response.headers.get('server-timing')).toBe('mytracelight-trace;desc="own"');
   });
 
   it('copies a response with immutable headers', async () => {
@@ -129,7 +129,7 @@ describe('addServerTimingTraceHeader', () => {
     expect(response.status).toBe(201);
     expect(response.statusText).toBe('Created');
     expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
-    expect(response.headers.get('server-timing')).toContain('sentry-trace;desc="');
+    expect(response.headers.get('server-timing')).toContain('mytracelight-trace;desc="');
     expect(await response.text()).toBe('<html></html>');
   });
 });

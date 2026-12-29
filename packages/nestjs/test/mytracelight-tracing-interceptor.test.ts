@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import type { CallHandler, ExecutionContext } from '@nestjs/common';
-import { WEBSOCKET_EVENT_NAME, WEBSOCKET_NAMESPACE } from '@sentry/conventions/attributes';
+import { WEBSOCKET_EVENT_NAME, WEBSOCKET_NAMESPACE } from '@mytracelight/conventions/attributes';
 import { getDefaultIsolationScope, getIsolationScope, SPAN_STATUS_ERROR, startSpanManual } from '@mytracelight/core';
 import type * as MyTraceLightCore from '@mytracelight/core';
 import { config, of, tap, throwError } from 'rxjs';

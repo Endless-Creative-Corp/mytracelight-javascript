@@ -14,14 +14,14 @@ test('instruments an Express route under Bun', async ({ baseURL }) => {
   expect(rootSpan?.name).toBe('GET /test-param/:id');
   expect(rootSpan && getSpanOp(rootSpan)).toBe('http.server');
   expect(rootSpan?.status).toBe('ok');
-  expect(rootSpan?.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(rootSpan?.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 
   expect(spans).toContainEqual(
     expect.objectContaining({
       name: '/test-param/:id',
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'handler', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'handler', type: 'string' },
         'http.route': { value: '/test-param/:id', type: 'string' },
         'express.type': { value: 'request_handler', type: 'string' },
       }),

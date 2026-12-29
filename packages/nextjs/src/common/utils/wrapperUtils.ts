@@ -80,7 +80,7 @@ export function withTracedServerSideDataFetcher<F extends (...args: any[]) => Pr
       root.setAttribute(TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL, options.requestedRouteName);
     }
 
-    const { 'sentry-trace': mytracelightTrace, baggage } = getTraceData();
+    const { 'mytracelight-trace': mytracelightTrace, baggage } = getTraceData();
 
     return {
       mytracelightTrace: mytracelightTrace,

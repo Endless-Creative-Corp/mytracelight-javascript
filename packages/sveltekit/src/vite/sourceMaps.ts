@@ -121,7 +121,9 @@ export async function makeCustomMyTraceLightVitePlugins(
     return [...mytracelightPlugins, ...releaseInjectionPlugins];
   }
 
-  const unchangedMyTraceLightVitePlugins = mytracelightPlugins.filter(plugin => plugin.name !== 'mytracelight-vite-plugin');
+  const unchangedMyTraceLightVitePlugins = mytracelightPlugins.filter(
+    plugin => plugin.name !== 'mytracelight-vite-plugin',
+  );
 
   // Extract writeBundle from the main plugin so we can defer it to closeBundle
   const originalWriteBundle = mytracelightMainPlugin.writeBundle;
@@ -310,7 +312,7 @@ export async function makeCustomMyTraceLightVitePlugins(
   ];
 }
 
-/** There are 3 ways to set up source map generation (https://github.com/getsentry/sentry-j avascript/issues/13993)
+/** There are 3 ways to set up source map generation
  *
  *     1. User explicitly disabled source maps
  *       - keep this setting (emit a warning that errors won't be unminified in MyTraceLight)
@@ -368,7 +370,7 @@ export function _getUpdatedSourceMapSettings(
         `[MyTraceLight] We discovered \`${settingKey}\` is set to \`${viteSourceMap.toString()}\`. MyTraceLight will keep this source map setting. This will un-minify the code snippet on the MyTraceLight Issue page.`,
       );
   } else if (
-    // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
+    // TODO(v2): Remove the `disable-upload` case along with `sourcemaps.disable`.
     legacyDisable === 'disable-upload' ||
     (upload && hasSourceMapUploadCredentials(mytracelightPluginOptions)) ||
     (deleteOption === false && injectDebugIds)

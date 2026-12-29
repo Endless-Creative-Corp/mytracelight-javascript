@@ -1,8 +1,7 @@
 import * as MyTraceLight from '@mytracelight/browser';
 
 /**
- * This simulates an old, pre-v8 SDK setting itself up on the global __MYTRACELIGHT__ carrier.
- * see: https://github.com/getsentry/sentry-javascript/issues/12155
+ * This simulates an SDK that still uses hubs setting itself up on the global __MYTRACELIGHT__ carrier.
  */
 window.__MYTRACELIGHT__ = {
   hub: {

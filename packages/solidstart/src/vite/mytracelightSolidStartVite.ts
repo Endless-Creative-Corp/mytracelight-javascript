@@ -20,7 +20,7 @@ export const mytracelightSolidStartVite = (
   tunnelBasePath = '',
   runtimeRelease?: string,
 ): Plugin[] => {
-  warnOnRemovedBuildOptions(options, ['unstable_sentryVitePluginOptions']);
+  warnOnRemovedBuildOptions(options, ['unstable_mytracelightVitePluginOptions']);
   // The MyTraceLight plugin is not added with `sourcemaps.disable: true`.
   warnOnConflictingSourceMapOptions(options.sourcemaps);
 
@@ -39,7 +39,7 @@ export const mytracelightSolidStartVite = (
   }
 
   if (process.env.NODE_ENV !== 'development') {
-    // TODO(v12): Add the MyTraceLight plugin with `sourcemaps.disable: true` too, like with the options that replace it.
+    // TODO(v2): Add the MyTraceLight plugin with `sourcemaps.disable: true` too, like with the options that replace it.
     if (resolveSourceMapsFeatures(options.sourcemaps).legacyDisable !== true) {
       const sourceMapState: SourceMapState = { sdkEnabledSourceMaps: false };
 

@@ -20,7 +20,7 @@ export function parseStackFrames(stackParser: StackParser, error: Error): StackF
   return stackParser(error.stack || getFetchErrorStack(error) || '', 1);
 }
 
-const FETCH_ERROR_STACK_KEY = '__sentry_fetch_stack__';
+const FETCH_ERROR_STACK_KEY = '__mytracelight_fetch_stack__';
 
 type ErrorWithFetchStack = Error & { [FETCH_ERROR_STACK_KEY]?: unknown };
 
@@ -39,7 +39,7 @@ export function getFetchErrorStack(error: Error): string | undefined {
   return typeof stack === 'string' ? stack : undefined;
 }
 
-const FETCH_ERROR_URL_HOST_KEY = '__sentry_fetch_url_host__';
+const FETCH_ERROR_URL_HOST_KEY = '__mytracelight_fetch_url_host__';
 
 type ErrorWithFetchUrlHost = Error & { [FETCH_ERROR_URL_HOST_KEY]?: unknown };
 
@@ -276,11 +276,11 @@ export function eventFromMessage(
   }
 
   if (isParameterizedString(message)) {
-    const { __sentry_template_string__, __sentry_template_values__ } = message;
+    const { __mytracelight_template_string__, __mytracelight_template_values__ } = message;
 
     event.logentry = {
-      message: __sentry_template_string__,
-      params: __sentry_template_values__,
+      message: __mytracelight_template_string__,
+      params: __mytracelight_template_values__,
     };
     return event;
   }

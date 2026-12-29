@@ -1,4 +1,4 @@
-import { PAGELOAD, RESOURCE, RESOURCE_SCRIPT, RESOURCE_LINK, RESOURCE_IMG } from '@sentry/conventions/op';
+import { PAGELOAD, RESOURCE, RESOURCE_SCRIPT, RESOURCE_LINK, RESOURCE_IMG } from '@mytracelight/conventions/op';
 import {
   HTTP_REQUEST_SAME_ORIGIN,
   URL_FULL,
@@ -25,10 +25,10 @@ import {
   URL_SCHEME,
   HTTP_RESPONSE_STATUS_CODE,
   RESOURCE_RENDER_BLOCKING_STATUS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   _HTTP_RESPONSE_DELIVERY_TYPE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { type Event } from '@mytracelight/core';
@@ -126,8 +126,8 @@ mytracelightTest('adds resource spans to pageload transaction', async ({ getLoca
       [HTTP_REQUEST_TIME_TO_FIRST_BYTE]: expect.any(Number),
       [NETWORK_PROTOCOL_NAME]: '',
       [NETWORK_PROTOCOL_VERSION]: 'unknown',
-      [SENTRY_OP]: RESOURCE_IMG,
-      [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
+      [MYTRACELIGHT_OP]: RESOURCE_IMG,
+      [MYTRACELIGHT_ORIGIN]: 'auto.resource.browser.metrics',
       [SERVER_ADDRESS]: 'mytracelight-test-site.example',
       [URL_DOMAIN]: 'mytracelight-test-site.example',
       [HTTP_REQUEST_SAME_ORIGIN]: false,
@@ -179,8 +179,8 @@ mytracelightTest('adds resource spans to pageload transaction', async ({ getLoca
       [HTTP_REQUEST_TIME_TO_FIRST_BYTE]: expect.any(Number),
       [NETWORK_PROTOCOL_NAME]: '',
       [NETWORK_PROTOCOL_VERSION]: 'unknown',
-      [SENTRY_OP]: RESOURCE_LINK,
-      [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
+      [MYTRACELIGHT_OP]: RESOURCE_LINK,
+      [MYTRACELIGHT_ORIGIN]: 'auto.resource.browser.metrics',
       [SERVER_ADDRESS]: 'mytracelight-test-site.example',
       [URL_DOMAIN]: 'mytracelight-test-site.example',
       [HTTP_REQUEST_SAME_ORIGIN]: false,
@@ -225,8 +225,8 @@ mytracelightTest('adds resource spans to pageload transaction', async ({ getLoca
       [HTTP_REQUEST_TIME_TO_FIRST_BYTE]: expect.any(Number),
       [NETWORK_PROTOCOL_NAME]: '',
       [NETWORK_PROTOCOL_VERSION]: 'unknown',
-      [SENTRY_OP]: RESOURCE_SCRIPT,
-      [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
+      [MYTRACELIGHT_OP]: RESOURCE_SCRIPT,
+      [MYTRACELIGHT_ORIGIN]: 'auto.resource.browser.metrics',
       [SERVER_ADDRESS]: 'mytracelight-test-site.example',
       [URL_DOMAIN]: 'mytracelight-test-site.example',
       [HTTP_REQUEST_SAME_ORIGIN]: false,

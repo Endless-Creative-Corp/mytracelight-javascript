@@ -48,7 +48,7 @@ describe('release', () => {
   });
 
   it('reads the release from the `<meta>` tag the server adds to the page', () => {
-    document.head.innerHTML = '<meta name="sentry-release" content="page-release">';
+    document.head.innerHTML = '<meta name="mytracelight-release" content="page-release">';
 
     const client = solidStartInit({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
@@ -56,9 +56,12 @@ describe('release', () => {
   });
 
   it('prefers the release passed to `init` over the page', () => {
-    document.head.innerHTML = '<meta name="sentry-release" content="page-release">';
+    document.head.innerHTML = '<meta name="mytracelight-release" content="page-release">';
 
-    const client = solidStartInit({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', release: 'init-release' });
+    const client = solidStartInit({
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+      release: 'init-release',
+    });
 
     expect(client?.getOptions().release).toBe('init-release');
   });

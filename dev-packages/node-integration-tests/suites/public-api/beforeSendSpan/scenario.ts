@@ -12,7 +12,7 @@ MyTraceLight.init({
       if (!span.attributes) {
         span.attributes = {};
       }
-      span.attributes['sentry.custom_attribute'] = 'customAttributeValue';
+      span.attributes['mytracelight.custom_attribute'] = 'customAttributeValue';
       // @ts-ignore - technically this is something we have to expect, despite types saying it's invalid
       span.status = 'something';
       span.links = [
@@ -20,7 +20,7 @@ MyTraceLight.init({
           trace_id: '123',
           span_id: '456',
           attributes: {
-            'sentry.link.type': 'custom_link',
+            'mytracelight.link.type': 'custom_link',
           },
         },
       ];

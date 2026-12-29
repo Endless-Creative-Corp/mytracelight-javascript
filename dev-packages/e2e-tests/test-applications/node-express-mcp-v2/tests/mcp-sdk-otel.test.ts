@@ -6,9 +6,9 @@ import {
   MCP_REQUEST_ARGUMENT_KEY_BASE,
   MCP_SERVER_NAME,
   MCP_TOOL_RESULT_CONTENT_COUNT,
-  SENTRY_KIND,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER, MCP_SERVER } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER, MCP_SERVER } from '@mytracelight/conventions/op';
 import { collectStreamedSpans, getSpanOp, type SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
@@ -27,7 +27,7 @@ async function getMcpSpan(spanName: string): Promise<SerializedStreamedSpan> {
   const [mcpSpan] = mcpSpans;
   expect(mcpSpan!.name).toBe(spanName);
   expect(mcpSpan!.is_segment).toBe(false);
-  expect(mcpSpan!.attributes?.[SENTRY_KIND]?.value).toBe('server');
+  expect(mcpSpan!.attributes?.[MYTRACELIGHT_KIND]?.value).toBe('server');
   expect(getSpanOp(mcpSpan!)).toBe(MCP_SERVER);
   return mcpSpan!;
 }

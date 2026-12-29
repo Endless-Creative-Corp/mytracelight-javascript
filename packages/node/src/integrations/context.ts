@@ -22,7 +22,7 @@ import {
   OS_VERSION,
   PROCESS_RUNTIME_ENGINE_NAME,
   PROCESS_RUNTIME_ENGINE_VERSION,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { execFile } from 'node:child_process';
 import { readdir, readFile } from 'node:fs';
 import * as os from 'node:os';
@@ -348,7 +348,7 @@ export function getAppContext(): AppContext {
 export function getDeviceContext(deviceOpt: DeviceContextOptions | true): DeviceContext {
   const device: DeviceContext = {};
 
-  // Sometimes os.uptime() throws due to lacking permissions: https://github.com/getsentry/sentry-javascript/issues/8202
+  // Sometimes os.uptime() throws due to lacking permissions
   let uptime;
   try {
     uptime = os.uptime();
@@ -358,7 +358,6 @@ export function getDeviceContext(deviceOpt: DeviceContextOptions | true): Device
 
   // os.uptime or its return value seem to be undefined in certain environments (e.g. Azure functions).
   // Hence, we only set boot time, if we get a valid uptime value.
-  // @see https://github.com/getsentry/sentry-javascript/issues/5856
   if (typeof uptime === 'number') {
     // oxlint-disable-next-line sdk/no-unsafe-random-apis
     device.boot_time = new Date(Date.now() - uptime * 1000).toISOString();

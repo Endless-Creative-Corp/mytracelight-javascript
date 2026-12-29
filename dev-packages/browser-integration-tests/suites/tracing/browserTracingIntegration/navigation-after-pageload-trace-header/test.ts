@@ -1,5 +1,5 @@
-import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
-import { SENTRY_IDLE_SPAN_FINISH_REASON } from '@sentry/conventions/attributes';
+import { NAVIGATION, PAGELOAD } from '@mytracelight/conventions/op';
+import { MYTRACELIGHT_IDLE_SPAN_FINISH_REASON } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -26,7 +26,7 @@ mytracelightTest(
     }));
 
     expect(pageloadSpan.trace_id).not.toEqual(navigationSpan.trace_id);
-    expect(pageloadSpan.attributes[SENTRY_IDLE_SPAN_FINISH_REASON]?.value).toBe('reportPageLoaded');
+    expect(pageloadSpan.attributes[MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]?.value).toBe('reportPageLoaded');
 
     // The pageload span envelope was only sent after the navigation started its new trace on the scope
     expect(scopeTraceIdOnPageloadFlush).toBe(navigationSpan.trace_id);

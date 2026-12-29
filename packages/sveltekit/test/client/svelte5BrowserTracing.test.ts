@@ -7,12 +7,12 @@ import type { Span } from '@mytracelight/core';
 import * as MyTraceLightSvelte from '@mytracelight/svelte';
 import {
   PAGE_SERVER_RENDERING_TYPE,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { PAGELOAD } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { instrumentSvelteKitTracing } from '../../src/client/svelte5BrowserTracing';
 import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME } from '@mytracelight/core';
@@ -67,7 +67,10 @@ describe('svelte5 browser tracing', () => {
 
   const setTransactionNameSpy = vi.fn();
   vi.spyOn(MyTraceLightSvelte, 'getCurrentScope').mockImplementation(
-    () => ({ setTransactionName: setTransactionNameSpy }) as unknown as ReturnType<typeof MyTraceLightSvelte.getCurrentScope>,
+    () =>
+      ({ setTransactionName: setTransactionNameSpy }) as unknown as ReturnType<
+        typeof MyTraceLightSvelte.getCurrentScope
+      >,
   );
 
   const client = { getOptions: () => ({}) } as Parameters<typeof instrumentSvelteKitTracing>[0];
@@ -90,9 +93,9 @@ describe('svelte5 browser tracing', () => {
       expect(startPageLoadSpanSpy).toHaveBeenCalledWith(client, {
         name: '/',
         attributes: {
-          'sentry.op': 'pageload',
-          [SENTRY_ORIGIN]: 'auto.pageload.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+          'mytracelight.op': 'pageload',
+          [MYTRACELIGHT_ORIGIN]: 'auto.pageload.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
         },
       });
 
@@ -100,7 +103,7 @@ describe('svelte5 browser tracing', () => {
 
       expect(createdRootSpan?.updateName).toHaveBeenCalledWith('/users/[id]');
       expect(createdRootSpan?.setAttributes).toHaveBeenCalledWith({
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [URL_TEMPLATE]: '/users/[id]',
       });
       expect(setTransactionNameSpy).toHaveBeenCalledWith('/users/[id]');
@@ -117,9 +120,9 @@ describe('svelte5 browser tracing', () => {
       expect(startPageLoadSpanSpy).toHaveBeenCalledWith(client, {
         name: '/',
         attributes: {
-          [SENTRY_OP]: PAGELOAD,
-          [SENTRY_ORIGIN]: 'auto.pageload.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_OP]: PAGELOAD,
+          [MYTRACELIGHT_ORIGIN]: 'auto.pageload.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
           [PAGE_SERVER_RENDERING_TYPE]: 'static',
         },
       });
@@ -150,9 +153,9 @@ describe('svelte5 browser tracing', () => {
         expect.objectContaining({
           name: '/users/[id]',
           attributes: expect.objectContaining({
-            'sentry.op': 'navigation',
-            [SENTRY_ORIGIN]: 'auto.navigation.sveltekit',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+            'mytracelight.op': 'navigation',
+            [MYTRACELIGHT_ORIGIN]: 'auto.navigation.sveltekit',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
             [URL_TEMPLATE]: '/users/[id]',
           }),
         }),

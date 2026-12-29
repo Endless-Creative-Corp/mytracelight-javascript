@@ -130,7 +130,7 @@ describe('externalizeOrchestrionRuntimePackages', () => {
     await expect(externalizeOrchestrionRuntimePackages({ request: 'some-other-package' })).resolves.toBeUndefined();
     // Prefix matching must not leak beyond a package-name boundary.
     await expect(
-      externalizeOrchestrionRuntimePackages({ request: '@sentry/server-runtime-injection-extras' }),
+      externalizeOrchestrionRuntimePackages({ request: '@mytracelight/server-runtime-injection-extras' }),
     ).resolves.toBeUndefined();
     await expect(externalizeOrchestrionRuntimePackages({})).resolves.toBeUndefined();
   });
@@ -144,8 +144,11 @@ describe('orchestrion runtime forwarders (generated)', () => {
 
   /** Every `@mytracelight/server-runtime-injection` entrypoint that a `commonjs` external could load. */
   const requireableSubpaths = Object.entries(
-    (nodeRequire('@mytracelight/server-runtime-injection/package.json') as { exports: Record<string, { require?: string }> })
-      .exports,
+    (
+      nodeRequire('@mytracelight/server-runtime-injection/package.json') as {
+        exports: Record<string, { require?: string }>;
+      }
+    ).exports,
   )
     .filter(([key, conditions]) => key !== './package.json' && conditions.require)
     .map(([key]) => key);
@@ -197,8 +200,8 @@ describe('resolveBuildTimeInstrumentationOption', () => {
 
   // Same reasoning as the Turbopack gate: without MyTraceLight's webpack config there is no transform.
   it("stays off on webpack when MyTraceLight's webpack config is disabled", () => {
-    expect(resolveBuildTimeInstrumentationOption({ webpack: { disableMyTraceLightConfig: true } }, webpack, '15.0.0')).toBe(
-      false,
-    );
+    expect(
+      resolveBuildTimeInstrumentationOption({ webpack: { disableMyTraceLightConfig: true } }, webpack, '15.0.0'),
+    ).toBe(false);
   });
 });

@@ -66,7 +66,7 @@ export function handleTunnelRequest(
   options?: TunnelForwardOptions,
 ): Promise<void>;
 /**
- * The released form, kept until v12.
+ * The released form, kept until v2.
  *
  * @deprecated Pass the request as the first argument instead: `handleTunnelRequest(request, options)`.
  */
@@ -192,7 +192,7 @@ function getAllowedDsns(options: TunnelForwardOptions | undefined): string[] {
  * The headers of MyTraceLight's answer the browser SDK reads. The rest describe the connection to MyTraceLight, which HTTP/2
  * rejects.
  */
-const FORWARDED_RESPONSE_HEADERS = ['content-type', 'retry-after', 'x-sentry-rate-limits'];
+const FORWARDED_RESPONSE_HEADERS = ['content-type', 'retry-after', 'x-mytracelight-rate-limits'];
 
 /**
  * The headers of MyTraceLight's answer to pass on to the browser, see `FORWARDED_RESPONSE_HEADERS`.
@@ -390,7 +390,7 @@ const FORWARDED_CLIENT_HEADERS = [
 ];
 
 /**
- * MyTraceLight SaaS replaces `X-Sentry-Forwarded-For` with the connecting IP, which is the tunnel server, but keeps these
+ * MyTraceLight SaaS replaces `X-MyTraceLight-Forwarded-For` with the connecting IP, which is the tunnel server, but keeps these
  * and prefers them. Passing them through keeps the client IP, as a rewrite proxy does.
  */
 const FORWARDED_CLIENT_IP_HEADERS = ['cf-connecting-ip', 'x-vercel-forwarded-for', 'x-forwarded-for'];
@@ -456,12 +456,12 @@ function prependToStream(
 
 function forwardHeaders(request: Request): Record<string, string> {
   // No `Content-Length`: some runtimes reject it on a streamed body (Next.js edge in dev).
-  const headers: Record<string, string> = { 'Content-Type': 'application/x-sentry-envelope' };
+  const headers: Record<string, string> = { 'Content-Type': 'application/x-mytracelight-envelope' };
 
   // For self-hosted Relay, which honors this header. Same precedence Relay uses.
   const clientIp = FORWARDED_CLIENT_IP_HEADERS.map(name => request.headers.get(name)).find(Boolean);
   if (clientIp) {
-    headers['X-Sentry-Forwarded-For'] = clientIp;
+    headers['X-MyTraceLight-Forwarded-For'] = clientIp;
   }
 
   for (const name of [...FORWARDED_CLIENT_IP_HEADERS, ...FORWARDED_CLIENT_HEADERS]) {

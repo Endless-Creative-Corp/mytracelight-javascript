@@ -6,7 +6,12 @@
  * without passing them in.
  */
 import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
-import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { fireEvent, render } from '@testing-library/react';
 import * as React from 'react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
@@ -71,10 +76,10 @@ describe('@mytracelight/react/react-router', () => {
     expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: 'Pageload',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-        [SENTRY_OP]: 'pageload',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_OP]: 'pageload',
         // version-agnostic origin (no `_v6`/`_v7` suffix)
-        [SENTRY_ORIGIN]: 'auto.pageload.react.reactrouter',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.react.reactrouter',
       },
     });
     expect(getCurrentScope().getScopeData().transactionName).toEqual('/about');
@@ -137,10 +142,10 @@ describe('@mytracelight/react/react-router', () => {
     expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: '/clubs/:clubId',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [URL_TEMPLATE]: '/clubs/:clubId',
-        [SENTRY_OP]: 'navigation',
-        [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter',
+        [MYTRACELIGHT_OP]: 'navigation',
+        [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter',
       },
     });
   });
@@ -177,10 +182,10 @@ describe('@mytracelight/react/react-router', () => {
     expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: '/about',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [URL_TEMPLATE]: '/about',
-        [SENTRY_OP]: 'navigation',
-        [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter',
+        [MYTRACELIGHT_OP]: 'navigation',
+        [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter',
       },
     });
   });

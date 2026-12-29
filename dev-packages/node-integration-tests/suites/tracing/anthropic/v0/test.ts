@@ -3,9 +3,9 @@ import {
   GEN_AI_REQUEST_MODEL,
   GEN_AI_RESPONSE_ID,
   GEN_AI_RESPONSE_STREAMING,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 
@@ -37,11 +37,11 @@ describe('Anthropic integration (0.x)', () => {
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
               const spans = container.items.filter(
-                span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic',
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
               );
               expect(spans).toHaveLength(6);
               for (const span of spans) {
-                expect(span.attributes[SENTRY_OP]?.value, span.name).toBe('gen_ai.chat');
+                expect(span.attributes[MYTRACELIGHT_OP]?.value, span.name).toBe('gen_ai.chat');
                 expect(span.status, span.name).toBe('ok');
               }
 

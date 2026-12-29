@@ -18,6 +18,6 @@ test.describe('CSP nonce', () => {
     expect(new Set(secondNonces).size).toBe(1);
     expect(firstNonces[0]).not.toBe(secondNonces[0]);
 
-    expect(firstHtml).toContain('<meta name="sentry-trace"');
+    expect(firstHtml).toContain('<meta name="mytracelight-trace"');
   });
 });

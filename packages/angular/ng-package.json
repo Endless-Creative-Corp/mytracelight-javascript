@@ -4,6 +4,6 @@
   "lib": {
     "entryFile": "src/index.ts"
   },
-  "allowedNonPeerDependencies": ["@mytracelight/browser", "@mytracelight/core", "@sentry/conventions", "tslib"],
+  "allowedNonPeerDependencies": ["@mytracelight/browser", "@mytracelight/core", "@mytracelight/conventions", "tslib"],
   "assets": []
 }

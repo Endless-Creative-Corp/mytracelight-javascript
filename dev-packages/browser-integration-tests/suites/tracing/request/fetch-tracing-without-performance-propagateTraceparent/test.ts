@@ -18,7 +18,7 @@ mytracelightTest(
 
     const requestHeaders0 = request0.headers();
 
-    const traceparentData = extractTraceparentData(requestHeaders0['sentry-trace']);
+    const traceparentData = extractTraceparentData(requestHeaders0['mytracelight-trace']);
     expect(traceparentData).toMatchObject({
       traceId: expect.stringMatching(/^([a-f\d]{32})$/),
       parentSpanId: expect.stringMatching(/^([a-f\d]{16})$/),
@@ -26,19 +26,19 @@ mytracelightTest(
     });
 
     expect(requestHeaders0).toMatchObject({
-      'sentry-trace': `${traceparentData?.traceId}-${traceparentData?.parentSpanId}`,
-      baggage: expect.stringContaining(`sentry-trace_id=${traceparentData?.traceId}`),
+      'mytracelight-trace': `${traceparentData?.traceId}-${traceparentData?.parentSpanId}`,
+      baggage: expect.stringContaining(`mytracelight-trace_id=${traceparentData?.traceId}`),
       traceparent: `00-${traceparentData?.traceId}-${traceparentData?.parentSpanId}-00`,
     });
 
     const requestHeaders1 = request1.headers();
     expect(requestHeaders1).toMatchObject({
-      'sentry-trace': `${traceparentData?.traceId}-${traceparentData?.parentSpanId}`,
-      baggage: expect.stringContaining(`sentry-trace_id=${traceparentData?.traceId}`),
+      'mytracelight-trace': `${traceparentData?.traceId}-${traceparentData?.parentSpanId}`,
+      baggage: expect.stringContaining(`mytracelight-trace_id=${traceparentData?.traceId}`),
       traceparent: `00-${traceparentData?.traceId}-${traceparentData?.parentSpanId}-00`,
     });
 
-    expect(requestHeaders1['sentry-trace']).toBe(requestHeaders0['sentry-trace']);
+    expect(requestHeaders1['mytracelight-trace']).toBe(requestHeaders0['mytracelight-trace']);
     expect(requestHeaders1['baggage']).toBe(requestHeaders0['baggage']);
     expect(requestHeaders1['traceparent']).toBe(requestHeaders0['traceparent']);
   },

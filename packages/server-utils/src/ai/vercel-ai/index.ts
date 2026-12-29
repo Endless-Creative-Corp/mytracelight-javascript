@@ -6,7 +6,7 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { OpenAiProviderMetadata, ProviderMetadata } from './vercel-ai-attributes';
 
 /**

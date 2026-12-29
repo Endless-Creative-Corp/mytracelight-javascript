@@ -17,9 +17,9 @@ test('sends a pageload transaction with a parameterized URL', async ({ page }) =
     contexts: {
       trace: {
         data: {
-          'sentry.segment.name.source': 'route',
-          'sentry.origin': 'auto.pageload.vue',
-          'sentry.op': 'pageload',
+          'mytracelight.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.pageload.vue',
+          'mytracelight.op': 'pageload',
           'params.id': '456',
           'url.template': '/users/:id',
           'url.path': '/users/456',
@@ -54,9 +54,9 @@ test('sends a navigation transaction with a parameterized URL', async ({ page })
     contexts: {
       trace: {
         data: {
-          'sentry.segment.name.source': 'route',
-          'sentry.origin': 'auto.navigation.vue',
-          'sentry.op': 'navigation',
+          'mytracelight.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.navigation.vue',
+          'mytracelight.op': 'navigation',
           'params.id': '123',
           'url.template': '/users/:id',
           'url.path': '/users/123',
@@ -86,9 +86,9 @@ test('sends a pageload transaction with a nested route URL', async ({ page }) =>
     contexts: {
       trace: {
         data: {
-          'sentry.segment.name.source': 'route',
-          'sentry.origin': 'auto.pageload.vue',
-          'sentry.op': 'pageload',
+          'mytracelight.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.pageload.vue',
+          'mytracelight.op': 'pageload',
           'params.id': '123',
           'url.template': '/categories/:id',
           'url.path': '/categories/123',
@@ -118,9 +118,9 @@ test('sends a pageload transaction with a route name as transaction name if avai
     contexts: {
       trace: {
         data: {
-          'sentry.segment.name.source': 'custom',
-          'sentry.origin': 'auto.pageload.vue',
-          'sentry.op': 'pageload',
+          'mytracelight.segment.name.source': 'custom',
+          'mytracelight.origin': 'auto.pageload.vue',
+          'mytracelight.op': 'pageload',
           'router.navigation.route.id': 'AboutView',
           'url.path': '/about',
           'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/about$/),
@@ -179,8 +179,8 @@ test('sends a pageload transaction with a route name as transaction name if avai
     const applicationRenderSpan = uiSpans.find(span => span.description === 'Application Render');
     expect(applicationRenderSpan).toMatchObject({
       data: {
-        'sentry.op': 'ui.render',
-        'sentry.origin': 'auto.ui.vue',
+        'mytracelight.op': 'ui.render',
+        'mytracelight.origin': 'auto.ui.vue',
       },
       op: 'ui.render',
       origin: 'auto.ui.vue',
@@ -189,8 +189,8 @@ test('sends a pageload transaction with a route name as transaction name if avai
     const rootComponentSpan = uiSpans.find(span => span.description === 'Vue <Root>');
     expect(rootComponentSpan).toMatchObject({
       data: {
-        'sentry.op': 'ui.mount',
-        'sentry.origin': 'auto.ui.vue',
+        'mytracelight.op': 'ui.mount',
+        'mytracelight.origin': 'auto.ui.vue',
       },
       op: 'ui.mount',
       origin: 'auto.ui.vue',
@@ -214,9 +214,9 @@ test('sends a lifecycle span for the root and for each tracked component only', 
     contexts: {
       trace: {
         data: {
-          'sentry.segment.name.source': 'route',
-          'sentry.origin': 'auto.pageload.vue',
-          'sentry.op': 'pageload',
+          'mytracelight.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.pageload.vue',
+          'mytracelight.op': 'pageload',
           'url.template': '/components',
           'url.path': '/components',
           'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/components$/),
@@ -245,8 +245,8 @@ test('sends a lifecycle span for the root and for each tracked component only', 
   const applicationRenderSpan = uiSpans.find(span => span.description === 'Application Render');
   expect(applicationRenderSpan).toMatchObject({
     data: {
-      'sentry.op': 'ui.render',
-      'sentry.origin': 'auto.ui.vue',
+      'mytracelight.op': 'ui.render',
+      'mytracelight.origin': 'auto.ui.vue',
     },
     op: 'ui.render',
     origin: 'auto.ui.vue',
@@ -256,8 +256,8 @@ test('sends a lifecycle span for the root and for each tracked component only', 
   const rootComponentSpan = uiSpans.find(span => span.description === 'Vue <Root>');
   expect(rootComponentSpan).toMatchObject({
     data: {
-      'sentry.op': 'ui.mount',
-      'sentry.origin': 'auto.ui.vue',
+      'mytracelight.op': 'ui.mount',
+      'mytracelight.origin': 'auto.ui.vue',
     },
     op: 'ui.mount',
     origin: 'auto.ui.vue',
@@ -267,8 +267,8 @@ test('sends a lifecycle span for the root and for each tracked component only', 
   const componentMainViewSpan = uiSpans.find(span => span.description === 'Vue <ComponentMainView>');
   expect(componentMainViewSpan).toMatchObject({
     data: {
-      'sentry.op': 'ui.mount',
-      'sentry.origin': 'auto.ui.vue',
+      'mytracelight.op': 'ui.mount',
+      'mytracelight.origin': 'auto.ui.vue',
     },
     op: 'ui.mount',
     origin: 'auto.ui.vue',
@@ -278,8 +278,8 @@ test('sends a lifecycle span for the root and for each tracked component only', 
   const componentOneViewSpan = uiSpans.find(span => span.description === 'Vue <ComponentOneView>');
   expect(componentOneViewSpan).toMatchObject({
     data: {
-      'sentry.op': 'ui.mount',
-      'sentry.origin': 'auto.ui.vue',
+      'mytracelight.op': 'ui.mount',
+      'mytracelight.origin': 'auto.ui.vue',
     },
     op: 'ui.mount',
     origin: 'auto.ui.vue',

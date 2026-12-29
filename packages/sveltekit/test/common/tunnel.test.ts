@@ -6,7 +6,7 @@ const globalWithBasePath = GLOBAL_OBJ as { [TUNNEL_BASE_PATH_GLOBAL]?: string };
 
 describe('applyTunnelBasePath', () => {
   afterEach(() => {
-    delete globalWithBasePath.__sentry_sveltekit_base_path;
+    delete globalWithBasePath.__mytracelight_sveltekit_base_path;
   });
 
   it('adds the injected base path to the managed tunnel', () => {

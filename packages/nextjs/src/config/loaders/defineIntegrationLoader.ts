@@ -75,7 +75,7 @@ export default function defineIntegrationLoader(source: string): string {
 
   let result = source;
   for (const { start, end } of calls.sort((a, b) => b.start - a.start)) {
-    result = `${result.slice(0, start)}((...__sentryArgs) => ${source.slice(start, end)}(...__sentryArgs))${result.slice(end)}`;
+    result = `${result.slice(0, start)}((...__mytracelightArgs) => ${source.slice(start, end)}(...__mytracelightArgs))${result.slice(end)}`;
   }
 
   return result;

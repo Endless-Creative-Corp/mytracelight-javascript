@@ -1,5 +1,9 @@
 import * as MyTraceLightBrowser from '@mytracelight/browser';
-import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tanstackRouterBrowserTracingIntegration } from '../src/tanstackrouter';
 
@@ -83,8 +87,8 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
     expect(startBrowserTracingPageLoadSpanSpy).toHaveBeenCalledWith(mockClient, {
       name: '/posts/$postId',
       attributes: expect.objectContaining({
-        [SENTRY_ORIGIN]: 'auto.pageload.react.tanstack_router',
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.react.tanstack_router',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [URL_TEMPLATE]: '/posts/$postId',
         'url.path.parameter.postId': '999',
       }),

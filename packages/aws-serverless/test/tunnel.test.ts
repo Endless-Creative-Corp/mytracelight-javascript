@@ -17,7 +17,7 @@ function makeTunnelEvent(): Record<string, unknown> {
     version: '2.0',
     rawPath: getTunnelPath(DSN),
     rawQueryString: '',
-    headers: { 'content-type': 'application/x-sentry-envelope' },
+    headers: { 'content-type': 'application/x-mytracelight-envelope' },
     requestContext: { http: { method: 'POST' } },
     body: `${JSON.stringify({ dsn: DSN })}\n{"type":"event"}\n{}`,
     isBase64Encoded: false,

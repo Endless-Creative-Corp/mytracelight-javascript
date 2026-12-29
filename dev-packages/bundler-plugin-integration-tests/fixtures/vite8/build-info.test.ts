@@ -25,7 +25,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
     			"nodeVersion":"NODE_VERSION"
     		};
     		var n = new e.Error().stack;
-    		n && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[n] = "00000000-0000-0000-0000-000000000000", e._sentryDebugIdIdentifier = "sentry-dbid-00000000-0000-0000-0000-000000000000");
+    		n && (e._mytracelightDebugIds = e._mytracelightDebugIds || {}, e._mytracelightDebugIds[n] = "00000000-0000-0000-0000-000000000000", e._mytracelightDebugIdIdentifier = "mytracelight-dbid-00000000-0000-0000-0000-000000000000");
     	} catch (e) {}
     })();
     console.log("hello world");

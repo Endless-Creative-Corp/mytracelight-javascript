@@ -17,7 +17,7 @@ import {
 import { getScopesFromContext, setScopesOnContext } from './utils/contextData';
 import { makeTraceState } from './utils/makeTraceState';
 
-const MYTRACELIGHT_TRACE_HEADER = 'sentry-trace';
+const MYTRACELIGHT_TRACE_HEADER = 'mytracelight-trace';
 const MYTRACELIGHT_BAGGAGE_HEADER = 'baggage';
 const W3C_TRACEPARENT_HEADER = 'traceparent';
 
@@ -46,7 +46,7 @@ export class MyTraceLightPropagator implements TextMapPropagator {
     const { propagateTraceparent } = getClient()?.getOptions() ?? {};
 
     // Pick trace data from the current scope
-    const { 'sentry-trace': mytracelightTrace, baggage, traceparent } = getTraceData({ propagateTraceparent });
+    const { 'mytracelight-trace': mytracelightTrace, baggage, traceparent } = getTraceData({ propagateTraceparent });
 
     if (mytracelightTrace) {
       setter.set(carrier, MYTRACELIGHT_TRACE_HEADER, mytracelightTrace);
@@ -64,7 +64,9 @@ export class MyTraceLightPropagator implements TextMapPropagator {
     const maybeMyTraceLightTraceHeader: string | string[] | undefined = getter.get(carrier, MYTRACELIGHT_TRACE_HEADER);
     const baggage = getter.get(carrier, MYTRACELIGHT_BAGGAGE_HEADER);
 
-    const mytracelightTrace = Array.isArray(maybeMyTraceLightTraceHeader) ? maybeMyTraceLightTraceHeader[0] : maybeMyTraceLightTraceHeader;
+    const mytracelightTrace = Array.isArray(maybeMyTraceLightTraceHeader)
+      ? maybeMyTraceLightTraceHeader[0]
+      : maybeMyTraceLightTraceHeader;
 
     // Add remote parent span context. If there is no incoming trace, this returns the context as-is.
     return getContextWithRemoteActiveSpanAndScopes(ctx, { mytracelightTrace, baggage });

@@ -301,7 +301,10 @@ describe('extractFunctionReexportQueryParameters', () => {
       `${MYTRACELIGHT_WRAPPED_FUNCTIONS}foo,a.b*c?d[e]f(g)h|i\\\\j(){hello},${QUERY_END_INDICATOR}`,
       { wrap: ['foo', 'a\\.b\\*c\\?d\\[e\\]f\\(g\\)h\\|i\\\\\\\\j\\(\\)\\{hello\\}'], reexport: [] },
     ],
-    [`/example/path/${MYTRACELIGHT_WRAPPED_FUNCTIONS}foo,bar${QUERY_END_INDICATOR}`, { wrap: ['foo', 'bar'], reexport: [] }],
+    [
+      `/example/path/${MYTRACELIGHT_WRAPPED_FUNCTIONS}foo,bar${QUERY_END_INDICATOR}`,
+      { wrap: ['foo', 'bar'], reexport: [] },
+    ],
     [
       `${MYTRACELIGHT_WRAPPED_FUNCTIONS}foo,bar,${MYTRACELIGHT_REEXPORTED_FUNCTIONS}${QUERY_END_INDICATOR}`,
       { wrap: ['foo', 'bar'], reexport: [] },
@@ -371,16 +374,16 @@ describe('constructFunctionReExport', () => {
     const result2 = constructFunctionReExport(query2, entryId);
 
     const expected = `
-async function foo_sentryWrapped(...args) {
+async function foo_mytracelightWrapped(...args) {
   const res = await import("./module");
   return res.foo.call(this, ...args);
 }
-export { foo_sentryWrapped as foo };
-async function bar_sentryWrapped(...args) {
+export { foo_mytracelightWrapped as foo };
+async function bar_mytracelightWrapped(...args) {
   const res = await import("./module");
   return res.bar.call(this, ...args);
 }
-export { bar_sentryWrapped as bar };
+export { bar_mytracelightWrapped as bar };
 `;
     expect(result.trim()).toBe(expected.trim());
     expect(result2.trim()).toBe(expected.trim());
@@ -392,11 +395,11 @@ export { bar_sentryWrapped as bar };
     const result = constructFunctionReExport(query, entryId);
 
     const expected = `
-async function default_sentryWrapped(...args) {
+async function default_mytracelightWrapped(...args) {
   const res = await import("./index");
   return res.default.call(this, ...args);
 }
-export { default_sentryWrapped as default };
+export { default_mytracelightWrapped as default };
 `;
     expect(result.trim()).toBe(expected.trim());
   });
@@ -407,11 +410,11 @@ export { default_sentryWrapped as default };
     const result = constructFunctionReExport(query, entryId);
 
     const expected = `
-async function default_sentryWrapped(...args) {
+async function default_mytracelightWrapped(...args) {
   const res = await import("./index");
   return res.default.call(this, ...args);
 }
-export { default_sentryWrapped as default };
+export { default_mytracelightWrapped as default };
 `;
     expect(result.trim()).toBe(expected.trim());
   });
@@ -422,11 +425,11 @@ export { default_sentryWrapped as default };
     const result = constructFunctionReExport(query, entryId);
 
     const expected = `
-async function foo_sentryWrapped(...args) {
+async function foo_mytracelightWrapped(...args) {
   const res = await import("./module");
   return res.foo.call(this, ...args);
 }
-export { foo_sentryWrapped as foo };
+export { foo_mytracelightWrapped as foo };
 export { bar } from "./module";
 `;
     expect(result.trim()).toBe(expected.trim());
@@ -438,11 +441,11 @@ export { bar } from "./module";
     const result = constructFunctionReExport(query, entryId);
 
     const expected = `
-async function foo_sentryWrapped(...args) {
+async function foo_mytracelightWrapped(...args) {
   const res = await import("./module");
   return res.foo.call(this, ...args);
 }
-export { foo_sentryWrapped as foo };
+export { foo_mytracelightWrapped as foo };
 `;
     expect(result.trim()).toBe(expected.trim());
   });

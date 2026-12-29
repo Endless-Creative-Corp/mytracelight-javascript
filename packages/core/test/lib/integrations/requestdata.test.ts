@@ -1351,24 +1351,24 @@ describe('requestDataIntegration processSpan', () => {
     } as ReturnType<typeof currentScopes.getIsolationScope>);
   }
 
-  it.each([true, false])('sets sentry.is_localhost on spans with is_segment: %s', isSegment => {
+  it.each([true, false])('sets mytracelight.is_localhost on spans with is_segment: %s', isSegment => {
     const integration = requestDataIntegration();
     const span = makeSpan({ is_segment: isSegment });
 
     mockIsolationScope({ url: 'http://localhost:3000/api' });
     integration.processSpan!(span, mockClient());
 
-    expect(span.attributes).toMatchObject({ 'sentry.is_localhost': true });
+    expect(span.attributes).toMatchObject({ 'mytracelight.is_localhost': true });
   });
 
-  it('sets sentry.is_localhost to false for a remote host', () => {
+  it('sets mytracelight.is_localhost to false for a remote host', () => {
     const integration = requestDataIntegration();
     const span = makeSpan();
 
     mockIsolationScope({ url: 'https://example.com/api', headers: { host: 'example.com' } });
     integration.processSpan!(span, mockClient());
 
-    expect(span.attributes).toMatchObject({ 'sentry.is_localhost': false });
+    expect(span.attributes).toMatchObject({ 'mytracelight.is_localhost': false });
   });
 
   it('falls back to the host header when the request has no url', () => {
@@ -1379,7 +1379,7 @@ describe('requestDataIntegration processSpan', () => {
     mockIsolationScope({ headers: { host: 'localhost:3000' } });
     integration.processSpan!(span, mockClient());
 
-    expect(span.attributes).toMatchObject({ 'sentry.is_localhost': true });
+    expect(span.attributes).toMatchObject({ 'mytracelight.is_localhost': true });
   });
 
   it('uses the scope user ip address', () => {
@@ -1389,7 +1389,7 @@ describe('requestDataIntegration processSpan', () => {
     mockIsolationScope(undefined, { ip_address: '127.0.0.1' });
     integration.processSpan!(span, mockClient());
 
-    expect(span.attributes).toMatchObject({ 'sentry.is_localhost': true });
+    expect(span.attributes).toMatchObject({ 'mytracelight.is_localhost': true });
   });
 
   // `sdkProcessingMetadata.ipAddress` is the socket address the Node HTTP instrumentation records
@@ -1401,7 +1401,7 @@ describe('requestDataIntegration processSpan', () => {
     mockIsolationScope({ url: 'http://dev.example/api' }, {}, '127.0.0.1');
     integration.processSpan!(span, mockClient());
 
-    expect(span.attributes).toMatchObject({ 'sentry.is_localhost': true });
+    expect(span.attributes).toMatchObject({ 'mytracelight.is_localhost': true });
   });
 
   // A reverse proxy on the same host connects over loopback, so the socket address is local even
@@ -1417,7 +1417,7 @@ describe('requestDataIntegration processSpan', () => {
     );
     integration.processSpan!(span, mockClient());
 
-    expect(span.attributes).toMatchObject({ 'sentry.is_localhost': false });
+    expect(span.attributes).toMatchObject({ 'mytracelight.is_localhost': false });
   });
 
   it('reuses the verdict across every span of the same request', () => {
@@ -1431,27 +1431,27 @@ describe('requestDataIntegration processSpan', () => {
     integration.processSpan!(segment, mockClient());
     integration.processSpan!(child, mockClient());
 
-    expect(segment.attributes).toMatchObject({ 'sentry.is_localhost': true });
-    expect(child.attributes).toMatchObject({ 'sentry.is_localhost': true });
+    expect(segment.attributes).toMatchObject({ 'mytracelight.is_localhost': true });
+    expect(child.attributes).toMatchObject({ 'mytracelight.is_localhost': true });
   });
 
-  it('sets sentry.is_localhost to false when there is no request on the scope', () => {
+  it('sets mytracelight.is_localhost to false when there is no request on the scope', () => {
     const integration = requestDataIntegration();
     const span = makeSpan();
 
     mockIsolationScope(undefined);
     integration.processSpan!(span, mockClient());
 
-    expect(span.attributes).toMatchObject({ 'sentry.is_localhost': false });
+    expect(span.attributes).toMatchObject({ 'mytracelight.is_localhost': false });
   });
 
-  it('does not overwrite an existing sentry.is_localhost attribute', () => {
+  it('does not overwrite an existing mytracelight.is_localhost attribute', () => {
     const integration = requestDataIntegration();
-    const span = makeSpan({ attributes: { 'sentry.is_localhost': true } });
+    const span = makeSpan({ attributes: { 'mytracelight.is_localhost': true } });
 
     mockIsolationScope({ url: 'https://example.com/api' });
     integration.processSpan!(span, mockClient());
 
-    expect(span.attributes).toMatchObject({ 'sentry.is_localhost': true });
+    expect(span.attributes).toMatchObject({ 'mytracelight.is_localhost': true });
   });
 });

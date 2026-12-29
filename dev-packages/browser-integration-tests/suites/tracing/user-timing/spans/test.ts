@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -20,7 +20,7 @@ mytracelightTest('captures non-ignored mark and measure spans', async ({ getLoca
     .map(span => ({
       name: span.name,
       op: getSpanOp(span),
-      origin: span.attributes[SENTRY_ORIGIN]?.value,
+      origin: span.attributes[MYTRACELIGHT_ORIGIN]?.value,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 

@@ -53,7 +53,7 @@ export async function mytracelightCaptureErrorHook(error: Error, errorContext: C
       'cause' in error &&
       typeof error.cause === 'object' &&
       error.cause !== null &&
-      '__sentry_captured__' in error.cause
+      '__mytracelight_captured__' in error.cause
     ) {
       return;
     }

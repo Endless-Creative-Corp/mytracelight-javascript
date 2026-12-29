@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { isObjectLike, logger as mytracelightLogger } from '@mytracelight/core';
 import type * as Layer from 'effect/Layer';
 import * as EffectLogger from 'effect/Logger';
@@ -6,7 +6,7 @@ import type * as LogLevel from 'effect/LogLevel';
 import { isEffectV4, loggerExports } from './compat';
 
 const LOG_ATTRIBUTES = {
-  [SENTRY_ORIGIN]: 'auto.log.effect',
+  [MYTRACELIGHT_ORIGIN]: 'auto.log.effect',
 };
 
 function getLogLevelTag(logLevel: LogLevel.LogLevel): LogLevel.LogLevel | 'Warning' {

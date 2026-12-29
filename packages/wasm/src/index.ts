@@ -8,7 +8,7 @@ const INTEGRATION_NAME = 'Wasm';
 
 // We use the same prefix as bundler plugins so that thirdPartyErrorFilterIntegration
 // recognizes WASM frames as first-party code without needing modifications.
-const BUNDLER_PLUGIN_APP_KEY_PREFIX = '_sentryBundlerPluginAppKey:';
+const BUNDLER_PLUGIN_APP_KEY_PREFIX = '_mytracelightBundlerPluginAppKey:';
 
 /**
  * Minimal interface for DedicatedWorkerGlobalScope.
@@ -31,9 +31,9 @@ interface WasmIntegrationOptions {
   applicationKey?: string;
 }
 
-// Access WINDOW with proper typing for _sentryWasmImages
+// Access WINDOW with proper typing for _mytracelightWasmImages
 const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryWasmImages?: Array<RegisteredWasmImage>;
+  _mytracelightWasmImages?: Array<RegisteredWasmImage>;
 };
 
 const _wasmIntegration = ((options: WasmIntegrationOptions = {}) => {
@@ -60,7 +60,7 @@ const _wasmIntegration = ((options: WasmIntegrationOptions = {}) => {
       if (hasAtLeastOneWasmFrameWithImage) {
         event.debug_meta = event.debug_meta || {};
         const mainThreadImages = getImages().map(toProtocolDebugImage);
-        const workerImages = (WINDOW._sentryWasmImages || []).map(toProtocolDebugImage);
+        const workerImages = (WINDOW._mytracelightWasmImages || []).map(toProtocolDebugImage);
         event.debug_meta.images = [...(event.debug_meta.images || []), ...mainThreadImages, ...workerImages];
       }
 
@@ -128,7 +128,7 @@ export function patchFrames(
 
       // Exact `code_file` miss: `match[1]` is `wasm://wasm/…`, not the registered http URL.
       if (index < 0 && workerImageIndex < 0) {
-        const unique = uniqueImageForSyntheticFilename(match[1], getImages(), WINDOW._sentryWasmImages || []);
+        const unique = uniqueImageForSyntheticFilename(match[1], getImages(), WINDOW._mytracelightWasmImages || []);
         if (unique) {
           frame.filename = unique.codeFile;
           if (unique.worker) {
@@ -157,7 +157,7 @@ export function patchFrames(
  * Looks up an image by URL in worker images.
  */
 function getWorkerImage(url: string): number {
-  const workerImages = WINDOW._sentryWasmImages || [];
+  const workerImages = WINDOW._mytracelightWasmImages || [];
   return workerImages.findIndex(image => {
     return image.type === 'wasm' && image.code_file === url;
   });
@@ -179,8 +179,8 @@ export function registerWebWorkerWasm({ self }: RegisterWebWorkerWasmOptions): v
 
     if (image) {
       self.postMessage({
-        _sentryMessage: true,
-        _sentryWasmImages: [image],
+        _mytracelightMessage: true,
+        _mytracelightWasmImages: [image],
       });
     }
   });

@@ -99,7 +99,7 @@ export function makeEnableSourceMapsPlugin(
   };
 }
 
-/** There are 3 ways to set up source map generation (https://github.com/getsentry/sentry-javascript/issues/13993)
+/** There are 3 ways to set up source map generation
  *
  *     1. User explicitly disabled source maps
  *       - keep this setting (emit a warning that errors won't be unminified in MyTraceLight)
@@ -150,7 +150,7 @@ export function getUpdatedSourceMapSettings(
   const { injectDebugIds, upload, legacyDisable } = resolveSourceMapsFeatures(sourcemaps);
 
   // Without an upload, MyTraceLight only turns source maps on when `sourcemaps.delete: false` keeps them.
-  // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
+  // TODO(v2): Remove the `disable-upload` case along with `sourcemaps.disable`.
   if (!(
     (upload && hasSourceMapUploadCredentials(mytracelightPluginOptions)) ||
     legacyDisable === 'disable-upload' ||

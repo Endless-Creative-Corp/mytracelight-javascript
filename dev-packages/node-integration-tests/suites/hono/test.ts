@@ -1,5 +1,5 @@
-import { URL_PATH } from '@sentry/conventions/attributes';
-import { MIDDLEWARE } from '@sentry/conventions/op';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
+import { MIDDLEWARE } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../utils/runner';
 import { supports } from '../../utils';
@@ -17,7 +17,7 @@ import { HONO_MAJORS } from './hono-majors';
 type StreamedSpan = { name?: string; status?: string; is_segment?: boolean; attributes?: Record<string, any> };
 
 const attr = (span: StreamedSpan, key: string): unknown => span.attributes?.[key]?.value;
-const op = (span: StreamedSpan): unknown => attr(span, 'sentry.op');
+const op = (span: StreamedSpan): unknown => attr(span, 'mytracelight.op');
 
 const ROUTE_NAME_CASES: Array<{ method: 'get' | 'post'; path: string; name: string; route: string }> = [
   { method: 'get', path: '/users/me', name: 'GET /users/me', route: '/users/me' },
@@ -49,7 +49,7 @@ function segmentNamed(name: string, route: string): { span: (container: { items:
       }
       expect(op(segment)).toBe('http.server');
       expect(attr(segment, 'http.route')).toBe(route);
-      expect(attr(segment, 'sentry.segment.name.source')).toBe('route');
+      expect(attr(segment, 'mytracelight.segment.name.source')).toBe('route');
     },
   };
 }
@@ -128,7 +128,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
             throw new Error('segment for `/does-not-exist` not in this container');
           }
           expect(segment.name).toBe('GET');
-          expect(attr(segment, 'sentry.segment.name.source')).toBe('url');
+          expect(attr(segment, 'mytracelight.segment.name.source')).toBe('url');
           expect(attr(segment, 'http.route')).toBeUndefined();
         });
 
@@ -174,7 +174,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
             throw new Error('segment for `GET /hello/:name` not in this container');
           }
           expect(op(segment)).toBe('http.server');
-          expect(attr(segment, 'sentry.segment.name.source')).toBe('route');
+          expect(attr(segment, 'mytracelight.segment.name.source')).toBe('route');
         });
 
         test('captures an error with the correct mechanism', async () => {
@@ -245,7 +245,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
             item => op(item) === 'middleware' && item.name === 'basepathMiddleware',
           );
           expect(middlewareSpan).toBeDefined();
-          expect(attr(middlewareSpan!, 'sentry.origin')).toBe('auto.middleware.hono');
+          expect(attr(middlewareSpan!, 'mytracelight.origin')).toBe('auto.middleware.hono');
         });
 
         test('does not create a middleware span for the MyTraceLight middleware in a mounted sub-app', async () => {
@@ -275,7 +275,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
           // The internal dispatch is traced with the raw inner path — the inner app's MyTraceLight
           // middleware must not re-name it to the parametrized route.
           const internalRequestSpans = container.items.filter(
-            item => attr(item, 'sentry.origin') === 'auto.http.hono.internal_request',
+            item => attr(item, 'mytracelight.origin') === 'auto.http.hono.internal_request',
           );
           expect(internalRequestSpans).toHaveLength(1);
           expect(internalRequestSpans[0]?.name).toBe('GET /item/self-watering-plant');

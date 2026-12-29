@@ -45,7 +45,7 @@ test.describe('tracing in static routes with server islands', () => {
     const clientSpans = await clientSpansPromise;
     const clientPageloadSpan = findPageloadSegment(clientSpans, '/server-island');
 
-    const mytracelightTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
+    const mytracelightTraceMetaTags = await page.locator('meta[name="mytracelight-trace"]').count();
     expect(mytracelightTraceMetaTags).toBe(0);
 
     const baggageMetaTags = await page.locator('meta[name="baggage"]').count();
@@ -56,9 +56,9 @@ test.describe('tracing in static routes with server islands', () => {
 
     // The islands render in their own requests, so the document itself is static.
     expect(clientPageloadSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.origin': { value: 'auto.pageload.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.origin': { value: 'auto.pageload.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'page.server_rendering.type': { value: 'static', type: 'string' },
     });
 
@@ -70,14 +70,14 @@ test.describe('tracing in static routes with server islands', () => {
         /\/_server-islands\/Avatar.*$/.test(String(span.attributes['url.full']?.value)),
     );
     expect(resourceLinkSpan).toBeDefined();
-    expect(resourceLinkSpan!.attributes['sentry.origin']?.value).toBe('auto.resource.browser.metrics');
+    expect(resourceLinkSpan!.attributes['mytracelight.origin']?.value).toBe('auto.resource.browser.metrics');
 
     const serverIslandEndpointSpan = await serverIslandEndpointSpanPromise;
 
     expect(serverIslandEndpointSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'http.request.header.accept': { value: [expect.any(String)], type: 'array' },
       'http.request.header.accept-encoding': { value: ['gzip, deflate, br, zstd'], type: 'array' },
       'http.request.header.accept-language': { value: ['en-US'], type: 'array' },

@@ -7,42 +7,42 @@ import {
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_ENVIRONMENT,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_RELEASE,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { EXPECTED_SDK_NAME, supports } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
 
 const COMMON_DB_ATTRIBUTES = {
-  [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: false },
+  [MYTRACELIGHT_IS_LOCALHOST]: { type: 'boolean', value: false },
   [DB_CONNECTION_STRING]: { type: 'string', value: expect.stringMatching(/^postgresql:\/\/localhost:\d+\/tests$/) },
   [DB_NAMESPACE]: { type: 'string', value: 'tests' },
   [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
   [DB_USER]: { type: 'string', value: 'test' },
   [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
   [SERVER_PORT]: { type: 'integer', value: expect.any(Number) },
-  [SENTRY_KIND]: { type: 'string', value: 'client' },
-  [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
-  [SENTRY_OP]: { type: 'string', value: DB },
-  [SENTRY_RELEASE]: { type: 'string', value: '1.0' },
-  [SENTRY_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
-  [SENTRY_SDK_VERSION]: { type: 'string', value: expect.any(String) },
-  [SENTRY_SEGMENT_ID]: { type: 'string', value: expect.stringMatching(/^[\da-f]{16}$/) },
-  [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'Test Transaction' },
-  [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+  [MYTRACELIGHT_KIND]: { type: 'string', value: 'client' },
+  [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
+  [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+  [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0' },
+  [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
+  [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: expect.any(String) },
+  [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: expect.stringMatching(/^[\da-f]{16}$/) },
+  [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: 'Test Transaction' },
+  [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
 };
 
 const COMMON_SPAN_FIELDS = {
@@ -73,8 +73,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             ...COMMON_DB_ATTRIBUTES,
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
-            [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
           },
           name: 'pg.connect',
           status: 'ok',
@@ -86,8 +86,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'INSERT INTO "User" ("email", "name") VALUES ($1, $2)' },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "User"' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
             [DB_RESPONSE_RETURNED_ROWS]: { type: 'integer', value: 0 },
@@ -102,8 +102,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User"' },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             [DB_RESPONSE_RETURNED_ROWS]: { type: 'integer', value: 1 },
@@ -117,8 +117,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User" WHERE "email" = $1' },
             'db.postgresql.plan': { type: 'string', value: 'select-user-by-email' },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
           }),
@@ -130,8 +130,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "does_not_exist_table"' },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "does_not_exist_table"' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
           }),
@@ -145,7 +145,7 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
           attributes: {
             ...COMMON_DB_ATTRIBUTES,
 
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
             [DB_QUERY_TEXT]: {
               type: 'string',
               value:
@@ -163,7 +163,7 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
           attributes: {
             ...COMMON_DB_ATTRIBUTES,
 
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
             [DB_QUERY_TEXT]: { type: 'string', value: 'DROP TABLE "User"' },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'DROP TABLE "User"' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'DROP' },
@@ -179,7 +179,7 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
           .expect({
             span: container => {
               expect(container).toMatchObject(EXPECTED_SPANS);
-              const dbSpans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === DB);
+              const dbSpans = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === DB);
               expect(dbSpans.map(span => span.name)).toEqual([
                 'pg.connect',
                 'CREATE TABLE "User"',
@@ -203,7 +203,7 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
         await createTestRunner()
           .expect({
             span: container => {
-              const dbSpans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === DB);
+              const dbSpans = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === DB);
               expect(dbSpans.map(span => span.name)).toEqual([
                 'CREATE TABLE "User"',
                 'INSERT "User"',
@@ -227,8 +227,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
                         type: 'string',
                         value: 'INSERT INTO "User" ("email", "name") VALUES ($1, $2)',
                       },
-                      [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-                      [SENTRY_OP]: { type: 'string', value: DB },
+                      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+                      [MYTRACELIGHT_OP]: { type: 'string', value: DB },
                       [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "User"' },
                       [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
                       [DB_RESPONSE_RETURNED_ROWS]: { type: 'integer', value: 0 },
@@ -243,8 +243,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
                       [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
                       [DB_NAMESPACE]: { type: 'string', value: 'tests' },
                       [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User"' },
-                      [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-                      [SENTRY_OP]: { type: 'string', value: DB },
+                      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+                      [MYTRACELIGHT_OP]: { type: 'string', value: DB },
                       [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
                       [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
                       [DB_RESPONSE_RETURNED_ROWS]: { type: 'integer', value: 1 },
@@ -259,7 +259,7 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
                     attributes: {
                       ...COMMON_DB_ATTRIBUTES,
 
-                      [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+                      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
                       [DB_QUERY_TEXT]: {
                         type: 'string',
                         value:
@@ -277,7 +277,7 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
                     attributes: {
                       ...COMMON_DB_ATTRIBUTES,
 
-                      [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+                      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
                       [DB_QUERY_TEXT]: { type: 'string', value: 'DROP TABLE "User"' },
                       [DB_QUERY_SUMMARY]: { type: 'string', value: 'DROP TABLE "User"' },
                       [DB_OPERATION_NAME]: { type: 'string', value: 'DROP' },
@@ -305,8 +305,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
             [DB_CONNECTION_STRING]: { type: 'string', value: 'postgresql://localhost:5494/tests' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
           }),
           name: 'pg-pool.connect',
           status: 'ok',
@@ -317,8 +317,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT ? AS foo' },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
           }),
@@ -347,8 +347,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
           attributes: expect.objectContaining({
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
           }),
           name: 'pg.connect',
           status: 'error',
@@ -377,8 +377,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT ? AS connect_then' },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
           }),
@@ -416,8 +416,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
                       [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
                       [DB_NAMESPACE]: { type: 'string', value: 'tests' },
                       [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT ? AS parented' },
-                      [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-                      [SENTRY_OP]: { type: 'string', value: DB },
+                      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+                      [MYTRACELIGHT_OP]: { type: 'string', value: DB },
                       [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT' },
                       [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
                     }),
@@ -482,8 +482,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             ...COMMON_DB_ATTRIBUTES,
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
-            [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [SERVER_ADDRESS]: { type: 'string', value: '127.0.0.1' },
             [DB_CONNECTION_STRING]: {
               type: 'string',
@@ -500,8 +500,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'INSERT INTO "NativeUser" ("email", "name") VALUES ($1, $2)' },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "NativeUser"' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
             [DB_RESPONSE_RETURNED_ROWS]: { type: 'integer', value: 0 },
@@ -521,8 +521,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "NativeUser"' },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "NativeUser"' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             [DB_RESPONSE_RETURNED_ROWS]: { type: 'integer', value: 1 },
@@ -546,7 +546,7 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
               type: 'string',
               value: expect.stringMatching(/^postgresql:\/\/127\.0\.0\.1:\d+\/tests$/),
             },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
             [DB_QUERY_TEXT]: {
               type: 'string',
               value:
@@ -568,7 +568,7 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
               type: 'string',
               value: expect.stringMatching(/^postgresql:\/\/127\.0\.0\.1:\d+\/tests$/),
             },
-            [SENTRY_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: QUERY_ORIGIN },
             [DB_QUERY_TEXT]: { type: 'string', value: 'DROP TABLE "NativeUser"' },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'DROP TABLE "NativeUser"' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'DROP' },
@@ -588,7 +588,7 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             .expect({
               span: container => {
                 expect(container).toMatchObject(EXPECTED_SPANS);
-                const dbSpans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === DB);
+                const dbSpans = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === DB);
                 expect(dbSpans.map(span => span.name)).toEqual([
                   'pg.connect',
                   'CREATE TABLE "NativeUser"',
@@ -621,8 +621,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             attributes: expect.objectContaining({
               [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
-              [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             }),
             name: 'pg.connect',
             status: 'ok',
@@ -632,8 +632,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
               [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
               [DB_QUERY_TEXT]: { type: 'string', value: 'INSERT INTO "User" ("email", "name") VALUES ($1, $2)' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "User"' },
               [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
             }),
@@ -646,8 +646,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
               [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User" WHERE "email" = $1' },
               'db.postgresql.plan': { type: 'string', value: 'select-user-by-email' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
               [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             }),
@@ -658,8 +658,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             attributes: expect.objectContaining({
               [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
               [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "does_not_exist_table"' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "does_not_exist_table"' },
               [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             }),
@@ -685,8 +685,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
               [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
               [DB_CONNECTION_STRING]: { type: 'string', value: 'postgresql://localhost:5494/tests' },
-              [SENTRY_OP]: { type: 'string', value: DB },
-              [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
             }),
             name: 'pg-pool.connect',
             status: 'ok',
@@ -696,8 +696,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
               [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
               [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT ? AS foo' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT' },
               [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             }),
@@ -722,8 +722,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
             attributes: expect.objectContaining({
               [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
-              [SENTRY_OP]: { type: 'string', value: DB },
-              [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
             }),
             name: 'pg.connect',
             status: 'error',
@@ -768,8 +768,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
                           attributes: expect.objectContaining({
                             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
                             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT ? AS parented' },
-                            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-                            [SENTRY_OP]: { type: 'string', value: DB },
+                            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+                            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
                             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT' },
                             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
                           }),
@@ -816,8 +816,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
                               type: 'string',
                               value: 'INSERT INTO "User" ("email", "name") VALUES ($1, $2)',
                             },
-                            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-                            [SENTRY_OP]: { type: 'string', value: DB },
+                            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+                            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
                             [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "User"' },
                             [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
                           }),
@@ -829,8 +829,8 @@ describeWithDockerCompose('postgres auto instrumentation', { workingDirectory: [
                             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
                             [DB_NAMESPACE]: { type: 'string', value: 'tests' },
                             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User"' },
-                            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-                            [SENTRY_OP]: { type: 'string', value: DB },
+                            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+                            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
                             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
                             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
                           }),

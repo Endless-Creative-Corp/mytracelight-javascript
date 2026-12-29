@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight-internal/rollup-utils",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "description": "Rollup utilities used at MyTraceLight for the MyTraceLight JavaScript SDK",
   "repository": "git://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/rollup-utils",

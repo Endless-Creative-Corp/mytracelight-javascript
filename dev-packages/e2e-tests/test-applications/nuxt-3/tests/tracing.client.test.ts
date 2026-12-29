@@ -20,9 +20,9 @@ test('sends a pageload root span with a parameterized URL', async ({ page }) => 
   expect(pageloadSpan.name).toBe('/test-param/:param()');
   expect(pageloadSpan.status).toBe('ok');
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.segment.name.source': { type: 'string', value: 'route' },
-    'sentry.origin': { type: 'string', value: 'auto.pageload.vue' },
-    'sentry.op': { type: 'string', value: 'pageload' },
+    'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+    'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue' },
+    'mytracelight.op': { type: 'string', value: 'pageload' },
     'params.param': { type: 'string', value: '1234' },
     'url.template': { type: 'string', value: '/test-param/:param()' },
     'url.path': { type: 'string', value: '/test-param/1234' },
@@ -50,10 +50,10 @@ test('sends component tracking spans when `trackComponents` is enabled', async (
     start_timestamp: expect.any(Number),
     end_timestamp: expect.any(Number),
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'ui.mount' },
-      'sentry.origin': { type: 'string', value: 'auto.ui.vue' },
+      'mytracelight.op': { type: 'string', value: 'ui.mount' },
+      'mytracelight.origin': { type: 'string', value: 'auto.ui.vue' },
       'ui.component_name': { type: 'string', value: 'ErrorButton' },
-      'sentry.description': { type: 'string', value: 'Vue <ErrorButton>' },
+      'mytracelight.description': { type: 'string', value: 'Vue <ErrorButton>' },
     }),
   });
 });

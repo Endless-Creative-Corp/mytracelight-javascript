@@ -37,13 +37,13 @@ test.describe('server - instrumentation API performance', () => {
     });
 
     expect(span.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.react-router', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
-      'sentry.sdk.integrations': { value: expect.arrayContaining([expect.any(String)]), type: 'array' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.react-router', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.sdk.integrations': { value: expect.arrayContaining([expect.any(String)]), type: 'array' },
       'url.full': { value: expect.stringContaining('/performance'), type: 'string' },
     });
   });
@@ -66,10 +66,10 @@ test.describe('server - instrumentation API performance', () => {
     });
 
     expect(span.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
       'url.full': { value: expect.stringContaining('/performance/with/some-param'), type: 'string' },
     });
   });
@@ -94,10 +94,10 @@ test.describe('server - instrumentation API performance', () => {
     });
 
     expect(loaderSpan.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
-      'sentry.op': { value: 'function', type: 'string' },
+      'mytracelight.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.op': { value: 'function', type: 'string' },
       'code.function.name': { value: 'loader', type: 'string' },
-      'sentry.description': { value: '/performance/server-loader', type: 'string' },
+      'mytracelight.description': { value: '/performance/server-loader', type: 'string' },
     });
   });
 
@@ -122,10 +122,10 @@ test.describe('server - instrumentation API performance', () => {
     });
 
     expect(actionSpan.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
-      'sentry.op': { value: 'function', type: 'string' },
+      'mytracelight.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.op': { value: 'function', type: 'string' },
       'code.function.name': { value: 'action', type: 'string' },
-      'sentry.description': { value: '/performance/server-action', type: 'string' },
+      'mytracelight.description': { value: '/performance/server-action', type: 'string' },
     });
   });
 
@@ -151,7 +151,7 @@ test.describe('server - instrumentation API performance', () => {
         if (getSpanOp(span) === 'http.server' && span.is_segment && span.attributes['url.path']?.value === urlPath) {
           httpServerSegments.push({
             name: span.name,
-            origin: span.attributes['sentry.origin']?.value,
+            origin: span.attributes['mytracelight.origin']?.value,
           });
         }
       }

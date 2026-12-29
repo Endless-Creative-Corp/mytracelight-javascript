@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_ID } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_ID } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -6,7 +6,7 @@ import { collectStreamedSpans, getSpanOp, waitForStreamedSpanAndTraceHeaderOnUrl
 
 mytracelightTest.skip(shouldSkipTracingTest());
 
-mytracelightTest('creates a pageload span based on `sentry-trace` <meta>', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('creates a pageload span based on `mytracelight-trace` <meta>', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const spans = collectStreamedSpans(page);
   const [pageload] = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url);
@@ -35,30 +35,33 @@ mytracelightTest(
   },
 );
 
-mytracelightTest("creates a navigation that's not influenced by `sentry-trace` <meta>", async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname });
-  const spans = collectStreamedSpans(page);
-  const [pageload] = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url);
-  const [navigation] = await waitForStreamedSpanAndTraceHeaderOnUrl(
-    page,
-    `${url}#foo`,
-    span => getSpanOp(span) === 'navigation',
-  );
-  await page.evaluate(() => (window as any).MyTraceLight.flush());
+mytracelightTest(
+  "creates a navigation that's not influenced by `mytracelight-trace` <meta>",
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname });
+    const spans = collectStreamedSpans(page);
+    const [pageload] = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url);
+    const [navigation] = await waitForStreamedSpanAndTraceHeaderOnUrl(
+      page,
+      `${url}#foo`,
+      span => getSpanOp(span) === 'navigation',
+    );
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
 
-  expect(getSpanOp(pageload)).toBe('pageload');
-  expect(pageload).toMatchObject({
-    parent_span_id: '1121201211212012',
-    trace_id: '12312012123120121231201212312012',
-  });
-  expect(getSpanOp(navigation)).toBe('navigation');
-  expect(navigation.trace_id).toBeDefined();
-  expect(navigation.trace_id).not.toBe(pageload.trace_id);
-  expect(pageload.span_id).toBeDefined();
-  expect(navigation.span_id).toBeDefined();
-  for (const root of [pageload, navigation]) {
-    spans
-      .filter(span => !span.is_segment && span.attributes[SENTRY_SEGMENT_ID]?.value === root.span_id)
-      .forEach(span => expect(span.parent_span_id).toBe(root.span_id));
-  }
-});
+    expect(getSpanOp(pageload)).toBe('pageload');
+    expect(pageload).toMatchObject({
+      parent_span_id: '1121201211212012',
+      trace_id: '12312012123120121231201212312012',
+    });
+    expect(getSpanOp(navigation)).toBe('navigation');
+    expect(navigation.trace_id).toBeDefined();
+    expect(navigation.trace_id).not.toBe(pageload.trace_id);
+    expect(pageload.span_id).toBeDefined();
+    expect(navigation.span_id).toBeDefined();
+    for (const root of [pageload, navigation]) {
+      spans
+        .filter(span => !span.is_segment && span.attributes[MYTRACELIGHT_SEGMENT_ID]?.value === root.span_id)
+        .forEach(span => expect(span.parent_span_id).toBe(root.span_id));
+    }
+  },
+);

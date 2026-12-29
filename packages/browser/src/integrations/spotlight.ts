@@ -1,8 +1,8 @@
 import type { Client, Envelope, IntegrationFn } from '@mytracelight/core';
 import { debug, defineIntegration, serializeEnvelope } from '@mytracelight/core';
 import { getNativeImplementation } from '@mytracelight/browser-utils';
-import { BROWSER_WEB_VITAL_INP_TARGET } from '@sentry/conventions/attributes';
-import { UI_INTERACTION_CLICK } from '@sentry/conventions/op';
+import { BROWSER_WEB_VITAL_INP_TARGET } from '@mytracelight/conventions/attributes';
+import { UI_INTERACTION_CLICK } from '@mytracelight/conventions/op';
 import { DEBUG_BUILD } from '../debug-build';
 import type { WINDOW } from '../helpers';
 
@@ -46,7 +46,10 @@ function setupSidecarForwarding(client: Client, sidecarUrl: string): void {
   client.on('beforeEnvelope', (envelope: Envelope) => {
     if (failCount > 3) {
       DEBUG_BUILD &&
-        debug.warn('[Spotlight] Disabled MyTraceLight -> Spotlight integration due to too many failed requests:', failCount);
+        debug.warn(
+          '[Spotlight] Disabled MyTraceLight -> Spotlight integration due to too many failed requests:',
+          failCount,
+        );
       return;
     }
 
@@ -54,7 +57,7 @@ function setupSidecarForwarding(client: Client, sidecarUrl: string): void {
       method: 'POST',
       body: serializeEnvelope(envelope) as BodyInit,
       headers: {
-        'Content-Type': 'application/x-sentry-envelope',
+        'Content-Type': 'application/x-mytracelight-envelope',
       },
       mode: 'cors',
     }).then(

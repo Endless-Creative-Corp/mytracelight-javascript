@@ -1,5 +1,12 @@
 import type { ClientOptions, Context, SerializedTraceData } from '@mytracelight/core';
-import { captureException, debug, filterCollectedUrl, getClient, getTraceMetaTags, isObjectLike } from '@mytracelight/core';
+import {
+  captureException,
+  debug,
+  filterCollectedUrl,
+  getClient,
+  getTraceMetaTags,
+  isObjectLike,
+} from '@mytracelight/core';
 import type { CapturedErrorContext } from 'nitropack/types';
 import type { NuxtRenderHTMLContext } from 'nuxt/app';
 import type { ComponentPublicInstance } from 'vue';
@@ -55,10 +62,13 @@ export function extractErrorContext(errorContext: CapturedErrorContext | undefin
  *
  * Exported only for testing
  */
-export function addMyTraceLightTracingMetaTags(head: NuxtRenderHTMLContext['head'], traceData?: SerializedTraceData): void {
+export function addMyTraceLightTracingMetaTags(
+  head: NuxtRenderHTMLContext['head'],
+  traceData?: SerializedTraceData,
+): void {
   const metaTags = getTraceMetaTags(traceData);
 
-  if (head.some(tag => tag.includes('meta') && tag.includes('sentry-trace'))) {
+  if (head.some(tag => tag.includes('meta') && tag.includes('mytracelight-trace'))) {
     debug.warn(
       'Skipping addition of meta tags. MyTraceLight tracing meta tags are already present in HTML page. Make sure to only set up MyTraceLight once on the server-side. ',
     );
@@ -75,7 +85,7 @@ export function addMyTraceLightTracingMetaTags(head: NuxtRenderHTMLContext['head
  *  Reports an error to MyTraceLight. This function is similar to `attachErrorHandler` in `@mytracelight/vue`.
  *  The Nuxt SDK does not register an error handler, but uses the Nuxt error hooks to report errors.
  *
- *  We don't want to use the error handling from `@mytracelight/vue` as it wraps the existing error handler, which leads to a 500 error: https://github.com/getsentry/sentry-javascript/issues/12515
+ *  We don't want to use the error handling from `@mytracelight/vue` as it wraps the existing error handler, which leads to a 500 error
  */
 export function reportNuxtError(options: {
   error: unknown;
@@ -92,7 +102,9 @@ export function reportNuxtError(options: {
   if (instance?.$props) {
     const mytracelightClient = getClient();
     // `attachProps` is defined in the Vue integration options, but the type is not exported from @mytracelight/vue, as it's only used internally.
-    const mytracelightOptions = mytracelightClient ? (mytracelightClient.getOptions() as ClientOptions & { attachProps: boolean }) : null;
+    const mytracelightOptions = mytracelightClient
+      ? (mytracelightClient.getOptions() as ClientOptions & { attachProps: boolean })
+      : null;
 
     // `attachProps` is enabled by default and props should only not be attached if explicitly disabled (see DEFAULT_CONFIG in `vueIntegration`).
     // oxlint-disable-next-line typescript/no-unsafe-member-access

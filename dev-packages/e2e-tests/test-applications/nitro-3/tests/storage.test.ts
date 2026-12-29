@@ -7,7 +7,7 @@ async function collectStorageSpans(route: string) {
     span => span.attributes['http.route']?.value === route,
   );
 
-  return spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.cache.nitro');
+  return spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.cache.nitro');
 }
 
 test.describe('Storage Instrumentation', () => {
@@ -35,9 +35,9 @@ test.describe('Storage Instrumentation', () => {
     const setItemSpan = findSpanByCacheKey('setItem', prefixKey('user:123'));
     expect(setItemSpan).toBeDefined();
     expect(setItemSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.put' },
+      'mytracelight.op': { type: 'string', value: 'cache.put' },
       'cache.operation': { type: 'string', value: 'put' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('user:123') },
       'db.operation.name': { type: 'string', value: 'setItem' },
       'db.system.name': { type: 'string', value: expect.any(String) },
@@ -49,9 +49,9 @@ test.describe('Storage Instrumentation', () => {
     const setItemRawSpan = findSpanByCacheKey('setItemRaw', prefixKey('raw:data'));
     expect(setItemRawSpan).toBeDefined();
     expect(setItemRawSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.put' },
+      'mytracelight.op': { type: 'string', value: 'cache.put' },
       'cache.operation': { type: 'string', value: 'put' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('raw:data') },
       'db.operation.name': { type: 'string', value: 'setItemRaw' },
       'db.system.name': { type: 'string', value: expect.any(String) },
@@ -62,9 +62,9 @@ test.describe('Storage Instrumentation', () => {
     const hasItemSpan = findSpanByCacheKey('hasItem', prefixKey('user:123'));
     expect(hasItemSpan).toBeDefined();
     expect(hasItemSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.get' },
+      'mytracelight.op': { type: 'string', value: 'cache.get' },
       'cache.operation': { type: 'string', value: 'get' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('user:123') },
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: { type: 'boolean', value: true },
       'db.operation.name': { type: 'string', value: 'hasItem' },
@@ -76,9 +76,9 @@ test.describe('Storage Instrumentation', () => {
     const getItemSpan = findSpanByCacheKey('getItem', prefixKey('user:123'));
     expect(getItemSpan).toBeDefined();
     expect(getItemSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.get' },
+      'mytracelight.op': { type: 'string', value: 'cache.get' },
       'cache.operation': { type: 'string', value: 'get' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('user:123') },
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: { type: 'boolean', value: true },
       'db.operation.name': { type: 'string', value: 'getItem' },
@@ -91,9 +91,9 @@ test.describe('Storage Instrumentation', () => {
     const getItemRawSpan = findSpanByCacheKey('getItemRaw', prefixKey('raw:data'));
     expect(getItemRawSpan).toBeDefined();
     expect(getItemRawSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.get' },
+      'mytracelight.op': { type: 'string', value: 'cache.get' },
       'cache.operation': { type: 'string', value: 'get' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('raw:data') },
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: { type: 'boolean', value: true },
       'db.operation.name': { type: 'string', value: 'getItemRaw' },
@@ -104,9 +104,9 @@ test.describe('Storage Instrumentation', () => {
     const getKeysSpans = findSpansByMethod('getKeys');
     expect(getKeysSpans.length).toBeGreaterThanOrEqual(1);
     expect(getKeysSpans[0]?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.get' },
+      'mytracelight.op': { type: 'string', value: 'cache.get' },
       'cache.operation': { type: 'string', value: 'get' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       'db.operation.name': { type: 'string', value: 'getKeys' },
       'db.system.name': { type: 'string', value: expect.any(String) },
     });
@@ -116,9 +116,9 @@ test.describe('Storage Instrumentation', () => {
     const removeItemSpan = findSpanByCacheKey('removeItem', prefixKey('batch:1'));
     expect(removeItemSpan).toBeDefined();
     expect(removeItemSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.remove' },
+      'mytracelight.op': { type: 'string', value: 'cache.remove' },
       'cache.operation': { type: 'string', value: 'remove' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: { type: 'string', value: prefixKey('batch:1') },
       'db.operation.name': { type: 'string', value: 'removeItem' },
       'db.system.name': { type: 'string', value: expect.any(String) },
@@ -128,9 +128,9 @@ test.describe('Storage Instrumentation', () => {
     const clearSpans = findSpansByMethod('clear');
     expect(clearSpans.length).toBeGreaterThanOrEqual(1);
     expect(clearSpans[0]?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.remove' },
+      'mytracelight.op': { type: 'string', value: 'cache.remove' },
       'cache.operation': { type: 'string', value: 'remove' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       'db.operation.name': { type: 'string', value: 'clear' },
       'db.system.name': { type: 'string', value: expect.any(String) },
     });

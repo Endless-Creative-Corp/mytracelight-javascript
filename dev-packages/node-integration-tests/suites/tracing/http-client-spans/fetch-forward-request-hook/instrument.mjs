@@ -9,11 +9,11 @@ MyTraceLight.init({
   integrations: [
     MyTraceLight.nativeNodeFetchIntegration({
       requestHook: (span, req) => {
-        span.setAttribute('sentry.request.hook', req.path);
+        span.setAttribute('mytracelight.request.hook', req.path);
       },
       responseHook: (span, { response, request }) => {
-        span.setAttribute('sentry.response.hook.path', request.path);
-        span.setAttribute('sentry.response.hook.status_code', response.statusCode);
+        span.setAttribute('mytracelight.response.hook.path', request.path);
+        span.setAttribute('mytracelight.response.hook.status_code', response.statusCode);
       },
     }),
   ],

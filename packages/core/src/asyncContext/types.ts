@@ -72,12 +72,12 @@ export interface AsyncContextStrategy {
   /** If tracing is suppressed in the given scope.  */
   isTracingSuppressed?: typeof isTracingSuppressed;
 
-  /** Get trace data as serialized string values for propagation via `sentry-trace` and `baggage`. */
+  /** Get trace data as serialized string values for propagation via `mytracelight-trace` and `baggage`. */
   getTraceData?: typeof getTraceData;
 
   /**
-   * Continue a trace from `sentry-trace` and `baggage` values.
-   * These values can be obtained from incoming request headers, or in the browser from `<meta name="sentry-trace">`
+   * Continue a trace from `mytracelight-trace` and `baggage` values.
+   * These values can be obtained from incoming request headers, or in the browser from `<meta name="mytracelight-trace">`
    * and `<meta name="baggage">` HTML tags.
    */
   continueTrace?: typeof continueTrace;

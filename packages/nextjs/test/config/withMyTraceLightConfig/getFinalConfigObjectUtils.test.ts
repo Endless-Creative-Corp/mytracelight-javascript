@@ -5,7 +5,7 @@ import { makeProject, removeProjects } from './projectFixture';
 
 const TUNNEL_REWRITE = {
   source: '/:path*',
-  has: [{ type: 'header', key: 'content-type', value: 'application/x-sentry-envelope' }],
+  has: [{ type: 'header', key: 'content-type', value: 'application/x-mytracelight-envelope' }],
   destination: '/mytracelight-tunnel',
 };
 
@@ -128,7 +128,7 @@ describe('warnIfMissingInstrumentationFile', () => {
   }
 
   function missingFileWarning(routerDir: string, target: string): string {
-    return `[@mytracelight/nextjs] Could not find an instrumentation file next to your ${routerDir} directory. Next.js production builds only load it from there, so the MyTraceLight SDK will not be initialized on the server. Create ${target}, or move your existing instrumentation file there: https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/manual-setup/#register-server-side-sdk (you can suppress this warning by setting MYTRACELIGHT_SUPPRESS_INSTRUMENTATION_FILE_WARNING=1 as environment variable)`;
+    return `[@mytracelight/nextjs] Could not find an instrumentation file next to your ${routerDir} directory. Next.js production builds only load it from there, so the MyTraceLight SDK will not be initialized on the server. Create ${target}, or move your existing instrumentation file there: https://app.mytracelight.my.id/docs/platforms/nextjs (you can suppress this warning by setting MYTRACELIGHT_SUPPRESS_INSTRUMENTATION_FILE_WARNING=1 as environment variable)`;
   }
 
   it.each([

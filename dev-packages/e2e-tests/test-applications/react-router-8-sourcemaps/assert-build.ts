@@ -1,16 +1,21 @@
 import * as assert from 'assert/strict';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getArtifactBundles, getDebugIdPairs, getSourcemaps, loadMockServerResults } from '@mytracelight-internal/test-utils';
+import {
+  getArtifactBundles,
+  getDebugIdPairs,
+  getSourcemaps,
+  loadMockServerResults,
+} from '@mytracelight-internal/test-utils';
 import { assertSubresourceIntegrity } from './assert-sri';
 
 const CLIENT_ASSETS_DIR = 'build/client/assets';
 
 // Both injectors write this assignment, so counting it per file counts injections
 // regardless of which one ran. Matching only the bundler plugin's trailing
-// `_sentryDebugIdIdentifier` would miss the `mytracelight-cli` snippet, which omits it.
+// `_mytracelightDebugIdIdentifier` would miss the `mytracelight-cli` snippet, which omits it.
 const DEBUG_ID_ASSIGNMENT =
-  /_sentryDebugIds\[[^\]]+\]\s*=\s*"([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})"/gi;
+  /_mytracelightDebugIds\[[^\]]+\]\s*=\s*"([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})"/gi;
 
 function getClientChunks(): string[] {
   assert.ok(fs.existsSync(CLIENT_ASSETS_DIR), `Expected ${CLIENT_ASSETS_DIR} to exist. Did the build run?`);
@@ -27,7 +32,7 @@ assert.ok(chunks.length > 0, `Expected at least one client chunk in ${CLIENT_ASS
 // 1. No chunk carries more than one debug ID.
 //
 // Two injections per chunk is the failure mode of
-// https://github.com/getsentry/sentry-javascript/issues/22929: both snippets run at
+// Both snippets run at
 // runtime, `applyDebugIds` flattens them to a single filename, and the last one wins -
 // which is the CLI's, the one with no uploaded artifact bundle. Frames arrive minified.
 //

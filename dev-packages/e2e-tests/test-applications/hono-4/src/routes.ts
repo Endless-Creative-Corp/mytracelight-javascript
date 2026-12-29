@@ -22,7 +22,7 @@ export function addRoutes(app: HonoType<{ Bindings?: { E2E_TEST_DSN: string } }>
 
   app.get('/test-trace-headers', c => {
     return c.json({
-      mytracelightTrace: c.req.header('sentry-trace'),
+      mytracelightTrace: c.req.header('mytracelight-trace'),
       baggage: c.req.header('baggage'),
     });
   });

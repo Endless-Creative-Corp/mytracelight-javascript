@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 
 // Several requests hit the same isolate, so later ones run with the client the first one cached.
 test('captures an API route error with the Cloudflare-backed server SDK on every request', async ({ request }) => {

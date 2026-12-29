@@ -8,7 +8,7 @@ The v2 addon is a modern [Ember v2 addon](https://rfcs.emberjs.com/id/0507-embro
 
 | Feature                     | v1 Addon                    | v2 Addon                                                     |
 | --------------------------- | --------------------------- | ------------------------------------------------------------ |
-| Configuration               | `config/environment.js`     | Direct `MyTraceLight.init()` call                                  |
+| Configuration               | `config/environment.js`     | Direct `MyTraceLight.init()` call                            |
 | Performance instrumentation | Auto-registered initializer | Manual instance-initializer with `browserTracingIntegration` |
 | Build compatibility         | Classic builds only         | Embroider & Vite compatible                                  |
 
@@ -295,5 +295,5 @@ The following v1-specific features are no longer available:
 
 ## Questions?
 
-- [MyTraceLight Ember Documentation](https://docs.mytracelight.my.id/platforms/javascript/guides/ember/)
+- [MyTraceLight Ember Documentation](https://app.mytracelight.my.id/docs/platforms/javascript)
 - [GitHub Issues](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues)

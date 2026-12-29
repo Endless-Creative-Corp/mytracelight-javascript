@@ -41,7 +41,7 @@ describe('entry points without a default export', () => {
     const result = await build();
 
     expect(result.warnings).toEqual([]);
-    expect(result.outputFiles?.[0]?.text).toContain('_sentryDebugIds');
+    expect(result.outputFiles?.[0]?.text).toContain('_mytracelightDebugIds');
   });
 
   it('keeps named exports of the entry point', async () => {

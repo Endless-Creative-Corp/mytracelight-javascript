@@ -4,7 +4,7 @@ import {
   BROWSER_WEB_VITAL_INP_INPUT_DELAY,
   BROWSER_WEB_VITAL_INP_PRESENTATION_DELAY,
   BROWSER_WEB_VITAL_INP_PROCESSING_DURATION,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { htmlTreeAsString } from '../htmlTreeAsString';
 import { WINDOW } from '../types';
 import type { PerformanceEventTiming } from '../instrumentation/performanceObserver';

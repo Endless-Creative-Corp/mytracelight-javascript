@@ -3,7 +3,12 @@
  */
 import { BrowserClient } from '@mytracelight/browser';
 import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
-import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { render } from '@testing-library/react';
 import * as React from 'react';
 import { act } from 'react';
@@ -20,7 +25,7 @@ const mockRootSpan = {
     return { op: 'pageload' };
   },
   getStreamedSpanJSON() {
-    return { attributes: { 'sentry.op': 'pageload' } };
+    return { attributes: { 'mytracelight.op': 'pageload' } };
   },
 };
 
@@ -100,10 +105,10 @@ describe('browserTracingReactRouterV3', () => {
     expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: '/',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [URL_TEMPLATE]: '/',
-        [SENTRY_ORIGIN]: 'auto.pageload.react.reactrouter_v3',
-        [SENTRY_OP]: 'pageload',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.react.reactrouter_v3',
+        [MYTRACELIGHT_OP]: 'pageload',
       },
     });
   });
@@ -137,10 +142,10 @@ describe('browserTracingReactRouterV3', () => {
     expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: '/about',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [URL_TEMPLATE]: '/about',
-        [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v3',
-        [SENTRY_OP]: 'navigation',
+        [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v3',
+        [MYTRACELIGHT_OP]: 'navigation',
       },
     });
 
@@ -151,10 +156,10 @@ describe('browserTracingReactRouterV3', () => {
     expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: '/features',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [URL_TEMPLATE]: '/features',
-        [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v3',
-        [SENTRY_OP]: 'navigation',
+        [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v3',
+        [MYTRACELIGHT_OP]: 'navigation',
       },
     });
   });
@@ -193,10 +198,10 @@ describe('browserTracingReactRouterV3', () => {
     expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: '/users/:userid',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [URL_TEMPLATE]: '/users/:userid',
-        [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v3',
-        [SENTRY_OP]: 'navigation',
+        [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v3',
+        [MYTRACELIGHT_OP]: 'navigation',
       },
     });
     expect(getCurrentScope().getScopeData().transactionName).toEqual('/users/:userid');
@@ -209,10 +214,10 @@ describe('browserTracingReactRouterV3', () => {
     expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
       name: '/teams/:teamId/details',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [URL_TEMPLATE]: '/teams/:teamId/details',
-        [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v3',
-        [SENTRY_OP]: 'navigation',
+        [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v3',
+        [MYTRACELIGHT_OP]: 'navigation',
       },
     });
     expect(getCurrentScope().getScopeData().transactionName).toEqual('/teams/:teamId/details');

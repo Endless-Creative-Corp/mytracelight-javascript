@@ -173,7 +173,7 @@ export async function writePreparedArtifact(
  */
 function determineDebugIdFromBundleSource(code: string): string | undefined {
   const match = code.match(
-    /sentry-dbid-([0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12})/,
+    /mytracelight-dbid-([0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12})/,
   );
 
   if (match) {

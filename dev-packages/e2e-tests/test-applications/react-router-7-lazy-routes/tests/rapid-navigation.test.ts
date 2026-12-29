@@ -176,7 +176,7 @@ test('Correctly names pageload span for slow lazy route with fetch', async ({ pa
   // Verify the span has the correct parameterized route name
   expect(pageloadSpan.name).toBe('/slow-fetch/:id');
   expect(getSpanOp(pageloadSpan)).toBe('pageload');
-  expect(pageloadSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(pageloadSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 
   // Verify the trace contains a fetch span. Streamed http.client names are only `<METHOD> <domain>`,
   // so the request URL comes from `url.full`.

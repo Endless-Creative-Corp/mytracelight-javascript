@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { Span } from '@mytracelight/core';
 import { isObjectLike } from '@mytracelight/core';
 import { addResponseAttributes, startDecideSpan } from '../typesafe';
@@ -51,7 +51,7 @@ export function startTypeSafeClassifierSpan(
   const model = typeof kwargs.model === 'string' ? kwargs.model : DEFAULT_TYPESAFE_CLASSIFIER_MODEL;
 
   return startDecideSpan({ model, state: getState(inputs), questions: kwargs.questions }, undefined, recordInputs, {
-    [SENTRY_ORIGIN]: LANGCHAIN_ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: LANGCHAIN_ORIGIN,
     ...getAgentNameFromMetadata(metadata),
     ...getConversationIdFromMetadata(metadata),
   });

@@ -147,7 +147,7 @@ describe('init', () => {
 
       expect(consoleErrorSpy).toBeCalledTimes(1);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://docs.mytracelight.my.id/platforms/javascript/best-practices/browser-extensions/',
+        '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://app.mytracelight.my.id/docs/platforms/javascript',
       );
     });
 
@@ -160,7 +160,7 @@ describe('init', () => {
 
       expect(consoleErrorSpy).toBeCalledTimes(1);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://docs.mytracelight.my.id/platforms/javascript/best-practices/browser-extensions/',
+        '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://app.mytracelight.my.id/docs/platforms/javascript',
       );
     });
 

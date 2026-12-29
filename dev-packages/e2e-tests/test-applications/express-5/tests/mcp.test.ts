@@ -195,8 +195,6 @@ test('Should record spans for mcp handlers', async ({ baseURL }) => {
  *
  * The fix uses sessionId as the correlation key instead of transport object reference.
  * This test verifies that spans are correctly recorded when using the wrapper transport.
- *
- * @see https://github.com/getsentry/sentry-mcp/issues/767
  */
 test('Should record spans for streamable HTTP transport (wrapper transport pattern)', async ({ baseURL }) => {
   const transport = new StreamableHTTPClientTransport(new URL(`${baseURL}/mcp`));

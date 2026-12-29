@@ -3,15 +3,15 @@ import { flushIfServerless } from '@mytracelight/core/server';
 import { captureException, getActiveSpan, getRootSpan, spanToJSON, startSpan } from '@mytracelight/node';
 import { isRedirect } from './utils';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
   HTTP_ROUTE,
   HTTP_TARGET,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_PATH,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import { setHttpServerSpanRouteAttribute } from '@mytracelight/server-utils';
 
 /**
@@ -49,10 +49,10 @@ export async function withServerActionInstrumentation<A extends (...args: unknow
       {
         name: serverActionName,
         attributes: {
-          [SENTRY_OP]: FUNCTION,
+          [MYTRACELIGHT_OP]: FUNCTION,
           [CODE_FUNCTION_NAME]: serverActionName,
-          [SENTRY_ORIGIN]: 'auto.function.solidstart',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.solidstart',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
         },
       },
       async span => {

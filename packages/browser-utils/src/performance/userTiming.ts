@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { IntegrationFn, Span, SpanAttributes, SpanAttributeValue } from '@mytracelight/core';
 import {
   defineIntegration,
@@ -33,7 +33,7 @@ const _userTimingIntegration = ((options: UserTimingOptions = {}) => {
 
       client.on('beforeIdleSpanEnd', idleSpan => {
         const { attributes, start_timestamp: parentStartTimestamp } = spanToJSON(idleSpan);
-        const parentOp = attributes[SENTRY_OP];
+        const parentOp = attributes[MYTRACELIGHT_OP];
 
         if (parentOp !== 'pageload' && parentOp !== 'navigation') {
           return;
@@ -114,12 +114,12 @@ export function _addUserTimingSpan(
   const spanStartTimestamp = Math.max(startTimestamp, requestTimestamp);
 
   const attributes: SpanAttributes = {
-    [SENTRY_ORIGIN]: `auto.browser.user_timing.${entry.entryType}`,
+    [MYTRACELIGHT_ORIGIN]: `auto.browser.user_timing.${entry.entryType}`,
   };
 
   if (spanStartTimestamp !== startTimestamp) {
-    attributes['sentry.browser.measure_happened_before_request'] = true;
-    attributes['sentry.browser.measure_start_time'] = spanStartTimestamp;
+    attributes['mytracelight.browser.measure_happened_before_request'] = true;
+    attributes['mytracelight.browser.measure_start_time'] = spanStartTimestamp;
   }
 
   addDetailToSpanAttributes(attributes, entry as PerformanceMeasure);
@@ -163,10 +163,10 @@ function addDetailToSpanAttributes(attributes: SpanAttributes, entry: Performanc
     if (typeof detail === 'object') {
       for (const [key, value] of Object.entries(detail)) {
         if (value && isPrimitive(value)) {
-          attributes[`sentry.browser.measure.detail.${key}`] = value as SpanAttributeValue;
+          attributes[`mytracelight.browser.measure.detail.${key}`] = value as SpanAttributeValue;
         } else if (value !== undefined) {
           try {
-            attributes[`sentry.browser.measure.detail.${key}`] = JSON.stringify(value);
+            attributes[`mytracelight.browser.measure.detail.${key}`] = JSON.stringify(value);
           } catch {
             // User-provided detail values are not guaranteed to be serializable.
           }
@@ -176,12 +176,12 @@ function addDetailToSpanAttributes(attributes: SpanAttributes, entry: Performanc
     }
 
     if (isPrimitive(detail)) {
-      attributes['sentry.browser.measure.detail'] = detail as SpanAttributeValue;
+      attributes['mytracelight.browser.measure.detail'] = detail as SpanAttributeValue;
       return;
     }
 
     try {
-      attributes['sentry.browser.measure.detail'] = JSON.stringify(detail);
+      attributes['mytracelight.browser.measure.detail'] = JSON.stringify(detail);
     } catch {
       // User-provided detail values are not guaranteed to be serializable.
     }

@@ -2,7 +2,7 @@ const TRACES = {
   sampled: {
     mytracelightTrace: '12345678901234567890123456789012-1234567890123456-1',
     baggage:
-      'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=true,sentry-public_key=public,sentry-sample_rand=0.42',
+      'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rate=1,mytracelight-sampled=true,mytracelight-public_key=public,mytracelight-sample_rand=0.42',
   },
   unsampled: {
     mytracelightTrace: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-1111111111111111-0',

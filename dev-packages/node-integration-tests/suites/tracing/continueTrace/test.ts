@@ -7,7 +7,7 @@ const SAMPLED_TRACE_ID = '12345678901234567890123456789012';
 const SAMPLED_SPAN_ID = '1234567890123456';
 const SAMPLED_MYTRACELIGHT_TRACE = `${SAMPLED_TRACE_ID}-${SAMPLED_SPAN_ID}-1`;
 const SAMPLED_BAGGAGE =
-  'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=true,sentry-public_key=public,sentry-sample_rand=0.42';
+  'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rate=1,mytracelight-sampled=true,mytracelight-public_key=public,mytracelight-sample_rand=0.42';
 
 const UNSAMPLED_TRACE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const UNSAMPLED_SPAN_ID = '1111111111111111';
@@ -54,7 +54,7 @@ const VARIANTS: Variant[] = [
     parentSampled: undefined,
   },
   {
-    key: 'no incoming sentry-trace',
+    key: 'no incoming mytracelight-trace',
     parentSampled: undefined,
   },
 ];
@@ -80,14 +80,13 @@ function expectsSpan(rate: string | undefined, variant: Variant): boolean {
 
 /**
  * A trace continued without incoming DSC gets a DSC created from our own segment span.
- * See https://develop.sentry.dev/sdk/foundations/trace-propagation/dynamic-sampling-context/#incoming-trace-without-dsc
  */
 function expectedBaggageWithoutIncomingDsc(rate: string | undefined, variant: Variant): Record<string, unknown> {
   const clientDsc = {
-    'sentry-environment': 'production',
-    'sentry-public_key': 'public',
-    'sentry-release': '1.0',
-    'sentry-trace_id': variant.traceId,
+    'mytracelight-environment': 'production',
+    'mytracelight-public_key': 'public',
+    'mytracelight-release': '1.0',
+    'mytracelight-trace_id': variant.traceId,
   };
 
   if (rate === undefined) {
@@ -97,10 +96,10 @@ function expectedBaggageWithoutIncomingDsc(rate: string | undefined, variant: Va
   const sampled = expectsSpan(rate, variant);
   return {
     ...clientDsc,
-    'sentry-sample_rand': expect.stringMatching(/^0\.\d+$/),
-    'sentry-sample_rate': variant.parentSampled === undefined ? rate : String(Number(sampled)),
-    'sentry-sampled': String(sampled),
-    'sentry-transaction': 'continued-root-span',
+    'mytracelight-sample_rand': expect.stringMatching(/^0\.\d+$/),
+    'mytracelight-sample_rate': variant.parentSampled === undefined ? rate : String(Number(sampled)),
+    'mytracelight-sampled': String(sampled),
+    'mytracelight-transaction': 'continued-root-span',
   };
 }
 
@@ -143,8 +142,11 @@ describe('continueTrace', () => {
               expect(trace?.span_id).toMatch(/^[a-f0-9]{16}$/);
 
               // getTraceData() observed inside the callback carries the continued trace id.
-              const traceData = (event.contexts?.traceData ?? {}) as { 'sentry-trace'?: string; baggage?: string };
-              expect(traceData['sentry-trace']).toMatch(new RegExp(`^${trace?.trace_id}-[a-f0-9]{16}`));
+              const traceData = (event.contexts?.traceData ?? {}) as {
+                'mytracelight-trace'?: string;
+                baggage?: string;
+              };
+              expect(traceData['mytracelight-trace']).toMatch(new RegExp(`^${trace?.trace_id}-[a-f0-9]{16}`));
               if (variant.baggage) {
                 expect(parseBaggageHeader(traceData.baggage)).toStrictEqual(parseBaggageHeader(variant.baggage));
               } else if (variant.traceId) {

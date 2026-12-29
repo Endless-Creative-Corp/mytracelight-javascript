@@ -197,7 +197,6 @@ if (manualUpload) {
 
   for (const outputDir of isStaticBuild ? [CLIENT_OUTPUT] : [CLIENT_OUTPUT, SERVER_OUTPUT]) {
     // Nitro bundles the SSR build again, so its debug IDs can end up next to Nitro's own.
-    // Reference issue: https://github.com/getsentry/sentry-javascript/issues/18519
     const filesWithMultipleDebugIds = findFilesWithMultipleDebugIds({ outputDir });
     assert.deepEqual(filesWithMultipleDebugIds, [], `Expected at most one debug ID per file in ${outputDir}`);
 
@@ -351,7 +350,7 @@ if (isStaticBuild) {
   );
   assert.ok(
     Object.keys(integrities).some(file =>
-      fs.readFileSync(path.join(CLIENT_OUTPUT, file), 'utf8').includes('sentry-dbid-'),
+      fs.readFileSync(path.join(CLIENT_OUTPUT, file), 'utf8').includes('mytracelight-dbid-'),
     ),
     'Expected hashed client files with a MyTraceLight debug ID',
   );

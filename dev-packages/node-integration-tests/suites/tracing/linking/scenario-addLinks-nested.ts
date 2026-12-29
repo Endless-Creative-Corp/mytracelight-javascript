@@ -1,4 +1,4 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import * as MyTraceLight from '@mytracelight/node';
 import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
@@ -20,7 +20,7 @@ MyTraceLight.startSpan({ name: 'parent1' }, async parentSpan1 => {
         { context: parentSpan1.spanContext() },
         {
           context: childSpan1.spanContext(),
-          attributes: { [SENTRY_LINK_TYPE]: 'previous_trace' },
+          attributes: { [MYTRACELIGHT_LINK_TYPE]: 'previous_trace' },
         },
       ]);
 

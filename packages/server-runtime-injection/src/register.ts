@@ -21,7 +21,7 @@ type NodeModule = {
 };
 
 // Surfaced in the always-on warnings below so users can find the fix.
-const BUNDLING_DOCS_URL = 'https://docs.mytracelight.my.id/platforms/javascript/guides/node/troubleshooting/';
+const BUNDLING_DOCS_URL = 'https://app.mytracelight.my.id/docs/platforms/javascript';
 
 /** `Module.registerHooks` only became stable in Node 24.13 / 25.1. */
 function hasStableSyncModuleHooks(isDeno: boolean): boolean {

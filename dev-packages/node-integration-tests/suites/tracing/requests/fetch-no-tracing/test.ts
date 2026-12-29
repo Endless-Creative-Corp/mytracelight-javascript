@@ -9,22 +9,22 @@ describe('outgoing fetch', () => {
 
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/v0', headers => {
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})$/));
-          expect(headers['sentry-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000');
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})$/));
+          expect(headers['mytracelight-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000');
           expect(headers['baggage']).toEqual(expect.any(String));
         })
         .get('/api/v1', headers => {
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})$/));
-          expect(headers['sentry-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000');
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})$/));
+          expect(headers['mytracelight-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000');
           expect(headers['baggage']).toEqual(expect.any(String));
         })
         .get('/api/v2', headers => {
           expect(headers['baggage']).toBeUndefined();
-          expect(headers['sentry-trace']).toBeUndefined();
+          expect(headers['mytracelight-trace']).toBeUndefined();
         })
         .get('/api/v3', headers => {
           expect(headers['baggage']).toBeUndefined();
-          expect(headers['sentry-trace']).toBeUndefined();
+          expect(headers['mytracelight-trace']).toBeUndefined();
         })
         .start();
 

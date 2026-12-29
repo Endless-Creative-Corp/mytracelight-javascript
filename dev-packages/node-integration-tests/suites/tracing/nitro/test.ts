@@ -5,11 +5,11 @@ import {
   DB_SYSTEM_NAME,
   HTTP_RESPONSE_STATUS_CODE,
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   URL_PATH_PARAMETER_KEY_BASE,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, HANDLER, HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, HANDLER, HTTP_SERVER } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect, vi } from 'vitest';
 import { supports } from '../../../utils';
 import { cleanupChildProcesses, createEsmTests } from '../../../utils/runner';
@@ -29,7 +29,9 @@ describe.runIf(supports({ min: 20 }))('nitro integrations', () => {
           span: container => {
             const segment = container.items.find(span => span.is_segment);
             const children = container.items.filter(span => !span.is_segment);
-            const handlerSpan = children.find(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.http.nitro.h3');
+            const handlerSpan = children.find(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.http.nitro.h3',
+            );
 
             traceId = segment?.trace_id;
 
@@ -39,21 +41,21 @@ describe.runIf(supports({ min: 20 }))('nitro integrations', () => {
               name: 'GET /hello/:name',
               status: 'ok',
               attributes: expect.objectContaining({
-                [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                 [HTTP_ROUTE]: { type: 'string', value: '/hello/:name' },
                 [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
                 [`${URL_PATH_PARAMETER_KEY_BASE}.name`]: { type: 'string', value: 'world' },
               }),
             });
 
-            expect(children.filter(span => span.attributes[SENTRY_OP]?.value === HTTP_SERVER)).toEqual([]);
+            expect(children.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === HTTP_SERVER)).toEqual([]);
 
             expect(handlerSpan).toMatchObject({
               name: 'GET /hello/:name',
               parent_span_id: segment?.span_id,
               status: 'ok',
               attributes: expect.objectContaining({
-                [SENTRY_OP]: { type: 'string', value: HANDLER },
+                [MYTRACELIGHT_OP]: { type: 'string', value: HANDLER },
               }),
             });
           },
@@ -69,7 +71,7 @@ describe.runIf(supports({ min: 20 }))('nitro integrations', () => {
       await runner.completed();
 
       const serverTiming = response.headers.get('server-timing');
-      expect(serverTiming).toContain(`sentry-trace;desc="${traceId}-`);
+      expect(serverTiming).toContain(`mytracelight-trace;desc="${traceId}-`);
       expect(serverTiming).toContain('baggage;desc="');
     });
 
@@ -79,7 +81,7 @@ describe.runIf(supports({ min: 20 }))('nitro integrations', () => {
           span: container => {
             const segment = container.items.find(span => span.is_segment);
             const cacheSpans = container.items.filter(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.cache.nitro',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.cache.nitro',
             );
 
             expect(segment?.name).toBe('GET /cache');
@@ -88,7 +90,7 @@ describe.runIf(supports({ min: 20 }))('nitro integrations', () => {
                 name: 'cache.put',
                 status: 'ok',
                 attributes: expect.objectContaining({
-                  [SENTRY_OP]: { type: 'string', value: CACHE_PUT },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: CACHE_PUT },
                   [CACHE_KEY]: { type: 'string', value: 'cache:key' },
                   [DB_OPERATION_NAME]: { type: 'string', value: 'setItem' },
                   [DB_SYSTEM_NAME]: { type: 'string', value: 'memory' },
@@ -98,7 +100,7 @@ describe.runIf(supports({ min: 20 }))('nitro integrations', () => {
                 name: 'cache.get',
                 status: 'ok',
                 attributes: expect.objectContaining({
-                  [SENTRY_OP]: { type: 'string', value: CACHE_GET },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: CACHE_GET },
                   [CACHE_KEY]: { type: 'string', value: 'cache:key' },
                   [CACHE_HIT]: { type: 'boolean', value: true },
                   [DB_OPERATION_NAME]: { type: 'string', value: 'getItem' },
@@ -125,7 +127,7 @@ describe.runIf(supports({ min: 20 }))('nitro integrations', () => {
       expect(await response.text()).toBe('Hello, world!');
 
       const serverTiming = response.headers.get('server-timing');
-      expect(serverTiming).toMatch(/sentry-trace;desc="[a-f\d]{32}-[a-f\d]{16}"/);
+      expect(serverTiming).toMatch(/mytracelight-trace;desc="[a-f\d]{32}-[a-f\d]{16}"/);
       expect(serverTiming).toContain('baggage;desc="');
     });
   });
@@ -137,7 +139,7 @@ describe.runIf(supports({ min: 20 }))('nitro integrations', () => {
           span: container => {
             const segment = container.items.find(span => span.is_segment);
             const cacheSpans = container.items.filter(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.cache.nitro',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.cache.nitro',
             );
 
             expect(segment?.name).toBe('GET /cache');

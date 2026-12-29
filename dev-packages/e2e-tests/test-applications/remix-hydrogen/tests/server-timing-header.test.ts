@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('Server-Timing header contains sentry-trace on page load', async ({ page }) => {
+test('Server-Timing header contains mytracelight-trace on page load', async ({ page }) => {
   const responsePromise = page.waitForResponse(
     response =>
       response.url().endsWith('/') && response.status() === 200 && response.request().resourceType() === 'document',
@@ -12,6 +12,6 @@ test('Server-Timing header contains sentry-trace on page load', async ({ page })
   const serverTimingHeader = response.headers()['server-timing'];
 
   expect(serverTimingHeader).toBeDefined();
-  expect(serverTimingHeader).toContain('sentry-trace');
+  expect(serverTimingHeader).toContain('mytracelight-trace');
   expect(serverTimingHeader).toContain('baggage');
 });

@@ -15,10 +15,10 @@ function assertLambdaTrace(spans: SerializedStreamedSpan[], functionName: string
   expect(getSpanOp(segmentSpan!)).toBe('function.aws');
 
   expect(segmentSpan?.attributes).toMatchObject({
-    'sentry.op': { value: 'function.aws', type: 'string' },
-    'sentry.origin': { value: 'auto.function.aws_serverless', type: 'string' },
-    'sentry.kind': { value: 'server', type: 'string' },
-    'sentry.segment.name.source': { value: 'component', type: 'string' },
+    'mytracelight.op': { value: 'function.aws', type: 'string' },
+    'mytracelight.origin': { value: 'auto.function.aws_serverless', type: 'string' },
+    'mytracelight.kind': { value: 'server', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'component', type: 'string' },
     'cloud.account.id': { value: '012345678912', type: 'string' },
     'cloud.platform': { value: 'aws_lambda', type: 'string' },
     'cloud.provider': { value: 'aws', type: 'string' },
@@ -45,8 +45,8 @@ function assertLambdaTrace(spans: SerializedStreamedSpan[], functionName: string
       name: 'GET example.com',
       parent_span_id: segmentSpan?.span_id,
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'http.client', type: 'string' },
-        'sentry.origin': { value: 'auto.http.client', type: 'string' },
+        'mytracelight.op': { value: 'http.client', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.client', type: 'string' },
         'url.full': { value: 'http://example.com/', type: 'string' },
       }),
     }),
@@ -58,8 +58,8 @@ function assertLambdaTrace(spans: SerializedStreamedSpan[], functionName: string
       name: 'manual-span',
       parent_span_id: segmentSpan?.span_id,
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'manual', type: 'string' },
-        'sentry.origin': { value: 'manual', type: 'string' },
+        'mytracelight.op': { value: 'manual', type: 'string' },
+        'mytracelight.origin': { value: 'manual', type: 'string' },
       }),
     }),
   );

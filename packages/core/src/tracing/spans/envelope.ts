@@ -39,7 +39,11 @@ export function createSpanContainerItem(
   const inferSetting = client.getDataCollectionOptions().userInfo ? 'auto' : 'never';
 
   return [
-    { type: 'span', item_count: serializedSpans.length, content_type: 'application/vnd.sentry.items.span.v2+json' },
+    {
+      type: 'span',
+      item_count: serializedSpans.length,
+      content_type: 'application/vnd.mytracelight.items.span.v2+json',
+    },
     {
       version: 2,
       ingest_settings: isBrowser() ? { infer_ip: inferSetting, infer_user_agent: inferSetting } : undefined,

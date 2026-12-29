@@ -17,14 +17,14 @@ describe('resolveBrowserTunnelOption', () => {
     expect(tunnel).toBe(getTunnelPath(DSN));
   });
 
-  it('sends to a managed tunnel as application/x-sentry-envelope so CSRF checks do not treat it as a form post', () => {
+  it('sends to a managed tunnel as application/x-mytracelight-envelope so CSRF checks do not treat it as a form post', () => {
     expect(resolveBrowserTunnelOption({ dsn: DSN, tunnel: true }).transportOptions).toEqual({
-      headers: { 'Content-Type': 'application/x-sentry-envelope' },
+      headers: { 'Content-Type': 'application/x-mytracelight-envelope' },
     });
     expect(
       resolveBrowserTunnelOption({ dsn: DSN, tunnel: true, transportOptions: { headers: { 'X-Custom': '1' } } })
         .transportOptions,
-    ).toEqual({ headers: { 'Content-Type': 'application/x-sentry-envelope', 'X-Custom': '1' } });
+    ).toEqual({ headers: { 'Content-Type': 'application/x-mytracelight-envelope', 'X-Custom': '1' } });
   });
 
   it('prefixes the base path and appends a trailing slash when asked', () => {
@@ -60,13 +60,13 @@ describe('resolveBrowserTunnelOption', () => {
   });
 
   it.each(['/monitor', 'monitor', `${location.origin}/monitor`])(
-    'sends to the same-origin string tunnel %s as application/x-sentry-envelope too',
+    'sends to the same-origin string tunnel %s as application/x-mytracelight-envelope too',
     tunnel => {
       expect(
         resolveBrowserTunnelOption({ dsn: DSN, tunnel, transportOptions: { headers: { 'X-Custom': '1' } } }),
       ).toEqual({
         tunnel,
-        transportOptions: { headers: { 'Content-Type': 'application/x-sentry-envelope', 'X-Custom': '1' } },
+        transportOptions: { headers: { 'Content-Type': 'application/x-mytracelight-envelope', 'X-Custom': '1' } },
       });
     },
   );
@@ -115,7 +115,7 @@ describe('init with `tunnel: true`', () => {
     expect(managedTransportOptions).toEqual(
       expect.objectContaining({
         url: getTunnelPath(DSN),
-        headers: { 'Content-Type': 'application/x-sentry-envelope' },
+        headers: { 'Content-Type': 'application/x-mytracelight-envelope' },
       }),
     );
     expect(transport).toHaveBeenLastCalledWith(expect.not.objectContaining({ headers: expect.anything() }));

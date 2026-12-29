@@ -628,11 +628,11 @@ describe('Client', () => {
       const options = getDefaultTestClientOptions({ dsn: PUBLIC_DSN });
       const client = new TestClient(options);
 
-      expect(thrown.__sentry_captured__).toBeUndefined();
+      expect(thrown.__mytracelight_captured__).toBeUndefined();
 
       client.captureException(thrown);
 
-      expect(thrown.__sentry_captured__).toBe(true);
+      expect(thrown.__mytracelight_captured__).toBe(true);
       expect(clientEventFromException).toHaveBeenCalledTimes(1);
 
       client.captureException(thrown);
@@ -804,11 +804,11 @@ describe('Client', () => {
       const event = { exception: { values: [{ type: 'Error', message: 'Will I get caught twice?' }] } };
       const hint = { originalException: thrown };
 
-      expect(thrown.__sentry_captured__).toBeUndefined();
+      expect(thrown.__mytracelight_captured__).toBeUndefined();
 
       client.captureEvent(event, hint);
 
-      expect(thrown.__sentry_captured__).toBe(true);
+      expect(thrown.__mytracelight_captured__).toBe(true);
       expect(clientProcess).toHaveBeenCalledTimes(1);
 
       client.captureEvent(event, hint);
@@ -1270,7 +1270,7 @@ describe('Client', () => {
       const transaction: Event = {
         contexts: {
           trace: {
-            data: { _sentry_web_vitals: { LCP: { value: 99.9 } } },
+            data: { _mytracelight_web_vitals: { LCP: { value: 99.9 } } },
             op: 'pageload',
             span_id: 'a3df84a60c2e4e76',
             trace_id: '86f39e84263a4de99c326acab3bfe3bd',
@@ -1657,7 +1657,7 @@ describe('Client', () => {
           trace_id: '12312012123120121231201212312012',
           span_id: '1231201212312012',
           sampled: true,
-          attributes: { 'sentry.link.type': 'previous_trace' },
+          attributes: { 'mytracelight.link.type': 'previous_trace' },
         },
       ];
 
@@ -2963,7 +2963,7 @@ describe('Client', () => {
 
       expect(captureExceptionSpy).toBeCalledWith(exception, {
         data: {
-          __sentry__: true,
+          __mytracelight__: true,
         },
         originalException: exception,
         mechanism: { type: 'internal', handled: false },
@@ -3421,7 +3421,7 @@ describe('Client', () => {
     it('excludes hint and hook attachments from internal events', async () => {
       const event = { message: 'Internal SDK failure' };
       const hint: EventHint = {
-        data: { __sentry__: true },
+        data: { __mytracelight__: true },
         attachments: [{ filename: 'state.txt', data: 'private state' }],
       };
       client.on('beforeSendEvent', (_event, eventHint) => {
@@ -3435,7 +3435,7 @@ describe('Client', () => {
       expect(send).toHaveBeenCalledWith([expect.any(Object), [[{ type: 'event' }, event]]]);
     });
 
-    it.each([undefined, { __sentry__: false }])(
+    it.each([undefined, { __mytracelight__: false }])(
       'preserves attachments for ordinary events with hint data %j',
       async data => {
         const event = { message: 'Application failure' };

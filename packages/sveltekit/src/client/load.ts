@@ -7,15 +7,15 @@ import {
 } from '@mytracelight/core';
 import { startSpan } from '@mytracelight/core/browser';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
   URL_PATH,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import { captureException } from '@mytracelight/svelte';
 import type { LoadEvent } from '@sveltejs/kit';
 import type { MyTraceLightWrappedFlag } from '../common/utils';
@@ -72,7 +72,7 @@ export function wrapLoadWithMyTraceLight<T extends (...args: any) => any>(origLo
       const event = args[0] as PatchedLoadEvent;
 
       // Check if already wrapped
-      if (event.__sentry_wrapped__) {
+      if (event.__mytracelight_wrapped__) {
         return wrappingTarget.apply(thisArg, args);
       }
 
@@ -80,7 +80,7 @@ export function wrapLoadWithMyTraceLight<T extends (...args: any) => any>(origLo
         ...event,
       };
 
-      addNonEnumerableProperty(patchedEvent, '__sentry_wrapped__', true);
+      addNonEnumerableProperty(patchedEvent, '__mytracelight_wrapped__', true);
 
       const routeId = getRouteId(event);
       const pathname = getPathname(event);
@@ -94,14 +94,14 @@ export function wrapLoadWithMyTraceLight<T extends (...args: any) => any>(origLo
           // With span streaming, span names have to be low cardinality, so we use the function name.
           name: hasSpanStreaming ? 'load' : routeOrPathname,
           attributes: {
-            [SENTRY_OP]: FUNCTION,
+            [MYTRACELIGHT_OP]: FUNCTION,
             [CODE_FUNCTION_NAME]: 'load',
-            [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-            [SENTRY_SEGMENT_NAME_SOURCE]: routeId ? 'route' : 'url',
+            [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: routeId ? 'route' : 'url',
             [URL_PATH]: pathname,
             ...(routeId && { [URL_TEMPLATE]: routeId }),
             // Relay infers the description from `code.function.name`, which would drop the route.
-            ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: routeOrPathname }),
+            ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: routeOrPathname }),
           },
         },
         () => handleCallbackErrors(() => wrappingTarget.apply(thisArg, [patchedEvent]), sendErrorToMyTraceLight),

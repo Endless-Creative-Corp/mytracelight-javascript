@@ -9,9 +9,9 @@ import { addNonEnumerableProperty } from '@mytracelight/core';
 // The marker lives on the request (not the error) on purpose: the request is always a mutable object
 // and is the same instance across every layer the error bubbles through and the error-handling
 // middleware, whereas the thrown value may be frozen or a primitive. It also does not rely on
-// `captureException`'s global `__sentry_captured__` dedup, which is only set when an error is actually
+// `captureException`'s global `__mytracelight_captured__` dedup, which is only set when an error is actually
 // captured and so cannot express a "deliberately skipped" decision.
-const EXPRESS_ERROR_HANDLED = '__sentry_express_error_handled__';
+const EXPRESS_ERROR_HANDLED = '__mytracelight_express_error_handled__';
 
 /**
  * Mark an Express request as having had its error handled by the channel-based `expressIntegration()`,

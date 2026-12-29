@@ -1,6 +1,3 @@
-// Based on https://getsentry.github.io/relay/relay_metrics/enum.MetricUnit.html
-// For more details, see measurement key in https://develop.sentry.dev/sdk/event-payloads/transaction/
-
 /**
  * A time duration.
  */
@@ -45,5 +42,5 @@ export type MeasurementUnit = LiteralUnion<DurationUnit | InformationUnit | Frac
 export type Measurements = Record<string, { value: number; unit: MeasurementUnit }>;
 
 // Unlike MeasurementUnit, metric units have no NoneUnit: a unitless metric omits the unit field
-// rather than sending 'none'. See https://develop.sentry.dev/sdk/telemetry/attributes/#units
+// rather than sending 'none'.
 export type MetricUnit = LiteralUnion<DurationUnit | InformationUnit | FractionUnit>;

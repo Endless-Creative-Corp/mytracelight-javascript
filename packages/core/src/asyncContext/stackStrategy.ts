@@ -117,13 +117,13 @@ export class AsyncContextStack {
 
 /**
  * Get the global async context stack.
- * This will be removed during the v8 cycle and is only here to make migration easier.
  */
 function getAsyncContextStack(): AsyncContextStack {
   const registry = getMainCarrier();
   const mytracelight = getMyTraceLightCarrier(registry);
 
-  return (mytracelight.stack = mytracelight.stack || new AsyncContextStack(getDefaultCurrentScope(), getDefaultIsolationScope()));
+  return (mytracelight.stack =
+    mytracelight.stack || new AsyncContextStack(getDefaultCurrentScope(), getDefaultIsolationScope()));
 }
 
 function withScope<T>(callback: (scope: Scope) => T): T {

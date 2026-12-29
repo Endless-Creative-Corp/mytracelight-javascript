@@ -37,22 +37,22 @@ export default makeNPMConfigVariants(
           `,
           resolveId: source => {
             if (source === 'perf_hooks') {
-              return '\0perf_hooks_sentry_shim';
+              return '\0perf_hooks_mytracelight_shim';
             } else if (source === 'util') {
-              return '\0util_sentry_shim';
+              return '\0util_mytracelight_shim';
             } else {
               return null;
             }
           },
           load: id => {
-            if (id === '\0perf_hooks_sentry_shim') {
+            if (id === '\0perf_hooks_mytracelight_shim') {
               return `
                 export const performance = {
                   timeOrigin: 0,
                   now: () => Date.now()
                 }
               `;
-            } else if (id === '\0util_sentry_shim') {
+            } else if (id === '\0util_mytracelight_shim') {
               return `
                 export const inspect = (object) =>
                   JSON.stringify(object, null, 2);

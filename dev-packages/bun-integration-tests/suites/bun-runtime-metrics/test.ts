@@ -2,11 +2,11 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../node-integration-tests/utils/runner';
 
 const MYTRACELIGHT_ATTRIBUTES = {
-  'sentry.release': { value: '1.0.0', type: 'string' },
-  'sentry.environment': { value: 'test', type: 'string' },
-  'sentry.sdk.name': { value: 'mytracelight.javascript.bun', type: 'string' },
-  'sentry.sdk.version': { value: expect.any(String), type: 'string' },
-  'sentry.origin': { value: 'auto.bun.runtime_metrics', type: 'string' },
+  'mytracelight.release': { value: '1.0.0', type: 'string' },
+  'mytracelight.environment': { value: 'test', type: 'string' },
+  'mytracelight.sdk.name': { value: 'mytracelight.javascript.bun', type: 'string' },
+  'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
+  'mytracelight.origin': { value: 'auto.bun.runtime_metrics', type: 'string' },
 };
 
 const gauge = (name: string, unit?: string) => ({

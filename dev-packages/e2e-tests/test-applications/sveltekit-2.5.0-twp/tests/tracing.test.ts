@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('Initially loaded page contains trace meta tags from backend trace', async ({ page }) => {
   await page.goto('/');
 
-  const mytracelightTraceMetaTag = page.locator('meta[name="sentry-trace"]').first();
+  const mytracelightTraceMetaTag = page.locator('meta[name="mytracelight-trace"]').first();
   const mytracelightTraceContent = await mytracelightTraceMetaTag.getAttribute('content');
 
   const baggageMetaTag = page.locator('meta[name="baggage"]').first();
@@ -16,8 +16,8 @@ test('Initially loaded page contains trace meta tags from backend trace', async 
 
   const traceId = mytracelightTraceContent!.split('-')[0];
 
-  expect(baggageContent).toContain('sentry-environment=qa');
-  expect(baggageContent).toContain(`sentry-trace_id=${traceId}`);
+  expect(baggageContent).toContain('mytracelight-environment=qa');
+  expect(baggageContent).toContain(`mytracelight-trace_id=${traceId}`);
   // ensure baggage also doesn't contain a sampled flag
-  expect(baggageContent).not.toContain('sentry-sampled=');
+  expect(baggageContent).not.toContain('mytracelight-sampled=');
 });

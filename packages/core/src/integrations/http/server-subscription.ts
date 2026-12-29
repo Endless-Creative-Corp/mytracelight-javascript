@@ -57,10 +57,10 @@ import {
   NETWORK_PROTOCOL_NAME,
   NETWORK_PROTOCOL_VERSION,
   NETWORK_TRANSPORT,
-  SENTRY_HTTP_PREFETCH,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_HTTP_PREFETCH,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_FRAGMENT,
@@ -69,11 +69,11 @@ import {
   URL_QUERY,
   URL_SCHEME,
   USER_AGENT_ORIGINAL,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   HTTP_REQUEST_BODY_SIZE,
   HTTP_RESPONSE_STATUS_TEXT,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import {
   filterCollectedUrl,
   filterCollectedUrlFragment,
@@ -94,7 +94,7 @@ export type HttpServerSubscriptions = Record<ServerSubscriptionName, ChannelList
 // and re-wrap it to restore MyTraceLight's instrumentation.
 const lastMyTraceLightEmitMap = new WeakMap<HttpServer, HttpServer['emit']>();
 
-const kRequestMark = Symbol.for('sentry_http_server_instrumented');
+const kRequestMark = Symbol.for('mytracelight_http_server_instrumented');
 type MarkedRequest = HttpIncomingMessage & {
   [kRequestMark]?: boolean;
 };
@@ -205,7 +205,7 @@ export function instrumentServer(options: HttpInstrumentationOptions, server: Ht
       }
 
       return withIsolationScope(isolationScope, () => {
-        const mytracelightTrace = normalizedRequest.headers?.['sentry-trace'];
+        const mytracelightTrace = normalizedRequest.headers?.['mytracelight-trace'];
         const baggage = normalizedRequest.headers?.['baggage'];
         const mytracelightTraceValue = Array.isArray(mytracelightTrace) ? mytracelightTrace[0] : mytracelightTrace;
         return continueTrace(
@@ -220,7 +220,7 @@ export function instrumentServer(options: HttpInstrumentationOptions, server: Ht
             // overwrite any previously set value.
             propagationContext.propagationSpanId = generateSpanId();
             // In OTel mode, continueTrace does not generate a new traceId
-            // when there is no incoming sentry-trace header. We generate one
+            // when there is no incoming mytracelight-trace header. We generate one
             // explicitly here so each request gets a unique trace ID even when
             // tracing is disabled.
             if (!mytracelightTraceValue) {
@@ -367,10 +367,10 @@ function buildServerSpanWrap(
           name,
           attributes: {
             // MyTraceLight-specific attributes
-            [SENTRY_OP]: HTTP_SERVER,
-            [SENTRY_ORIGIN]: 'auto.http.http_server',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-            [SENTRY_KIND]: 'server',
+            [MYTRACELIGHT_OP]: HTTP_SERVER,
+            [MYTRACELIGHT_ORIGIN]: 'auto.http.http_server',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+            [MYTRACELIGHT_KIND]: 'server',
             // Network attributes
             [SERVER_ADDRESS]: hostname,
             [SERVER_PORT]: localPort,
@@ -380,7 +380,7 @@ function buildServerSpanWrap(
             [CLIENT_PORT]: forwardedAddress ? undefined : remotePort,
             [NETWORK_PEER_ADDRESS]: collectClientAddress ? remoteAddress : undefined,
             [NETWORK_PEER_PORT]: remotePort,
-            [SENTRY_HTTP_PREFETCH]: isKnownPrefetchRequest(request) || undefined,
+            [MYTRACELIGHT_HTTP_PREFETCH]: isKnownPrefetchRequest(request) || undefined,
             [URL_FULL]: filterCollectedUrl(fullUrl, client),
             [URL_PATH]: urlObj?.pathname ?? httpTargetWithoutQueryFragment,
             [URL_QUERY]: filterCollectedUrlQuery(getUrlQuery(urlObj?.search), client),

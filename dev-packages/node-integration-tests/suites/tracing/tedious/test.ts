@@ -5,12 +5,12 @@ import {
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { supports } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
@@ -27,8 +27,8 @@ describeWithDockerCompose('tedious auto instrumentation', { workingDirectory: [_
       status,
       attributes: expect.objectContaining({
         [DB_QUERY_TEXT]: { type: 'string', value: text },
-        [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-        [SENTRY_OP]: { type: 'string', value: DB },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+        [MYTRACELIGHT_OP]: { type: 'string', value: DB },
         [DB_SYSTEM_NAME]: { type: 'string', value: 'mssql' },
         [DB_NAMESPACE]: { type: 'string', value: 'master' },
         [DB_USER]: { type: 'string', value: 'sa' },
@@ -49,8 +49,8 @@ describeWithDockerCompose('tedious auto instrumentation', { workingDirectory: [_
         status: 'ok',
         attributes: expect.objectContaining({
           'db.sql.table': { type: 'string', value: 'test_bulk' },
-          [SENTRY_OP]: { type: 'string', value: DB },
-          [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+          [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
         }),
       }),
     ]),
@@ -80,7 +80,7 @@ describeWithDockerCompose('tedious auto instrumentation', { workingDirectory: [_
             // Each run adds rows to the tables, so reads from them can only be checked for a count.
             expect(
               container.items
-                .filter(span => span.attributes[SENTRY_ORIGIN]?.value === ORIGIN)
+                .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === ORIGIN)
                 .map(span => ({
                   name: span.name,
                   summary: span.attributes[DB_QUERY_SUMMARY]?.value,
@@ -159,7 +159,7 @@ describeWithDockerCompose('tedious auto instrumentation', { workingDirectory: [_
           await createTestRunner()
             .expect({
               span: container => {
-                const dbSpans = container.items.filter(item => item.attributes[SENTRY_ORIGIN]?.value === ORIGIN);
+                const dbSpans = container.items.filter(item => item.attributes[MYTRACELIGHT_ORIGIN]?.value === ORIGIN);
 
                 expect(dbSpans.map(span => span.name)).toEqual(
                   expect.arrayContaining([

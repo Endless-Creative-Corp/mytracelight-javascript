@@ -1,4 +1,4 @@
-import { HTTP_REQUEST_METHOD, URL_FULL, URL_DOMAIN } from '@sentry/conventions/attributes';
+import { HTTP_REQUEST_METHOD, URL_FULL, URL_DOMAIN } from '@mytracelight/conventions/attributes';
 import http from 'http';
 import type { AddressInfo } from 'net';
 import { expect } from '@playwright/test';

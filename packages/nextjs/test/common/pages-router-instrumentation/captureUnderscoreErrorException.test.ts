@@ -130,9 +130,9 @@ describe('captureUnderscoreErrorException', () => {
     // Set up an existing event ID in the isolation scope
     storedLastEventId = 'existing-event-id';
 
-    // Create an error that has already been captured (marked with __sentry_captured__)
+    // Create an error that has already been captured (marked with __mytracelight_captured__)
     const error = new Error('Already captured error');
-    (error as any).__sentry_captured__ = true;
+    (error as any).__mytracelight_captured__ = true;
 
     const eventId = await captureUnderscoreErrorException({
       err: error,
@@ -150,8 +150,8 @@ describe('captureUnderscoreErrorException', () => {
     storedLastEventId = 'scope-event-id';
 
     const error = new Error('Already captured render error');
-    (error as any).__sentry_captured__ = true;
-    (error as any).__sentry_event_id__ = 'stored-event-id';
+    (error as any).__mytracelight_captured__ = true;
+    (error as any).__mytracelight_event_id__ = 'stored-event-id';
 
     const eventId = await captureUnderscoreErrorException({
       err: error,
@@ -164,7 +164,7 @@ describe('captureUnderscoreErrorException', () => {
   });
 
   it('should capture string errors even if they were marked as captured', async () => {
-    // String errors can't have __sentry_captured__ property, so they should always be captured
+    // String errors can't have __mytracelight_captured__ property, so they should always be captured
     const errorString = 'String error';
 
     const eventId = await captureUnderscoreErrorException({

@@ -55,7 +55,7 @@ vi.mock('@mytracelight/browser', () => ({
 
 vi.mock('@mytracelight/core', async importOriginal => ({
   ...(await importOriginal<typeof MyTraceLightCore>()),
-  spanToJSON: (span: FakeSpan) => ({ attributes: { 'sentry.op': span.op } }),
+  spanToJSON: (span: FakeSpan) => ({ attributes: { 'mytracelight.op': span.op } }),
   addFetchInstrumentationHandler: (handler: typeof fetchHandler) => {
     fetchHandler = handler;
   },
@@ -151,7 +151,10 @@ describe('browserTracingIntegration', () => {
       client,
       expect.objectContaining({
         name: '/users/:id',
-        attributes: expect.objectContaining({ 'sentry.segment.name.source': 'route', 'url.template': '/users/:id' }),
+        attributes: expect.objectContaining({
+          'mytracelight.segment.name.source': 'route',
+          'url.template': '/users/:id',
+        }),
       }),
       { url: 'https://app.test/users/12345' },
     );
@@ -179,7 +182,7 @@ describe('browserTracingIntegration', () => {
 
     expect(activeSpan.updateName).toHaveBeenCalledWith('/users/:id');
     expect(activeSpan.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'route',
+      'mytracelight.segment.name.source': 'route',
       'url.template': '/users/:id',
     });
     expect(scope.setTransactionName).toHaveBeenCalledWith('/users/:id');
@@ -213,7 +216,7 @@ describe('browserTracingIntegration', () => {
 
     expect(navigationSpan?.updateName).toHaveBeenCalledWith('/users/:id');
     expect(navigationSpan?.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'route',
+      'mytracelight.segment.name.source': 'route',
       'url.template': '/users/:id',
     });
     // Errors captured from now on group by the route, not the path the span started under.
@@ -295,7 +298,10 @@ describe('browserTracingIntegration', () => {
     navigate({ canIntercept: true, destination: { url: 'https://app.test/users/12345' } });
 
     // Same path as the navigation, but without the runtime's frame header: the app's own fetch.
-    fetchHandler?.({ ...frameResponse('/users/12345', 'mytracelight-route;desc="/users/:id"'), headers: new Headers() });
+    fetchHandler?.({
+      ...frameResponse('/users/12345', 'mytracelight-route;desc="/users/:id"'),
+      headers: new Headers(),
+    });
     expect(navigationSpan?.updateName).not.toHaveBeenCalled();
 
     // The navigation is still waiting for its own response.
@@ -330,8 +336,8 @@ describe('browserTracingIntegration', () => {
         // Low cardinality until the server reports the route.
         name: 'Navigation',
         attributes: {
-          'sentry.segment.name.source': 'url',
-          'sentry.origin': 'auto.navigation.remix_v3',
+          'mytracelight.segment.name.source': 'url',
+          'mytracelight.origin': 'auto.navigation.remix_v3',
         },
       },
       { url: 'https://app.test/users/12345' },

@@ -3,11 +3,11 @@ import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-inte
 import {
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-  SENTRY_ENVIRONMENT,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_ORIGIN,
   URL_PATH,
-} from '@sentry/conventions/attributes';
-import { DB, HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB, HTTP_SERVER } from '@mytracelight/conventions/op';
 
 test('wraps the entrypoint of cloudflare.config.ts with the options of instrument.server.ts', async ({ baseURL }) => {
   const spanPromise = waitForStreamedSpan(
@@ -20,8 +20,8 @@ test('wraps the entrypoint of cloudflare.config.ts with the options of instrumen
 
   const span = await spanPromise;
 
-  expect(span.attributes[SENTRY_ORIGIN]?.value).toBe('auto.http.cloudflare');
-  expect(span.attributes[SENTRY_ENVIRONMENT]?.value).toBe('qa');
+  expect(span.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.http.cloudflare');
+  expect(span.attributes[MYTRACELIGHT_ENVIRONMENT]?.value).toBe('qa');
 });
 
 test('instruments a Durable Object of the `exports` in cloudflare.config.ts', async ({ baseURL }) => {
@@ -37,8 +37,8 @@ test('instruments a Durable Object of the `exports` in cloudflare.config.ts', as
 
   expect(span.attributes[DB_OPERATION_NAME]?.value).toBe('put');
   expect(span.attributes[DB_SYSTEM_NAME]?.value).toBe('cloudflare.durable_object.storage');
-  expect(span.attributes[SENTRY_ORIGIN]?.value).toBe('auto.db.cloudflare.durable_object');
-  expect(span.attributes[SENTRY_ENVIRONMENT]?.value).toBe('qa');
+  expect(span.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.db.cloudflare.durable_object');
+  expect(span.attributes[MYTRACELIGHT_ENVIRONMENT]?.value).toBe('qa');
 });
 
 test('sends the Worker name and the compatibility date of cloudflare.config.ts with an error', async ({ baseURL }) => {

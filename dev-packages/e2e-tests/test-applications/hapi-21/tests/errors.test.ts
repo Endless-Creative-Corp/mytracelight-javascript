@@ -21,7 +21,7 @@ test('Sends thrown error to MyTraceLight', async ({ baseURL }) => {
 
   expect(segmentSpan?.name).toBe('GET /test-failure');
   expect(segmentSpan?.attributes).toMatchObject({
-    'sentry.segment.name.source': { type: 'string', value: 'route' },
+    'mytracelight.segment.name.source': { type: 'string', value: 'route' },
     'http.route': { type: 'string', value: '/test-failure' },
   });
   expect(segmentSpan).toMatchObject({
@@ -71,7 +71,7 @@ test('Sends an error thrown in a parameterized route with the trace of its reque
   const segmentSpan = (await spansPromise).find(span => span.is_segment);
 
   expect(segmentSpan?.attributes).toMatchObject({
-    'sentry.segment.name.source': { type: 'string', value: 'route' },
+    'mytracelight.segment.name.source': { type: 'string', value: 'route' },
     'http.route': { type: 'string', value: '/test-error/{id}' },
   });
   expect(errorEvent.contexts?.trace?.trace_id).toBe(segmentSpan?.trace_id);
@@ -173,7 +173,7 @@ test('Only sends onPreResponse error to MyTraceLight if JS error is thrown in ro
   expect(routeHandlerErrorOccurred).toBe(false);
   expect(segmentEvent.name).toBe('GET /test-failure-JS-error-onPreResponse');
   expect(segmentEvent.attributes).toMatchObject({
-    'sentry.segment.name.source': { type: 'string', value: 'route' },
+    'mytracelight.segment.name.source': { type: 'string', value: 'route' },
     'http.route': { type: 'string', value: '/test-failure-JS-error-onPreResponse' },
   });
   expect(errorEvent.contexts?.trace?.trace_id).toBe(segmentEvent.trace_id);

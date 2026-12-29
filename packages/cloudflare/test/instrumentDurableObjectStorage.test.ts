@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import * as mytracelightCore from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { instrumentDurableObjectStorage } from '../src/instrumentations/instrumentDurableObjectStorage';
@@ -31,8 +31,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_get',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'get',
           },
@@ -52,8 +52,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_get',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'get',
           },
@@ -75,8 +75,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_put',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'put',
           },
@@ -96,8 +96,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_put',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'put',
           },
@@ -119,8 +119,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_delete',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'delete',
           },
@@ -140,8 +140,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_delete',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'delete',
           },
@@ -163,8 +163,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_list',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'list',
           },
@@ -186,8 +186,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_setAlarm',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'setAlarm',
           },
@@ -270,8 +270,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_getAlarm',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'getAlarm',
           },
@@ -291,8 +291,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_deleteAlarm',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare.durable_object.storage',
             'db.operation.name': 'deleteAlarm',
           },
@@ -314,8 +314,8 @@ describe('instrumentDurableObjectStorage', () => {
       {
         name: 'SELECT',
         attributes: {
-          'sentry.op': 'db.query',
-          [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
+          'mytracelight.op': 'db.query',
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
           'db.system.name': 'cloudflare-durable-object-sql',
           'db.operation.name': 'exec',
           'db.query.text': 'SELECT ?',
@@ -438,8 +438,8 @@ describe('instrumentDurableObjectStorage', () => {
         {
           name: 'durable_object_storage_kv_get',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare-durable-object-sql',
             'db.operation.name': 'get',
           },

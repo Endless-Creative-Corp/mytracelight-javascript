@@ -1,4 +1,4 @@
 export type ParameterizedString = string & {
-  __sentry_template_string__?: string;
-  __sentry_template_values__?: unknown[];
+  __mytracelight_template_string__?: string;
+  __mytracelight_template_values__?: unknown[];
 };

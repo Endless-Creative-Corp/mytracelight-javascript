@@ -51,13 +51,13 @@ mytracelightTest.describe('When `consistentTraceSampling` is `true` and page con
         });
 
         expect(parseBaggageHeader(baggage)).toEqual({
-          'sentry-environment': 'production',
-          'sentry-public_key': 'public',
-          'sentry-sample_rand': `${metaTagSampleRand}`,
-          'sentry-sample_rate': `${metaTagSampleRate}`,
-          'sentry-sampled': 'false',
-          'sentry-trace_id': expect.not.stringContaining(metaTagTraceIdIndex),
-          'sentry-transaction': 'custom root span 2',
+          'mytracelight-environment': 'production',
+          'mytracelight-public_key': 'public',
+          'mytracelight-sample_rand': `${metaTagSampleRand}`,
+          'mytracelight-sample_rate': `${metaTagSampleRate}`,
+          'mytracelight-sampled': 'false',
+          'mytracelight-trace_id': expect.not.stringContaining(metaTagTraceIdIndex),
+          'mytracelight-transaction': 'custom root span 2',
         });
       });
 

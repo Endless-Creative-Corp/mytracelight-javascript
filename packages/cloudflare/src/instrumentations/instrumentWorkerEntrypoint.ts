@@ -1,5 +1,5 @@
 import type { RpcStub, WorkerEntrypoint } from 'cloudflare:workers';
-import { RPC } from '@sentry/conventions/op';
+import { RPC } from '@mytracelight/conventions/op';
 import { setAsyncLocalStorageAsyncContextStrategyForWorker } from '../utils/asyncContextStrategy';
 import type { CloudflareOptions } from '../client';
 import { markAsInstrumented } from '../instrument';

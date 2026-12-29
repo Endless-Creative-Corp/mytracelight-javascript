@@ -8,7 +8,7 @@ MyTraceLight.init({
   // We want to ignore redirects for this test
   integrations: [MyTraceLight.browserTracingIntegration({ detectRedirects: false })],
   tracesSampler: ctx => {
-    if (ctx.attributes['sentry.origin'] === 'auto.pageload.browser') {
+    if (ctx.attributes['mytracelight.origin'] === 'auto.pageload.browser') {
       return 0;
     }
     return 1;

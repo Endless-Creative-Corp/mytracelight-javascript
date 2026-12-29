@@ -2,12 +2,12 @@ import {
   CODE_FUNCTION_NAME,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_PATH_PARAMETER_KEY_BASE,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { StreamedSpanJSON } from '@mytracelight/core';
 import {
   createTransport,
@@ -81,8 +81,8 @@ describe('solidServerObserveIntegration', () => {
         parent_span_id: parentSpanId,
         status: 'ok',
         attributes: expect.objectContaining({
-          [SENTRY_OP]: FUNCTION,
-          [SENTRY_ORIGIN]: 'auto.function.solid.server_function',
+          [MYTRACELIGHT_OP]: FUNCTION,
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.solid.server_function',
           [CODE_FUNCTION_NAME]: 'src/api.ts#getUser',
         }),
       });
@@ -126,7 +126,7 @@ describe('solidServerObserveIntegration', () => {
               name: 'GET /user/:id',
               attributes: expect.objectContaining({
                 [HTTP_ROUTE]: '/user/:id',
-                [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
                 [`${URL_PATH_PARAMETER_KEY_BASE}.id`]: '5',
               }),
             });
@@ -139,7 +139,7 @@ describe('solidServerObserveIntegration', () => {
 
     it('keeps a name the router wrapper set', () => {
       startSpanManual(
-        { name: 'GET /user/:userId', op: HTTP_SERVER, attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'route' } },
+        { name: 'GET /user/:userId', op: HTTP_SERVER, attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route' } },
         span => {
           emit('render', render({ name: '/user/:id', params: {} }));
 

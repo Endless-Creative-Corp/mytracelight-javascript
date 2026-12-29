@@ -13,9 +13,9 @@ for (const locale of ['en', 'ar']) {
 
     expect(span.name).toBe('/:locale/i18n-test');
     expect(span.attributes).toMatchObject({
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     });
   });
 }

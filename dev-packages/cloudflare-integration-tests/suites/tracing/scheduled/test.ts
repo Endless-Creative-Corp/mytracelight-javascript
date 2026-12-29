@@ -1,4 +1,8 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect, it } from 'vitest';
 import type { Event } from '@mytracelight/core';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
@@ -20,14 +24,14 @@ it('Scheduled handler creates a segment span with correct attributes', async ({ 
           is_segment: true,
           status: 'ok',
           attributes: expect.objectContaining({
-            [SENTRY_OP]: { type: 'string', value: 'function' },
-            [SENTRY_ORIGIN]: { type: 'string', value: 'auto.faas.cloudflare.scheduled' },
-            [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'task' },
+            [MYTRACELIGHT_OP]: { type: 'string', value: 'function' },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.faas.cloudflare.scheduled' },
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'task' },
             [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
             'code.function.name': { type: 'string', value: 'scheduled' },
             // Relay infers the description from the span name, so the original, cron-bearing name is
             // preserved explicitly to keep it visible in the UI.
-            'sentry.description': { type: 'string', value: expect.stringMatching(/^Scheduled Cron/) },
+            'mytracelight.description': { type: 'string', value: expect.stringMatching(/^Scheduled Cron/) },
             'faas.cron': { type: 'string', value: expect.any(String) },
             'faas.time': { type: 'string', value: expect.any(String) },
             'faas.trigger': { type: 'string', value: 'timer' },

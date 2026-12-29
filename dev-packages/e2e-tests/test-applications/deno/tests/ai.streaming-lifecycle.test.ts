@@ -18,7 +18,7 @@ test('should create AI pipeline spans with Vercel AI SDK', async ({ baseURL }) =
       expect.objectContaining({
         name: 'ai-test',
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'function' },
+          'mytracelight.op': { type: 'string', value: 'function' },
         }),
       }),
     ]),
@@ -34,7 +34,7 @@ test('should create AI pipeline spans with Vercel AI SDK', async ({ baseURL }) =
       return true;
     }
     // Processed Vercel AI spans (incl. cases where OTel kind no longer maps to a generic `op`)
-    if (span.attributes['sentry.origin']?.value === 'auto.vercelai.otel') {
+    if (span.attributes['mytracelight.origin']?.value === 'auto.vercelai.otel') {
       return true;
     }
     // Raw Vercel AI OTel span names / attributes before or without full MyTraceLight mapping

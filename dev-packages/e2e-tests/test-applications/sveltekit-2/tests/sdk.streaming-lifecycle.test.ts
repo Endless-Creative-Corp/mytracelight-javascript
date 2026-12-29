@@ -8,7 +8,7 @@ test.describe('SDK-internal behavior', () => {
     // @ts-expect-error this is defined
     await page.waitForFunction(() => typeof window.__MYTRACELIGHT__ === 'object');
 
-    const proxyHandle = await page.evaluate('typeof window._sentryFetchProxy');
+    const proxyHandle = await page.evaluate('typeof window._mytracelightFetchProxy');
 
     // fetch proxy script didn't run
     expect(proxyHandle).toBe('undefined');

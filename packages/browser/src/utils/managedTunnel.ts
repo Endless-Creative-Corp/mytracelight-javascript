@@ -46,7 +46,7 @@ export function resolveBrowserTunnelOption(
 }
 
 /**
- * Sends envelopes as `application/x-sentry-envelope`. CSRF protection (SvelteKit, Astro) rejects the default
+ * Sends envelopes as `application/x-mytracelight-envelope`. CSRF protection (SvelteKit, Astro) rejects the default
  * `text/plain` POST as a form submission, and the Next.js managed tunnel route on Vercel matches on this header.
  * Cross-origin it would trigger a CORS preflight, so only same-origin tunnels get it.
  */
@@ -55,7 +55,7 @@ function withEnvelopeContentType(
 ): BrowserOptions['transportOptions'] {
   return {
     ...transportOptions,
-    headers: { 'Content-Type': 'application/x-sentry-envelope', ...transportOptions?.headers },
+    headers: { 'Content-Type': 'application/x-mytracelight-envelope', ...transportOptions?.headers },
   };
 }
 

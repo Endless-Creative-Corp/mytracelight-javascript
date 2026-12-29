@@ -1,4 +1,4 @@
-import { PAGE_SERVER_RENDERING_TYPE, SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { PAGE_SERVER_RENDERING_TYPE, MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import type { Client, Span } from '@mytracelight/core';
 import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME, extractTraceparentData, GLOBAL_OBJ } from '@mytracelight/core';
 import { WINDOW } from '@mytracelight/react';
@@ -16,11 +16,11 @@ function getDocument(): Document | undefined {
   return WINDOW.document;
 }
 
-const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryCacheComponents?: string };
+const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightCacheComponents?: string };
 
 /** Whether the build enabled `cacheComponents`, so a document can resume a prerendered shell. */
 function hasCacheComponents(): boolean {
-  return (process.env._sentryCacheComponents ?? globalWithInjectedValues._sentryCacheComponents) === 'true';
+  return (process.env._mytracelightCacheComponents ?? globalWithInjectedValues._mytracelightCacheComponents) === 'true';
 }
 
 function lastMetaContent(document: Document, name: string): string | undefined {
@@ -29,15 +29,17 @@ function lastMetaContent(document: Document, name: string): string | undefined {
 }
 
 /**
- * Reads the `sentry-trace` and `baggage` meta tags of the document. The server only writes them for
+ * Reads the `mytracelight-trace` and `baggage` meta tags of the document. The server only writes them for
  * a render that happened for this request (see `nextMyTraceLightPropagator.ts`), so whichever tag is
  * present may be continued. The last one wins: a document stitched from a shell and a resumed part
  * carries the resumed part's tag last.
  */
 export function readTraceMetaTags(): TraceMetaTagValues | undefined {
   const document = getDocument();
-  const mytracelightTrace = document && lastMetaContent(document, 'sentry-trace');
-  return document && mytracelightTrace ? { mytracelightTrace, baggage: lastMetaContent(document, 'baggage') } : undefined;
+  const mytracelightTrace = document && lastMetaContent(document, 'mytracelight-trace');
+  return document && mytracelightTrace
+    ? { mytracelightTrace, baggage: lastMetaContent(document, 'baggage') }
+    : undefined;
 }
 
 /** An entry of the `Server-Timing` header of the document, which a self-hosted server sends the trace in. */
@@ -53,11 +55,11 @@ export function getServerTimingEntry(name: string): PerformanceServerTiming | un
  * integration continues it when it starts the pageload, so there is nothing to wait for.
  */
 export function hasServerTimingTraceContext(): boolean {
-  return !!getServerTimingEntry('sentry-trace');
+  return !!getServerTimingEntry('mytracelight-trace');
 }
 
 /**
- * Whether a `sentry-trace` meta tag can still arrive: the app has `cacheComponents` enabled, so a
+ * Whether a `mytracelight-trace` meta tag can still arrive: the app has `cacheComponents` enabled, so a
  * document can resume a prerendered shell and get its tag with the resumed part, and the document is
  * still streaming. Without `cacheComponents` a tag is either in `<head>` from the start or never comes.
  */
@@ -66,7 +68,7 @@ function canObserveTraceMetaTag(): boolean {
 }
 
 /**
- * Whether the pageload should hold its start for a `sentry-trace` meta tag: one can still arrive, and
+ * Whether the pageload should hold its start for a `mytracelight-trace` meta tag: one can still arrive, and
  * nothing else already carries the trace. With a `Server-Timing` header the pageload continues the
  * trace at once, and a tag can only still settle how the server rendered the page.
  */
@@ -80,7 +82,7 @@ export interface TraceMetaTagWait {
 }
 
 /**
- * Waits for a `sentry-trace` meta tag to show up while the document is still streaming. The resumed
+ * Waits for a `mytracelight-trace` meta tag to show up while the document is still streaming. The resumed
  * part of a Cache Components page arrives after the SDK started whenever the dynamic hole takes
  * longer than loading the SDK, which is the common case.
  *
@@ -136,7 +138,7 @@ export function waitForTraceMetaTag(
 }
 
 /**
- * Adds a span link to the span described by a `sentry-trace` value. Used when the tag arrives after
+ * Adds a span link to the span described by a `mytracelight-trace` value. Used when the tag arrives after
  * the pageload span exists, which can only link the server request, not continue it.
  */
 export function addTraceMetaTagLink(span: Span, { mytracelightTrace }: TraceMetaTagValues): void {
@@ -150,12 +152,12 @@ export function addTraceMetaTagLink(span: Span, { mytracelightTrace }: TraceMeta
       spanId: traceparent.parentSpanId,
       traceFlags: traceparent.parentSampled ? TRACE_FLAG_SAMPLED : TRACE_FLAG_NONE,
     },
-    attributes: { [SENTRY_LINK_TYPE]: 'server_request' },
+    attributes: { [MYTRACELIGHT_LINK_TYPE]: 'server_request' },
   });
 }
 
 /**
- * Watches for a `sentry-trace` meta tag that arrives after the pageload span started, which can no
+ * Watches for a `mytracelight-trace` meta tag that arrives after the pageload span started, which can no
  * longer be continued. It still settles how the server rendered a document with a
  * `mytracelight-cache-origin` tag, and links the server request unless a `Server-Timing` header already
  * connected the pageload to it. Stops watching when the span ends: a dynamic part that outlasts the

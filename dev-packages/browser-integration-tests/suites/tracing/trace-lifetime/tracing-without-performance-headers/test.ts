@@ -11,13 +11,13 @@ mytracelightTest.skip(shouldSkipTracingTest());
 const META_TAG_TRACE_ID = '12345678901234567890123456789012';
 const META_TAG_PARENT_SPAN_ID = '1234567890123456';
 const META_TAG_BAGGAGE =
-  'sentry-trace_id=12345678901234567890123456789012,sentry-public_key=public,sentry-release=1.0.0,sentry-environment=prod,sentry-sample_rand=0.42';
+  'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-public_key=public,mytracelight-release=1.0.0,mytracelight-environment=prod,mytracelight-sample_rand=0.42';
 
 mytracelightTest('error on initial page has traceId from server timing headers', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({
     testDir: __dirname,
     responseHeaders: {
-      'Server-Timing': `sentry-trace;desc=${META_TAG_TRACE_ID}-${META_TAG_PARENT_SPAN_ID}, baggage;desc="${META_TAG_BAGGAGE}"`,
+      'Server-Timing': `mytracelight-trace;desc=${META_TAG_TRACE_ID}-${META_TAG_PARENT_SPAN_ID}, baggage;desc="${META_TAG_BAGGAGE}"`,
     },
   });
   await page.goto(url);

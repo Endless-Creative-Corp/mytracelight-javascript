@@ -135,8 +135,8 @@ test.describe('Alarm instrumentation', () => {
     // Alarm starts a new trace (different trace ID from the request that called setAlarm)
     expect(alarmTransaction.contexts?.trace?.trace_id).not.toBe(setAlarmTransaction.contexts?.trace?.trace_id);
 
-    // Alarm links to the trace that called setAlarm via sentry.previous_trace attribute
-    const previousTrace = alarmTransaction.contexts?.trace?.data?.['sentry.previous_trace'];
+    // Alarm links to the trace that called setAlarm via mytracelight.previous_trace attribute
+    const previousTrace = alarmTransaction.contexts?.trace?.data?.['mytracelight.previous_trace'];
     expect(previousTrace).toBeDefined();
     expect(previousTrace).toContain(setAlarmTransaction.contexts?.trace?.trace_id);
   });

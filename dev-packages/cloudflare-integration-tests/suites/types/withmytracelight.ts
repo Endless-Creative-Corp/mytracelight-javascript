@@ -1,7 +1,7 @@
 /**
  * Type tests for `withMyTraceLight` with `ExportedHandler` (object) handlers.
  *
- * Regression coverage for https://github.com/getsentry/sentry-javascript/issues/18294:
+ * Regression coverage:
  * the `env` of the options callback must be inferred from the passed handler wherever
  * possible, fall back to the explicit `Env` generic / wrangler-generated `Cloudflare.Env`,
  * and never collapse to `unknown` (which breaks compilation).

@@ -45,12 +45,12 @@ const event: Event = {
 
 describe('Metadata', () => {
   beforeEach(() => {
-    GLOBAL_OBJ._sentryModuleMetadata = GLOBAL_OBJ._sentryModuleMetadata || {};
-    GLOBAL_OBJ._sentryModuleMetadata[stack] = { team: 'frontend' };
+    GLOBAL_OBJ._mytracelightModuleMetadata = GLOBAL_OBJ._mytracelightModuleMetadata || {};
+    GLOBAL_OBJ._mytracelightModuleMetadata[stack] = { team: 'frontend' };
   });
 
   afterEach(() => {
-    delete GLOBAL_OBJ._sentryModuleMetadata;
+    delete GLOBAL_OBJ._mytracelightModuleMetadata;
   });
 
   it('is parsed', () => {
@@ -109,11 +109,11 @@ describe('Metadata', () => {
 
 describe('getFilenameToMetadataMap', () => {
   afterEach(() => {
-    delete GLOBAL_OBJ._sentryModuleMetadata;
+    delete GLOBAL_OBJ._mytracelightModuleMetadata;
   });
 
   it('returns empty object when no metadata is available', () => {
-    delete GLOBAL_OBJ._sentryModuleMetadata;
+    delete GLOBAL_OBJ._mytracelightModuleMetadata;
 
     const result = getFilenameToMetadataMap(parser);
 
@@ -128,16 +128,16 @@ describe('getFilenameToMetadataMap', () => {
     const stack2 = `Error
     at processTicksAndRejections (/path/to/file2.js:20:25)`;
 
-    GLOBAL_OBJ._sentryModuleMetadata = {
-      [stack1]: { '_sentryBundlerPluginAppKey:my-app': true, team: 'frontend' },
-      [stack2]: { '_sentryBundlerPluginAppKey:my-app': true, team: 'backend' },
+    GLOBAL_OBJ._mytracelightModuleMetadata = {
+      [stack1]: { '_mytracelightBundlerPluginAppKey:my-app': true, team: 'frontend' },
+      [stack2]: { '_mytracelightBundlerPluginAppKey:my-app': true, team: 'backend' },
     };
 
     const result = getFilenameToMetadataMap(parser);
 
     expect(result).toEqual({
-      '/path/to/file1.js': { '_sentryBundlerPluginAppKey:my-app': true, team: 'frontend' },
-      '/path/to/file2.js': { '_sentryBundlerPluginAppKey:my-app': true, team: 'backend' },
+      '/path/to/file1.js': { '_mytracelightBundlerPluginAppKey:my-app': true, team: 'frontend' },
+      '/path/to/file2.js': { '_mytracelightBundlerPluginAppKey:my-app': true, team: 'backend' },
     });
   });
 
@@ -145,8 +145,8 @@ describe('getFilenameToMetadataMap', () => {
     const stackNoFilename = `Error
     at [native code]`;
 
-    GLOBAL_OBJ._sentryModuleMetadata = {
-      [stackNoFilename]: { '_sentryBundlerPluginAppKey:my-app': true },
+    GLOBAL_OBJ._mytracelightModuleMetadata = {
+      [stackNoFilename]: { '_mytracelightBundlerPluginAppKey:my-app': true },
     };
 
     const result = getFilenameToMetadataMap(parser);
@@ -163,9 +163,9 @@ describe('getFilenameToMetadataMap', () => {
     const stack2 = `Error
     at functionB (/path/to/same-file.js:20:25)`;
 
-    GLOBAL_OBJ._sentryModuleMetadata = {
-      [stack1]: { '_sentryBundlerPluginAppKey:app1': true },
-      [stack2]: { '_sentryBundlerPluginAppKey:app2': true },
+    GLOBAL_OBJ._mytracelightModuleMetadata = {
+      [stack1]: { '_mytracelightBundlerPluginAppKey:app1': true },
+      [stack2]: { '_mytracelightBundlerPluginAppKey:app2': true },
     };
 
     const result = getFilenameToMetadataMap(parser);

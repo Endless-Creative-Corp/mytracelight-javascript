@@ -21,10 +21,10 @@ describe('metrics', () => {
               value: 1,
               attributes: {
                 endpoint: { value: '/api/test', type: 'string' },
-                'sentry.release': { value: '1.0.0', type: 'string' },
-                'sentry.environment': { value: 'test', type: 'string' },
-                'sentry.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
-                'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+                'mytracelight.release': { value: '1.0.0', type: 'string' },
+                'mytracelight.environment': { value: 'test', type: 'string' },
+                'mytracelight.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
+                'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
               },
             },
             {
@@ -36,10 +36,10 @@ describe('metrics', () => {
               value: 42,
               attributes: {
                 server: { value: 'test-1', type: 'string' },
-                'sentry.release': { value: '1.0.0', type: 'string' },
-                'sentry.environment': { value: 'test', type: 'string' },
-                'sentry.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
-                'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+                'mytracelight.release': { value: '1.0.0', type: 'string' },
+                'mytracelight.environment': { value: 'test', type: 'string' },
+                'mytracelight.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
+                'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
               },
             },
             {
@@ -51,10 +51,10 @@ describe('metrics', () => {
               value: 200,
               attributes: {
                 priority: { value: 'high', type: 'string' },
-                'sentry.release': { value: '1.0.0', type: 'string' },
-                'sentry.environment': { value: 'test', type: 'string' },
-                'sentry.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
-                'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+                'mytracelight.release': { value: '1.0.0', type: 'string' },
+                'mytracelight.environment': { value: 'test', type: 'string' },
+                'mytracelight.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
+                'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
               },
             },
             {
@@ -65,10 +65,10 @@ describe('metrics', () => {
               value: 1,
               attributes: {
                 operation: { value: 'test', type: 'string' },
-                'sentry.release': { value: '1.0.0', type: 'string' },
-                'sentry.environment': { value: 'test', type: 'string' },
-                'sentry.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
-                'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+                'mytracelight.release': { value: '1.0.0', type: 'string' },
+                'mytracelight.environment': { value: 'test', type: 'string' },
+                'mytracelight.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
+                'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
               },
             },
             {
@@ -82,10 +82,10 @@ describe('metrics', () => {
                 'user.id': { value: 'user-123', type: 'string' },
                 'user.email': { value: 'test@example.com', type: 'string' },
                 'user.name': { value: 'testuser', type: 'string' },
-                'sentry.release': { value: '1.0.0', type: 'string' },
-                'sentry.environment': { value: 'test', type: 'string' },
-                'sentry.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
-                'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+                'mytracelight.release': { value: '1.0.0', type: 'string' },
+                'mytracelight.environment': { value: 'test', type: 'string' },
+                'mytracelight.sdk.name': { value: EXPECTED_SDK_NAME, type: 'string' },
+                'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
               },
             },
             {
@@ -112,19 +112,19 @@ describe('metrics', () => {
                   unit: 'gigabyte',
                   value: 38,
                 },
-                'sentry.environment': {
+                'mytracelight.environment': {
                   type: 'string',
                   value: 'test',
                 },
-                'sentry.release': {
+                'mytracelight.release': {
                   type: 'string',
                   value: '1.0.0',
                 },
-                'sentry.sdk.name': {
+                'mytracelight.sdk.name': {
                   type: 'string',
                   value: EXPECTED_SDK_NAME,
                 },
-                'sentry.sdk.version': {
+                'mytracelight.sdk.version': {
                   type: 'string',
                   value: expect.any(String),
                 },

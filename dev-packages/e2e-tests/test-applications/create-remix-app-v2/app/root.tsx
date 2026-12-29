@@ -30,7 +30,7 @@ export const meta = ({ data }: MyTraceLightMetaArgs<MetaFunction<typeof loader>>
       env: data.ENV,
     },
     {
-      name: 'sentry-trace',
+      name: 'mytracelight-trace',
       content: data.mytracelightTrace,
     },
     {

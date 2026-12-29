@@ -13,8 +13,8 @@ function wrapperCount(c) {
   const [matchResultKey] = Object.getOwnPropertySymbols(Object.getPrototypeOf(c.req));
   let handler = c.req[matchResultKey][0][c.req.routeIndex][0][0];
   let count = 0;
-  while (handler.__sentry_original__) {
-    handler = handler.__sentry_original__;
+  while (handler.__mytracelight_original__) {
+    handler = handler.__mytracelight_original__;
     count++;
   }
   return count;

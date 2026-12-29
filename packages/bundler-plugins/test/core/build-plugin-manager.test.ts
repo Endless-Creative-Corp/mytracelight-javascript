@@ -1,4 +1,7 @@
-import { createMyTraceLightBuildPluginManager, _resetDeployedReleasesForTesting } from '../../src/core/build-plugin-manager';
+import {
+  createMyTraceLightBuildPluginManager,
+  _resetDeployedReleasesForTesting,
+} from '../../src/core/build-plugin-manager';
 import fs from 'fs';
 import { globFiles } from '../../src/core/glob';
 import { prepareBundleForDebugIdUpload } from '../../src/core/debug-id-upload';
@@ -841,7 +844,7 @@ describe('createMyTraceLightBuildPluginManager', () => {
   });
 
   describe('telemetry option', () => {
-    it('should not pass sentry-trace or baggage headers to the CLI client', async () => {
+    it('should not pass mytracelight-trace or baggage headers to the CLI client', async () => {
       mockSourcemapInject.mockResolvedValue(undefined);
 
       const buildPluginManager = createMyTraceLightBuildPluginManager(

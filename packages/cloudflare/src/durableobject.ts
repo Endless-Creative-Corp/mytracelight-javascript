@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 /* eslint-disable @typescript-eslint/unbound-method */
-import { RPC } from '@sentry/conventions/op';
+import { RPC } from '@mytracelight/conventions/op';
 import { getDefaultIsolationScope, getIsolationScope, isObjectLike, startNewTrace } from '@mytracelight/core';
 import type { DurableObject } from 'cloudflare:workers';
 import { setAsyncLocalStorageAsyncContextStrategyForWorker } from './utils/asyncContextStrategy';

@@ -17,7 +17,7 @@ mytracelightTest(
     const { baggage, mytracelightTrace } = await tracingHeadersPromise;
     expect(mytracelightTrace).toMatch(/12345678901234567890123456789012-[\da-f]{16}-0/);
     expect(baggage).toEqual(
-      'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=false,sentry-public_key=public,sentry-sample_rand=0.5',
+      'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rate=1,mytracelight-sampled=false,mytracelight-public_key=public,mytracelight-sample_rand=0.5',
     );
   },
 );

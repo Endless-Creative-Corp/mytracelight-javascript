@@ -24,11 +24,11 @@ import {
   HAPI_TYPE,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_EXT_TYPE,
-} from '@sentry/conventions/attributes';
-import { HANDLER, MIDDLEWARE, ROUTER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HANDLER, MIDDLEWARE, ROUTER } from '@mytracelight/conventions/op';
 import type {
   HapiRequest,
   LifecycleMethod,
@@ -162,7 +162,7 @@ export const getExtMetadata = (
   }
   const attributes: SpanAttributes = {
     [HAPI_EXT_TYPE]: extPoint,
-    // TODO(v12): Remove `server.ext.type`, which `hapi.ext.type` replaces.
+    // TODO(v2): Remove `server.ext.type`, which `hapi.ext.type` replaces.
     // oxlint-disable-next-line typescript/no-deprecated
     [SERVER_EXT_TYPE]: extPoint,
     [HAPI_TYPE]: HapiLayerType.EXT,
@@ -190,8 +190,8 @@ function startMetadataSpan(metadata: SpanMetadata, original: () => unknown): unk
       name: metadata.name,
       attributes: {
         ...metadata.attributes,
-        [SENTRY_OP]: op,
-        [SENTRY_ORIGIN]: 'auto.http.hapi',
+        [MYTRACELIGHT_OP]: op,
+        [MYTRACELIGHT_ORIGIN]: 'auto.http.hapi',
       },
     },
     original,

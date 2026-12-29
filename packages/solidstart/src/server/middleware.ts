@@ -3,7 +3,7 @@ import type { ResponseMiddleware } from '@solidjs/start/middleware';
 import type { FetchEvent } from '@solidjs/start/server';
 
 export type ResponseMiddlewareResponse = Parameters<ResponseMiddleware>[1] & {
-  __sentry_wrapped__?: boolean;
+  __mytracelight_wrapped__?: boolean;
 };
 
 function addMetaTagToHead(html: string): string {
@@ -23,13 +23,13 @@ function addMetaTagToHead(html: string): string {
  */
 export function mytracelightBeforeResponseMiddleware() {
   return async function onBeforeResponse(event: FetchEvent, response: ResponseMiddlewareResponse) {
-    if (!response.body || response.__sentry_wrapped__) {
+    if (!response.body || response.__mytracelight_wrapped__) {
       return;
     }
 
     // Ensure we don't double-wrap, in case a user has added the middleware twice
     // e.g. once manually, once via the wizard
-    addNonEnumerableProperty(response, '__sentry_wrapped__', true);
+    addNonEnumerableProperty(response, '__mytracelight_wrapped__', true);
 
     const contentType = event.response.headers.get('content-type');
     const isPageloadRequest = contentType?.startsWith('text/html');

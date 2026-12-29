@@ -4,7 +4,7 @@ import { WINDOW } from '../helpers';
  * Checks if the baggage header has MyTraceLight values.
  */
 export function baggageHeaderHasMyTraceLightValues(baggageHeader: string): boolean {
-  return baggageHeader.split(',').some(value => value.trim().startsWith('sentry-'));
+  return baggageHeader.split(',').some(value => value.trim().startsWith('mytracelight-'));
 }
 
 /**

@@ -71,50 +71,50 @@ describe('updateRateLimits()', () => {
   test('should update the `all` category based on `retry-after` header ', () => {
     const rateLimits: RateLimits = {};
     const headers = {
-      'x-sentry-rate-limits': null,
+      'x-mytracelight-rate-limits': null,
       'retry-after': '42',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.all).toEqual(42 * 1000);
   });
 
-  test('should update a single category based on `x-sentry-rate-limits` header', () => {
+  test('should update a single category based on `x-mytracelight-rate-limits` header', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '13:error',
+      'x-mytracelight-rate-limits': '13:error',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.error).toEqual(13 * 1000);
   });
 
-  test('should update multiple categories based on `x-sentry-rate-limits` header', () => {
+  test('should update multiple categories based on `x-mytracelight-rate-limits` header', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '13:error;transaction',
+      'x-mytracelight-rate-limits': '13:error;transaction',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.error).toEqual(13 * 1000);
     expect(updatedRateLimits.transaction).toEqual(13 * 1000);
   });
 
-  test('should update multiple categories with different values based on multi `x-sentry-rate-limits` header', () => {
+  test('should update multiple categories with different values based on multi `x-mytracelight-rate-limits` header', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '13:error,15:transaction',
+      'x-mytracelight-rate-limits': '13:error,15:transaction',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.error).toEqual(13 * 1000);
     expect(updatedRateLimits.transaction).toEqual(15 * 1000);
   });
 
-  test('should use longest entry from multi `x-sentry-rate-limits` header for a given category', () => {
+  test('should use longest entry from multi `x-mytracelight-rate-limits` header for a given category', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '15:error,22:error,13:transaction;error',
+      'x-mytracelight-rate-limits': '15:error,22:error,13:transaction;error',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.error).toEqual(22 * 1000);
@@ -125,31 +125,31 @@ describe('updateRateLimits()', () => {
     const rateLimits: RateLimits = { error: 15 * 1000 };
     const shorterHeaders = {
       'retry-after': null,
-      'x-sentry-rate-limits': '13:error',
+      'x-mytracelight-rate-limits': '13:error',
     };
     const longerHeaders = {
       'retry-after': null,
-      'x-sentry-rate-limits': '20:error',
+      'x-mytracelight-rate-limits': '20:error',
     };
     expect(updateRateLimits(rateLimits, { headers: shorterHeaders }, 0).error).toEqual(15 * 1000);
     expect(updateRateLimits(rateLimits, { headers: longerHeaders }, 0).error).toEqual(20 * 1000);
   });
 
-  test('should fallback to `all` if `x-sentry-rate-limits` header is missing a category', () => {
+  test('should fallback to `all` if `x-mytracelight-rate-limits` header is missing a category', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '13',
+      'x-mytracelight-rate-limits': '13',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.all).toEqual(13 * 1000);
   });
 
-  test('should use 60s default if delay in `x-sentry-rate-limits` header is malformed', () => {
+  test('should use 60s default if delay in `x-mytracelight-rate-limits` header is malformed', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': 'x',
+      'x-mytracelight-rate-limits': 'x',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.all).toEqual(60 * 1000);
@@ -161,18 +161,18 @@ describe('updateRateLimits()', () => {
     };
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '13:transaction',
+      'x-mytracelight-rate-limits': '13:transaction',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.error).toEqual(1337);
     expect(updatedRateLimits.transaction).toEqual(13 * 1000);
   });
 
-  test('should give priority to `x-sentry-rate-limits` over `retry-after` header if both provided', () => {
+  test('should give priority to `x-mytracelight-rate-limits` over `retry-after` header if both provided', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': '42',
-      'x-sentry-rate-limits': '13:error',
+      'x-mytracelight-rate-limits': '13:error',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.error).toEqual(13 * 1000);
@@ -189,7 +189,7 @@ describe('updateRateLimits()', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '13:error',
+      'x-mytracelight-rate-limits': '13:error',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { statusCode: 429, headers }, 0);
     expect(updatedRateLimits.error).toEqual(13 * 1000);
@@ -206,7 +206,7 @@ describe('updateRateLimits()', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '60::organization',
+      'x-mytracelight-rate-limits': '60::organization',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { statusCode: 429, headers }, 0);
     expect(updatedRateLimits.all).toEqual(60_000);
@@ -218,7 +218,7 @@ describe('data category "metric_bucket"', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '42:metric_bucket:::custom',
+      'x-mytracelight-rate-limits': '42:metric_bucket:::custom',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.metric_bucket).toEqual(42 * 1000);
@@ -228,7 +228,7 @@ describe('data category "metric_bucket"', () => {
     const rateLimits: RateLimits = {};
     const headers = {
       'retry-after': null,
-      'x-sentry-rate-limits': '42:metric_bucket:::namespace1;namespace2',
+      'x-mytracelight-rate-limits': '42:metric_bucket:::namespace1;namespace2',
     };
     const updatedRateLimits = updateRateLimits(rateLimits, { headers }, 0);
     expect(updatedRateLimits.metric_bucket).toBeUndefined();
@@ -239,14 +239,14 @@ describe('data category "metric_bucket"', () => {
 
     const headers1 = {
       'retry-after': null,
-      'x-sentry-rate-limits': '42:metric_bucket', // without semicolon at the end
+      'x-mytracelight-rate-limits': '42:metric_bucket', // without semicolon at the end
     };
     const updatedRateLimits1 = updateRateLimits(rateLimits, { headers: headers1 }, 0);
     expect(updatedRateLimits1.metric_bucket).toEqual(42 * 1000);
 
     const headers2 = {
       'retry-after': null,
-      'x-sentry-rate-limits': '42:metric_bucket:organization:quota_exceeded:', // with semicolon at the end
+      'x-mytracelight-rate-limits': '42:metric_bucket:organization:quota_exceeded:', // with semicolon at the end
     };
     const updatedRateLimits2 = updateRateLimits(rateLimits, { headers: headers2 }, 0);
     expect(updatedRateLimits2.metric_bucket).toEqual(42 * 1000);

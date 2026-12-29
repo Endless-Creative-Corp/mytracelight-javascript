@@ -3,7 +3,7 @@ import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-util
 
 // This app wraps its routes (in `src/mytracelight-routes.tsx`) BEFORE `MyTraceLight.init()` runs. That these
 // pageload/navigation spans are still emitted with parameterized route names proves the
-// `@mytracelight/react/react-router` setup is order-independent w.r.t. init - see MIGRATION.md.
+// `@mytracelight/react/react-router` setup is order-independent w.r.t. init.
 
 test('sends a pageload span with a parameterized route name (no hooks passed to the integration)', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('react-router-router-entry', span => {
@@ -16,9 +16,9 @@ test('sends a pageload span with a parameterized route name (no hooks passed to 
 
   expect(span.name).toBe('/user/:id');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/user/:id', type: 'string' },
     'url.path': { value: '/user/5', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/user\/5$/), type: 'string' },
@@ -43,9 +43,9 @@ test('sends a navigation span with a parameterized route name', async ({ page })
 
   expect(navigationSpan.name).toBe('/user/:id');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/user/:id', type: 'string' },
     'url.path': { value: '/user/5', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/user\/5$/), type: 'string' },

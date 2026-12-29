@@ -42,10 +42,10 @@ export type InternalGlobal = {
    * for resolving of a source file. The injected code will place an entry into the record for each loaded bundle/JS
    * file.
    */
-  _sentryDebugIds?: Record<string, string>;
+  _mytracelightDebugIds?: Record<string, string>;
   /**
    * Native debug IDs implementation (e.g., from Vercel).
-   * This uses the same format as _sentryDebugIds but with a different global name.
+   * This uses the same format as _mytracelightDebugIds but with a different global name.
    * Keys are `error.stack` strings, values are debug IDs.
    */
   _debugIds?: Record<string, string>;
@@ -54,7 +54,7 @@ export type InternalGlobal = {
    *
    * Keys are `error.stack` strings, values are the metadata.
    */
-  _sentryModuleMetadata?: Record<string, any>;
+  _mytracelightModuleMetadata?: Record<string, any>;
   /**
    * Bundler and runtime instrumentation detection.
    */

@@ -26,7 +26,7 @@ it('leaves a manually wrapped Durable Object untouched and still auto-wraps a Wo
   const durableObjectSpan = spans.find(span => span.is_segment && span.parent_span_id);
 
   expect(getSpanOp(workerSpan!)).toBe('http.server');
-  expect(workerSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+  expect(workerSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
 
   expect(getSpanOp(durableObjectSpan!)).toBe('http.server');
   expect(durableObjectSpan?.parent_span_id).toBe(workerSpan?.span_id);
@@ -36,7 +36,7 @@ it('leaves a manually wrapped Durable Object untouched and still auto-wraps a Wo
   expect(
     spans
       .filter(span => span.parent_span_id === durableObjectSpan?.span_id)
-      .map(span => ({ name: span.name, op: getSpanOp(span), origin: span.attributes['sentry.origin']?.value })),
+      .map(span => ({ name: span.name, op: getSpanOp(span), origin: span.attributes['mytracelight.origin']?.value })),
   ).toEqual([
     { name: 'durable_object_storage_get', op: 'db', origin: 'auto.db.cloudflare.durable_object' },
     { name: 'durable_object_storage_put', op: 'db', origin: 'auto.db.cloudflare.durable_object' },
@@ -46,5 +46,8 @@ it('leaves a manually wrapped Durable Object untouched and still auto-wraps a Wo
 
   const stepSpan = (await stepSpansPromise).find(span => span.name === 'step-one');
   expect(getSpanOp(stepSpan!)).toBe('function');
-  expect(stepSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.faas.cloudflare.workflow' });
+  expect(stepSpan?.attributes['mytracelight.origin']).toEqual({
+    type: 'string',
+    value: 'auto.faas.cloudflare.workflow',
+  });
 });

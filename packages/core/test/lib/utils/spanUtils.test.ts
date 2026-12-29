@@ -1,4 +1,9 @@
-import { SENTRY_LINK_TYPE, SENTRY_STATUS_MESSAGE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_LINK_TYPE,
+  MYTRACELIGHT_STATUS_MESSAGE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 import {
   browserPerformanceTimeOrigin,
@@ -40,7 +45,7 @@ import {
   updateSpanName,
 } from '../../../src/utils/spanUtils';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 
 function createMockedOtelSpan({
   spanId,
@@ -194,7 +199,7 @@ describe('convertSpanLinksForEnvelope', () => {
           traceFlags: TRACE_FLAG_SAMPLED,
         },
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
       },
     ];
@@ -208,7 +213,7 @@ describe('convertSpanLinksForEnvelope', () => {
         trace_id: 'trace1',
         sampled: true,
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
       },
     ]);
@@ -223,7 +228,7 @@ describe('convertSpanLinksForEnvelope', () => {
           traceFlags: TRACE_FLAG_SAMPLED,
         },
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
       },
       {
@@ -233,7 +238,7 @@ describe('convertSpanLinksForEnvelope', () => {
           traceFlags: TRACE_FLAG_NONE,
         },
         attributes: {
-          'sentry.link.type': 'another_trace',
+          'mytracelight.link.type': 'another_trace',
         },
       },
     ];
@@ -247,7 +252,7 @@ describe('convertSpanLinksForEnvelope', () => {
         trace_id: 'trace1',
         sampled: true,
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
       },
       {
@@ -255,7 +260,7 @@ describe('convertSpanLinksForEnvelope', () => {
         trace_id: 'trace2',
         sampled: false,
         attributes: {
-          'sentry.link.type': 'another_trace',
+          'mytracelight.link.type': 'another_trace',
         },
       },
     ]);
@@ -370,7 +375,7 @@ describe('spanToStaticSpanJSON', () => {
         start_timestamp: span['_startTime'],
         status: 'ok',
         data: {
-          'sentry.origin': 'manual',
+          'mytracelight.origin': 'manual',
         },
       });
     });
@@ -384,7 +389,7 @@ describe('spanToStaticSpanJSON', () => {
         traceId: 'abcd',
         startTimestamp: 123,
         attributes: {
-          [SENTRY_ORIGIN]: 'auto',
+          [MYTRACELIGHT_ORIGIN]: 'auto',
         },
       });
       span.setStatus({ code: SPAN_STATUS_OK });
@@ -401,8 +406,8 @@ describe('spanToStaticSpanJSON', () => {
         start_timestamp: 123,
         timestamp: 456,
         data: {
-          'sentry.op': 'test op',
-          'sentry.origin': 'auto',
+          'mytracelight.op': 'test op',
+          'mytracelight.origin': 'auto',
         },
       });
     });
@@ -440,8 +445,8 @@ describe('spanToStaticSpanJSON', () => {
         attributes: {
           attr1: 'value1',
           attr2: 2,
-          [SENTRY_OP]: 'test op',
-          [SENTRY_ORIGIN]: 'auto',
+          [MYTRACELIGHT_OP]: 'test op',
+          [MYTRACELIGHT_ORIGIN]: 'auto',
         },
         status: { code: SPAN_STATUS_ERROR, message: 'unknown_error' },
       });
@@ -457,8 +462,8 @@ describe('spanToStaticSpanJSON', () => {
         data: {
           attr1: 'value1',
           attr2: 2,
-          [SENTRY_OP]: 'test op',
-          [SENTRY_ORIGIN]: 'auto',
+          [MYTRACELIGHT_OP]: 'test op',
+          [MYTRACELIGHT_ORIGIN]: 'auto',
         },
         status: 'unknown_error',
       });
@@ -478,7 +483,7 @@ describe('spanToStaticSpanJSON', () => {
           status: 'ok',
           is_segment: true,
           attributes: {
-            [SENTRY_ORIGIN]: 'manual',
+            [MYTRACELIGHT_ORIGIN]: 'manual',
           },
         });
       });
@@ -492,7 +497,7 @@ describe('spanToStaticSpanJSON', () => {
           traceId: 'abcd',
           startTimestamp: 123,
           attributes: {
-            [SENTRY_ORIGIN]: 'auto',
+            [MYTRACELIGHT_ORIGIN]: 'auto',
             attr1: 'value1',
             attr2: 2,
             attr3: true,
@@ -505,7 +510,7 @@ describe('spanToStaticSpanJSON', () => {
                 traceFlags: TRACE_FLAG_SAMPLED,
               },
               attributes: {
-                'sentry.link.type': 'previous_trace',
+                'mytracelight.link.type': 'previous_trace',
               },
             },
           ],
@@ -528,8 +533,8 @@ describe('spanToStaticSpanJSON', () => {
             attr2: 2,
             attr3: true,
             attr4: [1, 2, 3],
-            [SENTRY_OP]: 'test op',
-            [SENTRY_ORIGIN]: 'auto',
+            [MYTRACELIGHT_OP]: 'test op',
+            [MYTRACELIGHT_ORIGIN]: 'auto',
           },
           links: [
             {
@@ -537,19 +542,19 @@ describe('spanToStaticSpanJSON', () => {
               trace_id: 'trace1',
               sampled: true,
               attributes: {
-                [SENTRY_LINK_TYPE]: 'previous_trace',
+                [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
               },
             },
           ],
         });
       });
-      it('preserves an error status message as the sentry.status.message attribute', () => {
+      it('preserves an error status message as the mytracelight.status.message attribute', () => {
         const span = new MyTraceLightSpan({ name: 'test name' });
         span.setStatus({ code: SPAN_STATUS_ERROR, message: 'Connection Refused' });
 
         const json = spanToJSON(span);
         expect(json.status).toBe('error');
-        expect(json.attributes?.[SENTRY_STATUS_MESSAGE]).toBe('Connection Refused');
+        expect(json.attributes?.[MYTRACELIGHT_STATUS_MESSAGE]).toBe('Connection Refused');
       });
 
       it('does not set a status message for ok spans', () => {
@@ -558,7 +563,7 @@ describe('spanToStaticSpanJSON', () => {
 
         const json = spanToJSON(span);
         expect(json.status).toBe('ok');
-        expect(json.attributes?.[SENTRY_STATUS_MESSAGE]).toBeUndefined();
+        expect(json.attributes?.[MYTRACELIGHT_STATUS_MESSAGE]).toBeUndefined();
       });
 
       it('does not set a status message for error spans without a message', () => {
@@ -567,7 +572,7 @@ describe('spanToStaticSpanJSON', () => {
 
         const json = spanToJSON(span);
         expect(json.status).toBe('error');
-        expect(json.attributes?.[SENTRY_STATUS_MESSAGE]).toBeUndefined();
+        expect(json.attributes?.[MYTRACELIGHT_STATUS_MESSAGE]).toBeUndefined();
       });
 
       it('treats a cancelled status as ok and does not set a status message', () => {
@@ -576,18 +581,18 @@ describe('spanToStaticSpanJSON', () => {
 
         const json = spanToJSON(span);
         expect(json.status).toBe('ok');
-        expect(json.attributes?.[SENTRY_STATUS_MESSAGE]).toBeUndefined();
+        expect(json.attributes?.[MYTRACELIGHT_STATUS_MESSAGE]).toBeUndefined();
       });
 
-      it('does not overwrite an explicitly set sentry.status.message attribute', () => {
+      it('does not overwrite an explicitly set mytracelight.status.message attribute', () => {
         const span = new MyTraceLightSpan({
           name: 'test name',
-          attributes: { [SENTRY_STATUS_MESSAGE]: 'explicit message' },
+          attributes: { [MYTRACELIGHT_STATUS_MESSAGE]: 'explicit message' },
         });
         span.setStatus({ code: SPAN_STATUS_ERROR, message: 'Connection Refused' });
 
         const json = spanToJSON(span);
-        expect(json.attributes?.[SENTRY_STATUS_MESSAGE]).toBe('explicit message');
+        expect(json.attributes?.[MYTRACELIGHT_STATUS_MESSAGE]).toBe('explicit message');
       });
     });
     describe('OpenTelemetry Span', () => {
@@ -626,8 +631,8 @@ describe('spanToStaticSpanJSON', () => {
           attributes: {
             attr1: 'value1',
             attr2: 2,
-            [SENTRY_OP]: 'test op',
-            [SENTRY_ORIGIN]: 'auto',
+            [MYTRACELIGHT_OP]: 'test op',
+            [MYTRACELIGHT_ORIGIN]: 'auto',
           },
           links: [
             {
@@ -637,7 +642,7 @@ describe('spanToStaticSpanJSON', () => {
                 traceFlags: TRACE_FLAG_SAMPLED,
               },
               attributes: {
-                [SENTRY_LINK_TYPE]: 'previous_trace',
+                [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
               },
             },
           ],
@@ -656,9 +661,9 @@ describe('spanToStaticSpanJSON', () => {
           attributes: {
             attr1: 'value1',
             attr2: 2,
-            [SENTRY_OP]: 'test op',
-            [SENTRY_ORIGIN]: 'auto',
-            [SENTRY_STATUS_MESSAGE]: 'unknown_error',
+            [MYTRACELIGHT_OP]: 'test op',
+            [MYTRACELIGHT_ORIGIN]: 'auto',
+            [MYTRACELIGHT_STATUS_MESSAGE]: 'unknown_error',
           },
           links: [
             {
@@ -666,14 +671,14 @@ describe('spanToStaticSpanJSON', () => {
               trace_id: 'trace1',
               sampled: true,
               attributes: {
-                [SENTRY_LINK_TYPE]: 'previous_trace',
+                [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
               },
             },
           ],
         });
       });
 
-      it('preserves a custom error status message as the sentry.status.message attribute', () => {
+      it('preserves a custom error status message as the mytracelight.status.message attribute', () => {
         const span = createMockedOtelSpan({
           spanId: 'SPAN-1',
           traceId: 'TRACE-1',
@@ -686,7 +691,7 @@ describe('spanToStaticSpanJSON', () => {
 
         const json = spanToJSON(span);
         expect(json.status).toBe('error');
-        expect(json.attributes?.[SENTRY_STATUS_MESSAGE]).toBe('Connection Refused');
+        expect(json.attributes?.[MYTRACELIGHT_STATUS_MESSAGE]).toBe('Connection Refused');
       });
 
       it('does not set a status message for ok/unset spans', () => {
@@ -702,7 +707,7 @@ describe('spanToStaticSpanJSON', () => {
 
         const json = spanToJSON(span);
         expect(json.status).toBe('ok');
-        expect(json.attributes?.[SENTRY_STATUS_MESSAGE]).toBeUndefined();
+        expect(json.attributes?.[MYTRACELIGHT_STATUS_MESSAGE]).toBeUndefined();
       });
     });
   });
@@ -723,8 +728,8 @@ describe('spanToStaticSpanJSON', () => {
           attr2: 2,
           attr3: true,
           attr4: [1, 2, 3],
-          [SENTRY_OP]: 'test op',
-          [SENTRY_ORIGIN]: 'auto',
+          [MYTRACELIGHT_OP]: 'test op',
+          [MYTRACELIGHT_ORIGIN]: 'auto',
         },
         links: [
           {
@@ -732,7 +737,7 @@ describe('spanToStaticSpanJSON', () => {
             trace_id: 'trace1',
             sampled: true,
             attributes: {
-              [SENTRY_LINK_TYPE]: 'previous_trace',
+              [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
             },
           },
         ],
@@ -752,8 +757,8 @@ describe('spanToStaticSpanJSON', () => {
           attr2: { type: 'integer', value: 2 },
           attr3: { type: 'boolean', value: true },
           attr4: { type: 'array', value: [1, 2, 3] },
-          [SENTRY_OP]: { type: 'string', value: 'test op' },
-          [SENTRY_ORIGIN]: { type: 'string', value: 'auto' },
+          [MYTRACELIGHT_OP]: { type: 'string', value: 'test op' },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto' },
         },
         links: [
           {
@@ -761,7 +766,7 @@ describe('spanToStaticSpanJSON', () => {
             trace_id: 'trace1',
             sampled: true,
             attributes: {
-              [SENTRY_LINK_TYPE]: { type: 'string', value: 'previous_trace' },
+              [MYTRACELIGHT_LINK_TYPE]: { type: 'string', value: 'previous_trace' },
             },
           },
         ],
@@ -921,7 +926,7 @@ describe('addChildSpanToSpan', () => {
     addChildSpanToSpan(parent, child);
 
     expect(getRootSpan(child)).toBe(parent);
-    expect((parent as unknown as { _sentryChildSpans?: Set<Span> })._sentryChildSpans).toBeUndefined();
+    expect((parent as unknown as { _mytracelightChildSpans?: Set<Span> })._mytracelightChildSpans).toBeUndefined();
   });
 
   it('does not track children on a segment span that stopped recording', () => {
@@ -981,10 +986,10 @@ describe('addChildSpanToSpan', () => {
 
 describe('updateSpanName', () => {
   it('updates the span name and source', () => {
-    const span = new MyTraceLightSpan({ name: 'old-name', attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } });
+    const span = new MyTraceLightSpan({ name: 'old-name', attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' } });
     updateSpanName(span, 'new-name');
     const spanJSON = spanToJSON(span);
     expect(spanJSON.name).toBe('new-name');
-    expect(spanJSON.attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('custom');
+    expect(spanJSON.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('custom');
   });
 });

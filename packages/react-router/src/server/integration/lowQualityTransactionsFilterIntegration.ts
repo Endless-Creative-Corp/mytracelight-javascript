@@ -1,4 +1,4 @@
-import { URL_PATH } from '@sentry/conventions/attributes';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
 import type { IntegrationFn } from '@mytracelight/core';
 import { defineIntegration } from '@mytracelight/core';
 

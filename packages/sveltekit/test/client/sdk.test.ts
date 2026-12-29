@@ -92,7 +92,7 @@ describe('MyTraceLight client SDK', () => {
       });
 
       it('uses the release that `mytracelightHandle` added to the page', () => {
-        document.head.innerHTML = '<meta name="sentry-release" content="1.2.3"/>';
+        document.head.innerHTML = '<meta name="mytracelight-release" content="1.2.3"/>';
 
         const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
@@ -100,7 +100,7 @@ describe('MyTraceLight client SDK', () => {
       });
 
       it('prefers an explicitly passed release over the one on the page', () => {
-        document.head.innerHTML = '<meta name="sentry-release" content="1.2.3"/>';
+        document.head.innerHTML = '<meta name="mytracelight-release" content="1.2.3"/>';
 
         const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', release: 'explicit' });
 

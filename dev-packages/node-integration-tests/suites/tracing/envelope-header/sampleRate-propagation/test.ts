@@ -25,8 +25,8 @@ describe('tracesSampleRate propagation', () => {
       .start();
     await runner.makeRequest('get', '/test', {
       headers: {
-        'sentry-trace': `${traceId}-1234567812345678-1`,
-        baggage: `sentry-public_key=public,sentry-sample_rate=0.05,sentry-trace_id=${traceId},sentry-sampled=true,sentry-transaction=myTransaction,sentry-sample_rand=0.42`,
+        'mytracelight-trace': `${traceId}-1234567812345678-1`,
+        baggage: `mytracelight-public_key=public,mytracelight-sample_rate=0.05,mytracelight-trace_id=${traceId},mytracelight-sampled=true,mytracelight-transaction=myTransaction,mytracelight-sample_rand=0.42`,
       },
     });
     await runner.completed();

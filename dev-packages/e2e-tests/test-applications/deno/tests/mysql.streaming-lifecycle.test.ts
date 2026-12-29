@@ -26,7 +26,7 @@ test('mysql queries emit a db span with orchestrion-channel attributes', async (
   // With span streaming, db span names are the low-cardinality query summary, not the raw SQL
   expect(firstQuery!.name).toBe('SELECT');
   expect(firstQuery!.attributes).toMatchObject({
-    'sentry.origin': { value: 'auto.db.mysql', type: 'string' },
+    'mytracelight.origin': { value: 'auto.db.mysql', type: 'string' },
     'db.system.name': { value: 'mysql', type: 'string' },
     'db.query.text': { value: 'SELECT ? + ? AS solution', type: 'string' },
     'server.port': { value: 3306, type: 'integer' },

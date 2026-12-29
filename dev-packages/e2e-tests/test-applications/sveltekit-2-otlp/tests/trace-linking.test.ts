@@ -32,7 +32,7 @@ test('stamps logs with the trace of the active OpenTelemetry span', async ({ bas
 
 test('stamps metrics with the trace of the active OpenTelemetry span', async ({ baseURL }) => {
   const metricPromise = waitForMetric('sveltekit-2-otlp', metric => {
-    return metric.name === 'sentry.test.count' && metric.attributes?.id?.value === '125';
+    return metric.name === 'mytracelight.test.count' && metric.attributes?.id?.value === '125';
   });
 
   const { traceId } = await triggerTelemetry(baseURL as string, '125');

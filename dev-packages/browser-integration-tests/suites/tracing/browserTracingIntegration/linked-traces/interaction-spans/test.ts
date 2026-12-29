@@ -1,4 +1,4 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 
 import { mytracelightTest } from '../../../../../utils/fixtures';
@@ -53,7 +53,7 @@ mytracelightTest(
           span_id: pageloadSpan.span_id,
           sampled: true,
           attributes: {
-            [SENTRY_LINK_TYPE]: {
+            [MYTRACELIGHT_LINK_TYPE]: {
               type: 'string',
               value: 'previous_trace',
             },

@@ -3,11 +3,11 @@ import http from 'http';
 
 async function run() {
   const traceData = MyTraceLight.getTraceData();
-  // fetch with manual getTraceData() headers - the core reproduction case from #19158
+  // fetch with manual getTraceData() headers - the core reproduction case
   await fetch(`${process.env.SERVER_URL}/api/fetch-custom-headers`, {
     headers: {
       ...traceData,
-      'x-tracedata-sentry-trace': traceData['sentry-trace'],
+      'x-tracedata-mytracelight-trace': traceData['mytracelight-trace'],
       'x-tracedata-baggage': traceData.baggage,
     },
   }).then(res => res.text());
@@ -15,7 +15,7 @@ async function run() {
   // fetch without manual headers (baseline - auto-instrumentation only)
   await fetch(`${process.env.SERVER_URL}/api/fetch`, {
     headers: {
-      'x-tracedata-sentry-trace': traceData['sentry-trace'],
+      'x-tracedata-mytracelight-trace': traceData['mytracelight-trace'],
       'x-tracedata-baggage': traceData.baggage,
     },
   }).then(res => res.text());
@@ -31,7 +31,7 @@ async function run() {
         method: 'GET',
         headers: {
           ...traceData,
-          'x-tracedata-sentry-trace': traceData['sentry-trace'],
+          'x-tracedata-mytracelight-trace': traceData['mytracelight-trace'],
           'x-tracedata-baggage': traceData.baggage,
         },
       },

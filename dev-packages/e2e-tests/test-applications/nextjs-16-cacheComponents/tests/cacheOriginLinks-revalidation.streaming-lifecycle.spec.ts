@@ -87,7 +87,7 @@ test('runs background revalidation in its own trace linked to the triggering req
       span_id: expect.stringMatching(/^[0-9a-f]{16}$/),
       sampled: true,
       // No link type for cache spans specced yet, so assert only the link target.
-      attributes: { 'sentry.link.type': { value: expect.any(String), type: 'string' } },
+      attributes: { 'mytracelight.link.type': { value: expect.any(String), type: 'string' } },
     },
   ]);
 

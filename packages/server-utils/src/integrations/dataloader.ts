@@ -4,11 +4,11 @@ import {
   CACHE_OPERATION,
   DB_COLLECTION_NAME,
   DB_OPERATION_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@mytracelight/conventions/op';
 import type { IntegrationFn, Span, StartSpanOptions } from '@mytracelight/core';
 import {
   CACHE_OPERATION_NAMES,
@@ -69,7 +69,7 @@ interface DataLoaderChannelContext extends OrchestrionChannelContext {
 }
 
 // Marks a wrapped `batchLoadFn` so a re-used loader (or a double construct) isn't wrapped twice.
-const WRAPPED = Symbol('sentry.dataloader.wrapped');
+const WRAPPED = Symbol('mytracelight.dataloader.wrapped');
 
 function getSpanName(loader: DataLoaderInstance | undefined, operation: Operation): string {
   const name = loader?.name;
@@ -101,13 +101,13 @@ function makeSpanOptions(
     name: client && hasSpanStreamingEnabled(client) ? cacheOperation : getSpanName(loader, operation),
     onlyIfParent: true,
     attributes: {
-      [SENTRY_OP]: cacheOperation,
+      [MYTRACELIGHT_OP]: cacheOperation,
       [CACHE_OPERATION]: CACHE_OPERATION_NAMES[cacheOperation],
       // Every direct operation (`load`/`loadMany`/`prime`/`clear`/`clearAll`) is a client call, matching
       // the vendored OTel instrumentation. The `batch` runs off a deferred tick with no obvious network
       // peer, so it gets no kind.
-      [SENTRY_KIND]: operation === 'batch' ? undefined : 'client',
-      [SENTRY_ORIGIN]: ORIGIN,
+      [MYTRACELIGHT_KIND]: operation === 'batch' ? undefined : 'client',
+      [MYTRACELIGHT_ORIGIN]: ORIGIN,
       [DB_OPERATION_NAME]: operation,
       // A loader batches and caches one entity type, so it is the closest thing dataloader has to a
       // collection. Unnamed loaders report nothing.
@@ -183,7 +183,7 @@ function subscribeLoad(): void {
 
   channel.end.subscribe(message => {
     const data = message as TracingChannelPayloadWithSpan<DataLoaderChannelContext>;
-    const span = data._sentrySpan;
+    const span = data._mytracelightSpan;
     const batch = data.self?._batch;
     if (span && batch && span.isRecording()) {
       (batch.spanLinks ??= []).push({ context: span.spanContext() });

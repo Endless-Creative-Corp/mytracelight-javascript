@@ -71,13 +71,13 @@ function createRequestExecutor(options: BaseTransportOptions): TransportRequestE
             // "Key-value pairs of header names and values. Header names are lower-cased."
             // https://nodejs.org/api/http.html#http_message_headers
             const retryAfterHeader = res.headers['retry-after'] ?? null;
-            const rateLimitsHeader = res.headers['x-sentry-rate-limits'] ?? null;
+            const rateLimitsHeader = res.headers['x-mytracelight-rate-limits'] ?? null;
 
             resolve({
               statusCode: res.statusCode,
               headers: {
                 'retry-after': retryAfterHeader,
-                'x-sentry-rate-limits': Array.isArray(rateLimitsHeader)
+                'x-mytracelight-rate-limits': Array.isArray(rateLimitsHeader)
                   ? rateLimitsHeader[0] || null
                   : rateLimitsHeader,
               },
@@ -113,7 +113,10 @@ export function makeOptionallyEnabledNodeTransport(
       send: async request => {
         // If global.__MYTRACELIGHT_INTERCEPT_TRANSPORT__ is an array, we push the
         // envelope into it for testing purposes.
-        if ('__MYTRACELIGHT_INTERCEPT_TRANSPORT__' in global && Array.isArray(global.__MYTRACELIGHT_INTERCEPT_TRANSPORT__)) {
+        if (
+          '__MYTRACELIGHT_INTERCEPT_TRANSPORT__' in global &&
+          Array.isArray(global.__MYTRACELIGHT_INTERCEPT_TRANSPORT__)
+        ) {
           global.__MYTRACELIGHT_INTERCEPT_TRANSPORT__.push(request);
           return { statusCode: 200 };
         }

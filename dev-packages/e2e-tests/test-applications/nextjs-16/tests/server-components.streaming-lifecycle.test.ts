@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { SENTRY_KIND } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_KIND } from '@mytracelight/conventions/attributes';
 import {
   collectStreamedSpansUntilSegment,
   getRuntime,
@@ -39,16 +39,16 @@ test('Sends a span for a request to app router with URL', async ({ page }) => {
   expect(segmentSpan.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(segmentSpan.status).toBe('ok');
   expect(segmentSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'http.method': { value: 'GET', type: 'string' },
     'http.response.status_code': { value: 200, type: 'integer' },
     'http.route': { value: '/parameterized/[one]/beep/[two]', type: 'string' },
     'http.status_code': { value: 200, type: 'integer' },
     'http.target': { value: '/parameterized/1337/beep/42', type: 'string' },
-    'sentry.kind': { value: 'server', type: 'string' },
+    'mytracelight.kind': { value: 'server', type: 'string' },
     'next.route': { value: '/parameterized/[one]/beep/[two]', type: 'string' },
   });
 
@@ -83,15 +83,15 @@ test('Sends the request span of the Worker for a request to app router with URL'
   expect(segmentSpan.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(segmentSpan.status).toBe('ok');
   expect(segmentSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto.http.cloudflare', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.cloudflare', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'http.request.method': { value: 'GET', type: 'string' },
     'http.response.status_code': { value: 200, type: 'integer' },
     'http.route': { value: '/parameterized/[one]/beep/[two]', type: 'string' },
     'url.path': { value: '/parameterized/1337/beep/42', type: 'string' },
-    [SENTRY_KIND]: { value: 'server', type: 'string' },
+    [MYTRACELIGHT_KIND]: { value: 'server', type: 'string' },
     'next.route': { value: '/parameterized/[one]/beep/[two]', type: 'string' },
   });
 
@@ -115,7 +115,7 @@ test('Will create spans for every server component and metadata generation funct
   const spans = fullSpans.map(span => ({
     name: span.name,
     op: getSpanOp(span),
-    description: span.attributes['sentry.description']?.value,
+    description: span.attributes['mytracelight.description']?.value,
     codeFunctionName: span.attributes['code.function.name']?.value,
   }));
 
@@ -161,7 +161,7 @@ test('Will create spans for every server component and metadata generation funct
     'GET /nested-layout/[dynamic]',
     span =>
       span.name === 'Page' &&
-      span.attributes['sentry.description']?.value === 'resolve page server component "/nested-layout/[dynamic]"',
+      span.attributes['mytracelight.description']?.value === 'resolve page server component "/nested-layout/[dynamic]"',
   );
 
   await page.goto('/nested-layout/123');
@@ -170,7 +170,7 @@ test('Will create spans for every server component and metadata generation funct
   const spans = fullSpans.map(span => ({
     name: span.name,
     op: getSpanOp(span),
-    description: span.attributes['sentry.description']?.value,
+    description: span.attributes['mytracelight.description']?.value,
     codeFunctionName: span.attributes['code.function.name']?.value,
   }));
 
@@ -231,11 +231,11 @@ test('Should not set an error status on an app router span when it redirects', a
 // The SDK wraps server components only in webpack builds. Turbopack builds report errors through `onRequestError`
 // alone, so their server component spans are the ones of Next.js.
 const PAGE_SPAN_ATTRIBUTES = (route: string) => ({
-  'sentry.op': { value: 'function', type: 'string' },
-  'sentry.description': { value: `resolve page server component "${route}"`, type: 'string' },
+  'mytracelight.op': { value: 'function', type: 'string' },
+  'mytracelight.description': { value: `resolve page server component "${route}"`, type: 'string' },
   'code.function.name': { value: 'Page', type: 'string' },
-  'sentry.nextjs.ssr.function.type': { value: 'Page', type: 'string' },
-  'sentry.nextjs.ssr.function.route': { value: route, type: 'string' },
+  'mytracelight.nextjs.ssr.function.type': { value: 'Page', type: 'string' },
+  'mytracelight.nextjs.ssr.function.route': { value: route, type: 'string' },
   'http.route': { value: route, type: 'string' },
 });
 
@@ -251,7 +251,7 @@ test('Should set a "not_found" status on the request span when a server componen
 
   expect(segmentSpan.status).toBe('error');
   expect(segmentSpan.attributes).toMatchObject({
-    'sentry.status.message': { value: 'not_found', type: 'string' },
+    'mytracelight.status.message': { value: 'not_found', type: 'string' },
     'http.response.status_code': { value: 404, type: 'integer' },
   });
 
@@ -262,7 +262,7 @@ test('Should set a "not_found" status on the request span when a server componen
         name: 'render route (app) /server-component/not-found',
         status: 'error',
         attributes: expect.objectContaining({
-          'sentry.status.message': { value: 'not_found', type: 'string' },
+          'mytracelight.status.message': { value: 'not_found', type: 'string' },
         }),
       }),
     );
@@ -288,7 +288,7 @@ test('Should capture an error and spans for a app router page', async ({ page })
   const errorEvent = await errorEventPromise;
 
   // Only the binary status is asserted: when a span is terminated by an exception rather than an explicit status,
-  // `sentry.status.message` carries the error text, which React replaces with a generic string in production builds.
+  // `mytracelight.status.message` carries the error text, which React replaces with a generic string in production builds.
   expect(spans).toContainEqual(
     expect.objectContaining({
       name: 'render route (app) /server-component/faulty',

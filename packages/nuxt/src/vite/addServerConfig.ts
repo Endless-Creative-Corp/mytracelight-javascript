@@ -174,7 +174,7 @@ export function addServerConfigPlugin(
     }
     consoleSandbox(() => {
       console.warn(
-        `[MyTraceLight] Found \`${basename(configPath)}\`, but the Nitro preset targets Cloudflare, where this file is not used. Set up the SDK in \`mytracelight.cloudflare.config.ts\` instead: https://docs.mytracelight.my.id/platforms/javascript/guides/nuxt/install/cloudflare-workers/`,
+        `[MyTraceLight] Found \`${basename(configPath)}\`, but the Nitro preset targets Cloudflare, where this file is not used. Set up the SDK in \`mytracelight.cloudflare.config.ts\` instead: https://app.mytracelight.my.id/docs/platforms/javascript`,
       );
     });
   });

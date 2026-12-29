@@ -29,7 +29,7 @@ export interface MinimalNestJsExecutionContext {
     getRequest: () => FastifyRequest | ExpressRequest;
   };
 
-  _sentryInterceptorInstrumented?: boolean;
+  _mytracelightInterceptorInstrumented?: boolean;
 }
 
 export interface NestJsErrorFilter {

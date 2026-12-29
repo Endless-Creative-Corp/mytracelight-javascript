@@ -17,10 +17,10 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EXECUTE_TOOL } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EXECUTE_TOOL } from '@mytracelight/conventions/op';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../core/gen-ai-attributes';
 import { resolveAIRecordingOptions, setOutputMessagesAttribute } from '../core/utils';
 import type { GenAiOptions } from '../core/utils';
@@ -75,7 +75,7 @@ export function getBooleanRecordingOptions(options: LangGraphOptions): GenAiOpti
  * Wraps each tool's invoke() method in place. A marker prevents double-wrapping.
  */
 export function wrapToolsWithSpans(tools: unknown[], options: LangGraphOptions, agentName?: string): unknown[] {
-  const MYTRACELIGHT_WRAPPED = '__sentry_tool_wrapped__';
+  const MYTRACELIGHT_WRAPPED = '__mytracelight_tool_wrapped__';
 
   for (const tool of tools) {
     if (!tool || typeof tool !== 'object') {
@@ -94,8 +94,8 @@ export function wrapToolsWithSpans(tools: unknown[], options: LangGraphOptions, 
     const wrappedInvoke = new Proxy(originalInvoke as (...args: unknown[]) => unknown, {
       apply(target, thisArg, args: unknown[]): unknown {
         const spanAttributes: SpanAttributes = {
-          [SENTRY_ORIGIN]: LANGGRAPH_ORIGIN,
-          [SENTRY_OP]: GEN_AI_EXECUTE_TOOL,
+          [MYTRACELIGHT_ORIGIN]: LANGGRAPH_ORIGIN,
+          [MYTRACELIGHT_OP]: GEN_AI_EXECUTE_TOOL,
           [GEN_AI_OPERATION_NAME]: 'execute_tool',
           [GEN_AI_TOOL_NAME]: toolName,
         };

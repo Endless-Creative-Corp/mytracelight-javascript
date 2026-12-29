@@ -84,7 +84,6 @@ mcpRouter.post('/messages', async (req, res) => {
 // Streamable HTTP Transport Endpoints
 // This uses StreamableHTTPServerTransport which wraps WebStandardStreamableHTTPServerTransport
 // and exercises the wrapper transport pattern that was fixed in the sessionId-based correlation
-// See: https://github.com/getsentry/sentry-mcp/issues/767
 // =============================================================================
 
 // Create a separate wrapped server for streamable HTTP (to test independent of SSE)

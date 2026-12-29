@@ -46,8 +46,8 @@ function startStubFetchScenario(signal: AbortSignal) {
       // Both routes are raw URLs, so the streamed segment name keeps the method only.
       expect(mainSpan?.name).toBe('GET');
       expect(doSpan?.name).toBe('GET');
-      expect(mainSpan?.attributes['sentry.origin']?.value).toBe('auto.http.cloudflare');
-      expect(doSpan?.attributes['sentry.origin']?.value).toBe('auto.http.cloudflare');
+      expect(mainSpan?.attributes['mytracelight.origin']?.value).toBe('auto.http.cloudflare');
+      expect(doSpan?.attributes['mytracelight.origin']?.value).toBe('auto.http.cloudflare');
       expect(doSpan?.trace_id).toBe(mainSpan?.trace_id);
       expect(doSpan?.parent_span_id).toBe(mainSpan?.span_id);
     },
@@ -60,7 +60,9 @@ it('stub.fetch: headers in init (URL string + init)', async ({ signal }) => {
   await completedWithTraceCheck();
 
   expect(body?.mytracelightTrace).toEqual(expect.stringMatching(MYTRACELIGHT_TRACE_HEADER_RE));
-  expect(body?.baggage).toContain('sentry-environment=production,sentry-public_key=public,sentry-trace_id=');
+  expect(body?.baggage).toContain(
+    'mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=',
+  );
   expect(body?.authorization).toBe('Bearer from-init');
   expect(body?.xExtra).toBe('init-extra');
   expect(body?.xMergeProbe).toBe('via-init-probe');
@@ -73,7 +75,9 @@ it('stub.fetch: headers on Request (URL from incoming request)', async ({ signal
   await completedWithTraceCheck();
 
   expect(body?.mytracelightTrace).toEqual(expect.stringMatching(MYTRACELIGHT_TRACE_HEADER_RE));
-  expect(body?.baggage).toContain('sentry-environment=production,sentry-public_key=public,sentry-trace_id=');
+  expect(body?.baggage).toContain(
+    'mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=',
+  );
   expect(body?.authorization).toBe('Bearer from-request');
   expect(body?.xExtra).toBe('request-extra');
   expect(body?.xMergeProbe).toBe('via-request-probe');
@@ -86,19 +90,23 @@ it('stub.fetch: Request + init — only init headers are sent', async ({ signal 
   await completedWithTraceCheck();
 
   expect(body?.mytracelightTrace).toEqual(expect.stringMatching(MYTRACELIGHT_TRACE_HEADER_RE));
-  expect(body?.baggage).toContain('sentry-environment=production,sentry-public_key=public,sentry-trace_id=');
+  expect(body?.baggage).toContain(
+    'mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=',
+  );
   expect(body?.authorization).toBeNull();
   expect(body?.xExtra).toBeNull();
   expect(body?.xMergeProbe).toBe('via-init-wins');
   expect(body?.xFromInit).toBe('1');
 });
 
-it('stub.fetch: does not append SDK baggage when the Request already includes MyTraceLight baggage', async ({ signal }) => {
+it('stub.fetch: does not append SDK baggage when the Request already includes MyTraceLight baggage', async ({
+  signal,
+}) => {
   const { makeRequest, completedWithTraceCheck } = startStubFetchScenario(signal);
-  const body = await makeRequest<EchoedHeaders>('get', '/with-preset-sentry-baggage');
+  const body = await makeRequest<EchoedHeaders>('get', '/with-preset-mytracelight-baggage');
   await completedWithTraceCheck();
 
   expect(body?.mytracelightTrace).toEqual(expect.stringMatching(MYTRACELIGHT_TRACE_HEADER_RE));
-  // Dynamic SDK baggage includes `sentry-trace_id=…`; appending it again would change this string.
-  expect(body?.baggage).toBe('sentry-environment=preset,acme=vendor');
+  // Dynamic SDK baggage includes `mytracelight-trace_id=…`; appending it again would change this string.
+  expect(body?.baggage).toBe('mytracelight-environment=preset,acme=vendor');
 });

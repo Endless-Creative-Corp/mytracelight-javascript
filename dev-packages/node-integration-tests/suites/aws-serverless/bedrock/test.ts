@@ -13,10 +13,10 @@ import {
   GEN_AI_TOOL_DEFINITIONS,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_GENERATE_CONTENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_GENERATE_CONTENT } from '@mytracelight/conventions/op';
 import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
@@ -30,8 +30,8 @@ function assertBedrockSpans(container: SerializedStreamedSpanContainer): void {
   // Converse (non-streaming)
   const converseSpan = container.items.find(span => span.name === `chat ${MODEL_ID}`);
   expect(converseSpan!.status).toBe('ok');
-  expect(converseSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.aws_sdk');
-  expect(converseSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+  expect(converseSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.aws_sdk');
+  expect(converseSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
   expect(converseSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('aws.bedrock');
   expect(converseSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('chat');
   expect(converseSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe(MODEL_ID);
@@ -45,8 +45,8 @@ function assertBedrockSpans(container: SerializedStreamedSpanContainer): void {
   // InvokeModel (non-streaming, anthropic.claude request/response body)
   const invokeModelSpan = container.items.find(span => span.name === `generate_content ${MODEL_ID}`);
   expect(invokeModelSpan!.status).toBe('ok');
-  expect(invokeModelSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.aws_sdk');
-  expect(invokeModelSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+  expect(invokeModelSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.aws_sdk');
+  expect(invokeModelSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
   expect(invokeModelSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('aws.bedrock');
   expect(invokeModelSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('generate_content');
   expect(invokeModelSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe(MODEL_ID);
@@ -86,7 +86,7 @@ function assertBedrockContent(container: SerializedStreamedSpanContainer): void 
 function assertStreamSpans(container: SerializedStreamedSpanContainer): void {
   const converseStreamSpan = container.items.find(span => span.name === `chat ${MODEL_ID}`);
   expect(converseStreamSpan!.status).toBe('ok');
-  expect(converseStreamSpan!.attributes[SENTRY_OP].value).toBe(GEN_AI_CHAT);
+  expect(converseStreamSpan!.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_CHAT);
   expect(converseStreamSpan!.attributes[GEN_AI_RESPONSE_STREAMING].value).toBe(true);
   expect(converseStreamSpan!.attributes[GEN_AI_USAGE_INPUT_TOKENS].value).toBe(12);
   expect(converseStreamSpan!.attributes[GEN_AI_USAGE_OUTPUT_TOKENS].value).toBe(8);
@@ -94,7 +94,7 @@ function assertStreamSpans(container: SerializedStreamedSpanContainer): void {
 
   const invokeStreamSpan = container.items.find(span => span.name === `generate_content ${MODEL_ID}`);
   expect(invokeStreamSpan!.status).toBe('ok');
-  expect(invokeStreamSpan!.attributes[SENTRY_OP].value).toBe(GEN_AI_GENERATE_CONTENT);
+  expect(invokeStreamSpan!.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_GENERATE_CONTENT);
   expect(invokeStreamSpan!.attributes[GEN_AI_RESPONSE_STREAMING].value).toBe(true);
   expect(invokeStreamSpan!.attributes[GEN_AI_USAGE_INPUT_TOKENS].value).toBe(15);
   expect(invokeStreamSpan!.attributes[GEN_AI_USAGE_OUTPUT_TOKENS].value).toBe(9);

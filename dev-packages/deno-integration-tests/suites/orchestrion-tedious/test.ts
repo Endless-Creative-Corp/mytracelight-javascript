@@ -56,5 +56,5 @@ Deno.test('tedious instrumentation: orchestrion:tedious:execSql channel produces
   assertEquals(tediousSpan.attributes['db.query.text']?.value, 'SELECT ?');
   assertEquals(tediousSpan.attributes['server.address']?.value, '127.0.0.1');
   assertEquals(tediousSpan.attributes['server.port']?.value, 1433);
-  assertEquals(tediousSpan.attributes['sentry.origin']?.value, 'auto.db.tedious');
+  assertEquals(tediousSpan.attributes['mytracelight.origin']?.value, 'auto.db.tedious');
 });

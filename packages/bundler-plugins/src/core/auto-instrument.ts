@@ -43,7 +43,7 @@ export function resolveAutoInstrument<Targets extends AutoInstrumentTargets>(
   return targets as Targets;
 }
 
-// TODO(v12): remove `warnOnIgnoredAutoInstrumentOption`
+// TODO(v2): remove `warnOnIgnoredAutoInstrumentOption`
 // An SDK can call it for each of its builds in one process.
 const loggedIgnoredOptions = new Set<string>();
 

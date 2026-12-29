@@ -45,7 +45,7 @@ export function warnOnConflictingSourceMapOptions(
     }
   };
 
-  // TODO(v12): Remove along with the deprecated options.
+  // TODO(v2): Remove along with the deprecated options.
   if (sourcemaps.disable !== undefined) {
     warn(
       "`sourcemaps.disable` is deprecated and will be removed in the next major version. Use `sourcemaps.upload: false` instead of `'disable-upload'`, and `sourcemaps.injectDebugIds: false` instead of `true`.",
@@ -63,7 +63,7 @@ export function warnOnConflictingSourceMapOptions(
   }
 
   const usesFeatureOptions = sourcemaps.upload !== undefined || sourcemaps.injectDebugIds !== undefined;
-  // TODO(v12): Remove along with `sourcemaps.disable`.
+  // TODO(v2): Remove along with `sourcemaps.disable`.
   if (usesFeatureOptions && sourcemaps.disable !== undefined) {
     warn(
       '`sourcemaps.disable` is ignored because `sourcemaps.upload` or `sourcemaps.injectDebugIds` is set. Please remove `sourcemaps.disable`.',

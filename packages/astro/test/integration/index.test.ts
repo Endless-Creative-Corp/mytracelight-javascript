@@ -32,7 +32,8 @@ vi.mock('@mytracelight/bundler-plugins/core', async importOriginal => ({
 // Stub the orchestrion plugin so these stay pure wiring tests (no apm code transformer pulled in).
 // Mirror the real plugin's contract: `buildTimeInstrumentation: false` yields the inert variant.
 const orchestrionVite = vi.fn((options?: { buildTimeInstrumentation?: boolean }) => ({
-  name: options?.buildTimeInstrumentation === false ? 'mytracelight-orchestrion-disabled' : 'mytracelight-orchestrion-vite',
+  name:
+    options?.buildTimeInstrumentation === false ? 'mytracelight-orchestrion-disabled' : 'mytracelight-orchestrion-vite',
 }));
 vi.mock('@mytracelight/server-utils/orchestrion/vite', () => ({
   mytracelightOrchestrionPlugin: (options?: { buildTimeInstrumentation?: boolean }) => orchestrionVite(options),
@@ -481,7 +482,7 @@ describe('mytracelightAstro integration', () => {
   it('ignores the removed `sourceMapsUploadOptions` when computing the vite plugin options', async () => {
     const integration = mytracelightAstro({
       org: 'my-org',
-      // @ts-expect-error - removed in v11
+      // @ts-expect-error - not an option
       sourceMapsUploadOptions: { org: 'my-other-org', enabled: false },
     });
     // @ts-expect-error - the hook exists, and we only need to pass what we actually use
@@ -496,12 +497,14 @@ describe('mytracelightAstro integration', () => {
     // @ts-expect-error - the hook exists, and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
-    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ moduleMetadata: { team: 'sdk' } }));
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ moduleMetadata: { team: 'sdk' } }),
+    );
   });
 
   // TypeScript rejects the key (see `buildOptions.test-d.ts`); this covers JS configs, which get no
   // type checking.
-  it.each(['unstable_sentryVitePluginOptions', 'sourceMapsUploadOptions'])(
+  it.each(['unstable_mytracelightVitePluginOptions', 'sourceMapsUploadOptions'])(
     'warns via the Astro logger when the removed `%s` is still set',
     async removedOption => {
       const integration = mytracelightAstro({ [removedOption]: { org: 'my-other-org' } });
@@ -1205,7 +1208,7 @@ describe('_getUpdatedSourceMapSettings', () => {
   it.each<[MyTraceLightOptions, 'hidden' | undefined]>([
     [{ project: 'my-project' }, undefined],
     [{ org: 'my-org' }, undefined],
-    [{ project: 'my-project', authToken: 'sntrys_token' }, 'hidden'],
+    [{ project: 'my-project', authToken: 'mtlorg_token' }, 'hidden'],
     [{ org: 'my-org', project: ['my-project'] }, 'hidden'],
     [{ project: 'my-project', sourcemaps: { delete: false } }, 'hidden'],
     [{ project: 'my-project', sourcemaps: { disable: 'disable-upload' } }, 'hidden'],

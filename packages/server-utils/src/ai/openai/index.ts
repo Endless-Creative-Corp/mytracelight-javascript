@@ -10,8 +10,8 @@ import {
   GEN_AI_REQUEST_MODEL,
   GEN_AI_SYSTEM_INSTRUCTIONS,
   GEN_AI_TOOL_DEFINITIONS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { InstrumentedMethodEntry } from '../core/utils';
 import {
   buildMethodPath,
@@ -63,7 +63,7 @@ export function extractRequestAttributes(
   const attributes: Record<string, unknown> = {
     [GEN_AI_PROVIDER_NAME]: 'openai',
     [GEN_AI_OPERATION_NAME]: operationName,
-    [SENTRY_ORIGIN]: 'auto.ai.openai',
+    [MYTRACELIGHT_ORIGIN]: 'auto.ai.openai',
   };
 
   if (args.length > 0 && typeof args[0] === 'object' && args[0] !== null) {
@@ -137,7 +137,7 @@ export function addRequestAttributes(span: Span, params: Record<string, unknown>
 /**
  * Instrument a method with MyTraceLight spans
  * Following MyTraceLight AI Agents Manual Instrumentation conventions
- * @see https://docs.mytracelight.my.id/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
+ * @see https://app.mytracelight.my.id/docs/platforms/javascript
  */
 function instrumentMethod<T extends unknown[], R>(
   originalMethod: (...args: T) => Promise<R>,

@@ -1,4 +1,9 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  URL_PATH,
+} from '@mytracelight/conventions/attributes';
 import type { Client } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import * as MyTraceLightSvelte from '@mytracelight/svelte';
@@ -106,10 +111,10 @@ describe('wrapLoadWithMyTraceLight', () => {
       expect(mockStartSpan).toHaveBeenCalledWith(
         {
           attributes: {
-            [SENTRY_OP]: 'function',
+            [MYTRACELIGHT_OP]: 'function',
             'code.function.name': 'load',
-            [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+            [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
             'url.path': '/users/123',
             'url.template': '/users/[id]',
           },
@@ -136,10 +141,10 @@ describe('wrapLoadWithMyTraceLight', () => {
       expect(mockStartSpan).toHaveBeenCalledWith(
         {
           attributes: {
-            [SENTRY_OP]: 'function',
+            [MYTRACELIGHT_OP]: 'function',
             'code.function.name': 'load',
-            [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+            [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
             'url.path': '/users/123',
           },
           name: '/users/123',
@@ -170,7 +175,7 @@ describe('wrapLoadWithMyTraceLight', () => {
         expect.objectContaining({
           name: routeIdFromUntrack,
           attributes: expect.objectContaining({
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           }),
         }),
         expect.any(Function),
@@ -222,13 +227,13 @@ describe('wrapLoadWithMyTraceLight', () => {
         expect(mockStartSpan).toHaveBeenCalledWith(
           {
             attributes: {
-              [SENTRY_OP]: 'function',
+              [MYTRACELIGHT_OP]: 'function',
               'code.function.name': 'load',
-              [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-              [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+              [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
               'url.path': '/users/123',
               'url.template': '/users/[id]',
-              'sentry.description': '/users/[id]',
+              'mytracelight.description': '/users/[id]',
             },
             name: 'load',
           },
@@ -243,12 +248,12 @@ describe('wrapLoadWithMyTraceLight', () => {
         expect(mockStartSpan).toHaveBeenCalledWith(
           {
             attributes: {
-              [SENTRY_OP]: 'function',
+              [MYTRACELIGHT_OP]: 'function',
               'code.function.name': 'load',
-              [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-              [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+              [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
               'url.path': '/users/123',
-              'sentry.description': '/users/123',
+              'mytracelight.description': '/users/123',
             },
             name: 'load',
           },

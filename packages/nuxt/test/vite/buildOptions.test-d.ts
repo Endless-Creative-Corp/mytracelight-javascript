@@ -66,10 +66,10 @@ describe('MyTraceLight Nuxt build-time options type', () => {
     expectTypeOf(completeOptions).toEqualTypeOf<MyTraceLightNuxtModuleOptions>();
   });
 
-  it('rejects the removed `unstable_sentryBundlerPluginOptions`', () => {
+  it('rejects the removed `unstable_mytracelightBundlerPluginOptions`', () => {
     const options: MyTraceLightNuxtModuleOptions = {
-      // @ts-expect-error - removed in v11, use the top-level build options instead
-      unstable_sentryBundlerPluginOptions: {
+      // @ts-expect-error - not an option, use the top-level build options instead
+      unstable_mytracelightBundlerPluginOptions: {
         sourcemaps: { assets: './dist/**/*' },
       },
     };

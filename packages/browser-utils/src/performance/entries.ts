@@ -22,12 +22,12 @@ import {
   NETWORK_CONNECTION_EFFECTIVE_TYPE,
   NETWORK_CONNECTION_RTT,
   NETWORK_CONNECTION_TYPE,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   URL_DOMAIN,
   URL_FULL,
   URL_SCHEME,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   BROWSER_SCRIPT_INVOKER,
   BROWSER_SCRIPT_INVOKER_TYPE,
   BROWSER_SCRIPT_SOURCE_CHAR_POSITION,
@@ -40,7 +40,7 @@ import {
   HTTP_RESPONSE_BODY_DECODED_SIZE,
   RESOURCE_RENDER_BLOCKING_STATUS,
   _HTTP_RESPONSE_DELIVERY_TYPE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import {
   BROWSER_CACHE,
   BROWSER_CONNECT,
@@ -56,7 +56,7 @@ import {
   RESOURCE_OTHER,
   UI_LONG_ANIMATION_FRAME,
   UI_LONG_TASK,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 import {
   addPerformanceInstrumentationHandler,
   type PerformanceLongAnimationFrameTiming,
@@ -127,7 +127,11 @@ export function startTrackingLongTasks(): void {
       }
       const duration = msToSec(entry.duration);
 
-      if (parentAttributes[SENTRY_OP] === 'navigation' && parentStartTimestamp && startTime < parentStartTimestamp) {
+      if (
+        parentAttributes[MYTRACELIGHT_OP] === 'navigation' &&
+        parentStartTimestamp &&
+        startTime < parentStartTimestamp
+      ) {
         // Skip adding a span if the long task started before the navigation started.
         // `startAndEndSpan` will otherwise adjust the parent's start time to the span's start
         // time, potentially skewing the duration of the actual navigation as reported via our
@@ -139,7 +143,7 @@ export function startTrackingLongTasks(): void {
         name: UI_LONG_TASK_SPAN_NAME_FALLBACK,
         op: UI_LONG_TASK,
         attributes: {
-          [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
+          [MYTRACELIGHT_ORIGIN]: 'auto.ui.browser.metrics',
         },
       });
     }
@@ -166,7 +170,7 @@ export function startTrackingLongAnimationFrames(): void {
 
       const {
         start_timestamp: parentStartTimestamp,
-        attributes: { [SENTRY_OP]: parentOp },
+        attributes: { [MYTRACELIGHT_OP]: parentOp },
       } = spanToJSON(parent);
 
       if (parentOp === 'navigation' && parentStartTimestamp && startTime < parentStartTimestamp) {
@@ -179,7 +183,7 @@ export function startTrackingLongAnimationFrames(): void {
       const duration = msToSec(entry.duration);
 
       const attributes: SpanAttributes = {
-        [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.browser.metrics',
       };
 
       // The first script can be a short listener (e.g. the SDK's own INP listener on `mousedown`)
@@ -310,7 +314,7 @@ function forEachPerformanceEntry(
       Math.max(0, entry.duration),
     );
 
-    if (attributes[SENTRY_OP] === 'navigation' && transactionStartTime && startTimestamp < transactionStartTime) {
+    if (attributes[MYTRACELIGHT_OP] === 'navigation' && transactionStartTime && startTimestamp < transactionStartTime) {
       return;
     }
 
@@ -330,8 +334,8 @@ export function _addPaintSpan(span: Span, entry: PerformanceEntry, startTimestam
     // the conventions ask for, so only the attribute backing it has to be added.
     name: entry.name,
     attributes: {
-      [SENTRY_OP]: BROWSER_PAINT,
-      [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
+      [MYTRACELIGHT_OP]: BROWSER_PAINT,
+      [MYTRACELIGHT_ORIGIN]: 'auto.resource.browser.metrics',
       [BROWSER_PAINT_TYPE]: entry.name,
     },
   });
@@ -417,8 +421,8 @@ function _addPerformanceNavigationTiming(
     // document URL. `url.full` keeps it, and is what Relay derives the description from.
     name: spanStreamingEnabled ? BROWSER_NAVIGATION_TIMING_SPAN_NAMES[op] : filteredUrl,
     attributes: {
-      [SENTRY_OP]: op,
-      [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
+      [MYTRACELIGHT_OP]: op,
+      [MYTRACELIGHT_ORIGIN]: 'auto.ui.browser.metrics',
       [URL_FULL]: filteredUrl,
       ...(event === 'redirect' && entry.redirectCount != null ? { 'http.redirect_count': entry.redirectCount } : {}),
     },
@@ -453,8 +457,8 @@ function _addRequest(span: Span, entry: PerformanceNavigationTiming, spanStreami
     startAndEndSpan(span, requestStartTimestamp, responseEndTimestamp, {
       name: spanStreamingEnabled ? BROWSER_NAVIGATION_TIMING_SPAN_NAMES[BROWSER_REQUEST] : filteredUrl,
       attributes: {
-        [SENTRY_OP]: BROWSER_REQUEST,
-        [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
+        [MYTRACELIGHT_OP]: BROWSER_REQUEST,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.browser.metrics',
         [URL_FULL]: filteredUrl,
       },
     });
@@ -462,8 +466,8 @@ function _addRequest(span: Span, entry: PerformanceNavigationTiming, spanStreami
     startAndEndSpan(span, responseStartTimestamp, responseEndTimestamp, {
       name: spanStreamingEnabled ? BROWSER_NAVIGATION_TIMING_SPAN_NAMES[BROWSER_RESPONSE] : filteredUrl,
       attributes: {
-        [SENTRY_OP]: BROWSER_RESPONSE,
-        [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
+        [MYTRACELIGHT_OP]: BROWSER_RESPONSE,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.browser.metrics',
         [URL_FULL]: filteredUrl,
       },
     });
@@ -495,7 +499,7 @@ export function _addResourceSpans(
   }
 
   const attributes: SpanAttributes = {
-    [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
+    [MYTRACELIGHT_ORIGIN]: 'auto.resource.browser.metrics',
   };
 
   const parsedUrl = parseUrl(resourceUrl);
@@ -555,7 +559,7 @@ export function _addResourceSpans(
 
 /**
  * Capture the information of the user agent.
- * TODO(v12): Remove non-span-streaming attributes and measurements once the static trace lifecycle is removed
+ * TODO(v2): Remove non-span-streaming attributes and measurements once the static trace lifecycle is removed
  */
 function _trackNavigator(span: Span, spanStreamingEnabled: boolean | undefined): void {
   const navigator = WINDOW.navigator as null | (Navigator & NavigatorNetworkInformation & NavigatorDeviceMemory);
@@ -582,7 +586,7 @@ function _trackNavigator(span: Span, spanStreamingEnabled: boolean | undefined):
     if (isMeasurementValue(connection.rtt)) {
       if (spanStreamingEnabled) {
         span.setAttribute(NETWORK_CONNECTION_RTT, connection.rtt);
-      } else if (spanToJSON(span).attributes[SENTRY_OP] === 'pageload') {
+      } else if (spanToJSON(span).attributes[MYTRACELIGHT_OP] === 'pageload') {
         // Measurements are only recorded on the pageload span, matching the historical
         // behavior where `connection.rtt` was only flushed for pageload transactions.
         setMeasurement('connection.rtt', connection.rtt, 'millisecond');

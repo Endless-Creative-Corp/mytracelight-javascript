@@ -8,7 +8,7 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { describe, expect, it } from 'vitest';
 import type { Span } from '@mytracelight/core';
 import { addResponseAttributes as addOpenAiResponseAttributes } from '../../../../src/ai/openai/utils';

@@ -398,8 +398,6 @@ describe('ErrorBoundary', () => {
       expect(cause.message).toEqual(error.message);
     });
 
-    // Regression test against:
-    // https://github.com/getsentry/sentry-javascript/issues/6167
     it('does not set cause if non Error objected is thrown', () => {
       function StringBam(): JSX.Element {
         throw 'bam';

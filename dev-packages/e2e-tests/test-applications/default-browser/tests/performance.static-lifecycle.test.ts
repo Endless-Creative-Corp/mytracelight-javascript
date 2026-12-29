@@ -14,11 +14,11 @@ test('captures a pageload transaction', async ({ page }) => {
     contexts: {
       trace: {
         data: expect.objectContaining({
-          'sentry.idle_span_finish_reason': 'idleTimeout',
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.browser',
-          'sentry.sample_rate': 1,
-          'sentry.segment.name.source': 'url',
+          'mytracelight.idle_span_finish_reason': 'idleTimeout',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.browser',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.segment.name.source': 'url',
           'url.full': 'http://localhost:3030/',
           'url.path': '/',
         }),

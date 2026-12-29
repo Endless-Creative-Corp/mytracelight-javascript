@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import * as MyTraceLight from '@mytracelight/node';
 import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
@@ -11,18 +11,21 @@ MyTraceLight.init({
 });
 
 // eslint-disable-next-line @typescript-eslint/no-floating-promises
-MyTraceLight.startSpan({ name: 'initial-name', attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } }, async span => {
-  MyTraceLight.captureMessage('message-1');
+MyTraceLight.startSpan(
+  { name: 'initial-name', attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' } },
+  async span => {
+    MyTraceLight.captureMessage('message-1');
 
-  span.updateName('updated-name-1');
-  span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    span.updateName('updated-name-1');
+    span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
 
-  MyTraceLight.captureMessage('message-2');
+    MyTraceLight.captureMessage('message-2');
 
-  span.updateName('updated-name-2');
-  span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'custom');
+    span.updateName('updated-name-2');
+    span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'custom');
 
-  MyTraceLight.captureMessage('message-3');
+    MyTraceLight.captureMessage('message-3');
 
-  span.end();
-});
+    span.end();
+  },
+);

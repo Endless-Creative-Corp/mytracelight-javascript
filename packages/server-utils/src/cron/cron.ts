@@ -51,7 +51,7 @@ export type CronJobConstructor = {
   ): CronJob;
 };
 
-const MONITORED = Symbol.for('sentry.cron.monitored');
+const MONITORED = Symbol.for('mytracelight.cron.monitored');
 
 const ERROR_TEXT = 'Automatic instrumentation of CronJob only supports crontab string';
 

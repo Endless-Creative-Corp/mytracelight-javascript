@@ -7,7 +7,7 @@ test('sends the release that the server adds to the page with client events', as
   });
 
   await page.goto('/client-error');
-  await expect(page.locator('meta[name="sentry-release"]')).toHaveAttribute('content', 'test-release');
+  await expect(page.locator('meta[name="mytracelight-release"]')).toHaveAttribute('content', 'test-release');
   await page.locator('#errorBtn').click();
   const error = await errorPromise;
 

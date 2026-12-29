@@ -178,7 +178,7 @@ describe('traceLinks', () => {
           traceFlags: TraceFlags.SAMPLED,
         },
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
       });
     });
@@ -200,7 +200,7 @@ describe('traceLinks', () => {
           traceFlags: TraceFlags.NONE,
         },
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
       });
     });

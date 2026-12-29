@@ -26,7 +26,10 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
         return 'sync-result';
       }
     };
-    const obj = Reflect.construct(instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any), []);
+    const obj = Reflect.construct(
+      instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any),
+      [],
+    );
     expect(obj.method).toBe(obj.method);
 
     const result = obj.method();
@@ -40,7 +43,10 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
         return 'async-result';
       }
     };
-    const obj = Reflect.construct(instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any), []);
+    const obj = Reflect.construct(
+      instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any),
+      [],
+    );
     expect(obj.asyncMethod).toBe(obj.asyncMethod);
 
     const result = obj.asyncMethod();
@@ -69,7 +75,7 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
       method() {}
     };
     // RPC spans are only created when MyTraceLight RPC metadata is present on the call
-    const rpcMeta = { __sentry_rpc_meta__: { 'sentry-trace': 'trace-data' } };
+    const rpcMeta = { __mytracelight_rpc_meta__: { 'mytracelight-trace': 'trace-data' } };
     const instance1 = Reflect.construct(instrumentDurableObjectWithMyTraceLight(options, testClass as any), [
       mockContext,
       mockEnv,
@@ -86,7 +92,6 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
     expect(initCore).nthCalledWith(2, expect.any(Function), expect.objectContaining({ orgId: 2 }));
   });
 
-  // Regression for #22328
   // built-in handlers live on the class prototype.
   // ensureInstrumented keys its global cache on the original function
   // reference, so without per-instance binding a second instance in the
@@ -147,7 +152,7 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
     const obj = Reflect.construct(instrumented, []);
 
     // The instance is not proxied, so the receiver is the instance itself — this is what keeps
-    // native private fields working (#23040)
+    // native private fields working
     const result = obj.method();
     expect(result).toBe(obj);
     expect(typeof result.method).toBe('function');
@@ -380,8 +385,8 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
       {
         name: methodName,
         attributes: {
-          'sentry.op': 'websocket',
-          'sentry.origin': 'auto.faas.cloudflare.durable_object',
+          'mytracelight.op': 'websocket',
+          'mytracelight.origin': 'auto.faas.cloudflare.durable_object',
         },
       },
       expect.any(Function),
@@ -694,7 +699,7 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
       expect(obj.greet('World')).toBe('Hello, World!');
     });
 
-    // Regression for #26673. The `agents` SDK replaces the Agent's own methods during construction,
+    // The `agents` SDK replaces the Agent's own methods during construction,
     // so they are wrapped for RPC before it does. A base `Agent` method that such a method calls must
     // not look like a new incoming RPC call.
     describe('Agent methods', () => {
@@ -849,7 +854,7 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
     expect(testClass.prototype.rpcMethod).not.toBe(originals.rpcMethod);
   });
 
-  // Regression for #23040 — workerd's native RPC dispatch (Durable Object facets, the Agents
+  // Regression: workerd's native RPC dispatch (Durable Object facets, the Agents
   // SDK bootstrap calling `setName()` via `getAgentByName`/`subAgent`) resolves the method on
   // the prototype and invokes it with the stored Durable Object instance as the receiver. When
   // the instrumented constructor returned a Proxy of the instance, native private field access
@@ -879,7 +884,9 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
     });
 
     it('preserves the instance receiver on the traced RPC path so native private fields work', () => {
-      const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan').mockImplementation((_, callback) => callback({} as any));
+      const startSpanSpy = vi
+        .spyOn(MyTraceLightCore, 'startSpan')
+        .mockImplementation((_, callback) => callback({} as any));
       vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
 
       class WithSecret {
@@ -894,8 +901,8 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
       const obj = Reflect.construct(instrumented, []) as WithSecret;
 
       const rpcMeta = {
-        __sentry_rpc_meta__: {
-          'sentry-trace': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-1',
+        __mytracelight_rpc_meta__: {
+          'mytracelight-trace': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-1',
           baggage: '',
         },
       };
@@ -1085,7 +1092,7 @@ describe('instrumentDurableObjectWithMyTraceLight', () => {
       );
 
       const result = await obj.rpcMethod('arg', {
-        __sentry_rpc_meta__: { 'sentry-trace': `${TRACE_ID}-bbbbbbbbbbbbbbbb-1`, baggage: '' },
+        __mytracelight_rpc_meta__: { 'mytracelight-trace': `${TRACE_ID}-bbbbbbbbbbbbbbbb-1`, baggage: '' },
       });
       await settle();
 

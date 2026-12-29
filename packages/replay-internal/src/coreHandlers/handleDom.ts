@@ -96,7 +96,7 @@ function getDomTarget(
   let message: string | undefined;
   let target: Node | null = null;
 
-  // Accessing event.target can throw (see getsentry/raven-js#838, #768)
+  // Accessing event.target can throw
   try {
     target = isClick ? getClickTargetNode(handlerData.event as Event) : getTargetNode(handlerData.event as Event);
     message = htmlTreeAsString(target, { maxStringLength: 200, maskAttributeFn }) || '<unknown>';

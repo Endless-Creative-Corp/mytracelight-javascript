@@ -237,7 +237,7 @@ describe('withIsolationScope()', () => {
     });
   });
 
-  // A trace-id-only `sentry-trace` header yields a propagation context with a `dsc` but no
+  // A trace-id-only `mytracelight-trace` header yields a propagation context with a `dsc` but no
   // `parentSpanId`, because the span id is optional in the header. Such a trace is still being
   // continued, so its trace id must survive the fork.
   it('keeps the trace id when continuing an incoming trace without a span id (dsc set)', () => {

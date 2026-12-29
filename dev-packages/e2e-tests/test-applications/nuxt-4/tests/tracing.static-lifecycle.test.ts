@@ -29,12 +29,14 @@ test.describe('distributed tracing', () => {
     const baggageMetaTagContent = await page.locator('meta[name="baggage"]').getAttribute('content');
 
     // URL-encoded for parametrized 'GET /test-param/s0me-param' -> `GET /test-param/:param`
-    expect(baggageMetaTagContent).toContain(`sentry-transaction=GET%20%2Ftest-param%2F%3Aparam`);
-    expect(baggageMetaTagContent).toContain(`sentry-trace_id=${serverTxnEvent.contexts?.trace?.trace_id}`);
-    expect(baggageMetaTagContent).toContain('sentry-sampled=true');
-    expect(baggageMetaTagContent).toContain('sentry-sample_rate=1');
+    expect(baggageMetaTagContent).toContain(`mytracelight-transaction=GET%20%2Ftest-param%2F%3Aparam`);
+    expect(baggageMetaTagContent).toContain(`mytracelight-trace_id=${serverTxnEvent.contexts?.trace?.trace_id}`);
+    expect(baggageMetaTagContent).toContain('mytracelight-sampled=true');
+    expect(baggageMetaTagContent).toContain('mytracelight-sample_rate=1');
 
-    const mytracelightTraceMetaTagContent = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+    const mytracelightTraceMetaTagContent = await page
+      .locator('meta[name="mytracelight-trace"]')
+      .getAttribute('content');
     const [metaTraceId, metaParentSpanId, metaSampled] = mytracelightTraceMetaTagContent?.split('-') || [];
 
     expect(metaSampled).toBe('1');
@@ -118,8 +120,8 @@ test.describe('distributed tracing', () => {
         data: expect.objectContaining({
           'url.full': expect.stringContaining(`/api/user/${PARAM}`),
           type: 'fetch',
-          'sentry.op': 'http.client',
-          'sentry.origin': 'auto.http.browser',
+          'mytracelight.op': 'http.client',
+          'mytracelight.origin': 'auto.http.browser',
           'http.request.method': 'GET',
         }),
       }),

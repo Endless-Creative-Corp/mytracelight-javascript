@@ -1,15 +1,15 @@
 import type { MessageSendRequest, Queue, QueueSendBatchOptions, QueueSendOptions } from '@cloudflare/workers-types';
 import {
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   MESSAGING_BATCH_MESSAGE_COUNT,
   MESSAGING_DESTINATION_NAME,
   MESSAGING_MESSAGE_BODY_SIZE,
   MESSAGING_OPERATION_NAME,
   MESSAGING_OPERATION_TYPE,
   MESSAGING_SYSTEM,
-} from '@sentry/conventions/attributes';
-import { QUEUE_PUBLISH } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { QUEUE_PUBLISH } from '@mytracelight/conventions/op';
 import { getTraceData, startSpan, type Span } from '@mytracelight/core';
 import { addQueueTraceContext } from '../../utils/queueTraceMeta';
 
@@ -35,8 +35,8 @@ function startPublishSpan<T>(
         [MESSAGING_OPERATION_NAME]: 'send',
         [MESSAGING_BATCH_MESSAGE_COUNT]: messageCount,
         [MESSAGING_MESSAGE_BODY_SIZE]: bodySize,
-        [SENTRY_OP]: QUEUE_PUBLISH,
-        [SENTRY_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: QUEUE_PUBLISH,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
       },
     },
     callback,
@@ -104,7 +104,7 @@ export function instrumentQueueProducer<T extends Queue>(
           // The body size is only known once the trace context is injected, which must happen inside
           // the span so the carrier points to queue.publish rather than its parent.
           return startPublishSpan({ bindingName, bodySize: undefined }, span => {
-            const tracedMessage = addQueueTraceContext(message, getTraceData()['sentry-trace']);
+            const tracedMessage = addQueueTraceContext(message, getTraceData()['mytracelight-trace']);
             span.setAttribute(MESSAGING_MESSAGE_BODY_SIZE, getBodySize(tracedMessage));
             return Reflect.apply(original, target, [tracedMessage, options]);
           });
@@ -129,7 +129,7 @@ export function instrumentQueueProducer<T extends Queue>(
 
           return startPublishSpan({ bindingName, bodySize: undefined, messageCount }, span => {
             // Every message is published by this one span, so they all share its trace context.
-            const mytracelightTrace = getTraceData()['sentry-trace'];
+            const mytracelightTrace = getTraceData()['mytracelight-trace'];
             const tracedMessages = messageArray.map(message => ({
               ...message,
               body: addQueueTraceContext(message.body, mytracelightTrace),

@@ -41,8 +41,8 @@ export function normalizeBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null {
       'fetch',
       'xhr',
       // These two are breadcrumbs for emitted mytracelight events, we don't care about them
-      'sentry.event',
-      'sentry.transaction',
+      'mytracelight.event',
+      'mytracelight.transaction',
     ].includes(breadcrumb.category) ||
     // We capture UI breadcrumbs separately
     breadcrumb.category.startsWith('ui.')

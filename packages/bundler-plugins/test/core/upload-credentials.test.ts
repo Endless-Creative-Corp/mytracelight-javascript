@@ -38,8 +38,8 @@ describe('hasSourceMapUploadCredentials', () => {
     expect(hasSourceMapUploadCredentials(undefined)).toBe(false);
   });
 
-  it('accepts an org token without an org', () => {
-    expect(hasSourceMapUploadCredentials({ authToken: 'sntrys_token', project: 'project' })).toBe(true);
+  it.each(['mtlorg_token', 'sntrys_token'])('accepts the org token %s without an org', authToken => {
+    expect(hasSourceMapUploadCredentials({ authToken, project: 'project' })).toBe(true);
   });
 
   it('reads the environment variables', () => {

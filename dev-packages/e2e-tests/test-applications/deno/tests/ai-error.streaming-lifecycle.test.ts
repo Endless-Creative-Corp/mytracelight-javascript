@@ -18,7 +18,7 @@ test('should link AI errors to the correct trace', async ({ baseURL }) => {
     expect.objectContaining({
       name: 'ai-error-test',
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'function' },
+        'mytracelight.op': { type: 'string', value: 'function' },
       }),
     }),
   );

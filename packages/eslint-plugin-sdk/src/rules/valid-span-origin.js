@@ -1,8 +1,7 @@
 'use strict';
 
 /**
- * Checks literal `sentry.origin` values against the trace origin spec:
- * https://develop.sentry.dev/sdk/telemetry/traces/trace-origin/
+ * Checks literal `mytracelight.origin` values against the trace origin format.
  *
  * It checks string literals written to an origin attribute, and string
  * literals assigned to a constant whose name ends in `ORIGIN`. Origins
@@ -12,7 +11,7 @@
  * human.
  */
 
-const ORIGIN_KEYS = new Set(['SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN', 'MYTRACELIGHT_ORIGIN', 'sentry.origin']);
+const ORIGIN_KEYS = new Set(['SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN', 'MYTRACELIGHT_ORIGIN', 'mytracelight.origin']);
 const ORIGIN_FORMAT = /^(auto|manual)(\.[a-zA-Z0-9_]+){0,3}$/;
 const TOOLING_PARTS = new Set(['otel', 'orchestrion']);
 const ORIGIN_CONSTANT = /(^|_)ORIGIN$/;
@@ -31,12 +30,12 @@ module.exports = {
   meta: {
     type: 'problem',
     docs: {
-      description: 'Enforce the trace origin format for literal `sentry.origin` values.',
+      description: 'Enforce the trace origin format for literal `mytracelight.origin` values.',
     },
     schema: [],
     messages: {
       badFormat:
-        "Span origin '{{origin}}' must be '<type>.<category>.<integration_name>.<integration_part>': type 'auto' or 'manual', at most four parts, only [a-zA-Z0-9_] in a part. See https://develop.sentry.dev/sdk/telemetry/traces/trace-origin/",
+        "Span origin '{{origin}}' must be '<type>.<category>.<integration_name>.<integration_part>': type 'auto' or 'manual', at most four parts, only [a-zA-Z0-9_] in a part.",
       toolingPart:
         "Span origin '{{origin}}' names tooling ('{{part}}'). The origin identifies the integration, not how it is built.",
     },

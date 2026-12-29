@@ -168,9 +168,9 @@ describe('MCP Server Transport Instrumentation', () => {
             'mcp.transport': 'InMemoryTransport',
             'network.transport': 'unknown',
             'network.protocol.version': '2.0',
-            'sentry.op': 'mcp.server',
-            'sentry.origin': 'auto.function.mcp_server',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.op': 'mcp.server',
+            'mytracelight.origin': 'auto.function.mcp_server',
+            'mytracelight.segment.name.source': 'route',
           },
         },
         expect.any(Function),
@@ -478,9 +478,9 @@ describe('MCP Server Transport Instrumentation', () => {
             'network.transport': 'pipe', // Should be pipe, not tcp
             'network.protocol.version': '2.0',
             'mcp.request.argument.path': '"/tmp/data.txt"',
-            'sentry.op': 'mcp.server',
-            'sentry.origin': 'auto.function.mcp_server',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.op': 'mcp.server',
+            'mytracelight.origin': 'auto.function.mcp_server',
+            'mytracelight.segment.name.source': 'route',
           },
         },
         expect.any(Function),
@@ -632,9 +632,9 @@ describe('MCP Server Transport Instrumentation', () => {
           'network.transport': 'tcp',
           'network.protocol.version': '2.0',
           'mcp.request.argument.input': '"test"',
-          'sentry.op': 'mcp.server',
-          'sentry.origin': 'auto.function.mcp_server',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.op': 'mcp.server',
+          'mytracelight.origin': 'auto.function.mcp_server',
+          'mytracelight.segment.name.source': 'route',
         }),
       });
     });
@@ -1089,9 +1089,9 @@ describe('MCP Server Transport Instrumentation', () => {
             'mcp.client.name': 'modern-client',
             'mcp.client.version': '2.0.0',
             'mcp.method.name': 'notifications/tools/list_changed',
-            'sentry.op': 'mcp.notification.client_to_server',
-            'sentry.origin': 'auto.function.mcp_server.notification',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.op': 'mcp.notification.client_to_server',
+            'mytracelight.origin': 'auto.function.mcp_server.notification',
+            'mytracelight.segment.name.source': 'route',
           },
         },
         expect.any(Function),
@@ -1242,8 +1242,6 @@ describe('MCP Server Transport Instrumentation', () => {
      *
      * The fix uses sessionId as the correlation key instead of transport object reference,
      * since both inner and outer transports share the same sessionId.
-     *
-     * @see https://github.com/getsentry/sentry-mcp/issues/767
      */
 
     it('should correlate spans correctly when using wrapper transport pattern', async () => {

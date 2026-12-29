@@ -105,14 +105,14 @@ describe('reactrouter-compat-utils/lazy-routes', () => {
       expect(result).toBe(5);
     });
 
-    it('should mark the proxy with __sentry_proxied__ property', () => {
+    it('should mark the proxy with __mytracelight_proxied__ property', () => {
       const originalFunction = vi.fn();
       const route: RouteObject = { path: '/test' };
       const handlerKey = 'testHandler';
 
       createAsyncHandlerProxy(originalFunction, route, handlerKey, mockProcessResolvedRoutes);
 
-      expect(addNonEnumerableProperty).toHaveBeenCalledWith(expect.any(Function), '__sentry_proxied__', true);
+      expect(addNonEnumerableProperty).toHaveBeenCalledWith(expect.any(Function), '__mytracelight_proxied__', true);
     });
 
     it('should call handleAsyncHandlerResult with the function result', () => {
@@ -432,7 +432,7 @@ describe('reactrouter-compat-utils/lazy-routes', () => {
     it('should not proxy already proxied functions', () => {
       const testFunction = vi.fn();
       // Mark function as already proxied
-      (testFunction as any).__sentry_proxied__ = true;
+      (testFunction as any).__mytracelight_proxied__ = true;
 
       const route: RouteObject = {
         path: '/test',
@@ -450,7 +450,7 @@ describe('reactrouter-compat-utils/lazy-routes', () => {
     it('should handle mix of proxied and non-proxied functions', () => {
       const proxiedFunction = vi.fn();
       const normalFunction = vi.fn();
-      (proxiedFunction as any).__sentry_proxied__ = true;
+      (proxiedFunction as any).__mytracelight_proxied__ = true;
 
       const route: RouteObject = {
         path: '/test',

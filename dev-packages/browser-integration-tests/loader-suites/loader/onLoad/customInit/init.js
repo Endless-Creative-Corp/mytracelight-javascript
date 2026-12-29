@@ -1,4 +1,4 @@
-window.__sentryOnLoad = 0;
+window.__mytracelightOnLoad = 0;
 
 setTimeout(() => {
   MyTraceLight.onLoad(function () {
@@ -9,13 +9,17 @@ setTimeout(() => {
       sampleRate: 0.5,
     });
 
-    window.__sentryOnLoad++;
+    window.__mytracelightOnLoad++;
   });
 });
 
 window.mytracelightIsLoaded = () => {
-  const __sentry = window.__MYTRACELIGHT__;
+  const __mytracelight = window.__MYTRACELIGHT__;
 
   // If there is a global __MYTRACELIGHT__ that means that in any of the callbacks init() was already invoked
-  return !!(!(typeof __sentry === 'undefined') && __sentry.version && !!__sentry[__sentry.version]);
+  return !!(
+    !(typeof __mytracelight === 'undefined') &&
+    __mytracelight.version &&
+    !!__mytracelight[__mytracelight.version]
+  );
 };

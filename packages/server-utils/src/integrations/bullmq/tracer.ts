@@ -1,5 +1,10 @@
-import { MESSAGING_SYSTEM, SENTRY_LINK_TYPE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { QUEUE, QUEUE_PROCESS, QUEUE_PUBLISH } from '@sentry/conventions/op';
+import {
+  MESSAGING_SYSTEM,
+  MYTRACELIGHT_LINK_TYPE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { QUEUE, QUEUE_PROCESS, QUEUE_PUBLISH } from '@mytracelight/conventions/op';
 import type { SpanAttributes } from '@mytracelight/core';
 import { getCurrentScope, startInactiveSpan, startNewTrace } from '@mytracelight/core';
 import { MyTraceLightBullMQSpan, toMyTraceLightAttributes } from './span';
@@ -49,8 +54,8 @@ export class MyTraceLightBullMQTracer implements Tracer<MyTraceLightContext> {
     const origin = getOriginFromSpanName(name);
 
     const attributes: SpanAttributes = {
-      [SENTRY_OP]: op,
-      [SENTRY_ORIGIN]: origin,
+      [MYTRACELIGHT_OP]: op,
+      [MYTRACELIGHT_ORIGIN]: origin,
       [MESSAGING_SYSTEM]: 'bullmq',
       ...(options?.attributes && toMyTraceLightAttributes(options.attributes)),
     };
@@ -71,7 +76,7 @@ export class MyTraceLightBullMQTracer implements Tracer<MyTraceLightContext> {
       span.addLink({
         context: producerSpanCtx,
         attributes: {
-          [SENTRY_LINK_TYPE]: 'message_origin',
+          [MYTRACELIGHT_LINK_TYPE]: 'message_origin',
         },
       });
     }

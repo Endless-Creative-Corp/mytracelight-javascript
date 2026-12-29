@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { THREAD_ID, THREAD_NAME } from '@sentry/conventions/attributes';
+import { THREAD_ID, THREAD_NAME } from '@mytracelight/conventions/attributes';
 import type { Event, IntegrationFn, ProfileChunk, ProfilingIntegration } from '@mytracelight/core';
 import {
   consoleSandbox,
@@ -368,7 +368,9 @@ class ContinuousProfiler {
   private _setupSpanChunkInstrumentation(): void {
     if (!this._client) {
       DEBUG_BUILD &&
-        debug.log('[Profiling] Failed to initialize span profiling, mytracelight client was never attached to the profiler.');
+        debug.log(
+          '[Profiling] Failed to initialize span profiling, mytracelight client was never attached to the profiler.',
+        );
       return;
     }
 

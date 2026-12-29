@@ -24,9 +24,9 @@ test.describe('server - instrumentation API lazy loading', () => {
     expect(segmentSpan.trace_id).toEqual(expect.any(String));
     expect(getSpanOp(segmentSpan)).toBe('http.server');
     expect(segmentSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     });
 
     const lazySpan = spans.find(span => span.attributes['code.function.name']?.value === 'lazy');
@@ -41,8 +41,8 @@ test.describe('server - instrumentation API lazy loading', () => {
     });
 
     expect(lazySpan!.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
-      'sentry.op': { value: 'function', type: 'string' },
+      'mytracelight.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.op': { value: 'function', type: 'string' },
       'code.function.name': { value: 'lazy', type: 'string' },
     });
   });
@@ -64,10 +64,10 @@ test.describe('server - instrumentation API lazy loading', () => {
     });
 
     expect(loaderSpan!.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
-      'sentry.op': { value: 'function', type: 'string' },
+      'mytracelight.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.op': { value: 'function', type: 'string' },
       'code.function.name': { value: 'loader', type: 'string' },
-      'sentry.description': { value: '/performance/lazy-route', type: 'string' },
+      'mytracelight.description': { value: '/performance/lazy-route', type: 'string' },
     });
   });
 

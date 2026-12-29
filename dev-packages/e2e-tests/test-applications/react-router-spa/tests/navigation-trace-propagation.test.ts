@@ -7,7 +7,7 @@ test('propagates the navigation trace (not the stale pageload trace) for a fetch
   // Intercept the /products data fetch and capture the tracing header the SDK attached.
   let productsRequestMyTraceLightTrace: string | undefined;
   await page.route('**/api/products', async route => {
-    productsRequestMyTraceLightTrace = route.request().headers()['sentry-trace'];
+    productsRequestMyTraceLightTrace = route.request().headers()['mytracelight-trace'];
     await route.fulfill({
       status: 200,
       contentType: 'application/json',

@@ -3,9 +3,9 @@ import {
   GEN_AI_TOOL_NAME,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_OP,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EXECUTE_TOOL, GEN_AI_GENERATE_CONTENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EXECUTE_TOOL, GEN_AI_GENERATE_CONTENT } from '@mytracelight/conventions/op';
 import { cleanupChildProcesses, createEsmTests } from '../../../../../../utils/runner';
 import { registerVercelAiStreamingTests } from '../../suite';
 import { join } from 'node:path';
@@ -14,7 +14,7 @@ describe('Vercel AI integration (version 7)', () => {
   registerVercelAiStreamingTests('7', '^7.0.0');
 });
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/26403: on `ai` 7.0.168-7.0.173,
+// Regression test: on `ai` 7.0.168-7.0.173,
 // streamText with tools failed with "ReadableStream is locked" once MyTraceLight was loaded, at any sample rate.
 describe('Vercel AI streamText with tools on a real provider (v7)', () => {
   const additionalDependencies = { ai: '^7.0.174', '@ai-sdk/openai': '^4.0.118' };
@@ -39,7 +39,7 @@ describe('Vercel AI streamText with tools on a real provider (v7)', () => {
           .expect({
             span: container => {
               const modelCalls = container.items.filter(
-                span => span.attributes[SENTRY_OP]?.value === GEN_AI_GENERATE_CONTENT,
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_GENERATE_CONTENT,
               );
               expect(modelCalls).toHaveLength(2);
               for (const modelCall of modelCalls) {
@@ -48,7 +48,9 @@ describe('Vercel AI streamText with tools on a real provider (v7)', () => {
                 expect(modelCall.attributes[GEN_AI_USAGE_OUTPUT_TOKENS]?.value).toBe(20);
               }
 
-              const toolSpan = container.items.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL);
+              const toolSpan = container.items.find(
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL,
+              );
               expect(toolSpan?.status).toBe('ok');
               expect(toolSpan?.attributes[GEN_AI_TOOL_NAME]?.value).toBe('getWeather');
             },

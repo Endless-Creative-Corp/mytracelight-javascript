@@ -41,7 +41,7 @@ export function autoEndSpanOnResponseEnd(span: Span, res: ServerResponse): void 
 
   // Prevent double-wrapping
   // res.end may be undefined during build when using `next export` to statically export a Next.js app
-  if (res.end && !(res.end as WrappedResponseEndMethod).__sentry_original__) {
+  if (res.end && !(res.end as WrappedResponseEndMethod).__mytracelight_original__) {
     fill(res, 'end', wrapEndMethod);
   }
 }
@@ -115,7 +115,7 @@ export function isCloudflareWaitUntilAvailable(): boolean {
   return typeof _getOpenNextCloudflareContext()?.waitUntil === 'function';
 }
 
-type MarkedAsyncContextStrategy = AsyncContextStrategy & { _sentryNextjsCloudflare?: boolean };
+type MarkedAsyncContextStrategy = AsyncContextStrategy & { _mytracelightNextjsCloudflare?: boolean };
 
 /**
  * Marks the async context strategy that `withMyTraceLight` of `@mytracelight/nextjs/cloudflare` installed. The mark is on the
@@ -123,7 +123,7 @@ type MarkedAsyncContextStrategy = AsyncContextStrategy & { _sentryNextjsCloudfla
  * of `@mytracelight/nextjs`.
  */
 export function markAsyncContextOwnedByNextjsCloudflare(): void {
-  (getAsyncContextStrategy(getMainCarrier()) as MarkedAsyncContextStrategy)._sentryNextjsCloudflare = true;
+  (getAsyncContextStrategy(getMainCarrier()) as MarkedAsyncContextStrategy)._mytracelightNextjsCloudflare = true;
 }
 
 /**
@@ -131,13 +131,13 @@ export function markAsyncContextOwnedByNextjsCloudflare(): void {
  */
 export function isAsyncContextOwnedByNextjsCloudflare(): boolean {
   const strategy: MarkedAsyncContextStrategy = getAsyncContextStrategy(getMainCarrier());
-  return !!strategy._sentryNextjsCloudflare;
+  return !!strategy._mytracelightNextjsCloudflare;
 }
 
 /**
  * Whether `withMyTraceLight` of `@mytracelight/nextjs/cloudflare` set up the async context of this Worker, or a request of
  * `withMyTraceLight` from `@mytracelight/cloudflare` runs. A client of `init` would then replace its async context strategy while
- * a request runs (#24603).
+ * a request runs.
  */
 export function isAsyncContextOwnedByCloudflare(): boolean {
   const strategy = getAsyncContextStrategy(getMainCarrier());
@@ -158,7 +158,7 @@ export function isAsyncContextOwnedByCloudflare(): boolean {
  * that `withMyTraceLight` of `@mytracelight/nextjs/cloudflare` creates later. Only code that Next.js compiles can read it.
  */
 export function setCloudflareWorkerRelease(release: string | undefined): void {
-  (GLOBAL_OBJ as { _sentryRelease?: string })._sentryRelease ??= release;
+  (GLOBAL_OBJ as { _mytracelightRelease?: string })._mytracelightRelease ??= release;
   const options = getClient()?.getOptions();
   if (options && !options.release) {
     options.release = release;

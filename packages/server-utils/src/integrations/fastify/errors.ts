@@ -5,7 +5,7 @@ import { defaultShouldHandleError, INTEGRATION_NAME } from './utils';
 
 // Marks a request whose error has already been captured, so the two code paths that surface the same
 // error (the diagnostics channel and the `onError` hook on Fastify v5) don't send it twice.
-const kErrorCaptured = Symbol('sentry.fastifyErrorCaptured');
+const kErrorCaptured = Symbol('mytracelight.fastifyErrorCaptured');
 
 function getFastifyIntegration(): FastifyIntegration | undefined {
   const client = getClient();

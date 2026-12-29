@@ -1,6 +1,11 @@
 import type { APIRequestContext } from '@playwright/test';
-import { CODE_FUNCTION_NAME, SENTRY_DESCRIPTION, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
-import { CACHE_PUT, DB_QUERY, FUNCTION, MIDDLEWARE } from '@sentry/conventions/op';
+import {
+  CODE_FUNCTION_NAME,
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_ORIGIN,
+  URL_PATH,
+} from '@mytracelight/conventions/attributes';
+import { CACHE_PUT, DB_QUERY, FUNCTION, MIDDLEWARE } from '@mytracelight/conventions/op';
 import { expect, test } from '@playwright/test';
 import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
@@ -10,7 +15,7 @@ const DATA_ORIGIN = 'auto.function.nuxt.data';
 const STORAGE_ORIGIN = 'auto.cache.nuxt';
 
 const hasOrigin = (origin: string) => (span: SerializedStreamedSpan) =>
-  span.attributes[SENTRY_ORIGIN]?.value === origin;
+  span.attributes[MYTRACELIGHT_ORIGIN]?.value === origin;
 
 /**
  * Requests the page and returns the spans of that request. On Cloudflare, the spans of one request can arrive in more
@@ -59,9 +64,9 @@ test('sends a span for `useLazyAsyncData` as a child of the render span', async 
   expect(lazySpans[0]?.status).toBe('ok');
   expect(lazySpans[0]?.parent_span_id).toBe(getPageRenderSpan(spans)?.span_id);
   expect(getSpanOp(lazySpans[0]!)).toBe(FUNCTION);
-  expect(lazySpans[0]?.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: DATA_ORIGIN });
+  expect(lazySpans[0]?.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: DATA_ORIGIN });
   expect(lazySpans[0]?.attributes[CODE_FUNCTION_NAME]).toEqual({ type: 'string', value: 'useLazyAsyncData' });
-  expect(lazySpans[0]?.attributes[SENTRY_DESCRIPTION]).toEqual({ type: 'string', value: 'order-count' });
+  expect(lazySpans[0]?.attributes[MYTRACELIGHT_DESCRIPTION]).toEqual({ type: 'string', value: 'order-count' });
 });
 
 // A production build of Nuxt sends the name of the composable only for `useLazyAsyncData`.
@@ -81,7 +86,7 @@ test('names the span of a `useFetch` call `useAsyncData`', async ({ request }) =
 test('adds the key as the description only for a `useFetch` call with a key', async ({ request }) => {
   const spans = await requestPage(request, hasBothFetchSpans);
 
-  const descriptions = getFetchSpans(spans).map(span => span.attributes[SENTRY_DESCRIPTION]?.value);
+  const descriptions = getFetchSpans(spans).map(span => span.attributes[MYTRACELIGHT_DESCRIPTION]?.value);
 
   expect(descriptions).toHaveLength(2);
   expect(descriptions).toContain('visits');
@@ -128,7 +133,7 @@ test.describe('spans of the API route that a `useFetch` call fetches on the serv
     const getMiddlewareNames = (spans: SerializedStreamedSpan[], parentSpanId: string | undefined) =>
       spans
         .filter(span => getSpanOp(span) === MIDDLEWARE && span.parent_span_id === parentSpanId)
-        .map(span => `${span.name} (${span.attributes[SENTRY_ORIGIN]?.value})`)
+        .map(span => `${span.name} (${span.attributes[MYTRACELIGHT_ORIGIN]?.value})`)
         .sort();
     const getMiddlewareNamesOfPage = (spans: SerializedStreamedSpan[]) =>
       getMiddlewareNames(spans, spans.find(span => span.is_segment)?.span_id);

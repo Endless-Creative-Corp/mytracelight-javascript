@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GEN_AI_CONVERSATION_ID, GEN_AI_RESPONSE_ID } from '@sentry/conventions/attributes';
+import { GEN_AI_CONVERSATION_ID, GEN_AI_RESPONSE_ID } from '@mytracelight/conventions/attributes';
 import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@mytracelight/core';
 import type { Span } from '@mytracelight/core';
 import { instrumentOpenAiClient } from '../../../../src/ai/openai';

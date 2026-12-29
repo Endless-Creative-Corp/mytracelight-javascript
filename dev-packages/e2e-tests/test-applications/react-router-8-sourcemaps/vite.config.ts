@@ -8,7 +8,7 @@ const variant = process.env.E2E_VARIANT;
 
 // Guards against debug IDs being injected twice - once by the Vite plugin and once by
 // `mytracelightOnBuildEnd` - which leaves two IDs per chunk, only one of which has an uploaded
-// artifact bundle. See https://github.com/getsentry/sentry-javascript/issues/22929
+// artifact bundle.
 export const mytracelightConfig: MyTraceLightReactRouterBuildOptions = {
   authToken: 'fake-auth-token',
   org: 'test-org',

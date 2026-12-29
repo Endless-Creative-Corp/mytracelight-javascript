@@ -10,8 +10,12 @@ import {
   startNewTrace,
   uuid4,
 } from '@mytracelight/core';
-import { GEN_AI_CONVERSATION_ID, GEN_AI_OPERATION_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+import {
+  GEN_AI_CONVERSATION_ID,
+  GEN_AI_OPERATION_NAME,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { DEBUG_BUILD } from '../../debug-build';
 import { MAX_TRACKED_PI_RUNS, PI_DURABLE_ORIGIN, PI_LIVE_DOC_KIND, PI_PROVIDER_DOC_KIND } from './constants';
 import type {
@@ -86,7 +90,7 @@ export interface PiOwner {
    * not keep the trace of the call alive.
    */
   span: MaybeWeakRef<Span>;
-  /** The `sentry-trace` value of the span, used to continue its trace once that trace has ended. */
+  /** The `mytracelight-trace` value of the span, used to continue its trace once that trace has ended. */
   mytracelightTrace: string;
   /** The `baggage` value of the span, used together with `mytracelightTrace`. */
   baggage: string | undefined;
@@ -165,7 +169,7 @@ export function startRun(conversationId: unknown, runs: PiRuns, carrier?: PiTele
       op: GEN_AI_INVOKE_AGENT,
       ...(parentSpan ? { parentSpan } : {}),
       attributes: {
-        [SENTRY_ORIGIN]: PI_DURABLE_ORIGIN,
+        [MYTRACELIGHT_ORIGIN]: PI_DURABLE_ORIGIN,
         [GEN_AI_OPERATION_NAME]: 'invoke_agent',
         [GEN_AI_CONVERSATION_ID]: toMyTraceLightConversationId(runs, conversationId),
       },
@@ -174,7 +178,8 @@ export function startRun(conversationId: unknown, runs: PiRuns, carrier?: PiTele
     if (parentSpan) {
       return startRunSpan();
     }
-    const incoming = owner ?? (carrier && { mytracelightTrace: carrier['sentry-trace'], baggage: carrier.baggage });
+    const incoming =
+      owner ?? (carrier && { mytracelightTrace: carrier['mytracelight-trace'], baggage: carrier.baggage });
     return incoming
       ? continueTrace({ mytracelightTrace: incoming.mytracelightTrace, baggage: incoming.baggage }, startRunSpan)
       : startNewTrace(startRunSpan);

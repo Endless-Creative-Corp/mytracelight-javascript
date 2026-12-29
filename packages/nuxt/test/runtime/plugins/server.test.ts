@@ -17,8 +17,8 @@ describe('addMyTraceLightTracingMetaTags', () => {
 
   it('should add meta tags to the head array', () => {
     const mockMetaTags = [
-      '<meta name="sentry-trace" content="12345678901234567890123456789012-1234567890123456-1"/>',
-      '<meta name="baggage" content="sentry-environment=production"/>',
+      '<meta name="mytracelight-trace" content="12345678901234567890123456789012-1234567890123456-1"/>',
+      '<meta name="baggage" content="mytracelight-environment=production"/>',
     ].join('\n');
 
     // return value is mocked here as return values of `getTraceMetaTags` are tested separately (in @mytracelight/core)

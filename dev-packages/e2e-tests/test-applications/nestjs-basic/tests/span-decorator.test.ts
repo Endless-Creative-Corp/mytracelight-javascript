@@ -18,20 +18,20 @@ function tracedSpan(segmentSpan: SerializedStreamedSpan, name: string, op: strin
     is_segment: false,
     status: 'ok',
     attributes: {
-      'sentry.trace_lifecycle': { type: 'string', value: 'stream' },
-      'sentry.is_localhost': segmentSpan.attributes['sentry.is_localhost'],
-      'sentry.segment.name': { type: 'string', value: segmentSpan.name },
-      'sentry.segment.id': { type: 'string', value: segmentSpan.span_id },
-      'sentry.sdk.name': { type: 'string', value: 'mytracelight.javascript.nestjs' },
-      'sentry.sdk.version': { type: 'string', value: expect.any(String) },
-      'sentry.environment': { type: 'string', value: 'qa' },
+      'mytracelight.trace_lifecycle': { type: 'string', value: 'stream' },
+      'mytracelight.is_localhost': segmentSpan.attributes['mytracelight.is_localhost'],
+      'mytracelight.segment.name': { type: 'string', value: segmentSpan.name },
+      'mytracelight.segment.id': { type: 'string', value: segmentSpan.span_id },
+      'mytracelight.sdk.name': { type: 'string', value: 'mytracelight.javascript.nestjs' },
+      'mytracelight.sdk.version': { type: 'string', value: expect.any(String) },
+      'mytracelight.environment': { type: 'string', value: 'qa' },
       // CI builds the apps with a release, local runs have none. It comes from the client
       // options, so whatever the segment span got, every other span of the trace got too.
-      ...(segmentSpan.attributes['sentry.release']
-        ? { 'sentry.release': { type: 'string', value: expect.any(String) } }
+      ...(segmentSpan.attributes['mytracelight.release']
+        ? { 'mytracelight.release': { type: 'string', value: expect.any(String) } }
         : {}),
-      'sentry.origin': { type: 'string', value: 'auto.function.nestjs.sentry_traced' },
-      'sentry.op': { type: 'string', value: op },
+      'mytracelight.origin': { type: 'string', value: 'auto.function.nestjs.mytracelight_traced' },
+      'mytracelight.op': { type: 'string', value: op },
       'code.function.name': { type: 'string', value: name },
     },
   };

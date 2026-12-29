@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
-import { HTTP_SERVER, PAGELOAD } from '@sentry/conventions/op';
+import { HTTP_SERVER, PAGELOAD } from '@mytracelight/conventions/op';
 
 test('sends App Router server and pageload spans with the release', async ({ page }) => {
   const serverSpanPromise = waitForStreamedSpan('nextjs-15', span => {
@@ -13,8 +13,8 @@ test('sends App Router server and pageload spans with the release', async ({ pag
   await page.goto('/pageload-tracing');
 
   const [serverSpan, pageloadSpan] = await Promise.all([serverSpanPromise, pageloadSpanPromise]);
-  expect(serverSpan.attributes['sentry.release']?.value).toBe('foobar123');
-  expect(pageloadSpan.attributes['sentry.release']?.value).toBe('foobar123');
+  expect(serverSpan.attributes['mytracelight.release']?.value).toBe('foobar123');
+  expect(pageloadSpan.attributes['mytracelight.release']?.value).toBe('foobar123');
 });
 
 test('sends Pages Router client errors with the release', async ({ page }) => {
@@ -41,7 +41,7 @@ test('keeps the release out of the client bundles with `release.inject: false`',
   const documentResponse = await page.goto('/42/click-error');
   await page.waitForLoadState('networkidle');
 
-  expect(await documentResponse?.headerValue('server-timing')).toContain('sentry-release;desc="foobar123"');
+  expect(await documentResponse?.headerValue('server-timing')).toContain('mytracelight-release;desc="foobar123"');
   expect(scriptBodies.length).toBeGreaterThan(0);
   expect((await Promise.all(scriptBodies)).filter(body => body.includes('foobar123'))).toEqual([]);
 });

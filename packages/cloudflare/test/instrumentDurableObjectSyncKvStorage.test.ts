@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import * as mytracelightCore from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { instrumentDurableObjectSyncKvStorage } from '../src/instrumentations/instrumentDurableObjectSyncKvStorage';
@@ -20,8 +20,8 @@ describe('instrumentDurableObjectSyncKvStorage', () => {
         {
           name: 'durable_object_storage_kv_get',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare-durable-object-sql',
             'db.operation.name': 'get',
           },
@@ -63,8 +63,8 @@ describe('instrumentDurableObjectSyncKvStorage', () => {
         {
           name: 'durable_object_storage_kv_put',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare-durable-object-sql',
             'db.operation.name': 'put',
           },
@@ -95,8 +95,8 @@ describe('instrumentDurableObjectSyncKvStorage', () => {
         {
           name: 'durable_object_storage_kv_delete',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare-durable-object-sql',
             'db.operation.name': 'delete',
           },
@@ -128,8 +128,8 @@ describe('instrumentDurableObjectSyncKvStorage', () => {
         {
           name: 'durable_object_storage_kv_list',
           attributes: {
-            'sentry.op': 'db',
-            [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object',
+            'mytracelight.op': 'db',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object',
             'db.system.name': 'cloudflare-durable-object-sql',
             'db.operation.name': 'list',
           },

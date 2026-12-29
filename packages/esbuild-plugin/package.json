@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/esbuild-plugin",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "description": "Official MyTraceLight esbuild plugin",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/esbuild-plugin",
@@ -45,9 +45,9 @@
     "test:unit": "vitest run"
   },
   "dependencies": {
-    "@mytracelight/bundler-plugins": "11.27.0"
+    "@mytracelight/bundler-plugins": "1.0.0"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "11.27.0"
+    "@mytracelight-internal/rollup-utils": "1.0.0"
   }
 }

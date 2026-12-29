@@ -45,7 +45,8 @@ function setupSidecarForwarding(client: Client, sidecarUrl: string): void {
 
   client.on('beforeEnvelope', (envelope: Envelope) => {
     if (failCount > 3) {
-      DEBUG_BUILD && debug.warn('[Spotlight] Disabled MyTraceLight -> Spotlight forwarding due to too many failed requests');
+      DEBUG_BUILD &&
+        debug.warn('[Spotlight] Disabled MyTraceLight -> Spotlight forwarding due to too many failed requests');
       return;
     }
 
@@ -56,7 +57,7 @@ function setupSidecarForwarding(client: Client, sidecarUrl: string): void {
         method: 'POST',
         body,
         headers: {
-          'Content-Type': 'application/x-sentry-envelope',
+          'Content-Type': 'application/x-mytracelight-envelope',
         },
       }).then(
         res => {

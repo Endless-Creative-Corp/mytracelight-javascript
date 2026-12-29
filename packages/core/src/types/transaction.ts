@@ -1,5 +1,5 @@
 /**
- * Data pulled from a `sentry-trace` header
+ * Data pulled from a `mytracelight-trace` header
  */
 export interface TraceparentData {
   /**

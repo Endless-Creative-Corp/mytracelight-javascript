@@ -12,13 +12,13 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_TRACE_LIFECYCLE,
-  SENTRY_ENVIRONMENT,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+} from '@mytracelight/conventions/attributes';
 import { SDK_VERSION } from '@mytracelight/core';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
@@ -48,8 +48,8 @@ it('traces a basic message creation request with the anthropic SDK', async ({ si
         status: 'ok',
         is_segment: false,
         attributes: {
-          'sentry.origin': { value: 'auto.ai.anthropic', type: 'string' },
-          'sentry.op': { value: 'gen_ai.chat', type: 'string' },
+          'mytracelight.origin': { value: 'auto.ai.anthropic', type: 'string' },
+          'mytracelight.op': { value: 'gen_ai.chat', type: 'string' },
           [GEN_AI_PROVIDER_NAME]: { value: 'anthropic', type: 'string' },
           [GEN_AI_OPERATION_NAME]: { value: 'chat', type: 'string' },
           [GEN_AI_REQUEST_MODEL]: { value: 'claude-3-haiku-20240307', type: 'string' },
@@ -66,13 +66,13 @@ it('traces a basic message creation request with the anthropic SDK', async ({ si
           [GEN_AI_USAGE_INPUT_TOKENS]: { value: 10, type: 'integer' },
           [GEN_AI_USAGE_OUTPUT_TOKENS]: { value: 15, type: 'integer' },
           [GEN_AI_USAGE_TOTAL_TOKENS]: { value: 25, type: 'integer' },
-          'sentry.is_localhost': { value: true, type: 'boolean' },
-          [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
-          [SENTRY_SEGMENT_NAME]: { value: segmentSpan!.name, type: 'string' },
-          [SENTRY_SEGMENT_ID]: { value: segmentSpan!.span_id, type: 'string' },
-          [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.cloudflare', type: 'string' },
-          [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
-          [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
+          'mytracelight.is_localhost': { value: true, type: 'boolean' },
+          [MYTRACELIGHT_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
+          [MYTRACELIGHT_SEGMENT_NAME]: { value: segmentSpan!.name, type: 'string' },
+          [MYTRACELIGHT_SEGMENT_ID]: { value: segmentSpan!.span_id, type: 'string' },
+          [MYTRACELIGHT_SDK_NAME]: { value: 'mytracelight.javascript.cloudflare', type: 'string' },
+          [MYTRACELIGHT_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
+          [MYTRACELIGHT_ENVIRONMENT]: { value: 'production', type: 'string' },
         },
       });
     })

@@ -3,11 +3,11 @@ import { getHttpRequestData, WINDOW } from '../helpers';
 import { filterCollectedUrl } from '@mytracelight/core';
 import {
   HTTP_REQUEST_HEADER_KEY_BASE,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_OP,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_OP,
   URL_FULL,
   USER_AGENT_ORIGINAL,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 
 /**
  * Collects information about HTTP request headers and
@@ -66,7 +66,7 @@ export const httpContextIntegration = defineIntegration(() => {
         // Likewise for the "Filter out localhost events" feature. Deliberately inlined rather than
         // sharing the server-side helper, which costs bundle size for request headers and IPs that
         // don't exist here. Mirrors Relay's localhost filter (relay-filter/src/localhost.rs).
-        [SENTRY_IS_LOCALHOST]:
+        [MYTRACELIGHT_IS_LOCALHOST]:
           protocol === 'file:' ||
           hostname === 'localhost' ||
           hostname === '127.0.0.1' ||
@@ -78,7 +78,8 @@ export const httpContextIntegration = defineIntegration(() => {
         ...(span.is_segment && {
           // Coerce empty string to undefined so the helper's nullish check drops it,
           // rather than writing an empty `url.full` attribute onto the span.
-          [URL_FULL]: span.attributes?.[SENTRY_OP] !== 'http.client' ? filterCollectedUrl(reqData.url) : undefined,
+          [URL_FULL]:
+            span.attributes?.[MYTRACELIGHT_OP] !== 'http.client' ? filterCollectedUrl(reqData.url) : undefined,
           [`${HTTP_REQUEST_HEADER_KEY_BASE}.referer`]: referer ? [referer] : undefined,
         }),
       });

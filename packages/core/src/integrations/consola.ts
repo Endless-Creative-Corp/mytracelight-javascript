@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { Client } from '../client';
 import { getClient } from '../currentScopes';
 import { captureLogEvent } from '../logs/internal';
@@ -17,12 +17,12 @@ interface ExtractAttributesResult {
   message?: string;
 
   /**
-   * The parameterized template string which is added as `sentry.message.template` attribute if applicable.
+   * The parameterized template string which is added as `mytracelight.message.template` attribute if applicable.
    */
   messageTemplate?: string;
 
   /**
-   * Remaining arguments to process as attributes with keys like `sentry.message.parameter.0`, `sentry.message.parameter.1`, etc.
+   * Remaining arguments to process as attributes with keys like `mytracelight.message.parameter.0`, `mytracelight.message.parameter.1`, etc.
    */
   messageParameters?: unknown[];
 
@@ -254,7 +254,7 @@ export function createConsolaReporter(options: ConsolaReporterOptions = {}): Con
         attributes[key] = normalize(value, normalizeDepth, normalizeMaxBreadth);
       }
 
-      attributes[SENTRY_ORIGIN] = 'auto.log.consola';
+      attributes[MYTRACELIGHT_ORIGIN] = 'auto.log.consola';
 
       if (tag) {
         attributes['consola.tag'] = tag;
@@ -421,13 +421,17 @@ function processExtractedAttributes(
     const templateAttrs = createConsoleTemplateAttributes(messageTemplate, messageParameters);
 
     for (const [key, value] of Object.entries(templateAttrs)) {
-      messageParamAttributes[key] = key.startsWith('sentry.message.parameter.')
+      messageParamAttributes[key] = key.startsWith('mytracelight.message.parameter.')
         ? normalize(value, normalizeDepth, normalizeMaxBreadth)
         : value;
     }
   } else if (messageParameters && messageParameters.length > 0) {
     messageParameters.forEach((arg, index) => {
-      messageParamAttributes[`sentry.message.parameter.${index}`] = normalize(arg, normalizeDepth, normalizeMaxBreadth);
+      messageParamAttributes[`mytracelight.message.parameter.${index}`] = normalize(
+        arg,
+        normalizeDepth,
+        normalizeMaxBreadth,
+      );
     });
   }
 

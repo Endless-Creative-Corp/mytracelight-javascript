@@ -12,8 +12,8 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
 describe('Google GenAI integration', () => {
@@ -31,7 +31,7 @@ describe('Google GenAI integration', () => {
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
             const spans = container.items.filter(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.google_genai',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.google_genai',
             );
             expect(spans).toHaveLength(3);
             const nonStreamingToolsSpan = spans.find(

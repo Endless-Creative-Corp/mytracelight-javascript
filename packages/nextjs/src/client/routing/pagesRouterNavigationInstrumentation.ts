@@ -2,8 +2,13 @@ import type { Client, TransactionSource } from '@mytracelight/core';
 import { hasSpanStreamingEnabled, NAVIGATION_SPAN_NAME_FALLBACK, stripUrlQueryAndFragment } from '@mytracelight/core';
 import { getAbsoluteUrl, startBrowserTracingNavigationSpan } from '@mytracelight/react';
 import RouterImport from 'next/router';
-import { SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { NAVIGATION } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION } from '@mytracelight/conventions/op';
 import { getNextRouteFromPathname } from './pagesRouterRoutingInstrumentation';
 
 // next/router v10 is CJS
@@ -43,9 +48,9 @@ export function pagesRouterInstrumentNavigation(client: Client): void {
         // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
         name: spanSource === 'route' || !hasSpanStreamingEnabled(client) ? newLocation : NAVIGATION_SPAN_NAME_FALLBACK,
         attributes: {
-          [SENTRY_OP]: NAVIGATION,
-          [SENTRY_ORIGIN]: 'auto.navigation.nextjs.pages_router_instrumentation',
-          [SENTRY_SEGMENT_NAME_SOURCE]: spanSource,
+          [MYTRACELIGHT_OP]: NAVIGATION,
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.nextjs.pages_router_instrumentation',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: spanSource,
           ...(spanSource === 'route' && { [URL_TEMPLATE]: newLocation }),
         },
       },

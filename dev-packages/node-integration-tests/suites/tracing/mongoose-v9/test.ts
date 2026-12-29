@@ -2,11 +2,11 @@ import {
   DB_COLLECTION_NAME,
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_TRACE_LIFECYCLE,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { MongoMemoryServer } from 'mongodb-memory-server-global';
 import { afterAll, beforeAll, describe, expect } from 'vitest';
 import { createMongoMemoryServer } from '../../../utils/mongoMemoryServer';
@@ -40,9 +40,9 @@ describe('Mongoose v9 Test', () => {
         [DB_COLLECTION_NAME]: { type: 'string', value: 'blogposts' },
         [DB_OPERATION_NAME]: { type: 'string', value: operation },
         [DB_SYSTEM_NAME]: { type: 'string', value: 'mongodb' },
-        [SENTRY_OP]: { type: 'string', value: DB },
-        [SENTRY_ORIGIN]: { type: 'string', value: origin },
-        [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: origin },
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
       }),
     });
 

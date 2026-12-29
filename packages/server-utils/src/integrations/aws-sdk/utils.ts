@@ -1,4 +1,4 @@
-import { CLOUD_REGION, RPC_METHOD, RPC_SERVICE, RPC_SYSTEM } from '@sentry/conventions/attributes';
+import { CLOUD_REGION, RPC_METHOD, RPC_SERVICE, RPC_SYSTEM } from '@mytracelight/conventions/attributes';
 import type { CommandInput, NormalizedRequest } from './types';
 
 export function removeSuffixFromStringIfExists(str: string, suffixToRemove: string): string {

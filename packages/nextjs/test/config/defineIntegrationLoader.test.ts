@@ -29,7 +29,7 @@ describe('defineIntegrationLoader', () => {
     );
 
     expect(output).toContain(
-      'export const fooIntegration = ((...__sentryArgs) => defineIntegration(_fooIntegration, { libraryOptions: ["router"] })(...__sentryArgs));',
+      'export const fooIntegration = ((...__mytracelightArgs) => defineIntegration(_fooIntegration, { libraryOptions: ["router"] })(...__mytracelightArgs));',
     );
     const { fooIntegration } = evaluate(output) as { fooIntegration: (options: object) => object };
     expect(fooIntegration({ debug: true })).toEqual({

@@ -8,18 +8,18 @@
 
 The official MyTraceLight SDK for monitoring Solid applications.
 
-For SolidStart applications, use the [SolidStart SDK](https://docs.mytracelight.my.id/platforms/javascript/guides/solidstart/).
+For SolidStart applications, use the [SolidStart SDK](https://app.mytracelight.my.id/docs/platforms/javascript).
 
 This SDK is in **Beta**. The API is stable but updates may include minor changes in behavior. Please reach out on
 [GitHub](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose) if you have any feedback or concerns.
 
 ## Documentation
 
-- [Getting started](https://docs.mytracelight.my.id/platforms/javascript/guides/solid/)
-- [Configuration](https://docs.mytracelight.my.id/platforms/javascript/guides/solid/configuration/)
-- [Solid-specific features](https://docs.mytracelight.my.id/platforms/javascript/guides/solid/features/)
+- [Getting started](https://app.mytracelight.my.id/docs/platforms/javascript)
 
 ## Support
 
 - [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
 - [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+
+Licensed under the MIT License. See LICENSE for copyright notices.

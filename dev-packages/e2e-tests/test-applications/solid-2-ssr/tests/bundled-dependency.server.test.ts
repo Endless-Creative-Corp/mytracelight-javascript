@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { GRAPHQL_OPERATION_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { GRAPHQL, HTTP_SERVER } from '@sentry/conventions/op';
+import { GRAPHQL_OPERATION_NAME, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { GRAPHQL, HTTP_SERVER } from '@mytracelight/conventions/op';
 import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('instruments a dependency the server build bundles', async ({ page }) => {
@@ -27,7 +27,7 @@ test('instruments a dependency the server build bundles', async ({ page }) => {
 
   const [graphqlSpan, serverSpan] = await Promise.all([graphqlSpanPromise, serverSpanPromise]);
 
-  expect(graphqlSpan.attributes?.[SENTRY_ORIGIN]?.value).toMatch(/^auto\.graphql\./);
+  expect(graphqlSpan.attributes?.[MYTRACELIGHT_ORIGIN]?.value).toMatch(/^auto\.graphql\./);
   expect(graphqlSpan.parent_span_id).toBeDefined();
   expect(serverSpan.status).not.toBe('error');
 });

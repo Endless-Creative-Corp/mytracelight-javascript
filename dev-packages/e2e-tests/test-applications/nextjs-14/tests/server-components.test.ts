@@ -18,16 +18,16 @@ test('Sends a span for a request to app router', async ({ page }) => {
   expect(span.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(span.status).toBe('ok');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'http.method': { value: 'GET', type: 'string' },
     'http.response.status_code': { value: 200, type: 'integer' },
     'http.route': { value: '/server-component/parameter/[...parameters]', type: 'string' },
     'http.status_code': { value: 200, type: 'integer' },
     'http.target': { value: '/server-component/parameter/1337/42', type: 'string' },
-    'sentry.kind': { value: 'server', type: 'string' },
+    'mytracelight.kind': { value: 'server', type: 'string' },
     'next.route': { value: '/server-component/parameter/[...parameters]', type: 'string' },
   });
 });

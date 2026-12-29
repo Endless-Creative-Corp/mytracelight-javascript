@@ -126,7 +126,10 @@ describe('handleTunnelRequest call forms', () => {
 
   it("forwards from a Node server's request and writes the answer to its response", async () => {
     fetchMock.mockResolvedValue(
-      new Response('forwarded', { status: 202, headers: { 'x-sentry-rate-limits': '60:error', 'retry-after': '60' } }),
+      new Response('forwarded', {
+        status: 202,
+        headers: { 'x-mytracelight-rate-limits': '60:error', 'retry-after': '60' },
+      }),
     );
     const server = http.createServer((req, res) => {
       void handleTunnelRequest(req, res, { allowedDsns: [TEST_DSN] });
@@ -139,7 +142,7 @@ describe('handleTunnelRequest call forms', () => {
       const response = await realFetch(`http://localhost:${port}/tunnel`, { method: 'POST', body: envelope });
 
       expect(response.status).toBe(202);
-      expect(response.headers.get('x-sentry-rate-limits')).toBe('60:error');
+      expect(response.headers.get('x-mytracelight-rate-limits')).toBe('60:error');
       expect(response.headers.get('retry-after')).toBe('60');
       expect(await response.text()).toBe('forwarded');
       const [url, init] = fetchMock.mock.lastCall as unknown as [string, RequestInit];
@@ -356,7 +359,7 @@ describe('handleTunnelRequest', () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe(getEnvelopeEndpointWithUrlEncodedAuth(makeDsn(TEST_DSN)!));
     expect(init.method).toBe('POST');
-    expect(init.headers).toEqual({ 'Content-Type': 'application/x-sentry-envelope' });
+    expect(init.headers).toEqual({ 'Content-Type': 'application/x-mytracelight-envelope' });
     expect(await new Response(init.body).text()).toBe(serializeEnvelope(createEnvelope({ dsn: TEST_DSN }, [])));
 
     expect(result.status).toBe(200);
@@ -394,12 +397,12 @@ describe('handleTunnelRequest', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
-        headers: expect.objectContaining({ 'X-Sentry-Forwarded-For': forwardedFor }),
+        headers: expect.objectContaining({ 'X-MyTraceLight-Forwarded-For': forwardedFor }),
       }),
     );
   });
 
-  it('passes the client IP headers through unchanged, since MyTraceLight SaaS replaces X-Sentry-Forwarded-For', async () => {
+  it('passes the client IP headers through unchanged, since MyTraceLight SaaS replaces X-MyTraceLight-Forwarded-For', async () => {
     fetchMock.mockResolvedValueOnce(new Response('ok'));
     const clientIpHeaders = {
       'cf-connecting-ip': '1.1.1.1',
@@ -419,7 +422,7 @@ describe('handleTunnelRequest', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
-        headers: expect.objectContaining({ ...clientIpHeaders, 'X-Sentry-Forwarded-For': '1.1.1.1' }),
+        headers: expect.objectContaining({ ...clientIpHeaders, 'X-MyTraceLight-Forwarded-For': '1.1.1.1' }),
       }),
     );
   });
@@ -448,7 +451,7 @@ describe('handleTunnelRequest', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
-        headers: { 'Content-Type': 'application/x-sentry-envelope', ...clientHeaders },
+        headers: { 'Content-Type': 'application/x-mytracelight-envelope', ...clientHeaders },
       }),
     );
   });

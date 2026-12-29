@@ -1,12 +1,12 @@
 import {
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_EXCLUSIVE_TIME,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_EXCLUSIVE_TIME,
   USER_AGENT_ORIGINAL,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_PAGELOAD_SPAN_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_PAGELOAD_SPAN_ID,
   BROWSER_WEB_VITAL_CLS_VALUE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -44,13 +44,13 @@ mytracelightTest('captures CLS as a streamed span with source attributes', async
   const clsSpan = await clsSpanPromise;
   const pageloadSpan = await pageloadSpanPromise;
 
-  expect(clsSpan.attributes[SENTRY_OP]).toEqual({ type: 'string', value: 'ui.webvital.cls' });
-  expect(clsSpan.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: 'auto.ui.browser.cls' });
-  expect(clsSpan.attributes[SENTRY_EXCLUSIVE_TIME]).toEqual({ type: 'integer', value: 0 });
+  expect(clsSpan.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: 'ui.webvital.cls' });
+  expect(clsSpan.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: 'auto.ui.browser.cls' });
+  expect(clsSpan.attributes[MYTRACELIGHT_EXCLUSIVE_TIME]).toEqual({ type: 'integer', value: 0 });
   expect(clsSpan.attributes[USER_AGENT_ORIGINAL]?.value).toEqual(expect.stringContaining('Chrome'));
 
   // Check the CLS span carries the segment name it belongs to
-  expect(clsSpan.attributes[SENTRY_SEGMENT_NAME]).toEqual({ type: 'string', value: 'Pageload' });
+  expect(clsSpan.attributes[MYTRACELIGHT_SEGMENT_NAME]).toEqual({ type: 'string', value: 'Pageload' });
 
   // Check browser.web_vital.cls.source attributes
   expect(clsSpan.attributes['browser.web_vital.cls.source.1']?.value).toEqual(
@@ -58,7 +58,7 @@ mytracelightTest('captures CLS as a streamed span with source attributes', async
   );
 
   // Check pageload span id is present
-  expect(clsSpan.attributes[SENTRY_PAGELOAD_SPAN_ID]?.value).toBe(pageloadSpan.span_id);
+  expect(clsSpan.attributes[MYTRACELIGHT_PAGELOAD_SPAN_ID]?.value).toBe(pageloadSpan.span_id);
 
   // CLS is a point-in-time metric
   expect(clsSpan.start_timestamp).toEqual(clsSpan.end_timestamp);

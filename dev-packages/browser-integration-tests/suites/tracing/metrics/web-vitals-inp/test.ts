@@ -1,18 +1,18 @@
-import { PAGELOAD, UI_INTERACTION_CLICK } from '@sentry/conventions/op';
+import { PAGELOAD, UI_INTERACTION_CLICK } from '@mytracelight/conventions/op';
 import {
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   USER_AGENT_ORIGINAL,
-  SENTRY_TRANSACTION,
-  SENTRY_SEGMENT_NAME,
+  MYTRACELIGHT_TRANSACTION,
+  MYTRACELIGHT_SEGMENT_NAME,
   BROWSER_WEB_VITAL_INP_VALUE,
-  SENTRY_EXCLUSIVE_TIME,
+  MYTRACELIGHT_EXCLUSIVE_TIME,
   UI_COMPONENT_NAME,
   BROWSER_WEB_VITAL_INP_TARGET,
   BROWSER_WEB_VITAL_INP_INPUT_DELAY,
   BROWSER_WEB_VITAL_INP_PROCESSING_DURATION,
   BROWSER_WEB_VITAL_INP_PRESENTATION_DELAY,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { hidePage, shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -47,18 +47,18 @@ mytracelightTest('captures INP click as a streamed span', async ({ getLocalTestU
   const [inpSpan] = inpSpans;
   const pageloadSpan = await pageloadSpanPromise;
 
-  expect(inpSpan.attributes[SENTRY_OP]).toEqual({ type: 'string', value: UI_INTERACTION_CLICK });
-  expect(inpSpan.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: 'auto.ui.browser.inp' });
+  expect(inpSpan.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: UI_INTERACTION_CLICK });
+  expect(inpSpan.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: 'auto.ui.browser.inp' });
   expect(inpSpan.attributes[USER_AGENT_ORIGINAL]?.value).toEqual(expect.stringContaining('Chrome'));
 
   // Check the INP span carries the transaction/segment name it belongs to
-  expect(inpSpan.attributes[SENTRY_TRANSACTION]).toEqual({ type: 'string', value: 'Pageload' });
-  expect(inpSpan.attributes[SENTRY_SEGMENT_NAME]).toEqual({ type: 'string', value: 'Pageload' });
+  expect(inpSpan.attributes[MYTRACELIGHT_TRANSACTION]).toEqual({ type: 'string', value: 'Pageload' });
+  expect(inpSpan.attributes[MYTRACELIGHT_SEGMENT_NAME]).toEqual({ type: 'string', value: 'Pageload' });
 
   const inpValue = inpSpan.attributes[BROWSER_WEB_VITAL_INP_VALUE]?.value as number;
   expect(inpValue).toBeGreaterThan(0);
 
-  expect(inpSpan.attributes[SENTRY_EXCLUSIVE_TIME]?.value).toBeGreaterThan(0);
+  expect(inpSpan.attributes[MYTRACELIGHT_EXCLUSIVE_TIME]?.value).toBeGreaterThan(0);
 
   expect(inpSpan.name).toBe('NormalButton');
   expect(inpSpan.attributes[UI_COMPONENT_NAME]).toEqual({ type: 'string', value: 'NormalButton' });
@@ -98,7 +98,7 @@ mytracelightTest('captures the slowest interaction as streamed INP span', async 
   expect(inpSpan.name).toBe('SlowButton');
   expect(inpSpan.attributes[UI_COMPONENT_NAME]).toEqual({ type: 'string', value: 'SlowButton' });
   expect(inpSpan.attributes[BROWSER_WEB_VITAL_INP_TARGET]).toEqual({ type: 'string', value: 'body > SlowButton' });
-  expect(inpSpan.attributes[SENTRY_EXCLUSIVE_TIME]?.value).toBeGreaterThan(400);
+  expect(inpSpan.attributes[MYTRACELIGHT_EXCLUSIVE_TIME]?.value).toBeGreaterThan(400);
 
   const inpValue = inpSpan.attributes[BROWSER_WEB_VITAL_INP_VALUE]?.value as number;
   expect(inpValue).toBeGreaterThan(400);

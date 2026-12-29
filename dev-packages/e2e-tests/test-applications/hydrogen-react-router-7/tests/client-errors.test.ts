@@ -4,7 +4,7 @@ import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-inte
 test('Sends a client-side exception to MyTraceLight', async ({ page }) => {
   const requestStart = Number(process.hrtime.bigint());
   await page.goto('/');
-  const traceId = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))?.split('-')[0];
+  const traceId = (await page.locator('meta[name="mytracelight-trace"]').getAttribute('content'))?.split('-')[0];
 
   // The pageload span only completes once the client SDK and the router have hydrated.
   // Awaiting it before clicking guarantees the button's onClick handler is attached — a click that
@@ -34,7 +34,7 @@ test('Sends a client-side exception to MyTraceLight', async ({ page }) => {
 test('Sends a client-side ErrorBoundary exception to MyTraceLight', async ({ page }) => {
   const requestStart = Number(process.hrtime.bigint());
   await page.goto('/client-error');
-  const traceId = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))?.split('-')[0];
+  const traceId = (await page.locator('meta[name="mytracelight-trace"]').getAttribute('content'))?.split('-')[0];
 
   // Wait for hydration (see above) before clicking, so the button's onClick handler is attached.
   const pageloadSpanPromise = waitForStreamedSpan(

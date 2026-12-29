@@ -11,7 +11,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
         e.MYTRACELIGHT_RELEASE = { id: "build-information-injection-test" };
         e.MYTRACELIGHT_BUILD_INFO = { "deps": ["@mytracelight/bundler-plugins", "@vitejs/plugin-react", "react", "vite", "vite-plugin-sri3"], "depsVersions": { "react": 19, "vite": 4 }, "nodeVersion":"NODE_VERSION" };
         var n = new e.Error().stack;
-        n && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[n] = "00000000-0000-0000-0000-000000000000", e._sentryDebugIdIdentifier = "sentry-dbid-00000000-0000-0000-0000-000000000000");
+        n && (e._mytracelightDebugIds = e._mytracelightDebugIds || {}, e._mytracelightDebugIds[n] = "00000000-0000-0000-0000-000000000000", e._mytracelightDebugIdIdentifier = "mytracelight-dbid-00000000-0000-0000-0000-000000000000");
       } catch (e2) {
       }
     }();

@@ -1,4 +1,4 @@
-import { SENTRY_MESSAGE_TEMPLATE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_MESSAGE_TEMPLATE } from '@mytracelight/conventions/attributes';
 import { format } from 'node:util';
 import type { Log, LogSeverityLevel, ParameterizedString, Scope } from '@mytracelight/core';
 import { captureLogEvent } from '@mytracelight/core';
@@ -37,9 +37,9 @@ export function captureLog(level: LogSeverityLevel, ...args: CaptureLogArgs): vo
   if (Array.isArray(paramsOrAttributes)) {
     // type-casting here because from the type definitions we know that `maybeAttributesOrMetadata` is an attributes object (or undefined)
     const attributes = { ...(maybeAttributesOrMetadata as Log['attributes'] | undefined) };
-    attributes[SENTRY_MESSAGE_TEMPLATE] = messageOrMessageTemplate;
+    attributes[MYTRACELIGHT_MESSAGE_TEMPLATE] = messageOrMessageTemplate;
     paramsOrAttributes.forEach((param, index) => {
-      attributes[`sentry.message.parameter.${index}`] = param;
+      attributes[`mytracelight.message.parameter.${index}`] = param;
     });
     const message = format(messageOrMessageTemplate, ...paramsOrAttributes);
     captureLogEvent({ level, message, attributes }, maybeMetadata?.scope);

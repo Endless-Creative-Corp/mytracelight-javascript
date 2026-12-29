@@ -8,7 +8,12 @@ import {
   NAVIGATION_SPAN_NAME_FALLBACK,
   filterCollectedUrl,
 } from '@mytracelight/core';
-import { SENTRY_SEGMENT_NAME_SOURCE, URL_FULL, URL_PATH, URL_TEMPLATE } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_FULL,
+  URL_PATH,
+  URL_TEMPLATE,
+} from '@mytracelight/conventions/attributes';
 import type { DataRouter, RouterState } from 'react-router';
 
 const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ & Window;
@@ -113,7 +118,7 @@ export function updateNavigationSpanUrlFromLocation(span: Span): void {
   const client = getClient();
   span.updateName(client && hasSpanStreamingEnabled(client) ? NAVIGATION_SPAN_NAME_FALLBACK : pathname);
   span.setAttributes({
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
     [URL_PATH]: pathname,
     [URL_FULL]: filterCollectedUrl(destinationUrl),
   });
@@ -173,7 +178,7 @@ export function updateSpanWithParameterizedRoute(span: Span, routerState: Router
 
   span.updateName(parameterizedRoute);
   span.setAttributes({
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
     [URL_TEMPLATE]: parameterizedRoute,
   });
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test('a real mysql query emits a db span with orchestrion-channel attributes', async ({ baseURL }) => {
@@ -18,7 +18,7 @@ test('a real mysql query emits a db span with orchestrion-channel attributes', a
 
   const traceSpans = await traceSpansPromise;
   const serverSpan = traceSpans.find(span => getSpanOp(span) === HTTP_SERVER && span.is_segment);
-  expect(serverSpan?.attributes['sentry.sdk.name']).toEqual({
+  expect(serverSpan?.attributes['mytracelight.sdk.name']).toEqual({
     type: 'string',
     value: 'mytracelight.javascript.sveltekit',
   });
@@ -29,7 +29,7 @@ test('a real mysql query emits a db span with orchestrion-channel attributes', a
   expect(firstQuery).toBeDefined();
   expect(firstQuery!.name).toBe('SELECT');
   expect(firstQuery!.attributes).toMatchObject({
-    'sentry.origin': { value: 'auto.db.mysql', type: 'string' },
+    'mytracelight.origin': { value: 'auto.db.mysql', type: 'string' },
     'db.system.name': { value: 'mysql', type: 'string' },
     'db.query.text': { value: 'SELECT ? + ? AS solution', type: 'string' },
     'db.query.summary': { value: 'SELECT', type: 'string' },

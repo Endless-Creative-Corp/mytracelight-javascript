@@ -16,7 +16,7 @@ MyTraceLight.init({
   transport: options => {
     const transport = new MyTraceLight.makeFetchTransport(options);
 
-    delete transport.send.__sentry__baseTransport__;
+    delete transport.send.__mytracelight__baseTransport__;
 
     return transport;
   },

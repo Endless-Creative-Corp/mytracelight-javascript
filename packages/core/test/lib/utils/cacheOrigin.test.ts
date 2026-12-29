@@ -5,10 +5,10 @@
 import {
   PAGE_SERVER_RENDERING_AGE,
   PAGE_SERVER_RENDERING_TYPE,
-  SENTRY_LINK_TYPE,
-  SENTRY_OP,
-} from '@sentry/conventions/attributes';
-import { PAGELOAD } from '@sentry/conventions/op';
+  MYTRACELIGHT_LINK_TYPE,
+  MYTRACELIGHT_OP,
+} from '@mytracelight/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setCurrentClient, startSpan } from '../../../src';
 import type { StartSpanOptions } from '../../../src/types/startSpanOptions';
@@ -28,11 +28,11 @@ const SPAN_ID = 'bc3a52360214dcf3';
 const RENDER_START = 1_700_000_000;
 const REQUEST_START = RENDER_START - 100;
 
-const spanOptions: StartSpanOptions = { name: '/pricing', attributes: { [SENTRY_OP]: PAGELOAD } };
+const spanOptions: StartSpanOptions = { name: '/pricing', attributes: { [MYTRACELIGHT_OP]: PAGELOAD } };
 
 const cacheOriginLink = {
   context: { traceId: TRACE_ID, spanId: SPAN_ID, traceFlags: 1 },
-  attributes: { [SENTRY_LINK_TYPE]: 'cache_origin' },
+  attributes: { [MYTRACELIGHT_LINK_TYPE]: 'cache_origin' },
 };
 
 function addMetaTag(name: string, content: string): void {
@@ -48,7 +48,9 @@ function addCacheOriginTag(content: string): void {
 
 function initTestClient(tracesSampleRate: number): void {
   resetGlobals();
-  const client = new TestClient(getDefaultTestClientOptions({ dsn: 'https://123@mytracelight.my.id/42', tracesSampleRate }));
+  const client = new TestClient(
+    getDefaultTestClientOptions({ dsn: 'https://123@mytracelight.my.id/42', tracesSampleRate }),
+  );
   setCurrentClient(client);
   client.init();
 }
@@ -58,7 +60,7 @@ describe('_INTERNAL_getCacheOriginMetaTags', () => {
     initTestClient(1);
   });
 
-  it('holds the sentry-trace value and the start of the root span while a child span is active', () => {
+  it('holds the mytracelight-trace value and the start of the root span while a child span is active', () => {
     startSpan({ name: 'GET /pricing', startTime: RENDER_START + 0.9 }, () =>
       startSpan({ name: 'sveltekit.resolve', startTime: RENDER_START + 5 }, () => {
         expect(_INTERNAL_getCacheOriginMetaTags(`${TRACE_ID}-${SPAN_ID}-1`, REQUEST_START)).toBe(
@@ -90,7 +92,7 @@ describe('_INTERNAL_getRootSpanMyTraceLightTrace', () => {
     initTestClient(1);
   });
 
-  it('returns the sentry-trace of the root span while a child span is active', () => {
+  it('returns the mytracelight-trace of the root span while a child span is active', () => {
     startSpan({ name: 'GET /pricing' }, rootSpan =>
       startSpan({ name: 'sveltekit.resolve' }, () => {
         const { traceId, spanId } = rootSpan.spanContext();
@@ -145,7 +147,7 @@ describe('_INTERNAL_withCacheOrigin', () => {
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'partially_static')).toEqual({
       name: '/pricing',
-      attributes: { [SENTRY_OP]: PAGELOAD, [PAGE_SERVER_RENDERING_TYPE]: 'partially_static' },
+      attributes: { [MYTRACELIGHT_OP]: PAGELOAD, [PAGE_SERVER_RENDERING_TYPE]: 'partially_static' },
       links: [cacheOriginLink],
     });
   });
@@ -160,7 +162,7 @@ describe('_INTERNAL_withCacheOrigin', () => {
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static')).toEqual({
       name: '/pricing',
-      attributes: { [SENTRY_OP]: PAGELOAD, [PAGE_SERVER_RENDERING_TYPE]: 'static' },
+      attributes: { [MYTRACELIGHT_OP]: PAGELOAD, [PAGE_SERVER_RENDERING_TYPE]: 'static' },
     });
   });
 
@@ -174,7 +176,7 @@ describe('_INTERNAL_withCacheOrigin', () => {
     addCacheOriginTag(`${TRACE_ID}-${SPAN_ID}-1`);
     const previousTraceLink = {
       context: { traceId: '0d5c7c7a6f0b4a57a3f1e9c2b8d4e6f1', spanId: 'b1a2c3d4e5f60718', traceFlags: 1 },
-      attributes: { [SENTRY_LINK_TYPE]: 'previous_trace' },
+      attributes: { [MYTRACELIGHT_LINK_TYPE]: 'previous_trace' },
     };
 
     expect(_INTERNAL_withCacheOrigin({ ...spanOptions, links: [previousTraceLink] }, 'static').links).toEqual([
@@ -197,7 +199,7 @@ describe('_INTERNAL_withCacheOrigin with a mytracelight-render-start tag', () =>
     addMetaTag('mytracelight-render-start', String(pageloadStart - 3_600));
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static').attributes).toEqual({
-      [SENTRY_OP]: PAGELOAD,
+      [MYTRACELIGHT_OP]: PAGELOAD,
       [PAGE_SERVER_RENDERING_TYPE]: 'static',
       [PAGE_SERVER_RENDERING_AGE]: 3_600,
     });
@@ -237,7 +239,7 @@ describe('_INTERNAL_withCacheOrigin with a mytracelight-render-start tag', () =>
     addMetaTag('mytracelight-render-start', content);
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static').attributes).toEqual({
-      [SENTRY_OP]: PAGELOAD,
+      [MYTRACELIGHT_OP]: PAGELOAD,
       [PAGE_SERVER_RENDERING_TYPE]: 'static',
     });
   });
@@ -260,7 +262,11 @@ describe('the tags that _INTERNAL_getCacheOriginMetaTags writes', () => {
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static')).toEqual({
       ...spanOptions,
-      attributes: { [SENTRY_OP]: PAGELOAD, [PAGE_SERVER_RENDERING_TYPE]: 'static', [PAGE_SERVER_RENDERING_AGE]: 42 },
+      attributes: {
+        [MYTRACELIGHT_OP]: PAGELOAD,
+        [PAGE_SERVER_RENDERING_TYPE]: 'static',
+        [PAGE_SERVER_RENDERING_AGE]: 42,
+      },
       links: [cacheOriginLink],
     });
   });
@@ -270,7 +276,11 @@ describe('the tags that _INTERNAL_getCacheOriginMetaTags writes', () => {
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static')).toEqual({
       ...spanOptions,
-      attributes: { [SENTRY_OP]: PAGELOAD, [PAGE_SERVER_RENDERING_TYPE]: 'static', [PAGE_SERVER_RENDERING_AGE]: 42 },
+      attributes: {
+        [MYTRACELIGHT_OP]: PAGELOAD,
+        [PAGE_SERVER_RENDERING_TYPE]: 'static',
+        [PAGE_SERVER_RENDERING_AGE]: 42,
+      },
     });
   });
 
@@ -279,7 +289,7 @@ describe('the tags that _INTERNAL_getCacheOriginMetaTags writes', () => {
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static')).toEqual({
       ...spanOptions,
-      attributes: { [SENTRY_OP]: PAGELOAD, [PAGE_SERVER_RENDERING_TYPE]: 'static' },
+      attributes: { [MYTRACELIGHT_OP]: PAGELOAD, [PAGE_SERVER_RENDERING_TYPE]: 'static' },
     });
   });
 });

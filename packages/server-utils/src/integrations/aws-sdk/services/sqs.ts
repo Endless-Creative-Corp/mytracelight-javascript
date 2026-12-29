@@ -6,10 +6,10 @@ import {
   MESSAGING_MESSAGE_ID,
   MESSAGING_OPERATION_TYPE,
   MESSAGING_SYSTEM,
-  SENTRY_KIND,
+  MYTRACELIGHT_KIND,
   URL_FULL,
-} from '@sentry/conventions/attributes';
-import { QUEUE_PUBLISH, QUEUE_RECEIVE } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { QUEUE_PUBLISH, QUEUE_RECEIVE } from '@mytracelight/conventions/op';
 import type { SQS } from '../aws-sdk.types';
 import type { CommandInput, NormalizedRequest, NormalizedResponse } from '../types';
 import {
@@ -31,7 +31,7 @@ export class SqsServiceExtension implements ServiceExtension {
       [MESSAGING_DESTINATION_NAME]: queueName,
       // oxlint-disable-next-line sdk/no-unfiltered-url-attributes -- SQS queue identifier, not an HTTP request URL
       [URL_FULL]: queueUrl,
-      [SENTRY_KIND]: 'client',
+      [MYTRACELIGHT_KIND]: 'client',
     };
 
     switch (request.commandName) {
@@ -39,7 +39,7 @@ export class SqsServiceExtension implements ServiceExtension {
         {
           operation = 'receive';
           spanOp = QUEUE_RECEIVE;
-          spanAttributes[SENTRY_KIND] = 'consumer';
+          spanAttributes[MYTRACELIGHT_KIND] = 'consumer';
 
           request.commandInput.MessageAttributeNames = addPropagationFieldsToAttributeNames(
             request.commandInput.MessageAttributeNames,
@@ -51,7 +51,7 @@ export class SqsServiceExtension implements ServiceExtension {
       case 'SendMessageBatch':
         operation = 'send';
         spanOp = QUEUE_PUBLISH;
-        spanAttributes[SENTRY_KIND] = 'producer';
+        spanAttributes[MYTRACELIGHT_KIND] = 'producer';
         break;
     }
 
@@ -125,7 +125,7 @@ export class SqsServiceExtension implements ServiceExtension {
 
 /**
  * Link a received SQS message's span back to the producer trace carried in its propagation headers.
- * No-op when the message has no (valid) `sentry-trace`/`baggage` attributes.
+ * No-op when the message has no (valid) `mytracelight-trace`/`baggage` attributes.
  */
 function linkReceivedMessageToProducer(span: Span, message: SQS.Message): void {
   const headers = extractPropagationHeaders(message);

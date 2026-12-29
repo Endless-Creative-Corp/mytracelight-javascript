@@ -1,4 +1,4 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 
 import { mytracelightTest } from '../../../../../utils/fixtures';
@@ -7,37 +7,40 @@ import { getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
 mytracelightTest.skip(shouldSkipTracingTest());
 
-mytracelightTest('adds link between hard page reloads when opting into sessionStorage', async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname });
+mytracelightTest(
+  'adds link between hard page reloads when opting into sessionStorage',
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const pageload1Span = await mytracelightTest.step('First pageload', async () => {
-    const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
-    await page.goto(url);
-    const span = await pageloadSpanPromise;
-    expect(span).toBeDefined();
-    expect(span.links).toBeUndefined();
-    return span;
-  });
+    const pageload1Span = await mytracelightTest.step('First pageload', async () => {
+      const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
+      await page.goto(url);
+      const span = await pageloadSpanPromise;
+      expect(span).toBeDefined();
+      expect(span.links).toBeUndefined();
+      return span;
+    });
 
-  const pageload2Span = await mytracelightTest.step('Hard page reload', async () => {
-    const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
-    await page.reload();
-    return pageloadSpanPromise;
-  });
+    const pageload2Span = await mytracelightTest.step('Hard page reload', async () => {
+      const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
+      await page.reload();
+      return pageloadSpanPromise;
+    });
 
-  expect(pageload2Span.links).toEqual([
-    {
-      trace_id: pageload1Span.trace_id,
-      span_id: pageload1Span.span_id,
-      sampled: true,
-      attributes: {
-        [SENTRY_LINK_TYPE]: {
-          type: 'string',
-          value: 'previous_trace',
+    expect(pageload2Span.links).toEqual([
+      {
+        trace_id: pageload1Span.trace_id,
+        span_id: pageload1Span.span_id,
+        sampled: true,
+        attributes: {
+          [MYTRACELIGHT_LINK_TYPE]: {
+            type: 'string',
+            value: 'previous_trace',
+          },
         },
       },
-    },
-  ]);
+    ]);
 
-  expect(pageload1Span.trace_id).not.toEqual(pageload2Span.trace_id);
-});
+    expect(pageload1Span.trace_id).not.toEqual(pageload2Span.trace_id);
+  },
+);

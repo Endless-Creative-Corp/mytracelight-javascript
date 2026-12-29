@@ -2,12 +2,12 @@
 import { getClient, getCurrentScope } from '../currentScopes';
 import { DEBUG_BUILD } from '../debug-build';
 import {
-  SENTRY_PROFILE_ID,
-  SENTRY_EXCLUSIVE_TIME,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_PROFILE_ID,
+  MYTRACELIGHT_EXCLUSIVE_TIME,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME } from '../semanticAttributes';
 import type { Client } from '../client';
 import type { TransactionEvent } from '../types/event';
@@ -112,8 +112,8 @@ export class MyTraceLightSpan implements Span {
 
     this._attributes = {};
     this.setAttributes({
-      [SENTRY_ORIGIN]: 'manual',
-      [SENTRY_OP]: spanContext.op,
+      [MYTRACELIGHT_ORIGIN]: 'manual',
+      [MYTRACELIGHT_OP]: spanContext.op,
       ...spanContext.attributes,
     });
 
@@ -186,7 +186,7 @@ export class MyTraceLightSpan implements Span {
     }
 
     // Allow `undefined` so `addChildSpanToSpan` can strip a leaked constructor-time value.
-    if (key === SENTRY_SEGMENT_NAME_SOURCE && value !== undefined && !spanIsSegment(this)) {
+    if (key === MYTRACELIGHT_SEGMENT_NAME_SOURCE && value !== undefined && !spanIsSegment(this)) {
       DEBUG_BUILD &&
         debug.warn('[Tracing] Ignoring name source on a child span: this attribute is only valid on the root span.');
       return this;
@@ -281,16 +281,16 @@ export class MyTraceLightSpan implements Span {
     return {
       data: this._attributes,
       description: this._name,
-      op: this._attributes[SENTRY_OP],
+      op: this._attributes[MYTRACELIGHT_OP],
       parent_span_id: this._parentSpanId,
       span_id: this._spanId,
       start_timestamp: this._startTime,
       status: getStatusMessage(this._status),
       timestamp: this._endTime,
       trace_id: this._traceId,
-      origin: this._attributes[SENTRY_ORIGIN] as SpanOrigin | undefined,
-      profile_id: this._attributes[SENTRY_PROFILE_ID] as string | undefined,
-      exclusive_time: this._attributes[SENTRY_EXCLUSIVE_TIME] as number | undefined,
+      origin: this._attributes[MYTRACELIGHT_ORIGIN] as SpanOrigin | undefined,
+      profile_id: this._attributes[MYTRACELIGHT_PROFILE_ID] as string | undefined,
+      exclusive_time: this._attributes[MYTRACELIGHT_EXCLUSIVE_TIME] as number | undefined,
       measurements: timedEventsToMeasurements(this._events),
       links: convertSpanLinksForEnvelope(this._links),
     };
@@ -482,7 +482,7 @@ export class MyTraceLightSpan implements Span {
       client?.recordDroppedEvent('buffer_overflow', 'span', spans.length - MAX_SPAN_COUNT);
     }
 
-    const source = this._attributes[SENTRY_SEGMENT_NAME_SOURCE];
+    const source = this._attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE];
 
     // remove internal root span attributes we don't need to send.
     /* eslint-disable @typescript-eslint/no-dynamic-delete */

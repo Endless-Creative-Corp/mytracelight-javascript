@@ -9,7 +9,6 @@ interface Invocation {
 
 const INVOCATIONS_PER_TRIGGER = 5;
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/25489
 // workerd keeps a Durable Object invocation open until its pending timers fire, so an SDK timer
 // that is still pending when the method returns makes the invocation longer, and billed.
 it('does not keep Durable Object invocations open after the method returns', async ({ signal }) => {

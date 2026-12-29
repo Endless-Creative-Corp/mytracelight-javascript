@@ -38,11 +38,11 @@ export interface BuildTimeOptionsBase {
 
   /**
    * The authentication token to use for all communication with MyTraceLight.
-   * Can be obtained from https://mytracelight.my.id/orgredirect/organizations/:orgslug/settings/auth-tokens/.
+   * Create one in the settings of your organization, under "Auth Tokens".
    *
    * This value can also be specified via the `MYTRACELIGHT_AUTH_TOKEN` environment variable.
    *
-   * @see https://docs.mytracelight.my.id/product/accounts/auth-tokens/#organization-auth-tokens
+   * @see https://app.mytracelight.my.id/docs
    */
   authToken?: string;
 
@@ -52,7 +52,7 @@ export interface BuildTimeOptionsBase {
    *
    * This value can also be set via the `MYTRACELIGHT_URL` environment variable.
    *
-   * @default The server that a `sntrys_` organization auth token was created on, otherwise "https://mytracelight.my.id"
+   * @default The server that an `mtlorg_` organization auth token was created on, otherwise "https://mytracelight.my.id"
    */
   mytracelightUrl?: string;
 
@@ -114,7 +114,7 @@ export interface BuildTimeOptionsBase {
   /**
    * Options related to managing the MyTraceLight releases for a build.
    *
-   * More info: https://docs.mytracelight.my.id/product/releases/
+   * More info: https://app.mytracelight.my.id/docs
    */
   release?: ReleaseOptions;
 
@@ -137,7 +137,7 @@ export interface BuildTimeOptionsBase {
    * This key is used by the `thirdPartyErrorFilterIntegration` to filter out errors
    * originating from third-party scripts.
    *
-   * @see https://docs.mytracelight.my.id/platforms/javascript/configuration/filtering/#using-thirdpartyerrorfilterintegration
+   * @see https://app.mytracelight.my.id/docs/platforms/javascript
    */
   applicationKey?: string;
 
@@ -245,7 +245,7 @@ interface SourceMapsOptions {
    */
   delete?: boolean;
 
-  // TODO(v12): Remove `disable`. `upload` and `injectDebugIds` replace it.
+  // TODO(v2): Remove `disable`. `upload` and `injectDebugIds` replace it.
   /**
    * @deprecated Use `sourcemaps.upload` and `sourcemaps.injectDebugIds` instead. `upload: false` replaces
    * `"disable-upload"`, and `injectDebugIds: false` replaces `true`.
@@ -283,7 +283,7 @@ interface SourceMapsOptions {
    */
   ignore?: string | string[];
 
-  // TODO(v12): Remove.
+  // TODO(v2): Remove.
   /**
    * @deprecated Use `sourcemaps.delete` instead. When it is unset, MyTraceLight already removes the source maps it
    * turned on, and `delete: true` removes all of them. To delete other files, run a script after the build.
@@ -294,7 +294,7 @@ interface SourceMapsOptions {
    */
   filesToDeleteAfterUpload?: string | Array<string>;
 
-  // TODO(v12): Remove.
+  // TODO(v2): Remove.
   /**
    * @deprecated Use `sourcemaps.delete` instead. For source maps you turned on, `delete: true` removes every
    * source map of the build, also those of chunks that were not uploaded, and also when nothing is uploaded.

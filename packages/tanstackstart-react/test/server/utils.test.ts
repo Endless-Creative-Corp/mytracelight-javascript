@@ -7,8 +7,8 @@ describe('getMiddlewareSpanOptions', () => {
     expect(options).toEqual({
       name: 'testMiddleware',
       attributes: {
-        'sentry.op': 'middleware',
-        'sentry.origin': 'auto.middleware.tanstackstart',
+        'mytracelight.op': 'middleware',
+        'mytracelight.origin': 'auto.middleware.tanstackstart',
       },
     });
   });

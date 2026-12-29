@@ -1,15 +1,15 @@
 import {
-  SENTRY_ENVIRONMENT,
-  SENTRY_MESSAGE_TEMPLATE,
-  SENTRY_RELEASE,
-  SENTRY_REPLAY_ID,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_TRACE_PARENT_SPAN_ID,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_MESSAGE_TEMPLATE,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_REPLAY_ID,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_TRACE_PARENT_SPAN_ID,
   USER_EMAIL,
   USER_ID,
   USER_NAME,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Attributes } from '../attributes';
 import { addScopeAttributes, serializeAttributes } from '../attributes';
 import { getGlobalSingleton } from '../carrier';
@@ -82,7 +82,7 @@ export function bufferSerializedLog(client: Client, serializedLog: SerializedLog
 /**
  * @deprecated Use `bufferSerializedLog` instead.
  */
-// TODO(v12): Remove once the Electron SDK no longer uses it.
+// TODO(v2): Remove once the Electron SDK no longer uses it.
 export const _INTERNAL_captureSerializedLog = bufferSerializedLog;
 
 /**
@@ -124,12 +124,12 @@ export function captureLogEvent(
   setLogAttribute(processedLogAttributes, USER_EMAIL, email, false);
   setLogAttribute(processedLogAttributes, USER_NAME, username, false);
 
-  setLogAttribute(processedLogAttributes, SENTRY_RELEASE, release);
-  setLogAttribute(processedLogAttributes, SENTRY_ENVIRONMENT, environment);
+  setLogAttribute(processedLogAttributes, MYTRACELIGHT_RELEASE, release);
+  setLogAttribute(processedLogAttributes, MYTRACELIGHT_ENVIRONMENT, environment);
 
   const { name, version } = client.getSdkMetadata()?.sdk ?? {};
-  setLogAttribute(processedLogAttributes, SENTRY_SDK_NAME, name);
-  setLogAttribute(processedLogAttributes, SENTRY_SDK_VERSION, version);
+  setLogAttribute(processedLogAttributes, MYTRACELIGHT_SDK_NAME, name);
+  setLogAttribute(processedLogAttributes, MYTRACELIGHT_SDK_VERSION, version);
 
   const replay = client.getIntegrationByName<
     Integration & {
@@ -139,28 +139,28 @@ export function captureLogEvent(
   >('Replay');
 
   const replayId = replay?.getReplayId(true);
-  setLogAttribute(processedLogAttributes, SENTRY_REPLAY_ID, replayId);
+  setLogAttribute(processedLogAttributes, MYTRACELIGHT_REPLAY_ID, replayId);
 
   if (replayId && replay?.getRecordingMode() === 'buffer') {
     // We send this so we can identify cases where the replayId is attached but the replay itself might not have been sent to MyTraceLight
-    setLogAttribute(processedLogAttributes, 'sentry._internal.replay_is_buffering', true);
+    setLogAttribute(processedLogAttributes, 'mytracelight._internal.replay_is_buffering', true);
   }
 
   const beforeLogMessage = beforeLog.message;
   if (isParameterizedString(beforeLogMessage)) {
-    const { __sentry_template_string__, __sentry_template_values__ = [] } = beforeLogMessage;
-    if (__sentry_template_values__?.length) {
-      processedLogAttributes[SENTRY_MESSAGE_TEMPLATE] = __sentry_template_string__;
+    const { __mytracelight_template_string__, __mytracelight_template_values__ = [] } = beforeLogMessage;
+    if (__mytracelight_template_values__?.length) {
+      processedLogAttributes[MYTRACELIGHT_MESSAGE_TEMPLATE] = __mytracelight_template_string__;
     }
-    __sentry_template_values__.forEach((param, index) => {
-      processedLogAttributes[`sentry.message.parameter.${index}`] = param;
+    __mytracelight_template_values__.forEach((param, index) => {
+      processedLogAttributes[`mytracelight.message.parameter.${index}`] = param;
     });
   }
 
   const span = getActiveSpan(currentScope);
   // Add the parent span ID to the log attributes for trace context
   // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
-  setLogAttribute(processedLogAttributes, SENTRY_TRACE_PARENT_SPAN_ID, span?.spanContext().spanId);
+  setLogAttribute(processedLogAttributes, MYTRACELIGHT_TRACE_PARENT_SPAN_ID, span?.spanContext().spanId);
 
   addScopeAttributes(processedLogAttributes, scopeAttributes);
 
@@ -211,7 +211,7 @@ export function captureLogEvent(
 /**
  * @deprecated Use `captureLogEvent` instead.
  */
-// TODO(v12): Remove once the Electron SDK no longer uses it.
+// TODO(v2): Remove once the Electron SDK no longer uses it.
 export const _INTERNAL_captureLog = captureLogEvent;
 
 /**
@@ -251,7 +251,7 @@ export function flushLogsBuffer(client: Client, maybeLogBuffer?: Array<Serialize
 /**
  * @deprecated Use `flushLogsBuffer` instead.
  */
-// TODO(v12): Remove once the React Native SDK no longer uses it.
+// TODO(v2): Remove once the React Native SDK no longer uses it.
 export const _INTERNAL_flushLogsBuffer = flushLogsBuffer;
 
 /**

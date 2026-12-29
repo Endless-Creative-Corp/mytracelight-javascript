@@ -173,7 +173,7 @@ const MANUAL_HINT = 'To instrument these middlewares, use wrapMiddlewaresWithMyT
  */
 export function makeTransformPlugin(options: TransformPluginOptions = {}): Plugin | undefined {
   const { debug = false, reactComponentAnnotation: annotation } = options;
-  // TODO(v12): remove the deprecated option
+  // TODO(v2): remove the deprecated option
   const autoInstrument =
     options.autoInstrument === undefined
       ? { middleware: options.autoInstrumentMiddleware ?? true }

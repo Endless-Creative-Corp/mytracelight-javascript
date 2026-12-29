@@ -8,7 +8,7 @@ import { mytracelightRollupPlugin } from '../../src/rollup';
 import { mytracelightVitePlugin } from '../../src/vite';
 
 const RELEASE_SNIPPET = /MYTRACELIGHT_RELEASE\s*=\s*\{\s*id:\s*"1\.2\.3"\s*\}/;
-const DEBUG_ID_MARKER = /sentry-dbid-[0-9a-f-]{36}/;
+const DEBUG_ID_MARKER = /mytracelight-dbid-[0-9a-f-]{36}/;
 
 function readChunks(outDir: string): Record<string, string> {
   const chunks: Record<string, string> = {};
@@ -107,7 +107,9 @@ describe('release injection', () => {
     const outDir = path.join(tmpDir, 'dist');
     const build = await rollup({
       input: entries,
-      plugins: [mytracelightRollupPlugin({ telemetry: false, release: { name: '1.2.3', create: false, inject: 'html' } })],
+      plugins: [
+        mytracelightRollupPlugin({ telemetry: false, release: { name: '1.2.3', create: false, inject: 'html' } }),
+      ],
     });
     await build.write({ dir: outDir, chunkFileNames: '[name].js' });
 

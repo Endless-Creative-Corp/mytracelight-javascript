@@ -1,6 +1,6 @@
 import { channel } from 'node:diagnostics_channel';
-import { SENTRY_OP } from '@sentry/conventions/attributes';
-import { HANDLER, MIDDLEWARE } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
+import { HANDLER, MIDDLEWARE } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import { setCurrentClient, spanToJSON, startSpan } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -150,7 +150,7 @@ describe('Fastify instrumentation', () => {
         expect.objectContaining({
           name: 'fastify - preHandler',
           parent_span_id: requestSpan!.span_id,
-          attributes: expect.objectContaining({ [SENTRY_OP]: MIDDLEWARE }),
+          attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: MIDDLEWARE }),
         }),
         expect.objectContaining({
           name: 'preHandler - routeHook',
@@ -159,12 +159,12 @@ describe('Fastify instrumentation', () => {
         expect.objectContaining({
           name: 'fastify - route-handler',
           parent_span_id: requestSpan!.span_id,
-          attributes: expect.objectContaining({ [SENTRY_OP]: HANDLER }),
+          attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: HANDLER }),
         }),
         expect.objectContaining({
           name: 'fastify - onResponse',
           parent_span_id: requestSpan!.span_id,
-          attributes: expect.objectContaining({ [SENTRY_OP]: MIDDLEWARE }),
+          attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: MIDDLEWARE }),
         }),
       ]);
     });

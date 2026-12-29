@@ -208,7 +208,7 @@ describe('makeNewHttpTransport()', () => {
         statusCode: SUCCESS,
         headers: {
           'retry-after': null,
-          'x-sentry-rate-limits': null,
+          'x-mytracelight-rate-limits': null,
         },
       });
       expect(getRequestCount()).toBe(2);
@@ -284,7 +284,7 @@ describe('makeNewHttpTransport()', () => {
         statusCode: SUCCESS,
         responseHeaders: {
           'Retry-After': '2700',
-          'X-Sentry-Rate-Limits': '60::organization, 2700::organization',
+          'X-MyTraceLight-Rate-Limits': '60::organization, 2700::organization',
         },
       });
 
@@ -293,7 +293,7 @@ describe('makeNewHttpTransport()', () => {
         statusCode: SUCCESS,
         headers: {
           'retry-after': '2700',
-          'x-sentry-rate-limits': '60::organization, 2700::organization',
+          'x-mytracelight-rate-limits': '60::organization, 2700::organization',
         },
       });
     });
@@ -473,7 +473,7 @@ describe('makeNewHttpTransport()', () => {
           statusCode: SUCCESS,
           headers: {
             'retry-after': null,
-            'x-sentry-rate-limits': null,
+            'x-mytracelight-rate-limits': null,
           },
         }),
       );
@@ -484,7 +484,7 @@ describe('makeNewHttpTransport()', () => {
         statusCode: SUCCESS,
         responseHeaders: {
           'Retry-After': '2700',
-          'X-Sentry-Rate-Limits': '60::organization, 2700::organization',
+          'X-MyTraceLight-Rate-Limits': '60::organization, 2700::organization',
         },
       });
 
@@ -501,7 +501,7 @@ describe('makeNewHttpTransport()', () => {
           statusCode: SUCCESS,
           headers: {
             'retry-after': '2700',
-            'x-sentry-rate-limits': '60::organization, 2700::organization',
+            'x-mytracelight-rate-limits': '60::organization, 2700::organization',
           },
         }),
       );
@@ -512,7 +512,7 @@ describe('makeNewHttpTransport()', () => {
         statusCode: RATE_LIMIT,
         responseHeaders: {
           'Retry-After': '2700',
-          'X-Sentry-Rate-Limits': '60::organization, 2700::organization',
+          'X-MyTraceLight-Rate-Limits': '60::organization, 2700::organization',
         },
       });
 
@@ -529,7 +529,7 @@ describe('makeNewHttpTransport()', () => {
           statusCode: RATE_LIMIT,
           headers: {
             'retry-after': '2700',
-            'x-sentry-rate-limits': '60::organization, 2700::organization',
+            'x-mytracelight-rate-limits': '60::organization, 2700::organization',
           },
         }),
       );

@@ -33,7 +33,7 @@ mytracelightTest('should capture feedback', async ({ forceFlushReplay, getLocalT
   await Promise.all([page.goto(url), page.getByText('Report a Bug').click(), reqPromise0]);
 
   const replayRequestPromise = collectReplayRequests(page, recordingEvents => {
-    return getReplayBreadcrumbs(recordingEvents).some(breadcrumb => breadcrumb.category === 'sentry.feedback');
+    return getReplayBreadcrumbs(recordingEvents).some(breadcrumb => breadcrumb.category === 'mytracelight.feedback');
   });
 
   // Inputs are slow, these need to be serial
@@ -58,7 +58,7 @@ mytracelightTest('should capture feedback', async ({ forceFlushReplay, getLocalT
   expect(breadcrumbs).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        category: 'sentry.feedback',
+        category: 'mytracelight.feedback',
         data: { feedbackId: expect.any(String) },
         timestamp: expect.any(Number),
         type: 'default',

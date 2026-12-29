@@ -15,7 +15,7 @@ test('Should allow for async context isolation in the edge SDK', async ({ reques
   );
 
   await request.get('/api/async-context-edge-endpoint', {
-    headers: { 'sentry-trace': `${traceId}-1234567890123456-1` },
+    headers: { 'mytracelight-trace': `${traceId}-1234567890123456-1` },
   });
 
   const spans = await spansPromise;

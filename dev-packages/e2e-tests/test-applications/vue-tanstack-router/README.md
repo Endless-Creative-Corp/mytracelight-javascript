@@ -58,4 +58,4 @@ The E2E tests verify:
 ## Learn More
 
 - [TanStack Router Documentation](https://tanstack.com/router)
-- [MyTraceLight Vue SDK](https://docs.mytracelight.my.id/platforms/javascript/guides/vue/)
+- [MyTraceLight Vue SDK](https://app.mytracelight.my.id/docs/platforms/javascript)

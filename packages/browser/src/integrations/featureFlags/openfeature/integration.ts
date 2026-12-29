@@ -1,7 +1,7 @@
 /**
  * MyTraceLight integration for capturing OpenFeature feature flag evaluations.
  *
- * See the [feature flag documentation](https://develop.sentry.dev/sdk/expected-features/#feature-flags) for more information.
+ * See the feature flag documentation for more information.
  *
  * @example
  * ```

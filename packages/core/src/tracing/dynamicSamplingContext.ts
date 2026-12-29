@@ -2,14 +2,17 @@ import type { Client } from '../client';
 import { DEFAULT_ENVIRONMENT } from '../constants';
 import { getClient, getExternalPropagationContext } from '../currentScopes';
 import type { Scope } from '../scope';
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import {
   SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE,
   SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
 } from '../semanticAttributes';
 import type { DynamicSamplingContext } from '../types/envelope';
 import type { Span } from '../types/span';
-import { baggageHeaderToDynamicSamplingContext, dynamicSamplingContextToMyTraceLightBaggageHeader } from '../utils/baggage';
+import {
+  baggageHeaderToDynamicSamplingContext,
+  dynamicSamplingContextToMyTraceLightBaggageHeader,
+} from '../utils/baggage';
 import { extractOrgIdFromClient } from '../utils/dsn';
 import { hasSpansEnabled } from '../utils/hasSpansEnabled';
 import { addNonEnumerableProperty } from '../utils/object';
@@ -100,7 +103,7 @@ export function getDynamicSamplingContextFromSpan(span: Span): Readonly<Partial<
   // The span sample rate that was locally applied to the root span should also always be applied to the DSC, even if the DSC is frozen.
   // This is so that the downstream traces/services can use parentSampleRate in their `tracesSampler` to make consistent sampling decisions across the entire trace.
   const rootSpanSampleRate =
-    traceState?.get('sentry.sample_rate') ??
+    traceState?.get('mytracelight.sample_rate') ??
     rootSpanAttributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE] ??
     rootSpanAttributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE];
 
@@ -121,10 +124,10 @@ export function getDynamicSamplingContextFromSpan(span: Span): Readonly<Partial<
   // the DSC is not carried on the span; the scope is the source of truth. Resolve it from the span's
   // captured scope so continued traces keep their incoming DSC.
   //
-  // We gate this on `!hasSpansEnabled()` so it mirrors the `sentry-trace` source in `getTraceData`:
+  // We gate this on `!hasSpansEnabled()` so it mirrors the `mytracelight-trace` source in `getTraceData`:
   // with tracing enabled, other non-recording spans (e.g. an `onlyIfParent` placeholder) keep deriving
   // their DSC from the span/client. Ignored segments are an explicit exception: they preserve the
-  // incoming DSC but override its sampling decision to agree with the propagated `sentry-trace`.
+  // incoming DSC but override its sampling decision to agree with the propagated `mytracelight-trace`.
   //
   // We spread into a new object so applying the local sample rate can't mutate the scope's DSC.
   const isNonRecordingRoot = spanIsNonRecordingSpan(rootSpan);
@@ -145,7 +148,7 @@ export function getDynamicSamplingContextFromSpan(span: Span): Readonly<Partial<
   }
 
   // For OpenTelemetry, we freeze the DSC on the trace state
-  const traceStateDsc = traceState?.get('sentry.dsc');
+  const traceStateDsc = traceState?.get('mytracelight.dsc');
 
   // If the span has a DSC, we want it to take precedence
   const dscOnTraceState = traceStateDsc && baggageHeaderToDynamicSamplingContext(traceStateDsc);
@@ -158,7 +161,7 @@ export function getDynamicSamplingContextFromSpan(span: Span): Readonly<Partial<
   const dsc = getDynamicSamplingContextFromClient(span.spanContext().traceId, client);
 
   // We don't want to have a transaction name in the DSC if the source is "url" because URLs might contain PII
-  const source = rootSpanAttributes[SENTRY_SEGMENT_NAME_SOURCE];
+  const source = rootSpanAttributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE];
 
   // after JSON conversion, txn.name becomes jsonSpan.description
   const name = rootSpanJson.description;
@@ -177,7 +180,7 @@ export function getDynamicSamplingContextFromSpan(span: Span): Readonly<Partial<
     dsc.sample_rand =
       // In OTEL we store the sample rand on the trace state because we cannot access scopes for NonRecordingSpans
       // The MyTraceLight OTEL SpanSampler takes care of writing the sample rand on the root span
-      traceState?.get('sentry.sample_rand') ??
+      traceState?.get('mytracelight.sample_rand') ??
       // On all other platforms we can actually get the scopes from a root span (we use this as a fallback)
       propagationContext?.sampleRand.toString();
 

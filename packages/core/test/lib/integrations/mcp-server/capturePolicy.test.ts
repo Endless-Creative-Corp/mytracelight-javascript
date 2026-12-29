@@ -114,9 +114,9 @@ describe('MCP Server Capture Policy', () => {
         'network.transport': 'tcp',
         'network.protocol.version': '2.0',
         ...(location !== undefined && { 'mcp.request.argument.location': JSON.stringify(location) }),
-        'sentry.op': 'mcp.server',
-        'sentry.origin': 'auto.function.mcp_server',
-        'sentry.segment.name.source': 'route',
+        'mytracelight.op': 'mcp.server',
+        'mytracelight.origin': 'auto.function.mcp_server',
+        'mytracelight.segment.name.source': 'route',
       },
     };
   }
@@ -147,9 +147,9 @@ describe('MCP Server Capture Policy', () => {
         'mcp.logging.level': options.level,
         'mcp.logging.logger': 'weather-service',
         'mcp.logging.data_type': 'string',
-        'sentry.op': `mcp.notification.${options.direction}`,
-        'sentry.origin': 'auto.function.mcp_server.notification',
-        'sentry.segment.name.source': 'route',
+        'mytracelight.op': `mcp.notification.${options.direction}`,
+        'mytracelight.origin': 'auto.function.mcp_server.notification',
+        'mytracelight.segment.name.source': 'route',
       },
     };
   }
@@ -435,7 +435,7 @@ describe('MCP Server Capture Policy', () => {
     it.each<[string, DataCollection, { inputs: boolean; outputs: boolean }]>([
       ['records by default', {}, { inputs: true, outputs: true }],
       ['uses mcp', { mcp: { inputs: false, outputs: false } }, { inputs: false, outputs: false }],
-      // TODO(v12): Remove the genAI fallback cases.
+      // TODO(v2): Remove the genAI fallback cases.
       [
         'falls back to genAI when mcp is unset',
         { genAI: { inputs: false, outputs: false } },

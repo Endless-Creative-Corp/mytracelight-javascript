@@ -186,7 +186,7 @@ describe('createStreamedSpanEnvelope', () => {
       expect(envelopeItems).toEqual([
         [
           {
-            content_type: 'application/vnd.sentry.items.span.v2+json',
+            content_type: 'application/vnd.mytracelight.items.span.v2+json',
             item_count: 1,
             type: 'span',
           },
@@ -209,7 +209,7 @@ describe('createStreamedSpanEnvelope', () => {
 
       expect(envelopeItems).toEqual([
         [
-          { type: 'span', item_count: 3, content_type: 'application/vnd.sentry.items.span.v2+json' },
+          { type: 'span', item_count: 3, content_type: 'application/vnd.mytracelight.items.span.v2+json' },
           { version: 2, items: [mockSpan1, mockSpan2, mockSpan3] },
         ],
       ]);
@@ -228,7 +228,7 @@ describe('createStreamedSpanEnvelope', () => {
         [
           [
             {
-              content_type: 'application/vnd.sentry.items.span.v2+json',
+              content_type: 'application/vnd.mytracelight.items.span.v2+json',
               item_count: 0,
               type: 'span',
             },
@@ -252,7 +252,7 @@ describe('createStreamedSpanEnvelope', () => {
 
       expect(envelopeItems).toEqual([
         [
-          { type: 'span', item_count: 1, content_type: 'application/vnd.sentry.items.span.v2+json' },
+          { type: 'span', item_count: 1, content_type: 'application/vnd.mytracelight.items.span.v2+json' },
           {
             version: 2,
             ingest_settings: { infer_ip: 'auto', infer_user_agent: 'auto' },
@@ -273,7 +273,7 @@ describe('createStreamedSpanEnvelope', () => {
 
       expect(envelopeItems).toEqual([
         [
-          { type: 'span', item_count: 1, content_type: 'application/vnd.sentry.items.span.v2+json' },
+          { type: 'span', item_count: 1, content_type: 'application/vnd.mytracelight.items.span.v2+json' },
           {
             version: 2,
             ingest_settings: { infer_ip: 'never', infer_user_agent: 'never' },
@@ -292,7 +292,7 @@ describe('createStreamedSpanEnvelope', () => {
 
       expect(envelopeItems).toEqual([
         [
-          { type: 'span', item_count: 1, content_type: 'application/vnd.sentry.items.span.v2+json' },
+          { type: 'span', item_count: 1, content_type: 'application/vnd.mytracelight.items.span.v2+json' },
           {
             version: 2,
             items: [mockSpan],

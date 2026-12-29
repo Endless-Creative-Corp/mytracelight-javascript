@@ -16,19 +16,21 @@ test('creates an http.client span for outgoing fetch requests', async () => {
           // named after the method only; the path lives in `url.path`.
           name: 'GET',
           attributes: expect.objectContaining({
-            'sentry.op': { value: 'http.server', type: 'string' },
+            'mytracelight.op': { value: 'http.server', type: 'string' },
             'url.path': { value: '/outgoing-fetch', type: 'string' },
           }),
         });
 
-        const httpClientSpan = container.items.find(span => span.attributes['sentry.op']?.value === 'http.client');
+        const httpClientSpan = container.items.find(
+          span => span.attributes['mytracelight.op']?.value === 'http.client',
+        );
 
         expect(httpClientSpan).toMatchObject({
           name: 'GET localhost',
           parent_span_id: segmentSpan!.span_id,
           attributes: expect.objectContaining({
-            'sentry.op': { value: 'http.client', type: 'string' },
-            'sentry.origin': { value: 'auto.http.fetch', type: 'string' },
+            'mytracelight.op': { value: 'http.client', type: 'string' },
+            'mytracelight.origin': { value: 'auto.http.fetch', type: 'string' },
             'http.request.method': { value: 'GET', type: 'string' },
             type: { value: 'fetch', type: 'string' },
           }),
@@ -41,16 +43,16 @@ test('creates an http.client span for outgoing fetch requests', async () => {
   await runner.completed();
 });
 
-test('propagates sentry-trace and baggage headers to allowed outgoing fetch requests', async () => {
+test('propagates mytracelight-trace and baggage headers to allowed outgoing fetch requests', async () => {
   const runner = createRunner(__dirname, 'index.ts').withMockMyTraceLightServer().start();
 
   const response = await runner.makeRequest<{ headers: Record<string, string> }>('get', '/outgoing-fetch');
 
-  const traceId = response?.headers['sentry-trace']?.split('-')[0];
+  const traceId = response?.headers['mytracelight-trace']?.split('-')[0];
 
-  expect(response?.headers['sentry-trace']).toMatch(/^[\da-f]{32}-[\da-f]{16}-1$/);
-  expect(response?.headers.baggage).toContain('sentry-environment=production');
-  expect(response?.headers.baggage).toContain(`sentry-trace_id=${traceId}`);
+  expect(response?.headers['mytracelight-trace']).toMatch(/^[\da-f]{32}-[\da-f]{16}-1$/);
+  expect(response?.headers.baggage).toContain('mytracelight-environment=production');
+  expect(response?.headers.baggage).toContain(`mytracelight-trace_id=${traceId}`);
 });
 
 test('does not propagate headers to outgoing fetch requests outside tracePropagationTargets', async () => {
@@ -59,7 +61,7 @@ test('does not propagate headers to outgoing fetch requests outside tracePropaga
   const response = await runner.makeRequest<{ headers: Record<string, string> }>('get', '/outgoing-fetch-disallowed');
 
   expect(response?.headers).toBeDefined();
-  expect(response?.headers['sentry-trace']).toBeUndefined();
+  expect(response?.headers['mytracelight-trace']).toBeUndefined();
   expect(response?.headers.baggage).toBeUndefined();
 });
 

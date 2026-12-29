@@ -13,8 +13,8 @@ test('Instruments ioredis automatically', async ({ baseURL }) => {
       name: 'set localhost:6379',
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'db.query', type: 'string' },
-        'sentry.origin': { value: 'auto.db.redis', type: 'string' },
+        'mytracelight.op': { value: 'db.query', type: 'string' },
+        'mytracelight.origin': { value: 'auto.db.redis', type: 'string' },
         'db.system.name': { value: 'redis', type: 'string' },
         'db.operation.name': { value: 'set', type: 'string' },
         'db.query.text': { value: 'set test-key [1 other arguments]', type: 'string' },
@@ -26,8 +26,8 @@ test('Instruments ioredis automatically', async ({ baseURL }) => {
       name: 'get localhost:6379',
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'db.query', type: 'string' },
-        'sentry.origin': { value: 'auto.db.redis', type: 'string' },
+        'mytracelight.op': { value: 'db.query', type: 'string' },
+        'mytracelight.origin': { value: 'auto.db.redis', type: 'string' },
         'db.system.name': { value: 'redis', type: 'string' },
         'db.operation.name': { value: 'get', type: 'string' },
         'db.query.text': { value: 'get test-key', type: 'string' },
@@ -48,8 +48,8 @@ test('Instruments mysql automatically', async ({ baseURL }) => {
       name: 'SELECT',
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'db', type: 'string' },
-        'sentry.origin': { value: 'auto.db.mysql', type: 'string' },
+        'mytracelight.op': { value: 'db', type: 'string' },
+        'mytracelight.origin': { value: 'auto.db.mysql', type: 'string' },
         'db.system.name': { value: 'mysql', type: 'string' },
         'db.query.text': { value: queryText, type: 'string' },
         'db.query.summary': { value: 'SELECT', type: 'string' },

@@ -52,8 +52,8 @@ describe('tracing utils', () => {
       setCapturedScopesOnSpan(span, scope, isolationScope);
 
       const spanWithScopes = span as any;
-      expect(spanWithScopes._sentryScope).toBe(scope);
-      expect(spanWithScopes._sentryIsolationScope).toBeInstanceOf(WeakRef);
+      expect(spanWithScopes._mytracelightScope).toBe(scope);
+      expect(spanWithScopes._mytracelightIsolationScope).toBeInstanceOf(WeakRef);
 
       // Verify we can still retrieve the scopes
       const retrieved = getCapturedScopesOnSpan(span);
@@ -76,8 +76,8 @@ describe('tracing utils', () => {
 
         // Check that both scopes are stored directly when WeakRef is not available
         const spanWithScopes = span as any;
-        expect(spanWithScopes._sentryScope).toBe(scope);
-        expect(spanWithScopes._sentryIsolationScope).toBe(isolationScope);
+        expect(spanWithScopes._mytracelightScope).toBe(scope);
+        expect(spanWithScopes._mytracelightIsolationScope).toBe(isolationScope);
 
         // Verify we can still retrieve the scopes
         const retrieved = getCapturedScopesOnSpan(span);
@@ -102,7 +102,7 @@ describe('tracing utils', () => {
         deref: vi.fn().mockReturnValue(undefined),
       };
 
-      spanWithScopes._sentryIsolationScope = mockIsolationScopeWeakRef;
+      spanWithScopes._mytracelightIsolationScope = mockIsolationScopeWeakRef;
 
       const retrieved = getCapturedScopesOnSpan(span);
       expect(retrieved.scope).toBe(scope);
@@ -115,8 +115,8 @@ describe('tracing utils', () => {
       const scope = new Scope();
 
       const spanWithScopes = span as any;
-      spanWithScopes._sentryScope = scope;
-      spanWithScopes._sentryIsolationScope = {
+      spanWithScopes._mytracelightScope = scope;
+      spanWithScopes._mytracelightIsolationScope = {
         deref: vi.fn().mockImplementation(() => {
           throw new Error('WeakRef deref failed');
         }),

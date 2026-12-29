@@ -4,7 +4,7 @@ import {
   FAAS_COLDSTART,
   FAAS_INVOCATION_ID,
   FAAS_MAX_MEMORY,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { IntegrationFn, SpanAttributes } from '@mytracelight/core';
 import { defineIntegration, getIsolationScope, safeSetSpanJSONAttributes } from '@mytracelight/core';
 

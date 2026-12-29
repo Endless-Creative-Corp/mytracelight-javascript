@@ -4,7 +4,6 @@ import { createRunner } from '../../../utils/runner';
 import { supports } from '../../../utils';
 
 // Bun before 1.4 does not instrument outgoing `node:http` requests.
-// See https://github.com/getsentry/sentry-javascript/issues/23881
 test.runIf(supports({ bunMin: '1.4.0' }))(
   'HttpIntegration should instrument correct requests when tracePropagationTargets option is provided',
   async () => {
@@ -13,21 +12,21 @@ test.runIf(supports({ bunMin: '1.4.0' }))(
     const [SERVER_URL, closeTestServer] = await createTestServer()
       .get('/api/v0', headers => {
         expect(headers['baggage']).toEqual(expect.any(String));
-        expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
-        expect(headers['sentry-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-1');
+        expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
+        expect(headers['mytracelight-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-1');
       })
       .get('/api/v1', headers => {
         expect(headers['baggage']).toEqual(expect.any(String));
-        expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
-        expect(headers['sentry-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-1');
+        expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
+        expect(headers['mytracelight-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-1');
       })
       .get('/api/v2', headers => {
         expect(headers['baggage']).toBeUndefined();
-        expect(headers['sentry-trace']).toBeUndefined();
+        expect(headers['mytracelight-trace']).toBeUndefined();
       })
       .get('/api/v3', headers => {
         expect(headers['baggage']).toBeUndefined();
-        expect(headers['sentry-trace']).toBeUndefined();
+        expect(headers['mytracelight-trace']).toBeUndefined();
       })
       .start();
 

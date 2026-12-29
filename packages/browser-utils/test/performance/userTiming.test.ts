@@ -56,7 +56,7 @@ describe('userTimingIntegration', () => {
 
     expect(spans).toHaveLength(2);
     expect(spans.map(span => spanToJSON(span).name)).toEqual(['app-ready', 'hydrate']);
-    expect(spans.map(span => spanToJSON(span).attributes['sentry.op'])).toEqual(['mark', 'measure']);
+    expect(spans.map(span => spanToJSON(span).attributes['mytracelight.op'])).toEqual(['mark', 'measure']);
     expect(spanToJSON(spans[0]!).end_timestamp).toBe(spanToJSON(spans[0]!).start_timestamp);
     expect(spanToJSON(spans[1]!).end_timestamp - spanToJSON(spans[1]!).start_timestamp).toBeCloseTo(0.025);
     expect(spanToJSON(spans[1]!).parent_span_id).toBe(parentSpan.spanContext().spanId);
@@ -175,7 +175,7 @@ describe('userTimingIntegration', () => {
 
     expect(spans).toHaveLength(1);
     expect(spanToJSON(spans[0]!).start_timestamp).toBe((timeOrigin - 60_000 + 2000) / 1000);
-    expect(spanToJSON(spans[0]!).attributes['sentry.browser.measure_happened_before_request']).toBeUndefined();
+    expect(spanToJSON(spans[0]!).attributes['mytracelight.browser.measure_happened_before_request']).toBeUndefined();
   });
 });
 
@@ -211,10 +211,10 @@ describe('_addUserTimingSpan', () => {
 
     expect(spans).toHaveLength(1);
     expect(spanToJSON(spans[0]!).attributes).toEqual({
-      'sentry.browser.measure.detail.phase': 'client',
-      'sentry.browser.measure.detail.counts': '{"components":4}',
-      'sentry.op': 'measure',
-      'sentry.origin': 'auto.browser.user_timing.measure',
+      'mytracelight.browser.measure.detail.phase': 'client',
+      'mytracelight.browser.measure.detail.counts': '{"components":4}',
+      'mytracelight.op': 'measure',
+      'mytracelight.origin': 'auto.browser.user_timing.measure',
     });
   });
 

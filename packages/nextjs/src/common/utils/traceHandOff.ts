@@ -70,7 +70,7 @@ export function isTraceHandOffContext(ctx: Context): boolean {
  * `tracestate`, so the `mytracelight-nextjs` entries of `tracestate` carry the dynamic sampling context of the `baggage`,
  * split into entries of at most 128 characters: `mytracelight-nextjs`, `mytracelight-nextjs-1`, and so on. They also mark the
  * `traceparent` as one the SDK created, the only kind `extractTraceHandOff` continues, and name the parent of the
- * proxy span, which is the span of any `sentry-trace` the proxy received.
+ * proxy span, which is the span of any `mytracelight-trace` the proxy received.
  */
 export function createTraceHandOff(
   mytracelightTrace: string | undefined,
@@ -118,17 +118,17 @@ function getEntryKey(index: number): string {
 }
 
 /**
- * Returns the `sentry-trace` and `baggage` of a trace context `createTraceHandOff` created. Any other `traceparent`
+ * Returns the `mytracelight-trace` and `baggage` of a trace context `createTraceHandOff` created. Any other `traceparent`
  * is not continued, and a lost entry continues the trace without the dynamic sampling context.
  *
- * A `sentry-trace` other than the one the proxy received, e.g. of a request the proxy forwarded its headers on, wins
+ * A `mytracelight-trace` other than the one the proxy received, e.g. of a request the proxy forwarded its headers on, wins
  * over the hand-off.
  */
 export function extractTraceHandOff(
   traceparent: string | string[] | undefined,
   tracestate: string | string[] | undefined,
   incomingMyTraceLightTrace?: string | string[],
-): { 'sentry-trace': string; baggage?: string } | undefined {
+): { 'mytracelight-trace': string; baggage?: string } | undefined {
   const traceparentValue = Array.isArray(traceparent) ? traceparent[0] : traceparent;
   const tracestateValue = Array.isArray(tracestate) ? tracestate.join(',') : tracestate;
   const mytracelightTrace = traceparentValue && mytracelightTraceFromTraceparent(traceparentValue);
@@ -164,7 +164,7 @@ export function extractTraceHandOff(
   for (let index = 0; index < Number(header[1]); index++) {
     const chunk = entries.get(getEntryKey(index));
     if (chunk === undefined) {
-      return { 'sentry-trace': mytracelightTrace };
+      return { 'mytracelight-trace': mytracelightTrace };
     }
     chunks.push(chunk);
   }
@@ -185,5 +185,5 @@ export function extractTraceHandOff(
   const baggage = Object.keys(dsc).length
     ? dynamicSamplingContextToMyTraceLightBaggageHeader({ trace_id: traceData.traceId, ...dsc })
     : undefined;
-  return baggage ? { 'sentry-trace': mytracelightTrace, baggage } : { 'sentry-trace': mytracelightTrace };
+  return baggage ? { 'mytracelight-trace': mytracelightTrace, baggage } : { 'mytracelight-trace': mytracelightTrace };
 }

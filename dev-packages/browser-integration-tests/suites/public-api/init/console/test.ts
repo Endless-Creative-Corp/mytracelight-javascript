@@ -3,7 +3,6 @@ import type { ConsoleMessage } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 
-// Regression test against https://github.com/getsentry/sentry-javascript/issues/4558
 mytracelightTest('should not change console output', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 

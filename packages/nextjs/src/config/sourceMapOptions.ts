@@ -65,7 +65,7 @@ export function mergeFilesToDeleteAfterUpload(
 /**
  * `disable`, `upload` and `injectDebugIds` for the bundler plugin. `disable` is only ever the user's own value.
  */
-// TODO(v12): Remove `disable`.
+// TODO(v2): Remove `disable`.
 export function getSourceMapFeatureOptions(
   userSourcemaps: SourceMapsOptions,
   skipSourcemapsUpload: boolean,

@@ -7,12 +7,12 @@ import { captureLayerError } from '../../src/integrations/express/instrumentatio
 import type { ExpressRequest, ExpressResponse, HandleChannelContext } from '../../src/integrations/express/types';
 
 function makeErrorData(error: unknown, span?: unknown): HandleChannelContext {
-  return { error, _sentrySpan: span } as unknown as HandleChannelContext;
+  return { error, _mytracelightSpan: span } as unknown as HandleChannelContext;
 }
 
 /** Express hands every layer `[req, res, next]`. MyTraceLight reads the request from there and marks it as handled. */
 function makeLayerErrorData(error: unknown, request: ExpressRequest, span?: unknown): HandleChannelContext {
-  return { error, _sentrySpan: span, arguments: [request] } as unknown as HandleChannelContext;
+  return { error, _mytracelightSpan: span, arguments: [request] } as unknown as HandleChannelContext;
 }
 
 function makeRequest(): ExpressRequest {

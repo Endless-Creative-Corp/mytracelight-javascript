@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/23306
 //
 // The httpIntegration `responseHook` used to call `vercelWaitUntil(flushSafelyWithTimeout())`, which
 // evaluates the flush eagerly regardless of platform. On a long-running server that meant `flush()` ran

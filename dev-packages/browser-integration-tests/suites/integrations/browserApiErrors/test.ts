@@ -6,9 +6,6 @@ import { mytracelightTest } from '../../../utils/fixtures';
  * If a listener is registered before MyTraceLight.init() and then again, the same listener is added
  * after MyTraceLight.init(), our `browserApiErrorsIntegration`'s instrumentation causes the listener to be
  * added twice, while without the integration it would only be added and invoked once.
- *
- * Real-life example of such an issue:
- * https://github.com/getsentry/sentry-javascript/issues/16398
  */
 mytracelightTest(
   'causes listeners to be invoked twice if registered before and after MyTraceLight initialization',

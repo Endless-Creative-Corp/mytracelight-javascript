@@ -1,4 +1,4 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { getClient, hasSpanStreamingEnabled, startSpan, startSpanManual } from '@mytracelight/core';
 import type { Span } from '@mytracelight/core';
 import { getErrorStatus, getRequestSignal, isReadableStream, resolveGenAiCallRecording } from '../core/utils';
@@ -54,7 +54,7 @@ function instrumentRun(
           ? `${operationName} ${modelName}`
           : operationName,
       attributes: {
-        [SENTRY_OP]: WORKERS_AI_OPERATION_SPAN_OPS[operationName],
+        [MYTRACELIGHT_OP]: WORKERS_AI_OPERATION_SPAN_OPS[operationName],
         ...requestAttributes,
       },
     };

@@ -31,10 +31,6 @@ export function getDefaultIntegrations(_options: BrowserOptions = {}): Integrati
   // BrowserApiErrors would catch certain errors before they reach the `ErrorHandler` and
   // thus provide a lower fidelity error than what `MyTraceLightErrorHandler`
   // (see errorhandler.ts) would provide.
-  //
-  // see:
-  //  - https://github.com/getsentry/sentry-javascript/issues/5417#issuecomment-1453407097
-  //  - https://github.com/getsentry/sentry-javascript/issues/2744
   return [
     eventFiltersIntegration(),
     functionToStringIntegration(),
@@ -76,7 +72,7 @@ function checkAndSetAngularVersion(): void {
         debug.warn(
           `This MyTraceLight SDK does not officially support Angular ${angularVersion}.`,
           `This SDK only supports Angular ${ANGULAR_MINIMUM_VERSION} and above.`,
-          "If you're using lower Angular versions, check the Angular Version Compatibility table in our docs: https://docs.mytracelight.my.id/platforms/javascript/guides/angular/#angular-version-compatibility.",
+          "If you're using lower Angular versions, check the Angular Version Compatibility table in our docs: https://app.mytracelight.my.id/docs/platforms/javascript.",
           'Otherwise, please consider upgrading your Angular version.',
         );
     }

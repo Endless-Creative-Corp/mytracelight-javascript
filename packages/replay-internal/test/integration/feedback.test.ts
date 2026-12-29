@@ -110,7 +110,7 @@ describe('Integration | feedback', () => {
             payload: {
               timestamp: (BASE_TIMESTAMP + 10_000) / 1000,
               type: 'default',
-              category: 'sentry.feedback.open',
+              category: 'mytracelight.feedback.open',
             },
           },
         }),

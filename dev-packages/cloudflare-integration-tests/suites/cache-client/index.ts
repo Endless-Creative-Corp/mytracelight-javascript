@@ -141,7 +141,7 @@ export default MyTraceLight.withMyTraceLight(
 
       // Work that finishes AFTER the response: a post-response span tree plus a
       // log, metric and error, all registered via waitUntil. This is the worker-side
-      // half of the #22545 lifecycle (the DO-side half is /detached).
+      // half of the detached work lifecycle (the DO-side half is /detached).
       if (url.pathname === '/post-response') {
         ctx.waitUntil(
           MyTraceLight.startSpan({ name: 'checkout.post-response', op: 'task' }, async () => {
@@ -195,7 +195,7 @@ export default MyTraceLight.withMyTraceLight(
         return new Response(await stub.scopeCheck(url.searchParams.get('seed') === '1'));
       }
 
-      // Cache DO fetch calls — detached work goes through fetch (matching the #22545 repro),
+      // Cache DO fetch calls — detached work goes through fetch,
       // since the DO fetch handler always initializes the DO's own client
       if (url.pathname === '/cache/detached') {
         const stub = env.CACHE_DO.get(

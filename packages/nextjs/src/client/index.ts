@@ -31,10 +31,10 @@ export { browserTracingIntegration } from './browserTracingIntegration';
 export { captureRouterTransitionStart } from './routing/appRouterRoutingInstrumentation';
 
 const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRewriteFramesAssetPrefixPath: string;
-  _sentryAssetPrefix?: string;
-  _sentryRelease?: string;
-  _sentryNextJsVersion?: string;
+  _mytracelightRewriteFramesAssetPrefixPath: string;
+  _mytracelightAssetPrefix?: string;
+  _mytracelightRelease?: string;
+  _mytracelightNextJsVersion?: string;
   _experimentalThirdPartyOriginStackFrames?: string;
 };
 
@@ -47,7 +47,7 @@ export function init(userOptions: BrowserOptions): Client | undefined {
 
   if (!DEBUG_BUILD && options.debug) {
     consoleSandbox(() => {
-      // TODO(v12): Remove the `webpack.treeshake` mention together with that option
+      // TODO(v2): Remove the `webpack.treeshake` mention together with that option
       console.warn(
         '[@mytracelight/nextjs] You have enabled `debug: true`, but MyTraceLight debug logging was removed from your bundle (likely via `bundleSizeOptimizations.excludeDebugStatements: true` or `webpack.treeshake.removeDebugLogging: true`). Set that option to `false` to see MyTraceLight debug output.',
       );
@@ -55,9 +55,11 @@ export function init(userOptions: BrowserOptions): Client | undefined {
   }
 
   const opts = {
-    environment: options.environment || process.env.MYTRACELIGHT_ENVIRONMENT || getClientVercelEnv() || process.env.NODE_ENV,
+    environment:
+      options.environment || process.env.MYTRACELIGHT_ENVIRONMENT || getClientVercelEnv() || process.env.NODE_ENV,
     defaultIntegrations: getDefaultIntegrations(options),
-    release: process.env._sentryRelease || globalWithInjectedValues._sentryRelease || getServerTimingRelease(),
+    release:
+      process.env._mytracelightRelease || globalWithInjectedValues._mytracelightRelease || getServerTimingRelease(),
     // Both route manifests are injected at build time, so route parameterization works from `init` on,
     // including for the pageload span and with tracing disabled.
     routeProvider: createNextRouteProvider(),
@@ -68,12 +70,12 @@ export function init(userOptions: BrowserOptions): Client | undefined {
   // The managed tunnel is served under the app's `basePath` and `trailingSlash`, like every other route. Options the
   // user set win.
   const tunnelDefaults: BrowserTunnelOptions = { basePath: getInjectedBasePath() };
-  if (process.env._sentryTrailingSlash) {
+  if (process.env._mytracelightTrailingSlash) {
     tunnelDefaults.trailingSlash = true;
   }
   opts.tunnel = applyBrowserTunnelDefaults(opts.tunnel, tunnelDefaults);
   applySdkMetadata(opts, 'nextjs', ['nextjs', 'react']);
-  const nextJsVersion = globalWithInjectedValues._sentryNextJsVersion;
+  const nextJsVersion = globalWithInjectedValues._mytracelightNextJsVersion;
   if (nextJsVersion) {
     opts._metadata = {
       ...opts._metadata,
@@ -118,18 +120,21 @@ function getDefaultIntegrations(options: BrowserOptions): Integration[] {
   // This evaluates to true unless __MYTRACELIGHT_TRACING__ is text-replaced with "false",
   // in which case everything inside will get tree-shaken away.
   // Turbopack only folds the `typeof` check while minifying, too late to also drop the integrations
-  // `browserTracingIntegration` adds, such as fetch tracing and span streaming. It folds `_sentryTracing` earlier.
-  if (process.env._sentryTracing !== 'false' && (typeof __MYTRACELIGHT_TRACING__ === 'undefined' || __MYTRACELIGHT_TRACING__)) {
+  // `browserTracingIntegration` adds, such as fetch tracing and span streaming. It folds `_mytracelightTracing` earlier.
+  if (
+    process.env._mytracelightTracing !== 'false' &&
+    (typeof __MYTRACELIGHT_TRACING__ === 'undefined' || __MYTRACELIGHT_TRACING__)
+  ) {
     customDefaultIntegrations.push(browserTracingIntegration());
   }
 
   // These values are injected at build time, based on the output directory specified in the build config. Though a default
   // is set there, we set it here as well, just in case something has gone wrong with the injection.
   const rewriteFramesAssetPrefixPath =
-    process.env._sentryRewriteFramesAssetPrefixPath ||
-    globalWithInjectedValues._sentryRewriteFramesAssetPrefixPath ||
+    process.env._mytracelightRewriteFramesAssetPrefixPath ||
+    globalWithInjectedValues._mytracelightRewriteFramesAssetPrefixPath ||
     '';
-  const assetPrefix = process.env._sentryAssetPrefix || globalWithInjectedValues._sentryAssetPrefix;
+  const assetPrefix = process.env._mytracelightAssetPrefix || globalWithInjectedValues._mytracelightAssetPrefix;
   const basePath = getInjectedBasePath();
   const experimentalThirdPartyOriginStackFrames =
     process.env._experimentalThirdPartyOriginStackFrames === 'true' ||

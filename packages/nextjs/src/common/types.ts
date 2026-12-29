@@ -46,16 +46,16 @@ export type VercelCronsConfig = { path?: string; schedule?: string }[] | undefin
 
 export type NextApiHandler = {
   (req: NextApiRequest, res: NextApiResponse): void | Promise<void> | unknown | Promise<unknown>;
-  __sentry_route__?: string;
+  __mytracelight_route__?: string;
 };
 
 export type WrappedNextApiHandler = {
   (req: NextApiRequest, res: NextApiResponse): Promise<void> | Promise<unknown>;
-  __sentry_route__?: string;
-  __sentry_wrapped__?: boolean;
+  __mytracelight_route__?: string;
+  __mytracelight_wrapped__?: boolean;
 };
 export type AugmentedNextApiResponse = NextApiResponse & {
-  __sentryTransaction?: MyTraceLightSpan;
+  __mytracelightTransaction?: MyTraceLightSpan;
 };
 
 export type ResponseEndMethod = AugmentedNextApiResponse['end'];

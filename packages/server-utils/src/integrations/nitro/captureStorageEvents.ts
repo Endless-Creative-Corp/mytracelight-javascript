@@ -2,13 +2,13 @@ import {
   CACHE_HIT,
   CACHE_KEY,
   CACHE_OPERATION,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   DB_COLLECTION_NAME,
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@mytracelight/conventions/op';
 import {
   CACHE_OPERATION_NAMES,
   getClient,
@@ -103,9 +103,9 @@ function setupStorageTracingChannel(operation: TracedOperation): void {
         name:
           client && hasSpanStreamingEnabled(client) ? OPERATION_SPAN_OPS[operation] : cacheKeys.join(', ') || operation,
         attributes: {
-          [SENTRY_OP]: OPERATION_SPAN_OPS[operation],
+          [MYTRACELIGHT_OP]: OPERATION_SPAN_OPS[operation],
           [CACHE_OPERATION]: cacheOperationName,
-          [SENTRY_ORIGIN]: ORIGIN,
+          [MYTRACELIGHT_ORIGIN]: ORIGIN,
           [CACHE_KEY]: cacheKeys.length > 1 ? cacheKeys : cacheKeys[0],
           [DB_OPERATION_NAME]: operation,
           [DB_COLLECTION_NAME]: mountBase(data),

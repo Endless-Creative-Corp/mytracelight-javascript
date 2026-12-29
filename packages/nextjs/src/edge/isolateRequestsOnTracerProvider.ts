@@ -4,7 +4,7 @@ import { withIsolationScope } from '@mytracelight/core';
 import { ATTR_NEXT_SPAN_TYPE } from '../common/nextSpanAttributes';
 import { REQUEST_ROOT_SPAN_TYPES } from '../common/utils/forkIsolationScopeForRootSpan';
 
-const REQUEST_ISOLATED_CONTEXT_KEY = createContextKey('sentry.nextjs.request_isolated');
+const REQUEST_ISOLATED_CONTEXT_KEY = createContextKey('mytracelight.nextjs.request_isolated');
 
 /**
  * Whether the tracer wrapper already forked the isolation scope for the request the active context belongs to.

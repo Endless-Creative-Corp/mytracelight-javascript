@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // Origin links for `use cache` in route handlers: a cache hit records a `cache.get` span
-// carrying a `sentry.link.type: 'cache_origin'` span link to the `cache.put` span of the trace
+// carrying a `mytracelight.link.type: 'cache_origin'` span link to the `cache.put` span of the trace
 // that filled the entry; unknown origin means no link.
 
 test('links a route handler cache hit to the trace that filled the entry', async ({ request }) => {
@@ -45,7 +45,7 @@ test('links a route handler cache hit to the trace that filled the entry', async
       trace_id: missTx.contexts?.trace?.trace_id,
       span_id: putSpan!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 });
@@ -102,7 +102,7 @@ test('moves the origin link to the refill trace after the entry expires', async 
       trace_id: refillTx.contexts?.trace?.trace_id,
       span_id: refillPutSpan!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 });

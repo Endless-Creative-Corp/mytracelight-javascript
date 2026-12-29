@@ -28,7 +28,7 @@ const DEFAULT_PLUGIN_OPTIONS: MyTraceLightSvelteKitPluginOptions = {
  * Make sure, it is registered before the SvelteKit plugin.
  */
 export async function mytracelightSvelteKit(options: MyTraceLightSvelteKitPluginOptions = {}): Promise<Plugin[]> {
-  warnOnRemovedBuildOptions(options, ['unstable_sentryVitePluginOptions']);
+  warnOnRemovedBuildOptions(options, ['unstable_mytracelightVitePluginOptions']);
 
   const kitConfigResolver = createKitConfigResolver();
   const getKitConfig = kitConfigResolver.get;

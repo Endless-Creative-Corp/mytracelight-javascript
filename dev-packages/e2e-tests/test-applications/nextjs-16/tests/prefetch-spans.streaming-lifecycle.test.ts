@@ -18,7 +18,7 @@ test('Prefetch client spans should have a http.request.prefetch attribute', asyn
   expect(spans).toContainEqual(
     expect.objectContaining({
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'http.client', type: 'string' },
+        'mytracelight.op': { value: 'http.client', type: 'string' },
         'http.request.prefetch': { value: true, type: 'boolean' },
       }),
     }),

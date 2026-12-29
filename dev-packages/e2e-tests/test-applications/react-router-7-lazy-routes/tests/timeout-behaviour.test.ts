@@ -26,8 +26,8 @@ test('lazyRouteTimeout: Routes load within timeout window', async ({ page }, tes
 
   // Should get full parameterized route
   expect(span.name).toBe('/deep/level2/level3/:id');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
-  expect(span.attributes['sentry.idle_span_finish_reason']?.value).toBe('idleTimeout');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.idle_span_finish_reason']?.value).toBe('idleTimeout');
 });
 
 test('lazyRouteTimeout: Infinity timeout always waits for routes', async ({ page }, testInfo) => {
@@ -51,8 +51,8 @@ test('lazyRouteTimeout: Infinity timeout always waits for routes', async ({ page
 
   // Should wait for routes to load (up to finalTimeout) and get full route
   expect(span.name).toBe('/deep/level2/level3/:id');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
-  expect(span.attributes['sentry.idle_span_finish_reason']?.value).toBe('idleTimeout');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.idle_span_finish_reason']?.value).toBe('idleTimeout');
 });
 
 test('idleTimeout: Captures all activity with increased timeout', async ({ page }, testInfo) => {
@@ -76,8 +76,8 @@ test('idleTimeout: Captures all activity with increased timeout', async ({ page 
   const span = await spanPromise;
 
   expect(span.name).toBe('/deep/level2/level3/:id');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
-  expect(span.attributes['sentry.idle_span_finish_reason']?.value).toBe('idleTimeout');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.idle_span_finish_reason']?.value).toBe('idleTimeout');
 
   // The span should wait for the full idle timeout (2+ seconds)
   const duration = span.end_timestamp - span.start_timestamp;
@@ -105,9 +105,9 @@ test('idleTimeout: Finishes prematurely with low timeout', async ({ page }, test
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.idle_span_finish_reason']?.value).toBe('idleTimeout');
+  expect(span.attributes['mytracelight.idle_span_finish_reason']?.value).toBe('idleTimeout');
   expect(span.name).toBe('/deep/level2/level3/:id');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 
   // The span should finish quickly (< 200ms)
   const duration = span.end_timestamp - span.start_timestamp;
@@ -130,6 +130,6 @@ test('idleTimeout: Pageload on deeply nested route', async ({ page }, testInfo) 
   const pageloadSpan = await pageloadSpanPromise;
 
   expect(pageloadSpan.name).toBe('/deep/level2/level3/:id');
-  expect(pageloadSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
-  expect(pageloadSpan.attributes['sentry.idle_span_finish_reason']?.value).toBe('idleTimeout');
+  expect(pageloadSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
+  expect(pageloadSpan.attributes['mytracelight.idle_span_finish_reason']?.value).toBe('idleTimeout');
 });

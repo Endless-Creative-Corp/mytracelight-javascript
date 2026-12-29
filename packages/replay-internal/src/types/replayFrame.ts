@@ -139,12 +139,12 @@ interface ReplayFeedbackFrameData {
 }
 
 interface ReplayFeedbackFrame extends ReplayBaseBreadcrumbFrame {
-  category: 'sentry.feedback';
+  category: 'mytracelight.feedback';
   data: ReplayFeedbackFrameData;
 }
 
 interface ReplayFeedbackOpenFrame extends ReplayBaseBreadcrumbFrame {
-  category: 'sentry.feedback.open';
+  category: 'mytracelight.feedback.open';
 }
 
 export type ReplayBreadcrumbFrame =

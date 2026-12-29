@@ -1,4 +1,4 @@
-import { URL_FULL, URL_PATH } from '@sentry/conventions/attributes';
+import { URL_FULL, URL_PATH } from '@mytracelight/conventions/attributes';
 import * as core from '@mytracelight/core';
 import * as coreServer from '@mytracelight/core/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,8 +19,8 @@ vi.mock('@mytracelight/core', async () => {
     getClient: vi.fn(),
     updateSpanName: vi.fn(),
     GLOBAL_OBJ: globalThis,
-    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP: 'sentry.op',
-    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP: 'mytracelight.op',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'mytracelight.origin',
   };
 });
 
@@ -36,11 +36,11 @@ describe('createMyTraceLightServerInstrumentation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset global flag
-    delete (globalThis as any).__sentryReactRouterServerInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterServerInstrumentationUsed;
   });
 
   afterEach(() => {
-    delete (globalThis as any).__sentryReactRouterServerInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterServerInstrumentationUsed;
   });
 
   it('should create a valid server instrumentation object', () => {
@@ -52,13 +52,13 @@ describe('createMyTraceLightServerInstrumentation', () => {
   });
 
   it('should NOT set the global flag when created (only when React Router invokes the registration)', () => {
-    expect((globalThis as any).__sentryReactRouterServerInstrumentationUsed).toBeUndefined();
+    expect((globalThis as any).__mytracelightReactRouterServerInstrumentationUsed).toBeUndefined();
 
     createMyTraceLightServerInstrumentation();
 
     // Creating the instrumentation must not mark the API active - the flag should only flip once
     // React Router actually invokes the registration callbacks.
-    expect((globalThis as any).__sentryReactRouterServerInstrumentationUsed).toBeUndefined();
+    expect((globalThis as any).__mytracelightReactRouterServerInstrumentationUsed).toBeUndefined();
   });
 
   describe('with span streaming enabled', () => {
@@ -127,7 +127,7 @@ describe('createMyTraceLightServerInstrumentation', () => {
           name: functionName,
           attributes: expect.objectContaining({
             'code.function.name': functionName,
-            'sentry.description': pattern,
+            'mytracelight.description': pattern,
           }),
         }),
         expect.any(Function),
@@ -154,7 +154,7 @@ describe('createMyTraceLightServerInstrumentation', () => {
       expect(core.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'loader',
-          attributes: expect.objectContaining({ 'sentry.description': '/users/123' }),
+          attributes: expect.objectContaining({ 'mytracelight.description': '/users/123' }),
         }),
         expect.any(Function),
       );
@@ -163,20 +163,20 @@ describe('createMyTraceLightServerInstrumentation', () => {
 
   it('should set the global flag when React Router invokes the handler registration', () => {
     const instrumentation = createMyTraceLightServerInstrumentation();
-    expect((globalThis as any).__sentryReactRouterServerInstrumentationUsed).toBeUndefined();
+    expect((globalThis as any).__mytracelightReactRouterServerInstrumentationUsed).toBeUndefined();
 
     instrumentation.handler?.({ instrument: vi.fn() });
 
-    expect((globalThis as any).__sentryReactRouterServerInstrumentationUsed).toBe(true);
+    expect((globalThis as any).__mytracelightReactRouterServerInstrumentationUsed).toBe(true);
   });
 
   it('should set the global flag when React Router invokes the route registration', () => {
     const instrumentation = createMyTraceLightServerInstrumentation();
-    expect((globalThis as any).__sentryReactRouterServerInstrumentationUsed).toBeUndefined();
+    expect((globalThis as any).__mytracelightReactRouterServerInstrumentationUsed).toBeUndefined();
 
     instrumentation.route?.({ id: 'test-route', index: false, path: '/test', instrument: vi.fn() });
 
-    expect((globalThis as any).__sentryReactRouterServerInstrumentationUsed).toBe(true);
+    expect((globalThis as any).__mytracelightReactRouterServerInstrumentationUsed).toBe(true);
   });
 
   it('should update root span with handler request attributes', async () => {
@@ -201,9 +201,9 @@ describe('createMyTraceLightServerInstrumentation', () => {
     // Should update the root span name and attributes
     expect(core.updateSpanName).toHaveBeenCalledWith(mockRootSpan, 'GET /test-path');
     expect(mockSetAttributes).toHaveBeenCalledWith({
-      'sentry.op': 'http.server',
-      'sentry.origin': 'auto.http.react_router.instrumentation_api',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.op': 'http.server',
+      'mytracelight.origin': 'auto.http.react_router.instrumentation_api',
+      'mytracelight.segment.name.source': 'url',
       [URL_FULL]: 'http://example.com/test-path',
       [URL_PATH]: '/test-path',
     });
@@ -232,9 +232,9 @@ describe('createMyTraceLightServerInstrumentation', () => {
       expect.objectContaining({
         name: 'GET /api/users',
         attributes: expect.objectContaining({
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.react_router.instrumentation_api',
-          'sentry.segment.name.source': 'url',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.react_router.instrumentation_api',
+          'mytracelight.segment.name.source': 'url',
           'http.request.method': 'GET',
           'url.path': '/api/users',
           'url.full': 'http://example.com/api/users',
@@ -370,9 +370,9 @@ describe('createMyTraceLightServerInstrumentation', () => {
       expect.objectContaining({
         name: '/users/:id',
         attributes: expect.objectContaining({
-          'sentry.op': 'function',
+          'mytracelight.op': 'function',
           'code.function.name': 'loader',
-          'sentry.origin': 'auto.function.react_router.instrumentation_api',
+          'mytracelight.origin': 'auto.function.react_router.instrumentation_api',
         }),
       }),
       expect.any(Function),
@@ -411,9 +411,9 @@ describe('createMyTraceLightServerInstrumentation', () => {
       expect.objectContaining({
         name: '/users/:id',
         attributes: expect.objectContaining({
-          'sentry.op': 'function',
+          'mytracelight.op': 'function',
           'code.function.name': 'action',
-          'sentry.origin': 'auto.function.react_router.instrumentation_api',
+          'mytracelight.origin': 'auto.function.react_router.instrumentation_api',
         }),
       }),
       expect.any(Function),
@@ -469,9 +469,9 @@ describe('createMyTraceLightServerInstrumentation', () => {
       expect.objectContaining({
         name: 'middleware test-route',
         attributes: expect.objectContaining({
-          'sentry.op': 'middleware',
+          'mytracelight.op': 'middleware',
           'code.function.name': 'middleware',
-          'sentry.origin': 'auto.function.react_router.instrumentation_api',
+          'mytracelight.origin': 'auto.function.react_router.instrumentation_api',
           'react_router.route.id': 'test-route',
           'http.route': '/users/:id',
           'react_router.middleware.index': 0,
@@ -484,7 +484,7 @@ describe('createMyTraceLightServerInstrumentation', () => {
     expect(mockSetAttributes).toHaveBeenCalledWith(
       expect.objectContaining({
         'http.route': '/users/:id',
-        'sentry.segment.name.source': 'route',
+        'mytracelight.segment.name.source': 'route',
       }),
     );
   });
@@ -501,7 +501,7 @@ describe('createMyTraceLightServerInstrumentation', () => {
       expect.objectContaining({
         name: 'middleware authMiddleware',
         attributes: expect.objectContaining({
-          'sentry.op': 'middleware',
+          'mytracelight.op': 'middleware',
           'code.function.name': 'middleware',
           'react_router.route.id': 'routes/protected',
           'http.route': '/protected',
@@ -582,9 +582,9 @@ describe('createMyTraceLightServerInstrumentation', () => {
       expect.objectContaining({
         name: 'Lazy Route Load',
         attributes: expect.objectContaining({
-          'sentry.op': 'function',
+          'mytracelight.op': 'function',
           'code.function.name': 'lazy',
-          'sentry.origin': 'auto.function.react_router.instrumentation_api',
+          'mytracelight.origin': 'auto.function.react_router.instrumentation_api',
         }),
       }),
       expect.any(Function),
@@ -669,11 +669,11 @@ describe('createMyTraceLightServerInstrumentation', () => {
 
 describe('isInstrumentationApiUsed', () => {
   beforeEach(() => {
-    delete (globalThis as any).__sentryReactRouterServerInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterServerInstrumentationUsed;
   });
 
   afterEach(() => {
-    delete (globalThis as any).__sentryReactRouterServerInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterServerInstrumentationUsed;
   });
 
   it('should return false when flag is not set', () => {
@@ -681,7 +681,7 @@ describe('isInstrumentationApiUsed', () => {
   });
 
   it('should return true when flag is set', () => {
-    (globalThis as any).__sentryReactRouterServerInstrumentationUsed = true;
+    (globalThis as any).__mytracelightReactRouterServerInstrumentationUsed = true;
     expect(isInstrumentationApiUsed()).toBe(true);
   });
 

@@ -7,15 +7,15 @@ import {
   MCP_SERVER_NAME,
   MCP_TOOL_NAME,
   MCP_TOOL_RESULT_CONTENT_COUNT,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import {
   MCP_NOTIFICATION_CLIENT_TO_SERVER,
   MCP_NOTIFICATION_SERVER_TO_CLIENT,
   MCP_SERVER,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 import { setCurrentClient } from '../../../../src';
 import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import { MCP_FUNCTION_ORIGIN_VALUE } from '../../../../src/integrations/mcp-server/attributes';
@@ -51,7 +51,7 @@ function mytracelightTracedInstrumentation({ activatesSpan = true } = {}): Instr
   const start = (operation: Operation, kind: 'client' | 'server'): Scope => {
     const span = startInactiveSpan({
       name: operation.method,
-      attributes: { [MCP_METHOD_NAME]: operation.method, [SENTRY_KIND]: kind },
+      attributes: { [MCP_METHOD_NAME]: operation.method, [MYTRACELIGHT_KIND]: kind },
     });
     return { run: fn => (activatesSpan ? withActiveSpan(span, fn) : fn()), end: () => span.end() };
   };
@@ -181,9 +181,9 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
     expect(spans).toHaveLength(1);
     const [toolSpan] = spans;
     expect(toolSpan!.attributes).toMatchObject({
-      [SENTRY_KIND]: 'server',
-      [SENTRY_OP]: MCP_SERVER,
-      [SENTRY_ORIGIN]: MCP_FUNCTION_ORIGIN_VALUE,
+      [MYTRACELIGHT_KIND]: 'server',
+      [MYTRACELIGHT_OP]: MCP_SERVER,
+      [MYTRACELIGHT_ORIGIN]: MCP_FUNCTION_ORIGIN_VALUE,
       [MCP_TOOL_NAME]: 'echo',
       [`${MCP_REQUEST_ARGUMENT_KEY_BASE}.message`]: '"hi"',
       [MCP_TOOL_RESULT_CONTENT_COUNT]: 1,
@@ -193,7 +193,9 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('makes the MCP SDK span active for the handler when the SDK scope does not', async () => {
-    const server = wrapMcpServerWithMyTraceLight(createServer(mytracelightTracedInstrumentation({ activatesSpan: false })));
+    const server = wrapMcpServerWithMyTraceLight(
+      createServer(mytracelightTracedInstrumentation({ activatesSpan: false })),
+    );
     let handlerParent: Span | undefined;
     server.registerTool('echo', {}, async () => {
       handlerParent = getActiveSpan();
@@ -225,7 +227,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
           params: {
             name: 'echo',
             arguments: {},
-            _meta: { 'sentry-trace': `${remoteTraceId}-1121201211212012-1` },
+            _meta: { 'mytracelight-trace': `${remoteTraceId}-1121201211212012-1` },
           },
         },
         {},
@@ -259,7 +261,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
     const spans = mcpSpans();
     expect(spans).toHaveLength(1);
     expect(spans[0]!.attributes).toMatchObject({
-      [SENTRY_OP]: MCP_SERVER,
+      [MYTRACELIGHT_OP]: MCP_SERVER,
       [MCP_CLIENT_NAME]: 'test-client',
       [MCP_SERVER_NAME]: 'test-server',
       [MCP_PROTOCOL_VERSION]: '2025-06-18',
@@ -276,8 +278,8 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
     const spans = mcpSpans();
     expect(spans).toHaveLength(1);
     expect(spans[0]!.attributes).toMatchObject({
-      [SENTRY_KIND]: 'server',
-      [SENTRY_OP]: MCP_NOTIFICATION_CLIENT_TO_SERVER,
+      [MYTRACELIGHT_KIND]: 'server',
+      [MYTRACELIGHT_OP]: MCP_NOTIFICATION_CLIENT_TO_SERVER,
     });
   });
 
@@ -291,13 +293,15 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
     const spans = mcpSpans();
     expect(spans).toHaveLength(1);
     expect(spans[0]!.attributes).toMatchObject({
-      [SENTRY_KIND]: 'client',
-      [SENTRY_OP]: MCP_NOTIFICATION_SERVER_TO_CLIENT,
+      [MYTRACELIGHT_KIND]: 'client',
+      [MYTRACELIGHT_OP]: MCP_NOTIFICATION_SERVER_TO_CLIENT,
     });
   });
 
   it('enriches the MCP SDK span of an outgoing notification when the SDK scope does not activate it', async () => {
-    const server = wrapMcpServerWithMyTraceLight(createServer(mytracelightTracedInstrumentation({ activatesSpan: false })));
+    const server = wrapMcpServerWithMyTraceLight(
+      createServer(mytracelightTracedInstrumentation({ activatesSpan: false })),
+    );
     const transport = new InMemoryTransport();
     await server.connect(transport);
 
@@ -305,7 +309,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
 
     const spans = mcpSpans();
     expect(spans).toHaveLength(1);
-    expect(spans[0]!.attributes).toMatchObject({ [SENTRY_OP]: MCP_NOTIFICATION_SERVER_TO_CLIENT });
+    expect(spans[0]!.attributes).toMatchObject({ [MYTRACELIGHT_OP]: MCP_NOTIFICATION_SERVER_TO_CLIENT });
   });
 
   it('starts its own span when the MCP SDK span does not reach MyTraceLight', async () => {
@@ -322,8 +326,8 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
 
     const spans = mcpSpans();
     expect(spans).toHaveLength(1);
-    expect(spans[0]!.attributes).toMatchObject({ [SENTRY_OP]: MCP_SERVER, [MCP_TOOL_RESULT_CONTENT_COUNT]: 1 });
-    expect(spans[0]!.attributes[SENTRY_KIND]).toBeUndefined();
+    expect(spans[0]!.attributes).toMatchObject({ [MYTRACELIGHT_OP]: MCP_SERVER, [MCP_TOOL_RESULT_CONTENT_COUNT]: 1 });
+    expect(spans[0]!.attributes[MYTRACELIGHT_KIND]).toBeUndefined();
     expect(spanToJSON(handlerSpan!).span_id).toBe(spans[0]!.span_id);
   });
 
@@ -335,7 +339,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
 
     const spans = mcpSpans();
     expect(spans).toHaveLength(1);
-    expect(spans[0]!.attributes).toMatchObject({ [SENTRY_OP]: MCP_SERVER, [MCP_TOOL_NAME]: 'missing' });
+    expect(spans[0]!.attributes).toMatchObject({ [MYTRACELIGHT_OP]: MCP_SERVER, [MCP_TOOL_NAME]: 'missing' });
   });
 
   it('starts its own span for an incoming notification when the MCP SDK span does not reach MyTraceLight', async () => {
@@ -347,7 +351,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
 
     const spans = mcpSpans();
     expect(spans).toHaveLength(1);
-    expect(spans[0]!.attributes).toMatchObject({ [SENTRY_OP]: MCP_NOTIFICATION_CLIENT_TO_SERVER });
+    expect(spans[0]!.attributes).toMatchObject({ [MYTRACELIGHT_OP]: MCP_NOTIFICATION_CLIENT_TO_SERVER });
   });
 
   it('keeps starting its own spans when the MCP SDK has no instrumentation', async () => {
@@ -360,6 +364,6 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
 
     const spans = mcpSpans();
     expect(spans).toHaveLength(1);
-    expect(spans[0]!.attributes).toMatchObject({ [SENTRY_OP]: MCP_SERVER, [MCP_TOOL_RESULT_CONTENT_COUNT]: 1 });
+    expect(spans[0]!.attributes).toMatchObject({ [MYTRACELIGHT_OP]: MCP_SERVER, [MCP_TOOL_RESULT_CONTENT_COUNT]: 1 });
   });
 });

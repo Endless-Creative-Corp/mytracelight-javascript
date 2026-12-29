@@ -1,13 +1,13 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   FAAS_NAME,
   FAAS_TRIGGER,
   HTTP_REQUEST_METHOD,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_PATH,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION_GCP } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION_GCP } from '@mytracelight/conventions/op';
 import {
   debug,
   getClient,
@@ -52,7 +52,8 @@ function _wrapHttpFunction(fn: HttpFunction, options: Partial<WrapperOptions>): 
     const reqMethod = (req.method || '').toUpperCase();
     const reqUrl = stripUrlQueryAndFragment(req.originalUrl || req.url || '');
 
-    const mytracelightTrace = req.headers && isString(req.headers['sentry-trace']) ? req.headers['sentry-trace'] : undefined;
+    const mytracelightTrace =
+      req.headers && isString(req.headers['mytracelight-trace']) ? req.headers['mytracelight-trace'] : undefined;
     const baggage = req.headers?.baggage;
 
     return continueTrace({ mytracelightTrace, baggage }, () => {
@@ -69,11 +70,11 @@ function _wrapHttpFunction(fn: HttpFunction, options: Partial<WrapperOptions>): 
         {
           name,
           attributes: {
-            [SENTRY_OP]: FUNCTION_GCP,
+            [MYTRACELIGHT_OP]: FUNCTION_GCP,
             [FAAS_NAME]: functionName,
             [FAAS_TRIGGER]: 'http',
-            [SENTRY_SEGMENT_NAME_SOURCE]: hasSpanStreaming ? 'component' : 'route',
-            [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_http',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: hasSpanStreaming ? 'component' : 'route',
+            [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_http',
             // The method and path used to be the span name; they stay on the span so that
             // information survives the low-cardinality rename.
             [HTTP_REQUEST_METHOD]: reqMethod || undefined,

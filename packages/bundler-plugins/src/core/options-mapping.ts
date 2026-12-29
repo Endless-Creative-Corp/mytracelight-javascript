@@ -106,7 +106,7 @@ export function normalizeUserOptions(userOptions: UserOptions): NormalizedOption
     org: userOptions.org ?? process.env['MYTRACELIGHT_ORG'],
     project: userOptions.project ?? parseProjectEnvVar(process.env['MYTRACELIGHT_PROJECT']),
     authToken: userOptions.authToken ?? process.env['MYTRACELIGHT_AUTH_TOKEN'],
-    // No mytracelight.my.id default: the CLI then uses the server an `sntrys_` org token was issued for, and
+    // No mytracelight.my.id default: the CLI then uses the server an `mtlorg_` org token was issued for, and
     // mytracelight.my.id otherwise. A default here would send self-hosted tokens to mytracelight.my.id.
     url: userOptions.url ?? process.env['MYTRACELIGHT_URL'],
     headers: userOptions.headers,
@@ -230,7 +230,7 @@ export function validateOptions(options: NormalizedOptions, logger: Logger): boo
 
   if (options.release?.uploadLegacySourcemaps) {
     logger.warn(
-      'The `release.uploadLegacySourcemaps` option is deprecated and will be removed in v12.',
+      'The `release.uploadLegacySourcemaps` option is deprecated and will be removed in v2.',
       'Most builds no longer need it: the default debug ID upload now works with subresource integrity. Remove the option to use the default upload.',
       'If you need an upload that does not change your build output, run the MyTraceLight CLI after the build:',
       '`mytracelight-cli sourcemaps upload <directory> --release <name> --url-prefix <prefix> --no-rewrite`',

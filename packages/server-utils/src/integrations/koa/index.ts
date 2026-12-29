@@ -12,8 +12,14 @@ import {
   ROUTER_SPAN_NAME_FALLBACK,
   startSpan,
 } from '@mytracelight/core';
-import { CODE_FUNCTION_NAME, HTTP_ROUTE, KOA_TYPE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { MIDDLEWARE, ROUTER } from '@sentry/conventions/op';
+import {
+  CODE_FUNCTION_NAME,
+  HTTP_ROUTE,
+  KOA_TYPE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { MIDDLEWARE, ROUTER } from '@mytracelight/conventions/op';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
 import { CHANNELS } from '../../orchestrion/channels';
@@ -35,7 +41,7 @@ type KoaLayerType = (typeof LAYER_TYPE)[keyof typeof LAYER_TYPE];
 
 // Keeps wrapping idempotent — the same middleware instance can be registered on
 // multiple routes (mirrors the vendored OTel instrumentation's symbol).
-const kLayerPatched: unique symbol = Symbol('sentry.koa.layer-patched');
+const kLayerPatched: unique symbol = Symbol('mytracelight.koa.layer-patched');
 
 type Next = () => Promise<unknown>;
 
@@ -208,8 +214,8 @@ function patchLayer(
         name,
         attributes: {
           ...metadata.attributes,
-          [SENTRY_OP]: layerType === LAYER_TYPE.MIDDLEWARE ? MIDDLEWARE : ROUTER,
-          [SENTRY_ORIGIN]: ORIGIN,
+          [MYTRACELIGHT_OP]: layerType === LAYER_TYPE.MIDDLEWARE ? MIDDLEWARE : ROUTER,
+          [MYTRACELIGHT_ORIGIN]: ORIGIN,
         },
       },
       () => {

@@ -6,8 +6,8 @@ import {
   GEN_AI_OUTPUT_MESSAGES,
   GEN_AI_REQUEST_MODEL,
   GEN_AI_RESPONSE_MODEL,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_DECIDE, GEN_AI_EXTRACT, HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_DECIDE, GEN_AI_EXTRACT, HTTP_SERVER } from '@mytracelight/conventions/op';
 import {
   EVENT_POLLING_OPTIONS,
   fetchSpanAttributes,
@@ -37,10 +37,10 @@ test('Sends an unhandled exception and its request span to MyTraceLight', async 
   const publicKey = new URL(process.env.E2E_TEST_DSN!).username;
   await fetchFromWorker(`${workerUrl}/test-unhandled-error`, 500, {
     headers: {
-      'sentry-trace': `${traceId}-${randomBytes(8).toString('hex')}-1`,
+      'mytracelight-trace': `${traceId}-${randomBytes(8).toString('hex')}-1`,
       // The span inherits this frozen dynamic sampling context. Without `qa`, the dev environment bias of
       // server-side dynamic sampling does not apply, and the span is dropped while the error is kept.
-      baggage: `sentry-trace_id=${traceId},sentry-public_key=${publicKey},sentry-environment=qa,sentry-sampled=true,sentry-sample_rate=1`,
+      baggage: `mytracelight-trace_id=${traceId},mytracelight-public_key=${publicKey},mytracelight-environment=qa,mytracelight-sampled=true,mytracelight-sample_rate=1`,
     },
   });
 

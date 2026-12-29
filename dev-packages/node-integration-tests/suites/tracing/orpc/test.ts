@@ -1,5 +1,5 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HTTP_CLIENT, RPC } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT, RPC } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { supports } from '../../../utils';
 import { cleanupChildProcesses, createEsmTests } from '../../../utils/runner';
@@ -24,14 +24,16 @@ describe('oRPC integration', () => {
           span: container => {
             expect(container.items.find(item => item.is_segment)?.name).toBe('POST planet/find');
 
-            const orpcSpans = container.items.filter(item => item.attributes?.[SENTRY_ORIGIN]?.value === ORIGIN.value);
+            const orpcSpans = container.items.filter(
+              item => item.attributes?.[MYTRACELIGHT_ORIGIN]?.value === ORIGIN.value,
+            );
             expect(orpcSpans).toEqual([
               expect.objectContaining({
                 name: 'planet/find',
                 is_segment: false,
                 attributes: expect.objectContaining({
-                  [SENTRY_OP]: { type: 'string', value: RPC },
-                  [SENTRY_ORIGIN]: ORIGIN,
+                  [MYTRACELIGHT_OP]: { type: 'string', value: RPC },
+                  [MYTRACELIGHT_ORIGIN]: ORIGIN,
                   'rpc.system.name': { type: 'string', value: 'orpc' },
                   'rpc.method': { type: 'string', value: 'planet/find' },
                 }),
@@ -52,7 +54,7 @@ describe('oRPC integration', () => {
             expect(container.items.find(item => item.is_segment)?.name).toBe('POST planet/nested');
             expect(
               container.items
-                .filter(item => item.attributes?.[SENTRY_ORIGIN]?.value === ORIGIN.value)
+                .filter(item => item.attributes?.[MYTRACELIGHT_ORIGIN]?.value === ORIGIN.value)
                 .map(item => item.name)
                 .sort(),
             ).toEqual(['planet/find', 'planet/nested']);
@@ -153,7 +155,7 @@ describe('oRPC integration', () => {
         await started.makeRequest('get', '/client-call');
         const spans = await spansPromise;
 
-        const httpClientSpan = spans.find(span => span.attributes?.[SENTRY_OP]?.value === HTTP_CLIENT);
+        const httpClientSpan = spans.find(span => span.attributes?.[MYTRACELIGHT_OP]?.value === HTTP_CLIENT);
         const serverSegment = spans.find(span => span.is_segment && span.name === 'POST planet/find');
         expect(httpClientSpan).toBeDefined();
         expect(serverSegment?.parent_span_id).toBe(httpClientSpan?.span_id);

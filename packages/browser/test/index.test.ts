@@ -167,16 +167,16 @@ describe('MyTraceLightBrowser', () => {
         await flush(10);
       };
 
-      it('should call `onClose` when receiving `__sentry_reportdialog_closed__` MessageEvent', async () => {
+      it('should call `onClose` when receiving `__mytracelight_reportdialog_closed__` MessageEvent', async () => {
         const onClose = vi.fn();
 
         showReportDialog({ eventId: 'foobar', onClose });
 
-        await waitForPostMessage('__sentry_reportdialog_closed__');
+        await waitForPostMessage('__mytracelight_reportdialog_closed__');
         expect(onClose).toHaveBeenCalledTimes(1);
 
         // ensure the event handler has been removed so onClose is not called again
-        await waitForPostMessage('__sentry_reportdialog_closed__');
+        await waitForPostMessage('__mytracelight_reportdialog_closed__');
         expect(onClose).toHaveBeenCalledTimes(1);
       });
 
@@ -187,11 +187,11 @@ describe('MyTraceLightBrowser', () => {
 
         showReportDialog({ eventId: 'foobar', onClose });
 
-        await waitForPostMessage('__sentry_reportdialog_closed__');
+        await waitForPostMessage('__mytracelight_reportdialog_closed__');
         expect(onClose).toHaveBeenCalledTimes(1);
 
         // ensure the event handler has been removed so onClose is not called again
-        await waitForPostMessage('__sentry_reportdialog_closed__');
+        await waitForPostMessage('__mytracelight_reportdialog_closed__');
         expect(onClose).toHaveBeenCalledTimes(1);
       });
 
@@ -203,7 +203,7 @@ describe('MyTraceLightBrowser', () => {
         await waitForPostMessage('some_message');
         expect(onClose).not.toHaveBeenCalled();
 
-        await waitForPostMessage('__sentry_reportdialog_closed__');
+        await waitForPostMessage('__mytracelight_reportdialog_closed__');
         expect(onClose).toHaveBeenCalledTimes(1);
       });
 
@@ -215,7 +215,7 @@ describe('MyTraceLightBrowser', () => {
         const script = WINDOW.document.head.lastElementChild as HTMLScriptElement;
         script.dispatchEvent(new Event('error'));
 
-        await waitForPostMessage('__sentry_reportdialog_closed__');
+        await waitForPostMessage('__mytracelight_reportdialog_closed__');
         expect(onClose).not.toHaveBeenCalled();
       });
     });

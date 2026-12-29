@@ -209,10 +209,10 @@ const MOCK_CLIENT = {} as unknown as Client;
 
 describe('ThirdPartyErrorFilter', () => {
   beforeEach(() => {
-    GLOBAL_OBJ._sentryModuleMetadata = GLOBAL_OBJ._sentryModuleMetadata || {};
-    GLOBAL_OBJ._sentryModuleMetadata[stack] = {
-      '_sentryBundlerPluginAppKey:some-key': true,
-      '_sentryBundlerPluginAppKey:some-other-key': true,
+    GLOBAL_OBJ._mytracelightModuleMetadata = GLOBAL_OBJ._mytracelightModuleMetadata || {};
+    GLOBAL_OBJ._mytracelightModuleMetadata[stack] = {
+      '_mytracelightBundlerPluginAppKey:some-key': true,
+      '_mytracelightBundlerPluginAppKey:some-other-key': true,
     };
 
     addMetadataToStackFrames(stackParser, eventWithThirdAndFirstPartyFrames);
@@ -465,7 +465,7 @@ describe('ThirdPartyErrorFilter', () => {
       addMetadataToStackFrames(stackParser, event);
 
       const fetchError = new TypeError('Failed to fetch');
-      Object.defineProperty(fetchError, '__sentry_fetch_frame__', { value: true });
+      Object.defineProperty(fetchError, '__mytracelight_fetch_frame__', { value: true });
 
       const markedResult = await integration.processEvent?.(
         clone(event),
@@ -776,7 +776,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'r', // mytracelightWrapped
                       lineno: 1,
                       colno: 69,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     { filename: 'https://example.com/third-party.js', function: 'listener', lineno: 1, colno: 5 },
                   ],
@@ -816,7 +816,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'HTMLIFrameElement.r', // mytracelightWrapped
                       lineno: 1,
                       colno: 69,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     { filename: 'https://example.com/third-party.js', function: 'listener', lineno: 1, colno: 5 },
                   ],
@@ -859,7 +859,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'r',
                       lineno: 1,
                       colno: 69,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     { filename: 'https://example.com/third-party.js', function: 'listener', lineno: 1, colno: 5 },
                   ],
@@ -900,7 +900,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 't',
                       lineno: 1,
                       colno: 69,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     { filename: 'https://example.com/third-party.js', function: 'listener', lineno: 1, colno: 5 },
                   ],
@@ -938,7 +938,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'r',
                       lineno: 1,
                       colno: 69,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     { filename: 'https://example.com/third-party.js', function: 'listener', lineno: 1, colno: 5 },
                   ],
@@ -978,7 +978,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'r',
                       lineno: 1,
                       colno: 40,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     ...Array.from({ length: 9 }, () => ({
                       filename: 'https://example.com/third-party.js',
@@ -1023,7 +1023,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'r',
                       lineno: 1,
                       colno: 40,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     ...Array.from({ length: 49 }, () => ({
                       filename: 'https://example.com/third-party.js',
@@ -1066,7 +1066,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'r',
                       lineno: 1,
                       colno: 69,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     { filename: 'https://example.com/third-party.js', function: 'listener', lineno: 1, colno: 5 },
                   ],
@@ -1107,7 +1107,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'r',
                       lineno: 1,
                       colno: 69,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     { filename: 'https://example.com/third-party.js', function: 'listener', lineno: 1, colno: 5 },
                   ],
@@ -1145,7 +1145,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'r',
                       lineno: 1,
                       colno: 69,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     { filename: 'https://example.com/third-party.js', function: 'listener', lineno: 1, colno: 5 },
                   ],
@@ -1189,7 +1189,7 @@ describe('ThirdPartyErrorFilter', () => {
                       function: 'r',
                       lineno: 1,
                       colno: 69,
-                      module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
+                      module_metadata: { '_mytracelightBundlerPluginAppKey:some-key': true },
                     },
                     { filename: 'https://example.com/third-party.js', function: 'listener', lineno: 1, colno: 5 },
                   ],
@@ -1216,9 +1216,8 @@ describe('ThirdPartyErrorFilter', () => {
     });
   });
 
-  // Regression test for https://github.com/getsentry/sentry-javascript/issues/20052
   // The thirdPartyErrorFilterIntegration triggers addMetadataToStackFrames on every error event,
-  // which calls ensureMetadataStacksAreParsed to parse all _sentryModuleMetadata stack keys.
+  // which calls ensureMetadataStacksAreParsed to parse all _mytracelightModuleMetadata stack keys.
   // This test verifies that metadata is correctly resolved even when the module metadata stacks
   // contain long lines (e.g. from minified bundles with long URLs/identifiers).
   describe('metadata stack parsing with long stack lines', () => {
@@ -1226,8 +1225,10 @@ describe('ThirdPartyErrorFilter', () => {
       const longFilename = `https://example.com/_next/static/chunks/${'a'.repeat(200)}.js`;
 
       // Simulate a module metadata entry with a realistic stack containing a long filename
-      const fakeStack = [`Error: MyTraceLight Module Metadata`, `    at Object.<anonymous> (${longFilename}:1:1)`].join('\n');
-      GLOBAL_OBJ._sentryModuleMetadata![fakeStack] = { '_sentryBundlerPluginAppKey:long-url-key': true };
+      const fakeStack = [`Error: MyTraceLight Module Metadata`, `    at Object.<anonymous> (${longFilename}:1:1)`].join(
+        '\n',
+      );
+      GLOBAL_OBJ._mytracelightModuleMetadata![fakeStack] = { '_mytracelightBundlerPluginAppKey:long-url-key': true };
 
       const event: Event = {
         exception: {
@@ -1245,7 +1246,7 @@ describe('ThirdPartyErrorFilter', () => {
 
       // The frame should have module_metadata attached from the parsed metadata stack
       const frame = event.exception!.values![0]!.stacktrace!.frames![0]!;
-      expect(frame.module_metadata).toEqual({ '_sentryBundlerPluginAppKey:long-url-key': true });
+      expect(frame.module_metadata).toEqual({ '_mytracelightBundlerPluginAppKey:long-url-key': true });
     });
   });
 });

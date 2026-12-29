@@ -3,7 +3,7 @@ import { DEBUG_BUILD } from '../debug-build';
 import type { RouteManifest } from '../../config/manifest/types';
 
 const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRouteManifest: RouteManifest | undefined;
+  _mytracelightRouteManifest: RouteManifest | undefined;
 };
 
 // Some performance caches
@@ -15,7 +15,7 @@ const routeResultCache: Map<string, string | undefined> = new Map();
 const MAX_ROUTE_RESULT_CACHE_SIZE = 1000;
 
 const globalWithInjectedBasePath = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryBasePath: string | undefined;
+  _mytracelightBasePath: string | undefined;
 };
 
 /**
@@ -30,7 +30,7 @@ export function stripTrailingSlash(pathname: string): string {
  * Returns the configured `basePath`, if any.
  */
 export function getBasePath(): string | undefined {
-  return process.env._sentryBasePath ?? globalWithInjectedBasePath._sentryBasePath;
+  return process.env._mytracelightBasePath ?? globalWithInjectedBasePath._mytracelightBasePath;
 }
 
 /**
@@ -136,13 +136,13 @@ function getCompiledRegex(regexString: string): RegExp | null {
  */
 export function getManifest(): RouteManifest | null {
   if (
-    !globalWithInjectedManifest?._sentryRouteManifest ||
-    typeof globalWithInjectedManifest._sentryRouteManifest !== 'string'
+    !globalWithInjectedManifest?._mytracelightRouteManifest ||
+    typeof globalWithInjectedManifest._mytracelightRouteManifest !== 'string'
   ) {
     return null;
   }
 
-  const currentManifestString = globalWithInjectedManifest._sentryRouteManifest;
+  const currentManifestString = globalWithInjectedManifest._mytracelightRouteManifest;
 
   // Return cached manifest if the string hasn't changed
   if (cachedManifest && cachedManifestString === currentManifestString) {
@@ -213,7 +213,8 @@ function findMatchingRoutes(
         // Prepend a placeholder segment to simulate the optional prefix
         // e.g., '/foo' becomes '/PLACEHOLDER/foo' to match '/:locale/foo'
         // Special case: '/' becomes '/PLACEHOLDER' (not '/PLACEHOLDER/') to match '/:locale' pattern
-        const routeWithPrefix = route === '/' ? '/MYTRACELIGHT_OPTIONAL_PREFIX' : `/MYTRACELIGHT_OPTIONAL_PREFIX${route}`;
+        const routeWithPrefix =
+          route === '/' ? '/MYTRACELIGHT_OPTIONAL_PREFIX' : `/MYTRACELIGHT_OPTIONAL_PREFIX${route}`;
         const regex = getCompiledRegex(dynamicRoute.regex);
         if (regex?.test(routeWithPrefix)) {
           matches.push(dynamicRoute.path);
@@ -241,7 +242,7 @@ export const maybeParameterizeRoute = (route: string): string | undefined => {
   // When trailingSlash is enabled, all URLs get a trailing slash appended (e.g. '/about' becomes '/about/'),
   // but route manifests store paths without trailing slashes. Without normalization, static routes fail
   // exact-match checks and dynamic route regexes don't match, causing all routes to fall through to
-  // catch-all patterns. See: https://github.com/getsentry/sentry-javascript/issues/19241
+  // catch-all patterns.
   const normalizedRoute = route.length > 1 && route.endsWith('/') ? route.slice(0, -1) : route;
 
   // Check route result cache after manifest validation

@@ -14,8 +14,8 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_GENERATE_CONTENT } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_GENERATE_CONTENT } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import { setCurrentClient, spanToJSON, startInactiveSpan } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

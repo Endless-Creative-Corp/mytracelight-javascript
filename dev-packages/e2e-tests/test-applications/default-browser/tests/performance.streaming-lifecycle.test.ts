@@ -15,11 +15,11 @@ test('captures a pageload span', async ({ page }) => {
   expect(span.span_id).toMatch(/[a-f0-9]{16}/);
   expect(span.trace_id).toMatch(/[a-f0-9]{32}/);
   expect(span.attributes).toMatchObject({
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.browser', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'url', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.browser', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'url', type: 'string' },
     'url.full': { value: 'http://localhost:3030/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
   });
@@ -49,9 +49,9 @@ test('captures a navigation span', async ({ page }) => {
   expect(navigationSpan.span_id).toMatch(/[a-f0-9]{16}/);
   expect(navigationSpan.trace_id).toMatch(/[a-f0-9]{32}/);
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.browser', type: 'string' },
-    'sentry.segment.name.source': { value: 'url', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.browser', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'url', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#navigation-target', type: 'string' },
     'url.path': { value: '/', type: 'string' },
   });

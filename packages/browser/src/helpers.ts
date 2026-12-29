@@ -102,8 +102,8 @@ export function wrap<T extends WrappableFunction, NonFunction>(
   // a bi-directional wrapping between them.
   //
   // example: wrapped = wrap(original);
-  //  original.__sentry_wrapped__ -> wrapped
-  //  wrapped.__sentry_original__ -> original
+  //  original.__mytracelight_wrapped__ -> wrapped
+  //  wrapped.__mytracelight_original__ -> original
 
   function isFunction(fn: T | NonFunction): fn is T {
     return typeof fn === 'function';
@@ -115,15 +115,15 @@ export function wrap<T extends WrappableFunction, NonFunction>(
 
   try {
     // If we're dealing with a function that was previously wrapped, return the original wrapper.
-    // Check via hasOwnProperty so a `__sentry_wrapped__` inherited from a wrapped `Function.prototype`
+    // Check via hasOwnProperty so a `__mytracelight_wrapped__` inherited from a wrapped `Function.prototype`
     // is not mistaken for a real wrapper.
-    const hasOwnWrapper = Object.prototype.hasOwnProperty.call(fn, '__sentry_wrapped__');
+    const hasOwnWrapper = Object.prototype.hasOwnProperty.call(fn, '__mytracelight_wrapped__');
     if (hasOwnWrapper) {
-      const wrapper = (fn as WrappedFunction<T>).__sentry_wrapped__;
+      const wrapper = (fn as WrappedFunction<T>).__mytracelight_wrapped__;
       if (typeof wrapper === 'function') {
         return wrapper;
       } else {
-        // If we find that the `__sentry_wrapped__` function is not a function at the time of accessing it, it means
+        // If we find that the `__mytracelight_wrapped__` function is not a function at the time of accessing it, it means
         // that something messed with it. In that case we want to return the originally passed function.
         return fn;
       }
@@ -190,14 +190,13 @@ export function wrap<T extends WrappableFunction, NonFunction>(
     }
   } catch {
     // Accessing some objects may throw
-    // ref: https://github.com/getsentry/sentry-javascript/issues/1168
   }
 
   // Signal that this function has been wrapped/filled already
   // for both debugging and to prevent it to being wrapped/filled twice
   markFunctionWrapped(mytracelightWrapped, fn);
 
-  addNonEnumerableProperty(fn, '__sentry_wrapped__', mytracelightWrapped);
+  addNonEnumerableProperty(fn, '__mytracelight_wrapped__', mytracelightWrapped);
 
   // Restore original function name (not all browsers allow that)
   try {

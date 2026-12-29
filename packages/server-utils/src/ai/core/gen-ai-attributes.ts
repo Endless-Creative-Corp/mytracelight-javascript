@@ -1,7 +1,7 @@
 /**
- * Gen-AI telemetry attributes that are not (yet) covered by `@sentry/conventions`.
+ * Gen-AI telemetry attributes that are not (yet) covered by `@mytracelight/conventions`.
  *
- * Attributes with an equivalent in `@sentry/conventions/attributes` are imported from there directly
+ * Attributes with an equivalent in `@mytracelight/conventions/attributes` are imported from there directly
  * at their call sites. The constants below either have no conventions equivalent, are MyTraceLight-internal
  * meta attributes, are span-operation values (not attribute keys), or intentionally emit a different
  * key than the current conventions attribute.

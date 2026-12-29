@@ -8,11 +8,11 @@ import {
   URL_PATH,
   URL_PORT,
   URL_QUERY,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_SCHEME,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { Client } from '../client';
 import type { SpanAttributes } from '../types/span';
 import type { TransactionSource } from '../types/transaction';
@@ -108,7 +108,6 @@ export function parseStringToURLObject(url: string, urlBase?: string | URL | und
 
 /**
  * Takes a URL object and returns a sanitized string which is safe to use as span name
- * see: https://develop.sentry.dev/sdk/data-handling/#structuring-data
  */
 export function getSanitizedUrlStringFromUrlObject(url: URLObject): string {
   if (isURLObjectRelative(url)) {
@@ -214,7 +213,7 @@ export function getHttpSpanDetailsFromUrlObject(
   client?: Client,
 ): [name: string, attributes: SpanAttributes] {
   const attributes: SpanAttributes = {
-    [SENTRY_ORIGIN]: spanOrigin,
+    [MYTRACELIGHT_ORIGIN]: spanOrigin,
   };
 
   let nameSource: TransactionSource = 'url';
@@ -261,7 +260,7 @@ export function getHttpSpanDetailsFromUrlObject(
   // Outgoing HTTP (`kind === 'client'`) is not a segment span. Incoming HTTP usually is;
   // if it is nested under a local parent, `addChildSpanToSpan` strips this attribute.
   if (kind === 'server') {
-    attributes[SENTRY_SEGMENT_NAME_SOURCE] = nameSource;
+    attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] = nameSource;
   }
 
   return [getHttpSpanNameFromUrlObject(urlObject, kind, request, routeName), attributes];
@@ -310,7 +309,6 @@ export function stripUrlQueryAndFragment(urlPath: string): string {
 
 /**
  * Takes a URL object and returns a sanitized string which is safe to use as span name
- * see: https://develop.sentry.dev/sdk/data-handling/#structuring-data
  */
 export function getSanitizedUrlString(url: PartialURL): string {
   const { protocol, host, path } = url;

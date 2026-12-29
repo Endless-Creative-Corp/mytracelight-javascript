@@ -10,17 +10,17 @@ import {
   DB_QUERY_TEXT,
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_TRACE_LIFECYCLE,
-  SENTRY_ENVIRONMENT,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   URL_PATH,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
 
@@ -41,14 +41,14 @@ function getD1Spans(envelope: Envelope): {
 
 function commonAttributes(segmentSpan: SerializedStreamedSpan): SerializedStreamedSpan['attributes'] {
   return {
-    [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-    [SENTRY_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
-    [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-    [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan.span_id },
-    [SENTRY_SEGMENT_NAME]: { type: 'string', value: segmentSpan.name },
-    [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
-    [SENTRY_OP]: { type: 'string', value: 'db.query' },
-    [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.cloudflare.d1' },
+    [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+    [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
+    [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+    [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpan.span_id },
+    [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: segmentSpan.name },
+    [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
+    [MYTRACELIGHT_OP]: { type: 'string', value: 'db.query' },
+    [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.cloudflare.d1' },
     [DB_SYSTEM_NAME]: { type: 'string', value: 'cloudflare-d1' },
   };
 }
@@ -82,7 +82,7 @@ it('names D1 query spans after their query summary', async ({ signal }) => {
         {
           name: 'CREATE TABLE users',
           attributes: {
-            [SENTRY_IS_LOCALHOST]: { value: true, type: 'boolean' },
+            [MYTRACELIGHT_IS_LOCALHOST]: { value: true, type: 'boolean' },
             ...commonAttributes(segmentSpan),
             [DB_OPERATION_NAME]: { type: 'string', value: 'exec' },
             [DB_QUERY_TEXT]: {
@@ -96,7 +96,7 @@ it('names D1 query spans after their query summary', async ({ signal }) => {
         {
           name: 'INSERT users',
           attributes: {
-            [SENTRY_IS_LOCALHOST]: { value: true, type: 'boolean' },
+            [MYTRACELIGHT_IS_LOCALHOST]: { value: true, type: 'boolean' },
             ...commonAttributes(segmentSpan),
             [DB_OPERATION_NAME]: { type: 'string', value: 'run' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'INSERT INTO users (name) VALUES (?)' },
@@ -119,7 +119,7 @@ it('names D1 query spans after their query summary', async ({ signal }) => {
         {
           name: 'SELECT users',
           attributes: {
-            [SENTRY_IS_LOCALHOST]: { value: true, type: 'boolean' },
+            [MYTRACELIGHT_IS_LOCALHOST]: { value: true, type: 'boolean' },
             ...commonAttributes(segmentSpan),
             [DB_OPERATION_NAME]: { type: 'string', value: 'first' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM users WHERE name = ?' },

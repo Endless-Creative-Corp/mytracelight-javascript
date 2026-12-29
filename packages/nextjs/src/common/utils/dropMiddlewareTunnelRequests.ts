@@ -1,6 +1,12 @@
-import { HTTP_TARGET, URL_FULL, URL_PATH, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { HTTP_TARGET, URL_FULL, URL_PATH, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { Client, ClientOptions, RawAttributes } from '@mytracelight/core';
-import { normalizeTunnelBasePath, escapeStringForRegex, getClient, isMyTraceLightRequestUrl, type Span } from '@mytracelight/core';
+import {
+  normalizeTunnelBasePath,
+  escapeStringForRegex,
+  getClient,
+  isMyTraceLightRequestUrl,
+  type Span,
+} from '@mytracelight/core';
 import { getServedTunnel } from '@mytracelight/core/server';
 import { ATTR_NEXT_ROUTE, ATTR_NEXT_SPAN_TYPE } from '../nextSpanAttributes';
 import {
@@ -50,7 +56,7 @@ export function dropMiddlewareTunnelRequests(
     attrs?.[ATTR_NEXT_SPAN_TYPE] === 'Middleware.execute' || attrs?.[ATTR_NEXT_SPAN_TYPE] === 'Next.request';
   // The fetch span could be originating from rewrites re-writing a tunnel request
   // So we want to filter it out
-  const isFetchSpan = attrs?.[SENTRY_ORIGIN] === 'auto.http.node_fetch';
+  const isFetchSpan = attrs?.[MYTRACELIGHT_ORIGIN] === 'auto.http.node_fetch';
   const isBaseServerHandleRequest = attrs?.[ATTR_NEXT_SPAN_TYPE] === 'BaseServer.handleRequest';
 
   // If the span is not a middleware span, fetch span, or BaseServer.handleRequest span, return

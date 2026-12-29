@@ -37,7 +37,7 @@ describe('makeClientReleasePlugin', () => {
 
     expect(result?.code).toContain("from '@mytracelight/react-router'");
     expect(result?.code).toContain(
-      '__sentryInjectClientRelease(typeof entry === \'object\' ? entry : undefined, "1.0.0\\"\\u003c/script\\u003e");',
+      '__mytracelightInjectClientRelease(typeof entry === \'object\' ? entry : undefined, "1.0.0\\"\\u003c/script\\u003e");',
     );
   });
 
@@ -52,7 +52,9 @@ describe('makeClientReleasePlugin', () => {
       },
     );
 
-    expect(result?.code.startsWith('import "virtual:mytracelight-react-router-release";import * as entryServer')).toBe(true);
+    expect(result?.code.startsWith('import "virtual:mytracelight-react-router-release";import * as entryServer')).toBe(
+      true,
+    );
   });
 
   it('serves the module that sets `MYTRACELIGHT_RELEASE`', () => {

@@ -1,6 +1,6 @@
 import { defineEventHandler, getHeader } from '#imports';
 
 export default defineEventHandler(event => ({
-  'sentry-trace': getHeader(event, 'sentry-trace'),
+  'mytracelight-trace': getHeader(event, 'mytracelight-trace'),
   baggage: getHeader(event, 'baggage'),
 }));

@@ -7,10 +7,10 @@ import type { MyTraceLightHonoMiddlewareOptions } from './types';
 
 // `Symbol.for` (global registry) so the markers are shared even if this module is evaluated from more
 // than one copy of `@mytracelight/server-utils`.
-const HONO_REQUEST_HANDLED = Symbol.for('sentry.hono.requestHandled');
+const HONO_REQUEST_HANDLED = Symbol.for('mytracelight.hono.requestHandled');
 // The effective `shouldHandleError` for the request, recorded even by a deduplicated middleware so a
 // user-provided callback wins over the default (see below).
-const HONO_SHOULD_HANDLE_ERROR = Symbol.for('sentry.hono.shouldHandleError');
+const HONO_SHOULD_HANDLE_ERROR = Symbol.for('mytracelight.hono.shouldHandleError');
 
 export interface CreateHonoRequestMiddlewareOptions {
   /** Selects where the connection info is read from. */
@@ -79,7 +79,8 @@ export function createHonoRequestMiddleware(options: CreateHonoRequestMiddleware
       // outer context never sees the error. Route naming and request data stay owned by the request
       // that ran first, so only the error is captured here.
       const dedupShouldHandleError =
-        (scope[HONO_SHOULD_HANDLE_ERROR] as MyTraceLightHonoMiddlewareOptions['shouldHandleError']) ?? shouldHandleError;
+        (scope[HONO_SHOULD_HANDLE_ERROR] as MyTraceLightHonoMiddlewareOptions['shouldHandleError']) ??
+        shouldHandleError;
       captureContextError(context, dedupShouldHandleError);
       return;
     }
@@ -91,7 +92,8 @@ export function createHonoRequestMiddleware(options: CreateHonoRequestMiddleware
       await next(); // Handler runs in between Request above ⤴ and Response below ⤵
 
       const effectiveShouldHandleError =
-        (scope[HONO_SHOULD_HANDLE_ERROR] as MyTraceLightHonoMiddlewareOptions['shouldHandleError']) ?? shouldHandleError;
+        (scope[HONO_SHOULD_HANDLE_ERROR] as MyTraceLightHonoMiddlewareOptions['shouldHandleError']) ??
+        shouldHandleError;
       responseHandler(context, effectiveShouldHandleError);
     } finally {
       // An isolation scope that outlives the request (e.g. forked once around the whole server on a

@@ -1,11 +1,11 @@
-import type { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import type { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import type { SpanAttributeValue, SpanContextData } from './span';
 
 type SpanLinkAttributes = {
   /**
    * Setting the link type to 'previous_trace' helps the MyTraceLight product linking to the previous trace
    */
-  [SENTRY_LINK_TYPE]?: string | 'previous_trace';
+  [MYTRACELIGHT_LINK_TYPE]?: string | 'previous_trace';
 } & Record<string, SpanAttributeValue | undefined>;
 
 export interface SpanLink {

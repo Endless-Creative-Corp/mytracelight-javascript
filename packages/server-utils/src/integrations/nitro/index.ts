@@ -15,7 +15,7 @@ export interface NitroIntegrationOptions {
   middleware?: boolean;
 
   /**
-   * Set `Server-Timing` response headers carrying the current `sentry-trace`/`baggage`, so the browser
+   * Set `Server-Timing` response headers carrying the current `mytracelight-trace`/`baggage`, so the browser
    * SDK can connect a pageload trace to the backend trace.
    *
    * @default true

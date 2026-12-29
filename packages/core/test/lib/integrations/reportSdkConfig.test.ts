@@ -19,7 +19,7 @@ vi.mock('../../../src/utils/isBrowser', () => ({ isBrowser: vi.fn(() => false) }
 const tagIntegration = defineIntegration((_options: { tag?: string; filter?: RegExp } = {}) => ({ name: 'Tag' }));
 
 function reportConfig(options: ReturnType<typeof getDefaultTestClientOptions>): Record<string, unknown> {
-  return JSON.parse(reportAttributes(options)['sentry.sdk_config.payload'] as string);
+  return JSON.parse(reportAttributes(options)['mytracelight.sdk_config.payload'] as string);
 }
 
 function reportAttributes(options: ReturnType<typeof getDefaultTestClientOptions>): Record<string, unknown> {
@@ -163,7 +163,7 @@ describe('experimentalReportSdkConfigIntegration', () => {
       _metadata: { sdk, frameworks: { next: '16.0.4', react: '19.2.0' } },
     });
 
-    expect(JSON.parse(first['sentry.sdk_config.payload'] as string)).toEqual({
+    expect(JSON.parse(first['mytracelight.sdk_config.payload'] as string)).toEqual({
       version: 5,
       sdk: {
         ...sdk,
@@ -172,7 +172,7 @@ describe('experimentalReportSdkConfigIntegration', () => {
       options: {},
     });
     expect(reordered).toEqual(first);
-    expect(upgraded['sentry.sdk_config.hash']).not.toBe(first['sentry.sdk_config.hash']);
+    expect(upgraded['mytracelight.sdk_config.hash']).not.toBe(first['mytracelight.sdk_config.hash']);
     expect(sdk.packages).toEqual([{ name: 'npm:@mytracelight/nextjs', version: '11.22.0' }]);
   });
 
@@ -198,7 +198,9 @@ describe('experimentalReportSdkConfigIntegration', () => {
     vi.mocked(isBrowser).mockReturnValueOnce(true);
     const browser = reportAttributes(getDefaultTestClientOptions(options));
 
-    expect(new Set([node, otherNode, browser].map(attributes => attributes['sentry.sdk_config.hash'])).size).toBe(3);
+    expect(new Set([node, otherNode, browser].map(attributes => attributes['mytracelight.sdk_config.hash'])).size).toBe(
+      3,
+    );
   });
 
   it('reports non-finite numbers as markers, so they differ from null', () => {

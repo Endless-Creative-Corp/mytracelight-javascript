@@ -1,5 +1,5 @@
 import type { CfProperties, IncomingRequestCfProperties } from '@cloudflare/workers-types';
-import { NETWORK_PROTOCOL_NAME, NETWORK_PROTOCOL_VERSION } from '@sentry/conventions/attributes';
+import { NETWORK_PROTOCOL_NAME, NETWORK_PROTOCOL_VERSION } from '@mytracelight/conventions/attributes';
 import type { SpanAttributes } from '@mytracelight/core';
 import { getIsolationScope, safeCallback } from '@mytracelight/core';
 import {

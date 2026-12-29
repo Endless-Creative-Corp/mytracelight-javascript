@@ -55,8 +55,8 @@ await client.flush(2000);
 const parent = spans.find(span => span.is_segment && span.name === 'parent');
 const nested = spans.some(
   span =>
-    span.attributes['sentry.op']?.value === 'db' &&
-    span.attributes['sentry.origin']?.value === 'auto.db.mysql' &&
+    span.attributes['mytracelight.op']?.value === 'db' &&
+    span.attributes['mytracelight.origin']?.value === 'auto.db.mysql' &&
     span.parent_span_id === parent?.span_id &&
     span.trace_id === parent?.trace_id,
 );

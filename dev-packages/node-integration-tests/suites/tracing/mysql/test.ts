@@ -6,21 +6,21 @@ import {
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_ENVIRONMENT,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_RELEASE,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { AddressInfo, Server } from 'node:net';
 import { afterAll, beforeAll, describe, expect } from 'vitest';
 import { EXPECTED_SDK_NAME, supports } from '../../../utils';
@@ -53,7 +53,7 @@ describe('mysql auto instrumentation', () => {
   ): unknown {
     const COMMON_ATTRIBUTES = {
       // These spans belong to a script with no incoming request, so there is nothing to judge.
-      [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: false },
+      [MYTRACELIGHT_IS_LOCALHOST]: { type: 'boolean', value: false },
       [DB_CONNECTION_STRING]: {
         type: 'string',
         value: expect.stringMatching(/^jdbc:mysql:\/\/localhost:.*/),
@@ -74,43 +74,43 @@ describe('mysql auto instrumentation', () => {
         type: 'integer',
         value: port,
       },
-      [SENTRY_KIND]: {
+      [MYTRACELIGHT_KIND]: {
         type: 'string',
         value: 'client',
       },
-      [SENTRY_ENVIRONMENT]: {
+      [MYTRACELIGHT_ENVIRONMENT]: {
         type: 'string',
         value: 'production',
       },
-      [SENTRY_OP]: {
+      [MYTRACELIGHT_OP]: {
         type: 'string',
         value: DB,
       },
-      [SENTRY_ORIGIN]: {
+      [MYTRACELIGHT_ORIGIN]: {
         type: 'string',
         value: origin,
       },
-      [SENTRY_RELEASE]: {
+      [MYTRACELIGHT_RELEASE]: {
         type: 'string',
         value: '1.0',
       },
-      [SENTRY_SDK_NAME]: {
+      [MYTRACELIGHT_SDK_NAME]: {
         type: 'string',
         value: EXPECTED_SDK_NAME,
       },
-      [SENTRY_SDK_VERSION]: {
+      [MYTRACELIGHT_SDK_VERSION]: {
         type: 'string',
         value: expect.any(String),
       },
-      [SENTRY_SEGMENT_ID]: {
+      [MYTRACELIGHT_SEGMENT_ID]: {
         type: 'string',
         value: expect.stringMatching(/^[\da-f]{16}$/),
       },
-      [SENTRY_SEGMENT_NAME]: {
+      [MYTRACELIGHT_SEGMENT_NAME]: {
         type: 'string',
         value: 'Test Transaction',
       },
-      [SENTRY_TRACE_LIFECYCLE]: {
+      [MYTRACELIGHT_TRACE_LIFECYCLE]: {
         type: 'string',
         value: 'stream',
       },
@@ -184,7 +184,7 @@ describe('mysql auto instrumentation', () => {
             // A failing streamed query emits `error`, which marks the span as errored
             status: 'error',
             attributes: expect.objectContaining({
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM does_not_exist' },
               [DB_SYSTEM_NAME]: { type: 'string', value: 'mysql' },
               [DB_USER]: { type: 'string', value: 'root' },
@@ -212,7 +212,7 @@ describe('mysql auto instrumentation', () => {
                 .expect({
                   span: container => {
                     expect(container.items.find(span => span.is_segment)?.name).toBe('Test Transaction');
-                    const spans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === DB);
+                    const spans = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === DB);
                     expect(spans).toEqual(expectedSpans(mysqlPort, origin, spanOverride));
                   },
                 })

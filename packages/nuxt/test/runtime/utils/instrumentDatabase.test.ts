@@ -3,8 +3,8 @@ import {
   DB_QUERY_TEXT,
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import * as MyTraceLightCore from '@mytracelight/core';
 import type * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import { flushIfServerless } from '@mytracelight/core/server';
@@ -48,12 +48,15 @@ describe('createDatabasePlugin', () => {
         attributes: expect.objectContaining({
           [DB_QUERY_TEXT]: 'SELECT * FROM missing',
           [DB_SYSTEM_NAME]: 'sqlite',
-          [SENTRY_ORIGIN]: 'auto.db.nuxt',
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.nuxt',
         }),
       }),
       expect.any(Function),
     );
-    expect(span.setStatus).toHaveBeenCalledWith({ code: MyTraceLightCore.SPAN_STATUS_ERROR, message: 'internal_error' });
+    expect(span.setStatus).toHaveBeenCalledWith({
+      code: MyTraceLightCore.SPAN_STATUS_ERROR,
+      message: 'internal_error',
+    });
     expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(error, {
       mechanism: { handled: false, type: 'auto.db.nuxt' },
     });

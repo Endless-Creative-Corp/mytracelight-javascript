@@ -18,7 +18,7 @@ mytracelightTest('is false when the page is not served from localhost', async ({
 
   expect(spans.length).toBeGreaterThan(1);
   for (const span of spans) {
-    expect(span.attributes['sentry.is_localhost']).toEqual({ type: 'boolean', value: false });
+    expect(span.attributes['mytracelight.is_localhost']).toEqual({ type: 'boolean', value: false });
   }
 });
 
@@ -46,6 +46,6 @@ mytracelightTest('is true when the page is served from localhost', async ({ getL
 
   expect(spans.length).toBeGreaterThan(1);
   for (const span of spans) {
-    expect(span.attributes['sentry.is_localhost']).toEqual({ type: 'boolean', value: true });
+    expect(span.attributes['mytracelight.is_localhost']).toEqual({ type: 'boolean', value: true });
   }
 });

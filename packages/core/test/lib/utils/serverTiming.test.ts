@@ -7,35 +7,35 @@ describe('getTraceServerTimingHeader', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders sentry-trace and baggage as Server-Timing entries', () => {
+  it('renders mytracelight-trace and baggage as Server-Timing entries', () => {
     vi.spyOn(TraceDataModule, 'getTraceData').mockReturnValueOnce({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     expect(getTraceServerTimingHeader()).toBe(
-      'sentry-trace;desc="12345678901234567890123456789012-1234567890123456-1", baggage;desc="sentry-environment=production"',
+      'mytracelight-trace;desc="12345678901234567890123456789012-1234567890123456-1", baggage;desc="mytracelight-environment=production"',
     );
   });
 
   it('leaves out baggage when the trace data has none', () => {
     vi.spyOn(TraceDataModule, 'getTraceData').mockReturnValueOnce({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
       baggage: undefined,
     });
 
     expect(getTraceServerTimingHeader()).toBe(
-      'sentry-trace;desc="12345678901234567890123456789012-1234567890123456-1"',
+      'mytracelight-trace;desc="12345678901234567890123456789012-1234567890123456-1"',
     );
   });
 
-  it('renders just the sentry-trace entry', () => {
+  it('renders just the mytracelight-trace entry', () => {
     vi.spyOn(TraceDataModule, 'getTraceData').mockReturnValueOnce({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
     });
 
     expect(getTraceServerTimingHeader()).toBe(
-      'sentry-trace;desc="12345678901234567890123456789012-1234567890123456-1"',
+      'mytracelight-trace;desc="12345678901234567890123456789012-1234567890123456-1"',
     );
   });
 
@@ -50,11 +50,11 @@ describe('getTraceServerTimingHeader', () => {
 
     expect(
       getTraceServerTimingHeader({
-        'sentry-trace': 'ab12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=staging',
+        'mytracelight-trace': 'ab12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=staging',
       }),
     ).toBe(
-      'sentry-trace;desc="ab12345678901234567890123456789012-1234567890123456-1", baggage;desc="sentry-environment=staging"',
+      'mytracelight-trace;desc="ab12345678901234567890123456789012-1234567890123456-1", baggage;desc="mytracelight-environment=staging"',
     );
     expect(getTraceDataSpy).not.toHaveBeenCalled();
   });

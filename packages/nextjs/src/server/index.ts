@@ -13,7 +13,12 @@ import {
   isClientClosed,
 } from '@mytracelight/core';
 import type { NodeClient, NodeOptions } from '@mytracelight/node';
-import { addServerTimingTraceHeader, getDefaultIntegrations, httpIntegration, init as nodeInit } from '@mytracelight/node';
+import {
+  addServerTimingTraceHeader,
+  getDefaultIntegrations,
+  httpIntegration,
+  init as nodeInit,
+} from '@mytracelight/node';
 import { forwardTunnelRequest, setTunnelDefaults } from '@mytracelight/core/server';
 import { instrumentTunnelServers } from '@mytracelight/server-utils';
 import { DEBUG_BUILD } from '../common/debug-build';
@@ -47,9 +52,9 @@ export { captureUnderscoreErrorException } from '../common/pages-router-instrume
 export { startSpan, startSpanManual, startInactiveSpan } from '../common/utils/nextSpan';
 
 const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRewriteFramesDistDir?: string;
-  _sentryRelease?: string;
-  _sentryTurbopack?: boolean;
+  _mytracelightRewriteFramesDistDir?: string;
+  _mytracelightRelease?: string;
+  _mytracelightTurbopack?: boolean;
 };
 
 // Call at module level so `next build` prerender workers still register the runner without `init`
@@ -120,7 +125,7 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
   const options = _INTERNAL_captureOptionsSetByUser(userOptions);
 
   if (!DEBUG_BUILD && options.debug) {
-    // TODO(v12): Remove the `webpack.treeshake` mention together with that option
+    // TODO(v2): Remove the `webpack.treeshake` mention together with that option
     // oxlint-disable-next-line sdk/no-unsandboxed-console -- runs before `init()` instruments the console
     console.warn(
       '[@mytracelight/nextjs] You have enabled `debug: true`, but MyTraceLight debug logging was removed from your bundle (likely via `bundleSizeOptimizations.excludeDebugStatements: true` or `webpack.treeshake.removeDebugLogging: true`). Set that option to `false` to see MyTraceLight debug output.',
@@ -138,14 +143,15 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
 
   // Turn off Next.js' own fetch instrumentation (only when we manage OTEL)
   // https://github.com/lforst/nextjs-fork/blob/1994fd186defda77ad971c36dc3163db263c993f/packages/next/src/server/lib/patch-fetch.ts#L245
-  // Enable with custom OTel setup: https://github.com/getsentry/sentry-javascript/issues/17581
+  // Enable with custom OTel setup
   if (options.enableOpenTelemetrySetup ?? true) {
     process.env.NEXT_OTEL_FETCH_DISABLED = '1';
   }
 
   // This value is injected at build time, based on the output directory specified in the build config. Though a default
   // is set there, we set it here as well, just in case something has gone wrong with the injection.
-  const distDirName = process.env._sentryRewriteFramesDistDir || globalWithInjectedValues._sentryRewriteFramesDistDir;
+  const distDirName =
+    process.env._mytracelightRewriteFramesDistDir || globalWithInjectedValues._mytracelightRewriteFramesDistDir;
   if (distDirName) {
     customDefaultIntegrations.push(distDirRewriteFramesIntegration({ distDirName }));
   }
@@ -157,7 +163,7 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
 
   const opts: NodeOptions = {
     environment: options.environment || process.env.MYTRACELIGHT_ENVIRONMENT || getVercelEnv() || process.env.NODE_ENV,
-    release: process.env._sentryRelease || globalWithInjectedValues._sentryRelease,
+    release: process.env._mytracelightRelease || globalWithInjectedValues._mytracelightRelease,
     defaultIntegrations: customDefaultIntegrations,
     // Next.js emits its own OpenTelemetry spans, so it defaults to registering the MyTraceLight tracer
     // provider (unlike most Node-based SDKs). A user-provided value still overrides this via `...options`.
@@ -239,7 +245,7 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
 
   try {
     // @ts-expect-error `process.turbopack` is a magic string that will be replaced by Next.js
-    if (process.turbopack || globalWithInjectedValues._sentryTurbopack) {
+    if (process.turbopack || globalWithInjectedValues._mytracelightTurbopack) {
       getGlobalScope().setTag('turbopack', true);
       getGlobalScope().setAttribute('turbopack', true);
     }

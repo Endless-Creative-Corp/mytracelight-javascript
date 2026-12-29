@@ -30,20 +30,20 @@ test('Records span for trpc query', async ({ baseURL }) => {
       segment.is_segment &&
       segment.name === 'GET /trpc' &&
       !!segmentSpans
-        .filter(span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id)
+        .filter(span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id)
         .find(span => span.name === 'trpc/getSomething'),
   )!;
 
   expect(
     segmentSpans
-      .filter(span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id)
+      .filter(span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id)
       .filter(span => span.name === `trpc/getSomething`),
   ).toEqual([
     expect.objectContaining({
       name: `trpc/getSomething`,
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'rpc', type: 'string' },
-        'sentry.origin': { value: 'auto.rpc.trpc', type: 'string' },
+        'mytracelight.op': { value: 'rpc', type: 'string' },
+        'mytracelight.origin': { value: 'auto.rpc.trpc', type: 'string' },
       }),
     }),
   ]);
@@ -76,20 +76,20 @@ test('Records span for trpc mutation', async ({ baseURL }) => {
       segment.is_segment &&
       segment.name === 'POST /trpc' &&
       !!segmentSpans
-        .filter(span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id)
+        .filter(span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id)
         .find(span => span.name === 'trpc/createSomething'),
   )!;
 
   expect(
     segmentSpans
-      .filter(span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id)
+      .filter(span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id)
       .filter(span => span.name === `trpc/createSomething`),
   ).toEqual([
     expect.objectContaining({
       name: `trpc/createSomething`,
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'rpc', type: 'string' },
-        'sentry.origin': { value: 'auto.rpc.trpc', type: 'string' },
+        'mytracelight.op': { value: 'rpc', type: 'string' },
+        'mytracelight.origin': { value: 'auto.rpc.trpc', type: 'string' },
       }),
     }),
   ]);

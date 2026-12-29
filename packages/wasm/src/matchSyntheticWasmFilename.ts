@@ -8,8 +8,7 @@ import type { RegisteredWasmImage } from './registry';
  * that name shares one `debug_id`, since a page and a worker can register the
  * same binary under different URLs.
  *
- * Hash-only `wasm://wasm/<hash>` labels carry no name and are not mapped
- * (see #23781).
+ * Hash-only `wasm://wasm/<hash>` labels carry no name and are not mapped.
  */
 
 export type SyntheticWasmImageHit = {

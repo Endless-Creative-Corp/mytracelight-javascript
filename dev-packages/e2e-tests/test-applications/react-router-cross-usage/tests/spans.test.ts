@@ -13,9 +13,9 @@ test('sends a pageload span with a parameterized URL', async ({ page }) => {
   expect((await page.innerHTML('#root')).includes('Details')).toBe(true);
   expect(span.name).toBe('/projects/:projectId/views/:viewId/:detailId');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/projects/:projectId/views/:viewId/:detailId', type: 'string' },
     'url.path': { value: '/projects/123/views/234/567', type: 'string' },
     'url.full': {
@@ -37,9 +37,9 @@ test('sends a pageload span with a parameterized URL - alternative route', async
   expect((await page.innerHTML('#root')).includes('Details')).toBe(true);
   expect(span.name).toBe('/projects/:projectId/old-views/:viewId/:detailId');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/projects/:projectId/old-views/:viewId/:detailId', type: 'string' },
     'url.path': { value: '/projects/234/old-views/234/567', type: 'string' },
     'url.full': {
@@ -63,9 +63,9 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
 
   expect(pageloadSpan.name).toBe('/');
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -78,9 +78,9 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
   expect((await page.innerHTML('#root')).includes('Details')).toBe(true);
   expect(navigationSpan.name).toBe('/projects/:projectId/views/:viewId/:detailId');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/projects/:projectId/views/:viewId/:detailId', type: 'string' },
     'url.path': { value: '/projects/123/views/456/789', type: 'string' },
     'url.full': {
@@ -104,9 +104,9 @@ test('sends a navigation span with a parameterized URL - alternative route', asy
 
   expect(pageloadSpan.name).toBe('/');
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -119,9 +119,9 @@ test('sends a navigation span with a parameterized URL - alternative route', asy
   expect((await page.innerHTML('#root')).includes('Details')).toBe(true);
   expect(navigationSpan.name).toBe('/projects/:projectId/old-views/:viewId/:detailId');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/projects/:projectId/old-views/:viewId/:detailId', type: 'string' },
     'url.path': { value: '/projects/123/old-views/345/654', type: 'string' },
     'url.full': {

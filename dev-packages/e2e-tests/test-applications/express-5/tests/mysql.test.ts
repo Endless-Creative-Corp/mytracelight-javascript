@@ -20,7 +20,7 @@ test('Instruments MySQL via Orchestrion', async ({ baseURL }) => {
   expect(segmentEvent.attributes?.['http.response.status_code']?.value).toEqual(200);
 
   const spans = segmentEventSpans.filter(
-    span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+    span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
   );
   const dbSpans = spans.filter(span => getSpanOp(span) === 'db');
   expect(dbSpans).toHaveLength(2);
@@ -29,16 +29,16 @@ test('Instruments MySQL via Orchestrion', async ({ baseURL }) => {
       expect.objectContaining({
         name: 'SELECT',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'db', type: 'string' },
-          'sentry.origin': { value: 'auto.db.mysql', type: 'string' },
+          'mytracelight.op': { value: 'db', type: 'string' },
+          'mytracelight.origin': { value: 'auto.db.mysql', type: 'string' },
           'db.query.text': { value: 'SELECT ? + ? AS solution', type: 'string' },
         }),
       }),
       expect.objectContaining({
         name: 'SELECT',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'db', type: 'string' },
-          'sentry.origin': { value: 'auto.db.mysql', type: 'string' },
+          'mytracelight.op': { value: 'db', type: 'string' },
+          'mytracelight.origin': { value: 'auto.db.mysql', type: 'string' },
           'db.query.text': { value: 'SELECT NOW()', type: 'string' },
         }),
       }),

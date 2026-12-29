@@ -2,10 +2,10 @@ import {
   DB_OPERATION_NAME,
   GEN_AI_RESPONSE_TIME_TO_FIRST_CHUNK,
   GEN_AI_TOOL_NAME,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_FULL,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL } from '@mytracelight/conventions/op';
 import { afterAll, expect, describe } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 import { supports } from '../../../../utils';
@@ -30,7 +30,7 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
               // The model-provider requests Mastra makes for each step.
               const modelFetches = container.items.filter(
                 span =>
-                  span.attributes[SENTRY_OP]?.value === 'http.client' &&
+                  span.attributes[MYTRACELIGHT_OP]?.value === 'http.client' &&
                   String(span.attributes[URL_FULL]?.value ?? '').includes('/v1/chat/completions'),
               );
               expect(modelFetches.length).toBeGreaterThan(0);
@@ -40,19 +40,19 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
               // `dataloader.batch` span nested under a load — its own internal structure.)
               const loadSpans = container.items.filter(
                 span =>
-                  span.attributes[SENTRY_OP]?.value === 'cache.get' &&
+                  span.attributes[MYTRACELIGHT_OP]?.value === 'cache.get' &&
                   span.attributes[DB_OPERATION_NAME]?.value === 'load',
               );
               expect(loadSpans.length).toBeGreaterThan(0);
               const cacheGetParentIds = loadSpans.map(span => span.parent_span_id);
-              const chat = container.items.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_CHAT)!;
+              const chat = container.items.find(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT)!;
               expect(chat).toBeDefined();
               const chatSpanId = chat.span_id;
 
               const executeTool = container.items.find(
                 span => span.attributes[GEN_AI_TOOL_NAME]?.value === 'count_items',
               )!;
-              expect(executeTool.attributes[SENTRY_OP]?.value).toBe(GEN_AI_EXECUTE_TOOL);
+              expect(executeTool.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_EXECUTE_TOOL);
               const executeToolSpanId = executeTool.span_id;
 
               // The `executeWithContext` bridge makes the exporter spans active during the real work, so the
@@ -85,7 +85,7 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
               expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
               const modelFetches = container.items.filter(
                 span =>
-                  span.attributes[SENTRY_OP]?.value === 'http.client' &&
+                  span.attributes[MYTRACELIGHT_OP]?.value === 'http.client' &&
                   String(span.attributes[URL_FULL]?.value ?? '').includes('/v1/chat/completions'),
               );
               expect(modelFetches.length).toBeGreaterThan(0);
@@ -93,12 +93,12 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
 
               const loadSpans = container.items.filter(
                 span =>
-                  span.attributes[SENTRY_OP]?.value === 'cache.get' &&
+                  span.attributes[MYTRACELIGHT_OP]?.value === 'cache.get' &&
                   span.attributes[DB_OPERATION_NAME]?.value === 'load',
               );
               expect(loadSpans.length).toBeGreaterThan(0);
               const cacheGetParentIds = loadSpans.map(span => span.parent_span_id);
-              const chat = container.items.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_CHAT)!;
+              const chat = container.items.find(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT)!;
               expect(chat).toBeDefined();
               expect(chat.attributes[GEN_AI_RESPONSE_TIME_TO_FIRST_CHUNK]?.value).toEqual(expect.any(Number));
               const chatSpanId = chat.span_id;
@@ -106,7 +106,7 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
               const executeTool = container.items.find(
                 span => span.attributes[GEN_AI_TOOL_NAME]?.value === 'count_items',
               )!;
-              expect(executeTool.attributes[SENTRY_OP]?.value).toBe(GEN_AI_EXECUTE_TOOL);
+              expect(executeTool.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_EXECUTE_TOOL);
               const executeToolSpanId = executeTool.span_id;
 
               expect(chatSpanId).toBeDefined();
@@ -140,7 +140,8 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
         const spans = await spansPromise;
         const loadSpans = spans.filter(
           span =>
-            span.attributes[SENTRY_OP]?.value === 'cache.get' && span.attributes[DB_OPERATION_NAME]?.value === 'load',
+            span.attributes[MYTRACELIGHT_OP]?.value === 'cache.get' &&
+            span.attributes[DB_OPERATION_NAME]?.value === 'load',
         );
         const loadParentIds = loadSpans.map(span => span.parent_span_id);
         const toolSpanIds: Record<string, string> = {};

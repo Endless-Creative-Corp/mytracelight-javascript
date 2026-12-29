@@ -25,11 +25,11 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   VERCEL_AI_SETTINGS_CONTEXT_KEY_BASE,
   VERCEL_AI_TOOL_CALL_CONTEXT_KEY_BASE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import {
   GEN_AI_DECIDE,
   GEN_AI_EMBEDDINGS,
@@ -38,7 +38,7 @@ import {
   GEN_AI_GENERATE_CONTENT,
   GEN_AI_INVOKE_AGENT,
   GEN_AI_RERANK,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   _INTERNAL_skipAiProviderWrapping,
@@ -304,7 +304,7 @@ export interface VercelAiChannelMessage {
 /**
  * Platform-provided factory that returns a tracing channel for the given channel name. The factory
  * is responsible for, when `start` fires, calling `transformStart(data)` and storing the returned
- * span on `data._sentrySpan` so the subscriber's `asyncEnd`/`error` handlers can read it.
+ * span on `data._mytracelightSpan` so the subscriber's `asyncEnd`/`error` handlers can read it.
  *
  * Node passes `@mytracelight/opentelemetry/tracing-channel`, which uses `bindStore` to additionally make
  * the span the active OTel context for the duration of the traced operation. That is what makes
@@ -550,7 +550,7 @@ function startSpanFromEvent(
   }
 
   const baseAttributes: SpanAttributes = {
-    [SENTRY_ORIGIN]: ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: ORIGIN,
     ...telemetryMetadataAttributes(event.telemetryMetadata),
     ...runtimeContextAttributes,
     [GEN_AI_PROVIDER_NAME]: provider,
@@ -668,7 +668,7 @@ function startGenAiSpan(operation: GenAiOperation, suffix: string | undefined, a
   return startInactiveSpan({
     name: suffix ? `${operation} ${suffix}` : operation,
     attributes: {
-      [SENTRY_OP]: GEN_AI_OPERATION_SPAN_OPS[operation],
+      [MYTRACELIGHT_OP]: GEN_AI_OPERATION_SPAN_OPS[operation],
       [GEN_AI_OPERATION_NAME]: operation,
       ...attributes,
     },
@@ -738,7 +738,7 @@ function buildToolSpan(
   const description =
     recordInputs && toolName ? resolveToolDescription(asString(event.callId), toolName, event.tools) : undefined;
   const span = startGenAiSpan('execute_tool', toolName, {
-    [SENTRY_ORIGIN]: ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: ORIGIN,
     ...runtimeContextAttributes,
     ...contextAttributes(event, event.toolContext, VERCEL_AI_TOOL_CALL_CONTEXT_KEY_BASE),
     [GEN_AI_TOOL_NAME]: toolName,

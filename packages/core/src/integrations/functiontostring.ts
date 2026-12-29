@@ -34,7 +34,7 @@ const _functionToStringIntegration = (() => {
           try {
             // `markFunctionWrapped` sets the original as an own property. An inherited lookup could walk a
             // prototype chain that loops through a Proxy and overflow the stack, which native `toString` never does.
-            if (SETUP_CLIENTS.has(getClient() as Client) && hasOwnProperty(this, '__sentry_original__')) {
+            if (SETUP_CLIENTS.has(getClient() as Client) && hasOwnProperty(this, '__mytracelight_original__')) {
               unwrappedFunction = getOriginalFunction(this);
             }
           } catch {

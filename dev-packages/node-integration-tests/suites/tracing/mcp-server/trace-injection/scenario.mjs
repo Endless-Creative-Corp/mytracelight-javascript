@@ -20,7 +20,7 @@ async function run() {
   // The client is not instrumented, so it continues the trace by hand to show what the server put on the wire.
   const continueFromMeta = (params, name) => {
     const meta = params._meta ?? {};
-    MyTraceLight.continueTrace({ mytracelightTrace: meta['sentry-trace'], baggage: meta.baggage }, () => {
+    MyTraceLight.continueTrace({ mytracelightTrace: meta['mytracelight-trace'], baggage: meta.baggage }, () => {
       MyTraceLight.startSpan({ name, op: 'test.client' }, () => undefined);
     });
   };

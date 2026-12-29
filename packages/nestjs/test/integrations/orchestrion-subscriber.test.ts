@@ -103,11 +103,11 @@ describe('NestJS orchestrion subscriber: app_creation', () => {
 
   // Grab the bound span off the channel payload so we can assert on it
   // after the operation settles. subscriber stamps it at `start` on
-  // `data._sentrySpan`
+  // `data._mytracelightSpan`
   function captureSpan(): { getSpan: () => Span | undefined } {
     let span: Span | undefined;
     const grab = (data: OrchestrionChannelContext): void => {
-      span ??= (data as { _sentrySpan?: Span })._sentrySpan;
+      span ??= (data as { _mytracelightSpan?: Span })._mytracelightSpan;
     };
     // The raw node `tracingChannel` type wants all five handlers; only
     // `end`/`asyncEnd` carry the bound span by the time it settles.
@@ -136,8 +136,8 @@ describe('NestJS orchestrion subscriber: app_creation', () => {
     expect(span).toBeDefined();
     const json = spanToJSON(span!);
     expect(json.name).toBe('Create Nest App');
-    expect(json.attributes['sentry.op']).toBe('function');
-    expect(json.attributes['sentry.origin']).toBe('auto.http.nestjs');
+    expect(json.attributes['mytracelight.op']).toBe('function');
+    expect(json.attributes['mytracelight.origin']).toBe('auto.http.nestjs');
     expect(json.attributes).toMatchObject({
       component: '@nestjs/core',
       'nestjs.type': 'app_creation',
@@ -220,8 +220,8 @@ describe('NestJS orchestrion subscriber: request_context / request_handler', () 
 
     expect(contextSpanJson).toBeDefined();
     expect(contextSpanJson!.name).toBe('CatsController.getCats');
-    expect(contextSpanJson!.attributes['sentry.op']).toBe('function');
-    expect(contextSpanJson!.attributes['sentry.origin']).toBe('auto.http.nestjs');
+    expect(contextSpanJson!.attributes['mytracelight.op']).toBe('function');
+    expect(contextSpanJson!.attributes['mytracelight.origin']).toBe('auto.http.nestjs');
     expect(contextSpanJson!.attributes).toMatchObject({
       component: '@nestjs/core',
       'code.function.name': 'CatsController.getCats',
@@ -260,8 +260,8 @@ describe('NestJS orchestrion subscriber: request_context / request_handler', () 
     // With span streaming, the span name is low cardinality and the callback name
     // only stays on the `nestjs.callback` attribute.
     expect(handlerSpanJson!.name).toBe('Request handler');
-    expect(handlerSpanJson!.attributes['sentry.op']).toBe('handler');
-    expect(handlerSpanJson!.attributes['sentry.origin']).toBe('auto.http.nestjs');
+    expect(handlerSpanJson!.attributes['mytracelight.op']).toBe('handler');
+    expect(handlerSpanJson!.attributes['mytracelight.origin']).toBe('auto.http.nestjs');
     expect(handlerSpanJson!.attributes).toMatchObject({
       component: '@nestjs/core',
       'nestjs.type': 'handler',
@@ -352,8 +352,8 @@ describe('NestJS orchestrion subscriber: @Injectable (middleware/guard/pipe/inte
     expect(next).toHaveBeenCalledTimes(1);
     const json = spanToJSON(spanInside!);
     expect(json.name).toBe('LoggerMiddleware');
-    expect(json.attributes['sentry.op']).toBe('middleware');
-    expect(json.attributes['sentry.origin']).toBe('auto.middleware.nestjs');
+    expect(json.attributes['mytracelight.op']).toBe('middleware');
+    expect(json.attributes['mytracelight.origin']).toBe('auto.middleware.nestjs');
     // startSpanManual span ends when the proxied `next` is called.
     expect(json.end_timestamp).toBeDefined();
   });
@@ -375,8 +375,8 @@ describe('NestJS orchestrion subscriber: @Injectable (middleware/guard/pipe/inte
     expect(new AuthGuard().canActivate({ ctx: true })).toBe(true);
     const json = spanToJSON(spanInside!);
     expect(json.name).toBe('AuthGuard');
-    expect(json.attributes['sentry.op']).toBe('middleware');
-    expect(json.attributes['sentry.origin']).toBe('auto.middleware.nestjs.guard');
+    expect(json.attributes['mytracelight.op']).toBe('middleware');
+    expect(json.attributes['mytracelight.origin']).toBe('auto.middleware.nestjs.guard');
   });
 
   it('pipe: wraps `transform` in a span and preserves its return value', () => {
@@ -396,8 +396,8 @@ describe('NestJS orchestrion subscriber: @Injectable (middleware/guard/pipe/inte
     expect(new ParseIntPipe().transform('42', { type: 'param' })).toBe(42);
     const json = spanToJSON(spanInside!);
     expect(json.name).toBe('ParseIntPipe');
-    expect(json.attributes['sentry.op']).toBe('middleware');
-    expect(json.attributes['sentry.origin']).toBe('auto.middleware.nestjs.pipe');
+    expect(json.attributes['mytracelight.op']).toBe('middleware');
+    expect(json.attributes['mytracelight.origin']).toBe('auto.middleware.nestjs.pipe');
   });
 
   it('interceptor: opens a before-span (ended at next.handle) and instruments the returned observable', () => {
@@ -430,8 +430,8 @@ describe('NestJS orchestrion subscriber: @Injectable (middleware/guard/pipe/inte
 
     const beforeJson = spanToJSON(beforeSpan!);
     expect(beforeJson.name).toBe('LoggingInterceptor');
-    expect(beforeJson.attributes['sentry.op']).toBe('middleware');
-    expect(beforeJson.attributes['sentry.origin']).toBe('auto.middleware.nestjs.interceptor');
+    expect(beforeJson.attributes['mytracelight.op']).toBe('middleware');
+    expect(beforeJson.attributes['mytracelight.origin']).toBe('auto.middleware.nestjs.interceptor');
     // before-span ends when `next.handle()` is called.
     expect(beforeJson.end_timestamp).toBeDefined();
 
@@ -654,8 +654,8 @@ describe('NestJS orchestrion subscriber: @Catch (exception filter)', () => {
 
     const json = spanToJSON(spanInside!);
     expect(json.name).toBe('HttpExceptionFilter');
-    expect(json.attributes['sentry.op']).toBe('middleware');
-    expect(json.attributes['sentry.origin']).toBe('auto.middleware.nestjs.exception_filter');
+    expect(json.attributes['mytracelight.op']).toBe('middleware');
+    expect(json.attributes['mytracelight.origin']).toBe('auto.middleware.nestjs.exception_filter');
   });
 
   it('does not open a span when exception or host is absent', () => {
@@ -709,8 +709,8 @@ describe('NestJS orchestrion subscriber: @Catch (exception filter)', () => {
 
     const json = spanToJSON(spanInside!);
     expect(json.name).toBe('HttpExceptionFilter');
-    expect(json.attributes['sentry.op']).toBe('middleware');
-    expect(json.attributes['sentry.origin']).toBe('auto.middleware.nestjs.exception_filter');
+    expect(json.attributes['mytracelight.op']).toBe('middleware');
+    expect(json.attributes['mytracelight.origin']).toBe('auto.middleware.nestjs.exception_filter');
   });
 
   it('still wraps `catch` when the @Catch channel fired first (dual @Injectable @Catch filter)', () => {
@@ -733,8 +733,8 @@ describe('NestJS orchestrion subscriber: @Catch (exception filter)', () => {
 
     const json = spanToJSON(spanInside!);
     expect(json.name).toBe('HttpExceptionFilter');
-    expect(json.attributes['sentry.op']).toBe('middleware');
-    expect(json.attributes['sentry.origin']).toBe('auto.middleware.nestjs.exception_filter');
+    expect(json.attributes['mytracelight.op']).toBe('middleware');
+    expect(json.attributes['mytracelight.origin']).toBe('auto.middleware.nestjs.exception_filter');
   });
 
   // A (contrived) class that is BOTH a guard (`canActivate`) and an
@@ -771,8 +771,8 @@ describe('NestJS orchestrion subscriber: @Catch (exception filter)', () => {
       expect(new GuardAndFilter().canActivate({ ctx: true })).toBe(true);
       expect(new GuardAndFilter().catch('boom', { switchToHttp: () => ({}) })).toBe('handled:boom');
 
-      expect(spanToJSON(guardSpan!).attributes['sentry.origin']).toBe('auto.middleware.nestjs.guard');
-      expect(spanToJSON(filterSpan!).attributes['sentry.origin']).toBe('auto.middleware.nestjs.exception_filter');
+      expect(spanToJSON(guardSpan!).attributes['mytracelight.origin']).toBe('auto.middleware.nestjs.guard');
+      expect(spanToJSON(filterSpan!).attributes['mytracelight.origin']).toBe('auto.middleware.nestjs.exception_filter');
     });
   }
 });
@@ -864,10 +864,10 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
 
     const json = spanToJSON(spanInside!);
     expect(json.name).toBe('user.created');
-    expect(json.attributes['sentry.op']).toBe('function');
+    expect(json.attributes['mytracelight.op']).toBe('function');
     expect(json.attributes['code.function.name']).toBe('user.created');
-    expect(json.attributes['sentry.description']).toBe('event user.created');
-    expect(json.attributes['sentry.origin']).toBe('auto.event.nestjs');
+    expect(json.attributes['mytracelight.description']).toBe('event user.created');
+    expect(json.attributes['mytracelight.origin']).toBe('auto.event.nestjs');
   });
 
   it('event @OnEvent: keeps the transaction-mode span name when span streaming is off', async () => {
@@ -891,7 +891,7 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
 
     const json = spanToJSON(spanInside!);
     expect(json.name).toBe('event user.created');
-    expect(json.attributes['sentry.description']).toBeUndefined();
+    expect(json.attributes['mytracelight.description']).toBeUndefined();
   });
 
   it('bullmq @Processor: patches `process` into a queue.process transaction (string queue name)', async () => {
@@ -920,8 +920,8 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
     await new EmailProcessor().process({});
     const json = spanToJSON(spanInside!);
     expect(json.name).toBe('process emails');
-    expect(json.attributes['sentry.op']).toBe('queue.process');
-    expect(json.attributes['sentry.origin']).toBe('auto.queue.nestjs.bullmq');
+    expect(json.attributes['mytracelight.op']).toBe('queue.process');
+    expect(json.attributes['mytracelight.origin']).toBe('auto.queue.nestjs.bullmq');
     expect(json.attributes).toMatchObject({
       'messaging.system': 'bullmq',
       'messaging.destination.name': 'emails',

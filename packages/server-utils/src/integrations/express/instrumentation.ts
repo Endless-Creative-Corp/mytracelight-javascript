@@ -1,6 +1,6 @@
 import type * as diagnosticsChannel from 'node:diagnostics_channel';
-import { HTTP_ROUTE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HANDLER, MIDDLEWARE, ROUTER } from '@sentry/conventions/op';
+import { HTTP_ROUTE, MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { HANDLER, MIDDLEWARE, ROUTER } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import {
   captureException,
@@ -47,7 +47,7 @@ import { setHttpServerSpanRouteAttribute } from '../../utils/setHttpServerSpanRo
 const ORIGIN = 'auto.http.express';
 
 // `express.name`/`express.type` are MyTraceLight-internal Express attributes (not part
-// of `@sentry/conventions`); kept in sync with `@mytracelight/core`'s OTel-derived
+// of `@mytracelight/conventions`); kept in sync with `@mytracelight/core`'s OTel-derived
 // Express integration so the emitted spans are identical across both code paths.
 const ATTR_EXPRESS_NAME = 'express.name';
 const ATTR_EXPRESS_TYPE = 'express.type';
@@ -90,7 +90,7 @@ export function instrumentExpress(
 
     bindTracingChannelToSpan(channel, data => getSpanForLayer(data, options), {
       beforeSpanEnd(_span, data) {
-        data._sentryCleanup?.();
+        data._mytracelightCleanup?.();
       },
     });
 
@@ -173,8 +173,8 @@ export function captureLayerError(
   // The channel's `error` event runs outside the layer span's async context, so
   // re-activate the bound span (when present) to parent the error event to the
   // request's trace instead of capturing it context-free.
-  if (data._sentrySpan) {
-    withActiveSpan(data._sentrySpan, capture);
+  if (data._mytracelightSpan) {
+    withActiveSpan(data._mytracelightSpan, capture);
   } else {
     capture();
   }
@@ -194,12 +194,12 @@ function captureRegisteredLayerPath(data: RegistrationChannelContext): void {
 
 /** Pop the path a layer pushed once it hands control onward via `next`. */
 function popLayerPathForLayer(data: HandleChannelContext): void {
-  if (!data._sentryStoredLayer) {
+  if (!data._mytracelightStoredLayer) {
     return;
   }
   // Clear the marker first so a layer that (incorrectly) calls `next` more than
   // once can't pop again and take a parent's entry off the stack with it.
-  data._sentryStoredLayer = false;
+  data._mytracelightStoredLayer = false;
   const req = data.arguments?.[0] as ExpressRequest | undefined;
   if (req) {
     popLayerPath(req);
@@ -217,11 +217,11 @@ function popLayerPathForLayer(data: HandleChannelContext): void {
  * helper's later `asyncEnd` is then a no-op, since `span.end()` is idempotent.
  */
 function endLayerSpanOnNext(data: HandleChannelContext): void {
-  const span = data._sentrySpan;
+  const span = data._mytracelightSpan;
   if (!span) {
     return;
   }
-  data._sentryCleanup?.();
+  data._mytracelightCleanup?.();
   span.end();
 }
 
@@ -272,7 +272,7 @@ function getSpanForLayer(data: HandleChannelContext, options: ExpressIntegration
   const registeredPath = getLayerRegisteredPath(layer) ?? getMatchedLayerPath(layer);
   if (registeredPath != null) {
     pushLayerPath(req, registeredPath);
-    data._sentryStoredLayer = true;
+    data._mytracelightStoredLayer = true;
   }
 
   // `constructedRoute` (the full registered pattern) names the span/transaction;
@@ -340,8 +340,8 @@ function getSpanForLayer(data: HandleChannelContext, options: ExpressIntegration
         ? matchedRoute || REQUEST_HANDLER_SPAN_NAME_FALLBACK
         : name,
     attributes: {
-      [SENTRY_ORIGIN]: ORIGIN,
-      [SENTRY_OP]: EXPRESS_TYPE_TO_SPAN_OP[type],
+      [MYTRACELIGHT_ORIGIN]: ORIGIN,
+      [MYTRACELIGHT_OP]: EXPRESS_TYPE_TO_SPAN_OP[type],
       [ATTR_EXPRESS_NAME]: name,
       [ATTR_EXPRESS_TYPE]: type,
       [HTTP_ROUTE]: matchedRoute,
@@ -371,7 +371,7 @@ function getSpanForLayer(data: HandleChannelContext, options: ExpressIntegration
     };
     res.once('finish', onFinish);
     res.once('close', onClose);
-    data._sentryCleanup = cleanup;
+    data._mytracelightCleanup = cleanup;
   }
 
   return span;

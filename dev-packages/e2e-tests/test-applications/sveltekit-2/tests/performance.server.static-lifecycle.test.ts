@@ -42,7 +42,7 @@ test('extracts HTTP request headers as span attributes', async ({ page, baseURL 
 
   await fetch(`${baseURL}/api/users`, {
     headers: {
-      'sentry-trace': `${traceId}-1234567890123456-1`,
+      'mytracelight-trace': `${traceId}-1234567890123456-1`,
       'User-Agent': 'Custom-SvelteKit-Agent/1.0',
       'Content-Type': 'application/json',
       'X-Test-Header': 'sveltekit-test-value',

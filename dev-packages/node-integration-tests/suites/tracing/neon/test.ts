@@ -8,13 +8,13 @@ import {
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { streamedAttribute as attr, supports } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
@@ -52,9 +52,9 @@ function expectedDbSpan({
   return expect.objectContaining({
     attributes: expect.objectContaining({
       ...CONNECTION_ATTRIBUTES,
-      [SENTRY_OP]: attr(DB),
-      [SENTRY_KIND]: attr('client'),
-      [SENTRY_ORIGIN]: attr(ORIGIN),
+      [MYTRACELIGHT_OP]: attr(DB),
+      [MYTRACELIGHT_KIND]: attr('client'),
+      [MYTRACELIGHT_ORIGIN]: attr(ORIGIN),
       [DB_QUERY_TEXT]: attr(statement),
       [DB_QUERY_SUMMARY]: attr(name),
       [DB_OPERATION_NAME]: attr(operation),
@@ -69,7 +69,7 @@ function expectedDbSpan({
 }
 
 function getNeonSpans(spans: SerializedStreamedSpan[]): SerializedStreamedSpan[] {
-  const neonSpans = spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === ORIGIN);
+  const neonSpans = spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === ORIGIN);
   // `server.address`/`server.port` describe the connection; the deprecated string is not emitted.
   expect(neonSpans.some(span => 'db.connection_string' in span.attributes)).toBe(false);
   return neonSpans;

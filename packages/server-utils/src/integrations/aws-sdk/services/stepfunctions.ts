@@ -1,7 +1,7 @@
 import {
   AWS_STEP_FUNCTIONS_ACTIVITY_ARN as ATTR_AWS_STEP_FUNCTIONS_ACTIVITY_ARN,
   AWS_STEP_FUNCTIONS_STATE_MACHINE_ARN as ATTR_AWS_STEP_FUNCTIONS_STATE_MACHINE_ARN,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { NormalizedRequest } from '../types';
 import type { RequestMetadata, ServiceExtension } from './ServiceExtension';
 

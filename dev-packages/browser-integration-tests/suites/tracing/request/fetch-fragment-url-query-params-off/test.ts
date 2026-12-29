@@ -1,5 +1,5 @@
-import { HTTP_CLIENT } from '@sentry/conventions/op';
-import { URL_FRAGMENT, URL_FULL, URL_QUERY } from '@sentry/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
+import { URL_FRAGMENT, URL_FULL, URL_QUERY } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';

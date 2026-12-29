@@ -1,4 +1,4 @@
-import { HTTP_REQUEST_METHOD, URL_FRAGMENT, URL_QUERY } from '@sentry/conventions/attributes';
+import { HTTP_REQUEST_METHOD, URL_FRAGMENT, URL_QUERY } from '@mytracelight/conventions/attributes';
 import { addBreadcrumb } from '../../breadcrumbs';
 import { getBreadcrumbLogLevelFromHttpStatusCode } from '../../utils/breadcrumb-log-level';
 import { filterCollectedUrlFragment, filterCollectedUrlQuery } from '../../utils/data-collection/filterCollectedUrl';

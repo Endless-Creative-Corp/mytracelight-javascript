@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../../utils/helpers';
 
@@ -26,13 +26,13 @@ mytracelightTest('includes a span link to a previously negatively sampled span',
         span_id: expect.stringMatching(/[a-f\d]{16}/),
         sampled: false,
         attributes: {
-          [SENTRY_LINK_TYPE]: 'previous_trace',
+          [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
         },
       },
     ]);
 
     expect(navigationTraceContext?.data).toMatchObject({
-      'sentry.previous_trace': expect.stringMatching(/[a-f\d]{32}-[a-f\d]{16}-0/),
+      'mytracelight.previous_trace': expect.stringMatching(/[a-f\d]{32}-[a-f\d]{16}-0/),
     });
 
     expect(navigationTraceContext?.trace_id).not.toEqual(navigationTraceContext?.links![0].trace_id);

@@ -1,5 +1,5 @@
-import { URL_PATH } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Options } from '@mytracelight/core';
 import { escapeStringForRegex } from '@mytracelight/core';
 

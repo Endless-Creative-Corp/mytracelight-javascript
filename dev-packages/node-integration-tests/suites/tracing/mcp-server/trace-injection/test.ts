@@ -1,5 +1,5 @@
-import { MCP_METHOD_NAME, SENTRY_OP } from '@sentry/conventions/attributes';
-import { MCP_NOTIFICATION_SERVER_TO_CLIENT, MCP_SERVER } from '@sentry/conventions/op';
+import { MCP_METHOD_NAME, MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
+import { MCP_NOTIFICATION_SERVER_TO_CLIENT, MCP_SERVER } from '@mytracelight/conventions/op';
 import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
@@ -12,9 +12,10 @@ describe('MCP server trace injection into outgoing params._meta', () => {
   createEsmAndCjsTests(__dirname, 'scenario.mjs', 'instrument.mjs', (createTestRunner, test) => {
     test('lets the client continue the trace from outgoing notifications and requests', async () => {
       const isToolCall = (span: SerializedStreamedSpan): boolean =>
-        span.attributes[SENTRY_OP]?.value === MCP_SERVER && span.attributes[MCP_METHOD_NAME]?.value === 'tools/call';
+        span.attributes[MYTRACELIGHT_OP]?.value === MCP_SERVER &&
+        span.attributes[MCP_METHOD_NAME]?.value === 'tools/call';
       const isNotification = (span: SerializedStreamedSpan): boolean =>
-        span.attributes[SENTRY_OP]?.value === MCP_NOTIFICATION_SERVER_TO_CLIENT;
+        span.attributes[MYTRACELIGHT_OP]?.value === MCP_NOTIFICATION_SERVER_TO_CLIENT;
       const isLogHandler = (span: SerializedStreamedSpan): boolean => span.name === 'handle log message';
       const isElicitationHandler = (span: SerializedStreamedSpan): boolean => span.name === 'handle elicitation';
 

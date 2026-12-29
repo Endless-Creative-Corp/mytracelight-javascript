@@ -118,7 +118,7 @@ export function createRawSecurityEnvelope(
   };
 
   const eventItem: RawSecurityItem = [
-    { type: 'raw_security', sentry_release: release, sentry_environment: environment },
+    { type: 'raw_security', mytracelight_release: release, mytracelight_environment: environment },
     report,
   ];
 

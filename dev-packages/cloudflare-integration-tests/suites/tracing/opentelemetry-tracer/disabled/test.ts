@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
 import { getSpansFromEnvelope } from '../../../../spanUtils';
@@ -21,7 +21,7 @@ it('drops spans emitted through @opentelemetry/api when `enableOpenTelemetrySetu
       expect(childSpans[0]?.parent_span_id).toBe(segmentSpan?.span_id);
       expect(childSpans[0]?.trace_id).toBe(segmentSpan?.trace_id);
       expect(childSpans[0]?.status).toBe('ok');
-      expect(childSpans[0]?.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: 'manual' });
+      expect(childSpans[0]?.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: 'manual' });
     })
     .start(signal);
 

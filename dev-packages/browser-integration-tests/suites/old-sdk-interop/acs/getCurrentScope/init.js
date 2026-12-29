@@ -1,8 +1,7 @@
 import * as MyTraceLight from '@mytracelight/browser';
 
 /**
- * This simulates an relatively new v7 SDK setting acs on the __MYTRACELIGHT__ carrier.
- * see: https://github.com/getsentry/sentry-javascript/issues/12054
+ * This simulates another SDK version setting acs on the __MYTRACELIGHT__ carrier.
  */
 window.__MYTRACELIGHT__ = {
   acs: {

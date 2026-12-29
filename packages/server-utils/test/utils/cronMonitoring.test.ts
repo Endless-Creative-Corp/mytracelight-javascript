@@ -258,7 +258,7 @@ describe('shouldMonitorJob', () => {
   });
 
   it('skips jobs that `MyTraceLight.cron.instrument*` already monitors', () => {
-    const monitored = Object.assign((): void => {}, { [Symbol.for('sentry.cron.monitored')]: true });
+    const monitored = Object.assign((): void => {}, { [Symbol.for('mytracelight.cron.monitored')]: true });
     expect(shouldMonitorJob('job', monitored, undefined)).toBe(false);
   });
 });

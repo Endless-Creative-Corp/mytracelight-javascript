@@ -7,7 +7,7 @@ import type {
   SerializedStreamedSpanContainer,
   TransactionEvent,
 } from '@mytracelight/core';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { DenoOptions } from '@mytracelight/deno';
 import * as MyTraceLight from '@mytracelight/deno';
 import { assert } from 'https://deno.land/std@0.212.0/assert/assert.ts';
@@ -125,8 +125,8 @@ function baggageToDsc(baggage: string | null): Record<string, string> {
   return Object.fromEntries(
     baggage.split(',').map(entry => {
       const [key, value] = entry.trim().split('=');
-      assert(key?.startsWith('sentry-'), `unexpected non-mytracelight baggage entry: ${entry}`);
-      return [key.slice('sentry-'.length), decodeURIComponent(value ?? '')];
+      assert(key?.startsWith('mytracelight-'), `unexpected non-mytracelight baggage entry: ${entry}`);
+      return [key.slice('mytracelight-'.length), decodeURIComponent(value ?? '')];
     }),
   );
 }
@@ -155,7 +155,7 @@ function assertDscForIncomingTraceWithoutBaggage(
   };
 
   assertMatch(
-    outgoingHeaders.get('sentry-trace') ?? '',
+    outgoingHeaders.get('mytracelight-trace') ?? '',
     new RegExp(`^${TRACE_ID}-[0-9a-f]{16}-${sampled === 'true' ? 1 : 0}$`),
   );
   assertEquals(outgoingDsc, expectedDsc);
@@ -179,34 +179,34 @@ const cases: {
   {
     name: 'incoming sampled trace without baggage creates the DSC from the segment span',
     options: { tracesSampleRate: 0.5 },
-    requestHeaders: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` },
+    requestHeaders: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` },
     expectedSampled: 'true',
     expectedSampleRate: '1',
   },
   {
     name: 'incoming sampled trace with only third-party baggage creates the DSC from the segment span',
     options: { tracesSampleRate: 0.5 },
-    requestHeaders: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`, baggage: 'foo=bar' },
+    requestHeaders: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`, baggage: 'foo=bar' },
     expectedSampled: 'true',
     expectedSampleRate: '1',
   },
   {
     name: 'incoming unsampled trace without baggage creates the DSC from the segment span',
     options: { tracesSampleRate: 0.5 },
-    requestHeaders: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-0` },
+    requestHeaders: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-0` },
     expectedSampled: 'false',
     expectedSampleRate: '0',
   },
   {
     name: 'incoming deferred trace without baggage applies the local tracesSampleRate to the DSC',
     options: { tracesSampleRate: 0.5 },
-    requestHeaders: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` },
+    requestHeaders: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` },
     expectedSampleRate: '0.5',
   },
   {
     name: 'incoming deferred trace without baggage applies the tracesSampler rate to the DSC',
     options: { tracesSampler: () => 0.25 },
-    requestHeaders: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` },
+    requestHeaders: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` },
     expectedSampleRate: '0.25',
   },
 ];

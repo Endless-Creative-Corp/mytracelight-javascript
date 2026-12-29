@@ -1,5 +1,11 @@
-import { CODE_FUNCTION_NAME, ERROR_TYPE, HTTP_ROUTE, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+import {
+  CODE_FUNCTION_NAME,
+  ERROR_TYPE,
+  HTTP_ROUTE,
+  MYTRACELIGHT_ORIGIN,
+  URL_PATH,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import { expect, test } from '@playwright/test';
 import {
   collectStreamedSpans,
@@ -24,7 +30,7 @@ test('sends a server root span on pageload', async ({ page }) => {
   const serverSpan = await serverSpanPromise;
 
   expect(getSpanOp(serverSpan)).toBe('http.server');
-  expect(serverSpan.attributes['sentry.origin']?.value).toBe(SERVER_ORIGIN);
+  expect(serverSpan.attributes['mytracelight.origin']?.value).toBe(SERVER_ORIGIN);
 });
 
 test('sends a `renderPage` span for the page render as a child of the server root span', async ({ request }) => {
@@ -38,7 +44,7 @@ test('sends a `renderPage` span for the page render as a child of the server roo
 
   const spans = await spansPromise;
   const rootSpan = spans.find(span => span.is_segment);
-  const renderSpans = spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === RENDER_ORIGIN);
+  const renderSpans = spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === RENDER_ORIGIN);
 
   expect(renderSpans).toHaveLength(1);
   expect(renderSpans[0]?.name).toBe('renderPage');

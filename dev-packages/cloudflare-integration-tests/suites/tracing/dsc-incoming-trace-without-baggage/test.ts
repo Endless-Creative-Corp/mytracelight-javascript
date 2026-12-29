@@ -18,31 +18,31 @@ const CASES: { name: string; path: string; headers: Record<string, string>; expe
   {
     name: 'an inherited positive decision',
     path: '/',
-    headers: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` },
+    headers: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` },
     expectedDsc: { sampled: 'true', sample_rate: '1', transaction: 'GET /' },
   },
   {
     name: 'an inherited positive decision with only third-party baggage',
     path: '/',
-    headers: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`, baggage: 'foo=bar' },
+    headers: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`, baggage: 'foo=bar' },
     expectedDsc: { sampled: 'true', sample_rate: '1', transaction: 'GET /' },
   },
   {
     name: 'an inherited negative decision',
     path: '/error',
-    headers: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-0` },
+    headers: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-0` },
     expectedDsc: { sampled: 'false', sample_rate: '0' },
   },
   {
     name: 'a deferred decision',
     path: '/error',
-    headers: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` },
+    headers: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` },
     expectedDsc: { sampled: expect.stringMatching(/^(true|false)$/), sample_rate: '0.5' },
   },
 ];
 
 function toMyTraceLightBaggage(dsc: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(dsc).map(([key, value]) => [`sentry-${key}`, value]));
+  return Object.fromEntries(Object.entries(dsc).map(([key, value]) => [`mytracelight-${key}`, value]));
 }
 
 describe.for(['stream', 'static'] as const)('traceLifecycle: %s', traceLifecycle => {
@@ -81,7 +81,7 @@ describe.for(['stream', 'static'] as const)('traceLifecycle: %s', traceLifecycle
         ...expectedDsc,
       });
       expect(Number(trace?.sample_rand) < Number(trace?.sample_rate)).toBe(trace?.sampled === 'true');
-      expect(outgoingHeaders['sentry-trace']).toMatch(
+      expect(outgoingHeaders['mytracelight-trace']).toMatch(
         new RegExp(`^${TRACE_ID}-[\\da-f]{16}-${trace?.sampled === 'true' ? 1 : 0}$`),
       );
       expect(parseBaggageHeader(outgoingHeaders.baggage)).toEqual(toMyTraceLightBaggage(trace ?? {}));

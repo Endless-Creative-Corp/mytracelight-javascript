@@ -1,4 +1,4 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import type { Event } from '@mytracelight/core';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -19,7 +19,7 @@ mytracelightTest.skip(shouldSkipTracingTest());
 const META_TAG_TRACE_ID = '12345678901234567890123456789012';
 const META_TAG_PARENT_SPAN_ID = '1234567890123456';
 const META_TAG_BAGGAGE =
-  'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=0.2,sentry-sampled=true,sentry-transaction=my-transaction,sentry-public_key=public,sentry-release=1.0.0,sentry-environment=prod,sentry-sample_rand=0.42';
+  'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rate=0.2,mytracelight-sampled=true,mytracelight-transaction=my-transaction,mytracelight-public_key=public,mytracelight-release=1.0.0,mytracelight-environment=prod,mytracelight-sample_rand=0.42';
 
 mytracelightTest(
   'create a new trace for a navigation after the <meta> tag pageload trace',
@@ -32,7 +32,7 @@ mytracelightTest(
     expect(pageloadSpan.is_segment).toBe(true);
     expect(pageloadSpan).toMatchObject({
       is_segment: true,
-      attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'pageload' } }),
+      attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' } }),
       trace_id: META_TAG_TRACE_ID,
       parent_span_id: META_TAG_PARENT_SPAN_ID,
       span_id: expect.stringMatching(/^[\da-f]{16}$/),
@@ -52,7 +52,7 @@ mytracelightTest(
     expect(navigationSpan.is_segment).toBe(true);
     expect(navigationSpan).toMatchObject({
       is_segment: true,
-      attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'navigation' } }),
+      attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'navigation' } }),
       trace_id: expect.stringMatching(/^[\da-f]{32}$/),
       span_id: expect.stringMatching(/^[\da-f]{16}$/),
     });
@@ -80,7 +80,7 @@ mytracelightTest('error after <meta> tag pageload has pageload traceId', async (
 
   expect(pageloadSpan).toMatchObject({
     is_segment: true,
-    attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'pageload' } }),
+    attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' } }),
     trace_id: META_TAG_TRACE_ID,
     parent_span_id: META_TAG_PARENT_SPAN_ID,
     span_id: expect.stringMatching(/^[\da-f]{16}$/),
@@ -138,7 +138,7 @@ mytracelightTest('error during <meta> tag pageload has pageload traceId', async 
   expect(pageloadSpan.is_segment).toBe(true);
   expect(pageloadSpan).toMatchObject({
     is_segment: true,
-    attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'pageload' } }),
+    attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' } }),
     trace_id: META_TAG_TRACE_ID,
     parent_span_id: META_TAG_PARENT_SPAN_ID,
     span_id: expect.stringMatching(/^[\da-f]{16}$/),
@@ -199,7 +199,7 @@ mytracelightTest(
     expect(pageloadSpan.is_segment).toBe(true);
     expect(pageloadSpan).toMatchObject({
       is_segment: true,
-      attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'pageload' } }),
+      attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' } }),
       trace_id: META_TAG_TRACE_ID,
       parent_span_id: META_TAG_PARENT_SPAN_ID,
       span_id: expect.stringMatching(/^[\da-f]{16}$/),
@@ -218,9 +218,9 @@ mytracelightTest(
 
     const headers = request.headers();
 
-    // sampling decision is propagated from meta tag's sentry-trace sampled flag
+    // sampling decision is propagated from meta tag's mytracelight-trace sampled flag
     // eslint-disable-next-line regexp/prefer-d
-    expect(headers['sentry-trace']).toMatch(new RegExp(`^${META_TAG_TRACE_ID}-[0-9a-f]{16}-1$`));
+    expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${META_TAG_TRACE_ID}-[0-9a-f]{16}-1$`));
     expect(headers['baggage']).toBe(META_TAG_BAGGAGE);
   },
 );
@@ -250,7 +250,7 @@ mytracelightTest(
     expect(pageloadSpan.is_segment).toBe(true);
     expect(pageloadSpan).toMatchObject({
       is_segment: true,
-      attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'pageload' } }),
+      attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' } }),
       trace_id: META_TAG_TRACE_ID,
       parent_span_id: META_TAG_PARENT_SPAN_ID,
       span_id: expect.stringMatching(/^[\da-f]{16}$/),
@@ -269,43 +269,46 @@ mytracelightTest(
 
     const headers = request.headers();
 
-    // sampling decision is propagated from meta tag's sentry-trace sampled flag
+    // sampling decision is propagated from meta tag's mytracelight-trace sampled flag
     // eslint-disable-next-line regexp/prefer-d
-    expect(headers['sentry-trace']).toMatch(new RegExp(`^${META_TAG_TRACE_ID}-[0-9a-f]{16}-1$`));
+    expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${META_TAG_TRACE_ID}-[0-9a-f]{16}-1$`));
     expect(headers['baggage']).toBe(META_TAG_BAGGAGE);
   },
 );
 
-mytracelightTest('user feedback event after pageload has pageload traceId in headers', async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true });
+mytracelightTest(
+  'user feedback event after pageload has pageload traceId in headers',
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true });
 
-  const [pageloadSpan] = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url);
+    const [pageloadSpan] = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url);
 
-  expect(pageloadSpan).toMatchObject({
-    is_segment: true,
-    attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'pageload' } }),
-    trace_id: META_TAG_TRACE_ID,
-    parent_span_id: META_TAG_PARENT_SPAN_ID,
-    span_id: expect.stringMatching(/^[\da-f]{16}$/),
-  });
+    expect(pageloadSpan).toMatchObject({
+      is_segment: true,
+      attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' } }),
+      trace_id: META_TAG_TRACE_ID,
+      parent_span_id: META_TAG_PARENT_SPAN_ID,
+      span_id: expect.stringMatching(/^[\da-f]{16}$/),
+    });
 
-  const feedbackEventsPromise = getMultipleMyTraceLightEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
+    const feedbackEventsPromise = getMultipleMyTraceLightEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
 
-  await page.getByText('Report a Bug').click();
-  expect(await page.locator(':visible:text-is("Report a Bug")').count()).toEqual(1);
-  await page.locator('[name="name"]').fill('Jane Doe');
-  await page.locator('[name="email"]').fill('janedoe@example.org');
-  await page.locator('[name="message"]').fill('my example feedback');
-  await page.locator('[data-mytracelight-feedback] .btn--primary').click();
+    await page.getByText('Report a Bug').click();
+    expect(await page.locator(':visible:text-is("Report a Bug")').count()).toEqual(1);
+    await page.locator('[name="name"]').fill('Jane Doe');
+    await page.locator('[name="email"]').fill('janedoe@example.org');
+    await page.locator('[name="message"]').fill('my example feedback');
+    await page.locator('[data-mytracelight-feedback] .btn--primary').click();
 
-  const [feedbackEvent] = await feedbackEventsPromise;
-  const feedbackTraceContext = feedbackEvent.contexts?.trace;
+    const [feedbackEvent] = await feedbackEventsPromise;
+    const feedbackTraceContext = feedbackEvent.contexts?.trace;
 
-  expect(feedbackEvent.type).toEqual('feedback');
+    expect(feedbackEvent.type).toEqual('feedback');
 
-  expect(feedbackTraceContext).toMatchObject({
-    trace_id: META_TAG_TRACE_ID,
-    parent_span_id: META_TAG_PARENT_SPAN_ID,
-    span_id: expect.stringMatching(/^[\da-f]{16}$/),
-  });
-});
+    expect(feedbackTraceContext).toMatchObject({
+      trace_id: META_TAG_TRACE_ID,
+      parent_span_id: META_TAG_PARENT_SPAN_ID,
+      span_id: expect.stringMatching(/^[\da-f]{16}$/),
+    });
+  },
+);

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
-// Origin links (`sentry.link.type: 'cache_origin'` on `cache.get` hit spans, pointing at the
+// Origin links (`mytracelight.link.type: 'cache_origin'` on `cache.get` hit spans, pointing at the
 // filling `cache.put`) for `use cache` in nested layout trees under `app/(cached-nesting)/`.
 
 // A `use cache` layout between dynamic segments. The layout entry is keyed by the awaited [id]
@@ -45,7 +45,7 @@ test('links a cached layout hit to the trace that filled the layout entry', asyn
       trace_id: missTx.contexts?.trace?.trace_id,
       span_id: putSpans[0]!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 });
@@ -88,7 +88,7 @@ test('links a cached leaf component under dynamic layouts to the trace that fill
       trace_id: missTx.contexts?.trace?.trace_id,
       span_id: putSpans[0]!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 });
@@ -154,7 +154,7 @@ test('links two cached levels to different origin traces after the layout expire
       trace_id: refillTx.contexts?.trace?.trace_id,
       span_id: layoutPutSpan!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 
@@ -166,7 +166,7 @@ test('links two cached levels to different origin traces after the layout expire
       trace_id: fillTx.contexts?.trace?.trace_id,
       span_id: componentPutSpan!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 });
@@ -209,7 +209,7 @@ test('links a shared layout hit on a sibling route to the trace of the route tha
       trace_id: fillTx.contexts?.trace?.trace_id,
       span_id: putSpan!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 });

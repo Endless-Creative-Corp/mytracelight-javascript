@@ -35,7 +35,7 @@ const SCRUB_PATTERNS: Array<[RegExp, string]> = [
   // OpenAI (`sk-…`, `sk-proj-…`, `sk-svcacct-…`) and Anthropic (`sk-ant-…`) keys
   [/\bsk-[A-Za-z0-9_-]{20,}/g, '[REDACTED_API_KEY]'],
   [/\bBearer\s+[a-zA-Z0-9\-._~+/]+={0,}/g, 'Bearer [REDACTED_TOKEN]'],
-  [/\bsntrys_[a-zA-Z0-9_]+\b/g, '[REDACTED_MYTRACELIGHT_TOKEN]'],
+  [/\b(?:mtlorg|sntrys)_[a-zA-Z0-9_]+\b/g, '[REDACTED_MYTRACELIGHT_TOKEN]'],
   [/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[REDACTED_EMAIL]'],
 ];
 

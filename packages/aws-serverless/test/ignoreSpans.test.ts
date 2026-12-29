@@ -1,5 +1,5 @@
-import { HTTP_REQUEST_METHOD, URL_PATH } from '@sentry/conventions/attributes';
-import { FUNCTION_AWS } from '@sentry/conventions/op';
+import { HTTP_REQUEST_METHOD, URL_PATH } from '@mytracelight/conventions/attributes';
+import { FUNCTION_AWS } from '@mytracelight/conventions/op';
 import type { Envelope } from '@mytracelight/core';
 import { createTransport, parseEnvelope, resolvedSyncPromise, shouldIgnoreSpan } from '@mytracelight/core';
 import type { Context, Handler } from 'aws-lambda';

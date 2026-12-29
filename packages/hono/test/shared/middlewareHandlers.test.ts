@@ -6,8 +6,8 @@ import {
   NETWORK_PEER_PORT,
   NETWORK_TRANSPORT,
   NETWORK_TYPE,
-  SENTRY_SEGMENT_NAME_SOURCE,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+} from '@mytracelight/conventions/attributes';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { createHonoRequestMiddleware } from '@mytracelight/server-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -112,7 +112,7 @@ describe('responseHandler (via createHonoRequestMiddleware)', () => {
 
     it('delegates deduplication to the public capture API', async () => {
       const error = new Error('already captured');
-      Object.defineProperty(error, '__sentry_captured__', { value: true, writable: false });
+      Object.defineProperty(error, '__mytracelight_captured__', { value: true, writable: false });
 
       await runMiddleware(createMockContext(500, error));
 
@@ -206,7 +206,7 @@ describe('responseHandler (via createHonoRequestMiddleware)', () => {
       await runMiddleware(createMockContext(200));
 
       expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(HTTP_ROUTE, '/test');
-      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
     });
 
     it('keeps the runtime name when no route matched', async () => {

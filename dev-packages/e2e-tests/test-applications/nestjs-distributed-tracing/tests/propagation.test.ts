@@ -23,9 +23,9 @@ function expectBaggage(rawBaggage: string | undefined, traceId: string): void {
   expect(rawBaggage).toBeDefined();
   expect((rawBaggage ?? '').split(',')).toEqual(
     expect.arrayContaining([
-      'sentry-environment=qa',
-      `sentry-trace_id=${traceId}`,
-      expect.stringMatching(/sentry-public_key=/),
+      'mytracelight-environment=qa',
+      `mytracelight-trace_id=${traceId}`,
+      expect.stringMatching(/mytracelight-public_key=/),
     ]),
   );
 }
@@ -36,10 +36,10 @@ function expectBaggage(rawBaggage: string | undefined, traceId: string): void {
  */
 function serverRequestAttributes(): Record<string, unknown> {
   return {
-    'sentry.origin': { type: 'string', value: 'auto.http.http_server' },
-    'sentry.op': { type: 'string', value: 'http.server' },
-    'sentry.segment.name.source': { type: 'string', value: 'route' },
-    'sentry.kind': { type: 'string', value: 'server' },
+    'mytracelight.origin': { type: 'string', value: 'auto.http.http_server' },
+    'mytracelight.op': { type: 'string', value: 'http.server' },
+    'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+    'mytracelight.kind': { type: 'string', value: 'server' },
     'http.request.method': { type: 'string', value: 'GET' },
     'http.response.status_code': { type: 'integer', value: 200 },
     'http.response.status_text': { type: 'string', value: 'OK' },
@@ -98,7 +98,7 @@ test('Propagates trace for outgoing http requests', async ({ baseURL }) => {
   expect(Object.keys(outgoingHttpSpan!.attributes).some(key => key.startsWith('http.request.header.'))).toBe(false);
 
   // data is passed through from the inbound request, to verify we have the correct headers set
-  expect(data.headers?.['sentry-trace']).toEqual(`${traceId}-${outgoingHttpSpan!.span_id}-1`);
+  expect(data.headers?.['mytracelight-trace']).toEqual(`${traceId}-${outgoingHttpSpan!.span_id}-1`);
   expectBaggage(data.headers?.['baggage'], traceId);
 
   // A segment span also carries the scope contexts and the SDK's integration list, which vary by
@@ -115,7 +115,7 @@ test('Propagates trace for outgoing http requests', async ({ baseURL }) => {
     attributes: expect.objectContaining({
       ...serverRequestAttributes(),
       ...testRequestHeaderAttributes(),
-      'sentry.sample_rate': { type: 'integer', value: 1 },
+      'mytracelight.sample_rate': { type: 'integer', value: 1 },
       'http.route': { type: 'string', value: '/test-outgoing-http/:id' },
       'url.full': { type: 'string', value: `http://localhost:3030/test-outgoing-http/${id}` },
       'url.path': { type: 'string', value: `/test-outgoing-http/${id}` },
@@ -139,7 +139,7 @@ test('Propagates trace for outgoing http requests', async ({ baseURL }) => {
       'url.path': { type: 'string', value: `/test-inbound-headers/${id}` },
       'http.request.header.connection': { type: 'array', value: ['keep-alive'] },
       'http.request.header.host': { type: 'array', value: [expect.any(String)] },
-      'http.request.header.sentry-trace': {
+      'http.request.header.mytracelight-trace': {
         type: 'array',
         value: [expect.stringMatching(/[a-f0-9]{32}-[a-f0-9]{16}-1/)],
       },
@@ -171,7 +171,7 @@ test('Propagates trace for outgoing fetch requests', async ({ baseURL }) => {
   // Outgoing span (`http.client`) does not include headers as attributes
   expect(Object.keys(outgoingFetchSpan!.attributes).some(key => key.startsWith('http.request.header.'))).toBe(false);
 
-  expect(data.headers?.['sentry-trace']).toEqual(`${traceId}-${outgoingFetchSpan!.span_id}-1`);
+  expect(data.headers?.['mytracelight-trace']).toEqual(`${traceId}-${outgoingFetchSpan!.span_id}-1`);
   expectBaggage(data.headers?.['baggage'], traceId);
 
   // Leaving `parent_span_id` out of `toEqual` asserts this span starts the trace.
@@ -186,7 +186,7 @@ test('Propagates trace for outgoing fetch requests', async ({ baseURL }) => {
     attributes: expect.objectContaining({
       ...serverRequestAttributes(),
       ...testRequestHeaderAttributes(),
-      'sentry.sample_rate': { type: 'integer', value: 1 },
+      'mytracelight.sample_rate': { type: 'integer', value: 1 },
       'http.route': { type: 'string', value: '/test-outgoing-fetch/:id' },
       'url.full': { type: 'string', value: `http://localhost:3030/test-outgoing-fetch/${id}` },
       'url.path': { type: 'string', value: `/test-outgoing-fetch/${id}` },
@@ -223,7 +223,7 @@ test('Propagates trace for outgoing external http requests', async ({ baseURL })
 
   expect(data).toEqual({
     headers: expect.objectContaining({
-      'sentry-trace': `${traceId}-${outgoingHttpSpan.span_id}-1`,
+      'mytracelight-trace': `${traceId}-${outgoingHttpSpan.span_id}-1`,
       baggage: expect.any(String),
     }),
     route: 'external-allowed',
@@ -244,7 +244,7 @@ test('Does not propagate outgoing http requests not covered by tracePropagationT
   expect(spans.find(span => getSpanOp(span) === 'http.client')).toBeDefined();
 
   expect(data.route).toBe('external-disallowed');
-  expect(data.headers?.['sentry-trace']).toBeUndefined();
+  expect(data.headers?.['mytracelight-trace']).toBeUndefined();
   expect(data.headers?.baggage).toBeUndefined();
 });
 
@@ -260,7 +260,7 @@ test('Propagates trace for outgoing external fetch requests', async ({ baseURL }
 
   expect(data).toEqual({
     headers: expect.objectContaining({
-      'sentry-trace': `${traceId}-${outgoingFetchSpan.span_id}-1`,
+      'mytracelight-trace': `${traceId}-${outgoingFetchSpan.span_id}-1`,
       baggage: expect.any(String),
     }),
     route: 'external-allowed',
@@ -279,6 +279,6 @@ test('Does not propagate outgoing fetch requests not covered by tracePropagation
   expect(spans.find(span => getSpanOp(span) === 'http.client')).toBeDefined();
 
   expect(data.route).toBe('external-disallowed');
-  expect(data.headers?.['sentry-trace']).toBeUndefined();
+  expect(data.headers?.['mytracelight-trace']).toBeUndefined();
   expect(data.headers?.baggage).toBeUndefined();
 });

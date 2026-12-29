@@ -1,4 +1,4 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
@@ -40,7 +40,7 @@ mytracelightTest('should link spans by adding "links" to span options', async ({
       trace_id: rootSpan1_traceId,
     },
     {
-      attributes: { [SENTRY_LINK_TYPE]: { type: 'string', value: 'previous_trace' } },
+      attributes: { [MYTRACELIGHT_LINK_TYPE]: { type: 'string', value: 'previous_trace' } },
       sampled: true,
       span_id: rootSpan2_spanId,
       trace_id: rootSpan2_traceId,

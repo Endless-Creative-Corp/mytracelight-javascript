@@ -44,10 +44,10 @@ describe('remixIntegration (Orchestrion-based)', () => {
       expect.objectContaining({
         name: 'GET /users',
         attributes: expect.objectContaining({
-          'sentry.origin': 'auto.http.remix',
-          'sentry.kind': 'server',
-          'sentry.op': 'http.server',
-          'sentry.segment.name.source': 'url',
+          'mytracelight.origin': 'auto.http.remix',
+          'mytracelight.kind': 'server',
+          'mytracelight.op': 'http.server',
+          'mytracelight.segment.name.source': 'url',
           'code.function.name': 'requestHandler',
           'http.request.method': 'GET',
           'url.full': 'http://localhost/users',
@@ -83,7 +83,7 @@ describe('remixIntegration (Orchestrion-based)', () => {
     expect(span.setAttribute).toHaveBeenCalledWith('http.route', 'users/:userId');
     expect(span.setAttribute).toHaveBeenCalledWith('match.route.id', 'routes/users.$userId');
     expect(span.updateName).toHaveBeenCalledWith('GET users/:userId');
-    expect(span.setAttribute).toHaveBeenCalledWith('sentry.segment.name.source', 'route');
+    expect(span.setAttribute).toHaveBeenCalledWith('mytracelight.segment.name.source', 'route');
   });
 
   it('matchServerRoutes: does nothing when there is no active span', () => {
@@ -112,9 +112,9 @@ describe('remixIntegration (Orchestrion-based)', () => {
       expect.objectContaining({
         name: 'LOADER routes/users.$userId',
         attributes: expect.objectContaining({
-          'sentry.description': 'LOADER routes/users.$userId',
-          'sentry.origin': 'auto.http.remix',
-          'sentry.op': 'function',
+          'mytracelight.description': 'LOADER routes/users.$userId',
+          'mytracelight.origin': 'auto.http.remix',
+          'mytracelight.op': 'function',
           'code.function.name': 'loader',
           'http.request.method': 'GET',
           'url.full': 'http://localhost/users/123',
@@ -154,8 +154,8 @@ describe('remixIntegration (Orchestrion-based)', () => {
       expect.objectContaining({
         name: 'ACTION routes/submit',
         attributes: expect.objectContaining({
-          'sentry.description': 'ACTION routes/submit',
-          'sentry.op': 'function',
+          'mytracelight.description': 'ACTION routes/submit',
+          'mytracelight.op': 'function',
           'code.function.name': 'action',
           'http.request.method': 'POST',
         }),
@@ -203,8 +203,8 @@ describe('remixIntegration (Orchestrion-based)', () => {
         expect.objectContaining({
           name: 'loader',
           attributes: expect.objectContaining({
-            'sentry.op': 'function',
-            'sentry.description': 'LOADER routes/users.$userId',
+            'mytracelight.op': 'function',
+            'mytracelight.description': 'LOADER routes/users.$userId',
             'code.function.name': 'loader',
             'match.route.id': 'routes/users.$userId',
             'router.navigation.route.id': 'routes/users.$userId',
@@ -231,8 +231,8 @@ describe('remixIntegration (Orchestrion-based)', () => {
         expect.objectContaining({
           name: 'action',
           attributes: expect.objectContaining({
-            'sentry.op': 'function',
-            'sentry.description': 'ACTION routes/submit',
+            'mytracelight.op': 'function',
+            'mytracelight.description': 'ACTION routes/submit',
             'code.function.name': 'action',
             'match.route.id': 'routes/submit',
             'router.navigation.route.id': 'routes/submit',

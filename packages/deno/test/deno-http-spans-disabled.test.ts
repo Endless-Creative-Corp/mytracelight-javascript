@@ -54,7 +54,7 @@ Deno.test({
     const target = Deno.serve(
       { port: 0, signal: abortController.signal, onListen, hostname: '127.0.0.1' },
       (request: Request) => {
-        mytracelightTraceHeader = request.headers.get('sentry-trace');
+        mytracelightTraceHeader = request.headers.get('mytracelight-trace');
         return new Response('pong');
       },
     );
@@ -81,7 +81,7 @@ Deno.test({
 
     // The parent span proves tracing itself is live, so an absent
     // http.client span is the option working rather than tracing being off.
-    assert(mytracelightTraceHeader, 'expected an injected sentry-trace header, so the client was instrumented');
+    assert(mytracelightTraceHeader, 'expected an injected mytracelight-trace header, so the client was instrumented');
     const parent = transactions.find(t => t.transaction === 'parent');
     assert(parent, `expected the 'parent' transaction, got: ${transactions.map(t => t.transaction).join(', ')}`);
     const childOps = parent!.spans?.map(s => s.op) ?? [];

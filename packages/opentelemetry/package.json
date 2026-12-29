@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/opentelemetry",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "description": "Official MyTraceLight utilities for OpenTelemetry",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/opentelemetry",
@@ -35,15 +35,15 @@
     "access": "public"
   },
   "dependencies": {
-    "@sentry/conventions": "^0.38.0",
-    "@mytracelight/core": "11.27.0"
+    "@mytracelight/conventions": "1.0.0",
+    "@mytracelight/core": "1.0.0"
   },
   "peerDependencies": {
     "@opentelemetry/api": "^1.9.0"
   },
   "devDependencies": {
     "@opentelemetry/api": "^1.9.1",
-    "@mytracelight-internal/rollup-utils": "11.27.0"
+    "@mytracelight-internal/rollup-utils": "1.0.0"
   },
   "scripts": {
     "build": "pnpm run \"/^build:(transpile|types)$/\"",

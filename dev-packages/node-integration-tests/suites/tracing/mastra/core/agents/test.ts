@@ -15,10 +15,10 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { afterAll, expect, describe } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../../utils/runner';
 import { supports } from '../../../../../utils';
@@ -39,13 +39,15 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
           .expect({
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra');
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra',
+              );
               expect(spans.map(span => span.name).sort()).toEqual(['chat gpt-4o-mini', 'invoke_agent weather_agent']);
 
               const agentSpan = spans.find(span => span.name === 'invoke_agent weather_agent')!;
               expect(agentSpan.status).toBe('ok');
-              expect(agentSpan.attributes[SENTRY_OP].value).toBe(GEN_AI_INVOKE_AGENT);
-              expect(agentSpan.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.mastra');
+              expect(agentSpan.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_INVOKE_AGENT);
+              expect(agentSpan.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.mastra');
               expect(agentSpan.attributes[GEN_AI_OPERATION_NAME].value).toBe('invoke_agent');
               expect(agentSpan.attributes[GEN_AI_AGENT_NAME].value).toBe('weather_agent');
               expect(agentSpan.attributes[GEN_AI_PIPELINE_NAME].value).toBe('weather_agent');
@@ -56,8 +58,8 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
 
               const chatSpan = spans.find(span => span.name === 'chat gpt-4o-mini')!;
               expect(chatSpan.status).toBe('ok');
-              expect(chatSpan.attributes[SENTRY_OP].value).toBe(GEN_AI_CHAT);
-              expect(chatSpan.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.mastra');
+              expect(chatSpan.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_CHAT);
+              expect(chatSpan.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.mastra');
               expect(chatSpan.attributes[GEN_AI_OPERATION_NAME].value).toBe('chat');
               expect(chatSpan.attributes[GEN_AI_REQUEST_MODEL].value).toBe('gpt-4o-mini');
               expect(chatSpan.attributes[GEN_AI_PROVIDER_NAME].value).toBe('openai');
@@ -75,7 +77,9 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
           .expect({
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra');
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra',
+              );
               expect(spans).toHaveLength(2);
               for (const span of spans) {
                 expect(span.attributes[GEN_AI_INPUT_MESSAGES]).toBeUndefined();
@@ -100,7 +104,9 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
           .expect({
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra');
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra',
+              );
               const agentSpan = spans.find(span => span.name === 'invoke_agent weather_agent')!;
               expect(agentSpan.attributes[GEN_AI_SYSTEM_INSTRUCTIONS].value).toBe('You report the weather.');
               expect(agentSpan.attributes[GEN_AI_INPUT_MESSAGES].value).toContain('What is the weather in Berlin?');
@@ -127,7 +133,9 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
           .expect({
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra');
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra',
+              );
               expect(spans.map(span => span.name).sort()).toEqual([
                 'chat gpt-4o-mini',
                 'execute_tool get_weather',
@@ -136,8 +144,8 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
 
               const toolSpan = spans.find(span => span.name === 'execute_tool get_weather')!;
               expect(toolSpan.status).toBe('ok');
-              expect(toolSpan.attributes[SENTRY_OP].value).toBe(GEN_AI_EXECUTE_TOOL);
-              expect(toolSpan.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.mastra');
+              expect(toolSpan.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_EXECUTE_TOOL);
+              expect(toolSpan.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.mastra');
               expect(toolSpan.attributes[GEN_AI_OPERATION_NAME].value).toBe('execute_tool');
               expect(toolSpan.attributes[GEN_AI_TOOL_NAME].value).toBe('get_weather');
               expect(toolSpan.attributes[GEN_AI_TOOL_CALL_ARGUMENTS].value).toContain('Berlin');
@@ -170,11 +178,13 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
             span: container => {
               const segment = container.items.find(span => span.is_segment && span.name === 'mastra-test');
               expect(segment).toBeDefined();
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra');
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra',
+              );
               expect(spans.map(span => span.name)).toEqual(['invoke_agent math_workflow']);
 
               const workflowSpan = spans[0]!;
-              expect(workflowSpan.attributes[SENTRY_OP].value).toBe(GEN_AI_INVOKE_AGENT);
+              expect(workflowSpan.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_INVOKE_AGENT);
               expect(workflowSpan.attributes[GEN_AI_PIPELINE_NAME].value).toBe('math_workflow');
             },
           })

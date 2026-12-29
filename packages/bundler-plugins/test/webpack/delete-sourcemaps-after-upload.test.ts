@@ -20,7 +20,7 @@ vi.mock('../../src/core/mytracelight-cli', () => ({
   }),
 }));
 
-const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
+const DEBUG_ID_MARKER = /mytracelight-dbid-([0-9a-f-]{36})/;
 
 const credentials: Options = {
   authToken: 't',
@@ -360,7 +360,9 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
       expect(uploads).toHaveLength(0);
       expect(createdFolders).toHaveLength(1);
       expect(fs.existsSync(createdFolders[0]!)).toBe(true);
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`mytracelight sourcemap upload ${createdFolders[0]}`));
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining(`mytracelight sourcemap upload ${createdFolders[0]}`),
+      );
     } finally {
       fs.rmSync(createdFolders[0]!, { recursive: true, force: true });
     }
@@ -388,7 +390,9 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
       expect(uploads).toHaveLength(0);
       expect(createdFolders).toHaveLength(1);
       expect(fs.existsSync(createdFolders[0]!)).toBe(true);
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`mytracelight sourcemap upload ${createdFolders[0]}`));
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining(`mytracelight sourcemap upload ${createdFolders[0]}`),
+      );
     } finally {
       fs.rmSync(createdFolders[0]!, { recursive: true, force: true });
     }

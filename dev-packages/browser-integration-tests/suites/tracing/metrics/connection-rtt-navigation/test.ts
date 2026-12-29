@@ -6,7 +6,7 @@ import {
   BROWSER_WEB_VITAL_FCP_VALUE,
   BROWSER_WEB_VITAL_TTFB_VALUE,
   NETWORK_CONNECTION_RTT,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 
 mytracelightTest.skip(shouldSkipTracingTest());
 

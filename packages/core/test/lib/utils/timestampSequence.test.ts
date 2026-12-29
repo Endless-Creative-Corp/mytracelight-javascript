@@ -8,7 +8,7 @@ describe('getSequenceAttribute', () => {
 
   it('returns the correct attribute key', () => {
     const attr = getSequenceAttribute(1000.001);
-    expect(attr.key).toBe('sentry.timestamp.sequence');
+    expect(attr.key).toBe('mytracelight.timestamp.sequence');
   });
 
   it('returns an integer type attribute', () => {

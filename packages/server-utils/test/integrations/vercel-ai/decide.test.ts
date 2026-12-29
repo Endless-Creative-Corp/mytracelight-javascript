@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { GEN_AI_FUNCTION_ID, GEN_AI_INPUT_MESSAGES, GEN_AI_OUTPUT_MESSAGES } from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE } from '@sentry/conventions/op';
+import {
+  GEN_AI_FUNCTION_ID,
+  GEN_AI_INPUT_MESSAGES,
+  GEN_AI_OUTPUT_MESSAGES,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE } from '@mytracelight/conventions/op';
 import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON, withActiveSpan } from '@mytracelight/core';
 import type { Span } from '@mytracelight/core';
 import { createSpanFromMessage, enrichSpanOnEnd } from '../../../src/integrations/vercel-ai/vercel-ai-dc-subscriber';

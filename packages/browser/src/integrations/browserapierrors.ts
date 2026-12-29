@@ -157,7 +157,7 @@ function _wrapEventTarget(target: string, integrationOptions: BrowserApiErrorsOp
           // ESlint disable explanation:
           //  First, it is generally safe to call `wrap` with an unbound function. Furthermore, using `.bind()` would
           //  introduce a bug here, because bind returns a new function that doesn't have our
-          //  flags(like __sentry_original__) attached. `wrap` checks for those flags to avoid unnecessary wrapping.
+          //  flags(like __mytracelight_original__) attached. `wrap` checks for those flags to avoid unnecessary wrapping.
           //  Without those flags, every call to addEventListener wraps the function again, causing a memory leak.
           // eslint-disable-next-line @typescript-eslint/unbound-method
           fn.handleEvent = wrap(fn.handleEvent, {
@@ -212,23 +212,23 @@ function _wrapEventTarget(target: string, integrationOptions: BrowserApiErrorsOp
        * our wrapped version of `addEventListener`, which internally calls `wrap` helper.
        * This helper "wraps" whole callback inside a try/catch statement, and attached appropriate metadata to it,
        * in order for us to make a distinction between wrapped/non-wrapped functions possible.
-       * If a function was wrapped, it has additional property of `__sentry_wrapped__`, holding the handler.
+       * If a function was wrapped, it has additional property of `__mytracelight_wrapped__`, holding the handler.
        *
        * When someone adds a handler prior to initialization, and then do it again, but after,
        * then we have to detach both of them. Otherwise, if we'd detach only wrapped one, it'd be impossible
        * to get rid of the initial handler and it'd stick there forever.
        */
       try {
-        // Check via hasOwnProperty so a `__sentry_wrapped__` inherited from a wrapped
+        // Check via hasOwnProperty so a `__mytracelight_wrapped__` inherited from a wrapped
         // `Function.prototype` doesn't cause removal of the wrong handler.
-        if (Object.prototype.hasOwnProperty.call(fn, '__sentry_wrapped__')) {
-          const originalEventHandler = (fn as WrappedFunction).__sentry_wrapped__;
+        if (Object.prototype.hasOwnProperty.call(fn, '__mytracelight_wrapped__')) {
+          const originalEventHandler = (fn as WrappedFunction).__mytracelight_wrapped__;
           if (originalEventHandler) {
             originalRemoveEventListener.call(this, eventName, originalEventHandler, options);
           }
         }
       } catch {
-        // ignore, accessing __sentry_wrapped__ will throw in some Selenium environments
+        // ignore, accessing __mytracelight_wrapped__ will throw in some Selenium environments
       }
       return originalRemoveEventListener.call(this, eventName, fn, options);
     };

@@ -1,7 +1,7 @@
 import type { Event, EventHint } from '../types/event';
 
 export function isInternalException(hint: EventHint): boolean {
-  return (hint.data as { __sentry__: boolean })?.__sentry__ === true;
+  return (hint.data as { __mytracelight__: boolean })?.__mytracelight__ === true;
 }
 
 /**

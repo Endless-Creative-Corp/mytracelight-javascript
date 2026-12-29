@@ -34,10 +34,13 @@ it('leaves a manually wrapped Durable Object untouched while auto-wrapping a sib
   );
 
   expect(getSpanOp(callEntrypointSpan!)).toBe('http.server');
-  expect(callEntrypointSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+  expect(callEntrypointSpan?.attributes['mytracelight.origin']).toEqual({
+    type: 'string',
+    value: 'auto.http.cloudflare',
+  });
 
   expect(getSpanOp(greetSpan!)).toBe('http.server');
-  expect(greetSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+  expect(greetSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
   expect(greetSpan?.parent_span_id).toBe(callEntrypointSpan?.span_id);
 
   const durableObjectSpansPromise = runner.collectStreamedSpans(
@@ -61,7 +64,7 @@ it('leaves a manually wrapped Durable Object untouched while auto-wrapping a sib
   expect(
     durableObjectTraceSpans
       .filter(span => span.parent_span_id === durableObjectSpan?.span_id)
-      .map(span => ({ name: span.name, op: getSpanOp(span), origin: span.attributes['sentry.origin']?.value })),
+      .map(span => ({ name: span.name, op: getSpanOp(span), origin: span.attributes['mytracelight.origin']?.value })),
   ).toEqual([
     { name: 'durable_object_storage_get', op: 'db', origin: 'auto.db.cloudflare.durable_object' },
     { name: 'durable_object_storage_put', op: 'db', origin: 'auto.db.cloudflare.durable_object' },

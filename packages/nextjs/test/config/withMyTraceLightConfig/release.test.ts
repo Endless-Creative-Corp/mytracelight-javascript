@@ -5,7 +5,7 @@ import type { NextConfigObject } from '../../../src/config/types';
 const RELEASE_HEADER = {
   source: '/:path((?!_next/).*)',
   locale: false,
-  headers: [{ key: 'Server-Timing', value: 'sentry-release;desc="my-app%401.0.0%3Abuild"' }],
+  headers: [{ key: 'Server-Timing', value: 'mytracelight-release;desc="my-app%401.0.0%3Abuild"' }],
 };
 
 describe('maybeAddReleaseServerTimingHeader', () => {

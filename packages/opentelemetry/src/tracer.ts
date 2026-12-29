@@ -21,7 +21,7 @@ import {
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import { MYTRACELIGHT_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY } from './constants';
 import { convertSpanLinkType } from './utils/convertSpanLinkType';
-import { SENTRY_KIND } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_KIND } from '@mytracelight/conventions/attributes';
 
 export class MyTraceLightTracer implements Tracer {
   /** @inheritdoc */
@@ -140,9 +140,9 @@ export class MyTraceLightTracer implements Tracer {
       startTime: options.startTime != null ? otelTimeInputToSeconds(options.startTime) : undefined,
     };
 
-    // Convert otel kind to our sentry.kind attribtue
+    // Convert otel kind to our mytracelight.kind attribtue
     if (options.kind) {
-      mytracelightOptions.attributes[SENTRY_KIND] = spanKindToName(options.kind);
+      mytracelightOptions.attributes[MYTRACELIGHT_KIND] = spanKindToName(options.kind);
     }
 
     if (options.root) {

@@ -6,12 +6,12 @@ import {
   DB_OPERATION_NAME,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { debug, getClient, hasSpanStreamingEnabled, isObjectLike, startInactiveSpan } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
@@ -132,8 +132,8 @@ function setupChannel(tracingChannel: MongooseTracingChannelFactory, channelName
     return startInactiveSpan({
       name,
       attributes: {
-        [SENTRY_ORIGIN]: ORIGIN,
-        [SENTRY_OP]: DB,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB,
         [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_VALUE_MONGODB,
         [DB_OPERATION_NAME]: data.operation,
         [DB_COLLECTION_NAME]: collection ?? undefined,

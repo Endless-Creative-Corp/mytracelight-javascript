@@ -1,4 +1,4 @@
-import { PAGELOAD } from '@sentry/conventions/op';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 import type { Event } from '@mytracelight/core';

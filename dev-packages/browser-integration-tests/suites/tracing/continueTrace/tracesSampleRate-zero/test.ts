@@ -71,13 +71,13 @@ for (const lifecycle of ['stream', 'static'] as const) {
         }
 
         const headers = await (await outgoingRequestPromise).allHeaders();
-        expect(headers['sentry-trace']).toMatch(new RegExp(`^${SAMPLED_TRACE_ID}-[a-f0-9]{16}-1$`));
+        expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${SAMPLED_TRACE_ID}-[a-f0-9]{16}-1$`));
         expect(parseBaggageHeader(headers['baggage'])).toEqual({
-          'sentry-trace_id': SAMPLED_TRACE_ID,
-          'sentry-sample_rate': '1',
-          'sentry-sampled': 'true',
-          'sentry-public_key': 'public',
-          'sentry-sample_rand': '0.42',
+          'mytracelight-trace_id': SAMPLED_TRACE_ID,
+          'mytracelight-sample_rate': '1',
+          'mytracelight-sampled': 'true',
+          'mytracelight-public_key': 'public',
+          'mytracelight-sample_rand': '0.42',
         });
       },
     );
@@ -110,15 +110,15 @@ for (const lifecycle of ['stream', 'static'] as const) {
           });
 
           const headers = await (await outgoingRequestPromise).allHeaders();
-          expect(headers['sentry-trace']).toMatch(new RegExp(`^${traceId}-[a-f0-9]{16}-0$`));
+          expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${traceId}-[a-f0-9]{16}-0$`));
           expect(parseBaggageHeader(headers['baggage'])).toEqual({
-            'sentry-trace_id': traceId,
-            'sentry-public_key': 'public',
-            'sentry-environment': 'production',
-            'sentry-transaction': `continued-${button}`,
-            'sentry-sampled': 'false',
-            'sentry-sample_rate': '0',
-            'sentry-sample_rand': traceHeader?.sample_rand,
+            'mytracelight-trace_id': traceId,
+            'mytracelight-public_key': 'public',
+            'mytracelight-environment': 'production',
+            'mytracelight-transaction': `continued-${button}`,
+            'mytracelight-sampled': 'false',
+            'mytracelight-sample_rate': '0',
+            'mytracelight-sample_rand': traceHeader?.sample_rand,
           });
 
           await page.evaluate(() => (window as any).MyTraceLight.flush());

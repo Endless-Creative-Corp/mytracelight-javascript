@@ -13,14 +13,18 @@ describe('httpServerSpans (no route)', () => {
           span: container => {
             const serverSpan = container.items.find(
               item =>
-                item.attributes['sentry.op']?.type === 'string' && item.attributes['sentry.op'].value === 'http.server',
+                item.attributes['mytracelight.op']?.type === 'string' &&
+                item.attributes['mytracelight.op'].value === 'http.server',
             );
 
             expect(serverSpan).toBeDefined();
             expect(serverSpan?.is_segment).toBe(true);
             // Without a route the name must not carry the URL path.
             expect(serverSpan?.name).toBe('GET');
-            expect(serverSpan?.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'url' });
+            expect(serverSpan?.attributes['mytracelight.segment.name.source']).toEqual({
+              type: 'string',
+              value: 'url',
+            });
             // The path is still available as an attribute, which is what `ignoreSpans`/`tracesSampler` match on.
             expect(serverSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/users/42' });
           },

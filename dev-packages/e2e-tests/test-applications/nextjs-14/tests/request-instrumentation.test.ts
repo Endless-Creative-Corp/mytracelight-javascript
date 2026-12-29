@@ -16,8 +16,8 @@ test('Should send a fetch span', async ({ page }) => {
       name: 'GET github.com',
       attributes: expect.objectContaining({
         'http.request.method': { value: 'GET', type: 'string' },
-        'sentry.op': { value: 'http.client', type: 'string' },
-        'sentry.origin': { value: 'auto.http.node_fetch', type: 'string' },
+        'mytracelight.op': { value: 'http.client', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.node_fetch', type: 'string' },
         'url.full': { value: 'https://github.com/', type: 'string' },
       }),
     }),
@@ -28,8 +28,8 @@ test('Should send a fetch span', async ({ page }) => {
       name: 'GET github.com',
       attributes: expect.objectContaining({
         'http.request.method': { value: 'GET', type: 'string' },
-        'sentry.op': { value: 'http.client', type: 'string' },
-        'sentry.origin': { value: 'auto.http.client', type: 'string' },
+        'mytracelight.op': { value: 'http.client', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.client', type: 'string' },
         'url.full': { value: 'https://github.com/', type: 'string' },
       }),
     }),

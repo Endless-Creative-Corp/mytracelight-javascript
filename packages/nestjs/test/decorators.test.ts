@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { tracingChannel } from 'node:diagnostics_channel';
 import { SetMetadata } from '@nestjs/common';
-import { CODE_FUNCTION_NAME, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { CODE_FUNCTION_NAME, MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import * as core from '@mytracelight/core';
 import type { OrchestrionChannelContext } from '@mytracelight/server-utils';
 import { nestjsChannels as CHANNELS } from '@mytracelight/server-utils/orchestrion/config';
@@ -45,8 +45,8 @@ describe('MyTraceLightTraced decorator', () => {
         op: 'test-operation',
         name: 'testMethod',
         attributes: {
-          [SENTRY_ORIGIN]: 'auto.function.nestjs.sentry_traced',
-          [SENTRY_OP]: 'test-operation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.nestjs.mytracelight_traced',
+          [MYTRACELIGHT_OP]: 'test-operation',
           [CODE_FUNCTION_NAME]: 'testMethod',
         },
       },
@@ -79,8 +79,8 @@ describe('MyTraceLightTraced decorator', () => {
         op: 'function', // default value
         name: 'testDefaultOp',
         attributes: {
-          [SENTRY_ORIGIN]: 'auto.function.nestjs.sentry_traced',
-          [SENTRY_OP]: 'function',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.nestjs.mytracelight_traced',
+          [MYTRACELIGHT_OP]: 'function',
           [CODE_FUNCTION_NAME]: 'testDefaultOp',
         },
       },
@@ -113,8 +113,8 @@ describe('MyTraceLightTraced decorator', () => {
         op: 'sync-operation',
         name: 'syncMethod',
         attributes: {
-          [SENTRY_ORIGIN]: 'auto.function.nestjs.sentry_traced',
-          [SENTRY_OP]: 'sync-operation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.nestjs.mytracelight_traced',
+          [MYTRACELIGHT_OP]: 'sync-operation',
           [CODE_FUNCTION_NAME]: 'syncMethod',
         },
       },
@@ -467,7 +467,10 @@ describe('MyTraceLightCron decorator with @Cron', () => {
   it('sends no monitor config with fromCronDecorator: false', async () => {
     const warnSpy = vi.spyOn(core.debug, 'warn').mockImplementation(() => undefined);
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(MyTraceLightCron('my-job', { fromCronDecorator: false, checkinMargin: 2 }), Cron('0 * * * *'));
+    const service = decorate(
+      MyTraceLightCron('my-job', { fromCronDecorator: false, checkinMargin: 2 }),
+      Cron('0 * * * *'),
+    );
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), undefined);

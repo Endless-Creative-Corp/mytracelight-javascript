@@ -25,7 +25,7 @@ export async function waitForInitialPageload(
   const debug = opts?.debug ?? false;
 
   // The HTML identifies this browser's trace even when another worker loads the same route.
-  const traceHeaderPromise = page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const traceHeaderPromise = page.locator('meta[name="mytracelight-trace"]').getAttribute('content');
 
   const clientPageloadSpanPromise = waitForStreamedSpan('sveltekit-2-kit-tracing', async span => {
     debug &&

@@ -24,10 +24,10 @@ import {
   URL_SCHEME,
   HTTP_RESPONSE_STATUS_CODE,
   RESOURCE_RENDER_BLOCKING_STATUS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   _HTTP_RESPONSE_DELIVERY_TYPE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -76,7 +76,9 @@ mytracelightTest(
     await page.goto(url);
     const pageload = await pageloadPromise;
     await page.evaluate(() => (window as any).MyTraceLight.flush());
-    const externalResources = spans.filter(span => span.attributes[URL_DOMAIN]?.value === 'mytracelight-test-site.example');
+    const externalResources = spans.filter(
+      span => span.attributes[URL_DOMAIN]?.value === 'mytracelight-test-site.example',
+    );
     expect(externalResources).toHaveLength(3);
     externalResources.forEach(span => {
       expect(span.parent_span_id).toBe(pageload.span_id);
@@ -96,7 +98,10 @@ mytracelightTest(
     );
     const spanId = pageload.span_id;
     const traceId = pageload.trace_id;
-    const expectedScripts = [new URL('init.bundle.js', url).href, 'https://mytracelight-test-site.example/path/to/script.js'];
+    const expectedScripts = [
+      new URL('init.bundle.js', url).href,
+      'https://mytracelight-test-site.example/path/to/script.js',
+    ];
     if ((process.env.PW_BUNDLE || '').startsWith('bundle')) {
       expectedScripts.push(new URL('cdn.bundle.js', url).href);
     }
@@ -140,8 +145,8 @@ mytracelightTest(
         },
         [NETWORK_PROTOCOL_NAME]: { type: 'string', value: '' },
         [NETWORK_PROTOCOL_VERSION]: { type: 'string', value: 'unknown' },
-        [SENTRY_OP]: { type: 'string', value: 'resource.img' },
-        [SENTRY_ORIGIN]: { type: 'string', value: 'auto.resource.browser.metrics' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: 'resource.img' },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.resource.browser.metrics' },
         [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
         [URL_DOMAIN]: { type: 'string', value: 'mytracelight-test-site.example' },
         [HTTP_REQUEST_SAME_ORIGIN]: { type: 'boolean', value: false },
@@ -206,8 +211,8 @@ mytracelightTest(
         },
         [NETWORK_PROTOCOL_NAME]: { type: 'string', value: '' },
         [NETWORK_PROTOCOL_VERSION]: { type: 'string', value: 'unknown' },
-        [SENTRY_OP]: { type: 'string', value: 'resource.link' },
-        [SENTRY_ORIGIN]: { type: 'string', value: 'auto.resource.browser.metrics' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: 'resource.link' },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.resource.browser.metrics' },
         [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
         [URL_DOMAIN]: { type: 'string', value: 'mytracelight-test-site.example' },
         [HTTP_REQUEST_SAME_ORIGIN]: { type: 'boolean', value: false },
@@ -265,8 +270,8 @@ mytracelightTest(
         },
         [NETWORK_PROTOCOL_NAME]: { type: 'string', value: '' },
         [NETWORK_PROTOCOL_VERSION]: { type: 'string', value: 'unknown' },
-        [SENTRY_OP]: { type: 'string', value: 'resource.script' },
-        [SENTRY_ORIGIN]: { type: 'string', value: 'auto.resource.browser.metrics' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: 'resource.script' },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.resource.browser.metrics' },
         [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
         [URL_DOMAIN]: { type: 'string', value: 'mytracelight-test-site.example' },
         [HTTP_REQUEST_SAME_ORIGIN]: { type: 'boolean', value: false },

@@ -1,5 +1,5 @@
 import * as mytracelightCore from '@mytracelight/core';
-import { UI_ELEMENT_LOAD_TIME, UI_ELEMENT_RENDER_TIME } from '@sentry/conventions/metrics';
+import { UI_ELEMENT_LOAD_TIME, UI_ELEMENT_RENDER_TIME } from '@mytracelight/conventions/metrics';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { elementTimingIntegration, startTrackingElementTiming } from '../../src/performance/elementTiming';
 import * as browserMetricsInstrumentation from '../../src/instrumentation/performanceObserver';
@@ -75,7 +75,7 @@ describe('elementTimingIntegration', () => {
     expect(distributionSpy).toHaveBeenCalledWith(UI_ELEMENT_RENDER_TIME, 150, {
       unit: 'millisecond',
       attributes: {
-        'sentry.origin': 'auto.ui.browser.element_timing',
+        'mytracelight.origin': 'auto.ui.browser.element_timing',
         'ui.element.identifier': 'hero-text',
         'ui.element.paint_type': 'text-paint',
         'ui.element.id': 'hero',
@@ -108,7 +108,7 @@ describe('elementTimingIntegration', () => {
 
     expect(distributionSpy).toHaveBeenCalledTimes(2);
     const expectedAttributes = {
-      'sentry.origin': 'auto.ui.browser.element_timing',
+      'mytracelight.origin': 'auto.ui.browser.element_timing',
       'ui.element.identifier': 'hero-image',
       'ui.element.paint_type': 'image-paint',
       'ui.element.id': 'img1',

@@ -195,7 +195,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
    * Sets the release. Release names are strings, but some formats are detected by MyTraceLight and might be
    * rendered differently. Learn more about how to send release data so MyTraceLight can tell you about
    * regressions between releases and identify the potential source in the
-   * [releases documentation](https://docs.mytracelight.my.id/product/releases/)
+   * [releases documentation](https://app.mytracelight.my.id/docs)
    *
    * @default undefined
    */
@@ -347,7 +347,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
    *
    * @deprecated This option only has an effect if {@link traceLifecycle} is set to `'static'`. With span streaming
    * (`traceLifecycle: 'stream'`, the default), the SDK ignores it. Use {@link ignoreSpans} instead, which works with both
-   * trace lifecycles. `ignoreTransactions` will be removed in v12.
+   * trace lifecycles. `ignoreTransactions` will be removed in v2.
    *
    * @see {@link ClientOptions.ignoreSpans}
    */
@@ -445,7 +445,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   denyUrls?: Array<string | RegExp>;
 
   /**
-   * List of strings and/or Regular Expressions used to determine which outgoing requests will have `sentry-trace` and `baggage`
+   * List of strings and/or Regular Expressions used to determine which outgoing requests will have `mytracelight-trace` and `baggage`
    * headers attached.
    *
    * **Default:** If this option is not provided, tracing headers will be attached to all outgoing requests.
@@ -454,7 +454,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
    * **Disclaimer:** Carelessly setting this option in browser environments may result into CORS errors!
    * Only attach tracing headers to requests to the same origin, or to requests to services you can control CORS headers of.
    * Cross-origin requests, meaning requests to a different domain, for example a request to `https://api.example.com/` while you're on `https://example.com/`, take special care.
-   * If you are attaching headers to cross-origin requests, make sure the backend handling the request returns a `"Access-Control-Allow-Headers: sentry-trace, baggage"` header to ensure your requests aren't blocked.
+   * If you are attaching headers to cross-origin requests, make sure the backend handling the request returns a `"Access-Control-Allow-Headers: mytracelight-trace, baggage"` header to ensure your requests aren't blocked.
    *
    * If you provide a `tracePropagationTargets` array, the entries you provide will be matched against the entire URL of the outgoing request.
    * If you are using a browser SDK, the entries will also be matched against the pathname of the outgoing requests.
@@ -476,7 +476,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
 
   /**
    * If set to `true`, the SDK propagates the W3C `traceparent` header to any outgoing requests,
-   * in addition to the `sentry-trace` and `baggage` headers. Use the {@link CoreOptions.tracePropagationTargets}
+   * in addition to the `mytracelight-trace` and `baggage` headers. Use the {@link CoreOptions.tracePropagationTargets}
    * option to control to which outgoing requests the header will be attached.
    *
    * **Important:** If you set this option to `true`, make sure that you configured your servers'
@@ -613,7 +613,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
    *
    * @deprecated This option only has an effect if {@link traceLifecycle} is set to `'static'`. With span streaming
    * (`traceLifecycle: 'stream'`, the default), the SDK ignores it. Use {@link beforeSendSpan} instead, which works with both
-   * trace lifecycles. `beforeSendTransaction` will be removed in v12 of the SDK.
+   * trace lifecycles. `beforeSendTransaction` will be removed in v2 of the SDK.
    *
    * @see {@link ClientOptions.beforeSendSpan}
    */

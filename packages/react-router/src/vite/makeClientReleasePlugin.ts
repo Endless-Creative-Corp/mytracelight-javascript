@@ -44,8 +44,8 @@ export function makeClientReleasePlugin(release: string): Plugin {
       // shares the first line so the module's line numbers stay the same.
       return {
         code: `import ${JSON.stringify(RELEASE_MODULE_ID)};${code}
-import { _INTERNAL_injectClientRelease as __sentryInjectClientRelease } from '@mytracelight/react-router';
-__sentryInjectClientRelease(typeof entry === 'object' ? entry : undefined, ${stringifyForCodeInjection(release)});
+import { _INTERNAL_injectClientRelease as __mytracelightInjectClientRelease } from '@mytracelight/react-router';
+__mytracelightInjectClientRelease(typeof entry === 'object' ? entry : undefined, ${stringifyForCodeInjection(release)});
 `,
         map: null,
       };

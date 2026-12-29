@@ -209,13 +209,15 @@ describe('makeAddMyTraceLightVitePlugin()', () => {
   ] as const)(
     'applies the MyTraceLight Vite plugin to the $name environment of a Nitro build: $expected',
     ({ name, consumer, expected }) => {
-      const mytracelightPlugin = makeAddMyTraceLightVitePlugin({}).find(plugin => plugin.name === mockedMyTraceLightVitePlugin.name);
+      const mytracelightPlugin = makeAddMyTraceLightVitePlugin({}).find(
+        plugin => plugin.name === mockedMyTraceLightVitePlugin.name,
+      );
       const environment = { name, config: { consumer, environments: { client: {}, ssr: {}, nitro: {} } } };
 
       expect(mytracelightPlugin).toBeDefined();
-      expect((mytracelightPlugin?.applyToEnvironment as unknown as (env: typeof environment) => boolean)(environment)).toBe(
-        expected,
-      );
+      expect(
+        (mytracelightPlugin?.applyToEnvironment as unknown as (env: typeof environment) => boolean)(environment),
+      ).toBe(expected);
     },
   );
 
@@ -382,7 +384,10 @@ describe('makeAddMyTraceLightVitePlugin()', () => {
   });
 
   it("leaves out the bundler plugin's transform plugin, because the SDK adds its own", () => {
-    mytracelightVitePluginSpy.mockReturnValueOnce([mockedMyTraceLightVitePlugin, { name: 'mytracelight-vite-transform' }] as never);
+    mytracelightVitePluginSpy.mockReturnValueOnce([
+      mockedMyTraceLightVitePlugin,
+      { name: 'mytracelight-vite-transform' },
+    ] as never);
 
     const plugins = makeAddMyTraceLightVitePlugin({ reactComponentAnnotation: { enabled: true } });
 
@@ -459,7 +464,7 @@ describe('getUpdatedSourceMapSettings', () => {
     [{ MYTRACELIGHT_ORG: '' }, {}, undefined],
     [{ MYTRACELIGHT_PROJECT: '' }, {}, undefined],
     [{ MYTRACELIGHT_AUTH_TOKEN: '' }, { authToken: 'token' }, 'hidden'],
-    [{ MYTRACELIGHT_ORG: '', MYTRACELIGHT_AUTH_TOKEN: 'sntrys_token' }, {}, 'hidden'],
+    [{ MYTRACELIGHT_ORG: '', MYTRACELIGHT_AUTH_TOKEN: 'mtlorg_token' }, {}, 'hidden'],
     [{ MYTRACELIGHT_AUTH_TOKEN: '' }, { sourcemaps: { delete: false } }, 'hidden'],
     [{ MYTRACELIGHT_AUTH_TOKEN: '' }, { sourcemaps: { upload: false, delete: false } }, 'hidden'],
   ])('with the environment %j and the options %j it sets unset source maps to %s', (env, options, expected) => {

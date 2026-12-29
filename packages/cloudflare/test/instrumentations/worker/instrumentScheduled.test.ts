@@ -262,15 +262,15 @@ describe('instrumentScheduled', () => {
       expect(mytracelightEvent.spans).toHaveLength(0);
       expect(mytracelightEvent.contexts?.trace).toEqual({
         data: {
-          'sentry.origin': 'auto.faas.cloudflare.scheduled',
-          'sentry.op': 'function',
-          'sentry.description': 'Scheduled Cron 0 0 0 * * *',
+          'mytracelight.origin': 'auto.faas.cloudflare.scheduled',
+          'mytracelight.op': 'function',
+          'mytracelight.description': 'Scheduled Cron 0 0 0 * * *',
           'code.function.name': 'scheduled',
           'faas.cron': '0 0 0 * * *',
           'faas.time': expect.any(String),
           'faas.trigger': 'timer',
-          'sentry.sample_rate': 1,
-          'sentry.segment.name.source': 'task',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.segment.name.source': 'task',
         },
         op: 'function',
         origin: 'auto.faas.cloudflare.scheduled',
@@ -287,11 +287,16 @@ describe('instrumentScheduled', () => {
         scheduled(_controller, _env, _context) {
           // Read the name while the handler is in flight: the gate applies at span start.
           const activeSpan = MyTraceLightCore.getActiveSpan();
-          spanName = activeSpan ? MyTraceLightCore.spanToJSON(MyTraceLightCore.getRootSpan(activeSpan)).name : undefined;
+          spanName = activeSpan
+            ? MyTraceLightCore.spanToJSON(MyTraceLightCore.getRootSpan(activeSpan)).name
+            : undefined;
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1, traceLifecycle }), handler);
+      const wrappedHandler = withMyTraceLight(
+        env => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1, traceLifecycle }),
+        handler,
+      );
 
       await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, createMockExecutionContext());
 
@@ -432,9 +437,12 @@ describe('instrumentScheduled', () => {
       onTestFinished(() => captureCheckInSpy.mockRestore());
       const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
       const scheduled = vi.fn().mockResolvedValue('result');
-      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, integrations: [cronTriggersIntegration()] }), {
-        scheduled,
-      } as ExportedHandler<typeof MOCK_ENV>);
+      const wrappedHandler = withMyTraceLight(
+        env => ({ dsn: env.MYTRACELIGHT_DSN, integrations: [cronTriggersIntegration()] }),
+        {
+          scheduled,
+        } as ExportedHandler<typeof MOCK_ENV>,
+      );
 
       const result = await wrappedHandler.scheduled?.(
         controllerFor('30 9 * * 1-5'),
@@ -457,9 +465,12 @@ describe('instrumentScheduled', () => {
         });
       onTestFinished(() => captureCheckInSpy.mockRestore());
       const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
-      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, integrations: [cronTriggersIntegration()] }), {
-        scheduled: () => Promise.resolve('result'),
-      } as unknown as ExportedHandler<typeof MOCK_ENV>);
+      const wrappedHandler = withMyTraceLight(
+        env => ({ dsn: env.MYTRACELIGHT_DSN, integrations: [cronTriggersIntegration()] }),
+        {
+          scheduled: () => Promise.resolve('result'),
+        } as unknown as ExportedHandler<typeof MOCK_ENV>,
+      );
 
       const result = await wrappedHandler.scheduled?.(
         controllerFor('30 9 * * 1-5'),

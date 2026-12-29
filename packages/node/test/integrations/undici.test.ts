@@ -1,7 +1,7 @@
 import {
   HTTP_REQUEST_METHOD,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_FRAGMENT,
@@ -10,8 +10,8 @@ import {
   URL_PATH,
   URL_QUERY,
   URL_SCHEME,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { SPAN_STATUS_ERROR } from '@mytracelight/core';
 import { channel } from 'node:diagnostics_channel';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -62,8 +62,8 @@ describe('instrumentUndici', () => {
     expect(startInactiveSpan).toHaveBeenCalledWith({
       name: 'QUERY https://api.example.com/resources',
       attributes: {
-        [SENTRY_KIND]: 'client',
-        [SENTRY_OP]: 'http.client',
+        [MYTRACELIGHT_KIND]: 'client',
+        [MYTRACELIGHT_OP]: 'http.client',
         [HTTP_REQUEST_METHOD]: 'QUERY',
         'http.request.method_original': method,
         [URL_FULL]: 'https://api.example.com/resources?limit=10',
@@ -72,7 +72,7 @@ describe('instrumentUndici', () => {
         [URL_QUERY]: 'limit=10',
         [URL_FRAGMENT]: undefined,
         [URL_SCHEME]: 'https',
-        [SENTRY_ORIGIN]: 'auto.http.node_fetch',
+        [MYTRACELIGHT_ORIGIN]: 'auto.http.node_fetch',
         [SERVER_ADDRESS]: 'api.example.com',
         [SERVER_PORT]: 443,
       },

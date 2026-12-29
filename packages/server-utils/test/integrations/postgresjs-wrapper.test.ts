@@ -3,7 +3,7 @@ import {
   DB_RESPONSE_RETURNED_ROWS,
   DB_RESPONSE_STATUS_CODE,
   ERROR_TYPE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -206,7 +206,10 @@ describe('PostgresJs portable instrumentation', () => {
       _wrapQuerySettlement(query, span, undefined);
       query.reject(undefined);
 
-      expect(span.setStatus).toHaveBeenCalledWith({ code: MyTraceLightCore.SPAN_STATUS_ERROR, message: 'unknown_error' });
+      expect(span.setStatus).toHaveBeenCalledWith({
+        code: MyTraceLightCore.SPAN_STATUS_ERROR,
+        message: 'unknown_error',
+      });
       expect(span.setAttribute).toHaveBeenCalledWith(DB_RESPONSE_STATUS_CODE, 'unknown');
       expect(span.setAttribute).toHaveBeenCalledWith(ERROR_TYPE, 'unknown');
     });
@@ -261,7 +264,7 @@ describe('PostgresJs portable instrumentation', () => {
       expect(mockSql).toHaveBeenCalledWith(['SELECT * FROM users WHERE id = ', ''], 1);
       expect(result).toBe(mockQuery);
       // The handle should have been wrapped
-      expect((mockQuery.handle as any).__sentryWrapped).toBe(true);
+      expect((mockQuery.handle as any).__mytracelightWrapped).toBe(true);
     });
 
     it('wraps unsafe method', () => {
@@ -273,7 +276,7 @@ describe('PostgresJs portable instrumentation', () => {
       const result = instrumented.unsafe('SELECT 1');
       expect(mockSql.unsafe).toHaveBeenCalledWith('SELECT 1');
       expect(result).toBe(mockQuery);
-      expect((mockQuery.handle as any).__sentryWrapped).toBe(true);
+      expect((mockQuery.handle as any).__mytracelightWrapped).toBe(true);
     });
 
     it('wraps file method', () => {
@@ -285,7 +288,7 @@ describe('PostgresJs portable instrumentation', () => {
       const result = instrumented.file('test.sql');
       expect(mockSql.file).toHaveBeenCalledWith('test.sql');
       expect(result).toBe(mockQuery);
-      expect((mockQuery.handle as any).__sentryWrapped).toBe(true);
+      expect((mockQuery.handle as any).__mytracelightWrapped).toBe(true);
     });
 
     it('wraps begin method with callback', () => {
@@ -391,7 +394,7 @@ describe('PostgresJs portable instrumentation', () => {
         instrumented(['SELECT * FROM users']);
 
         // handle was wrapped
-        expect((mockQuery.handle as any).__sentryWrapped).toBe(true);
+        expect((mockQuery.handle as any).__mytracelightWrapped).toBe(true);
       });
 
       it('only creates one span even when handle() is called multiple times', async () => {
@@ -471,7 +474,7 @@ describe('PostgresJs portable instrumentation', () => {
       instrumented(['SELECT 1']);
 
       // The handle was wrapped despite the bad hook
-      expect((mockQuery.handle as any).__sentryWrapped).toBe(true);
+      expect((mockQuery.handle as any).__mytracelightWrapped).toBe(true);
     });
   });
 });

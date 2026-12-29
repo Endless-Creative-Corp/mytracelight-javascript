@@ -15,7 +15,7 @@ test.describe('prerendered ISR pages', () => {
     await expect(page.locator('#isr-product-id')).toHaveText('laptop');
 
     // The shell was prerendered, and a prerender writes no trace tags
-    await expect(page.locator('meta[name="sentry-trace"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="mytracelight-trace"]')).toHaveCount(0);
     await expect(page.locator('meta[name="baggage"]')).toHaveCount(0);
   });
 
@@ -27,7 +27,7 @@ test.describe('prerendered ISR pages', () => {
     await expect(page.locator('#isr-static-marker')).toHaveText('static-isr');
 
     // The shell was prerendered, and a prerender writes no trace tags
-    await expect(page.locator('meta[name="sentry-trace"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="mytracelight-trace"]')).toHaveCount(0);
     await expect(page.locator('meta[name="baggage"]')).toHaveCount(0);
   });
 
@@ -36,14 +36,14 @@ test.describe('prerendered ISR pages', () => {
     await page.goto('/isr-test/phone');
     await expect(page.locator('#isr-product-id')).toHaveText('phone');
 
-    await expect(page.locator('meta[name="sentry-trace"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="mytracelight-trace"]')).toHaveCount(0);
     await expect(page.locator('meta[name="baggage"]')).toHaveCount(0);
 
     // Test with 'tablet'
     await page.goto('/isr-test/tablet');
     await expect(page.locator('#isr-product-id')).toHaveText('tablet');
 
-    await expect(page.locator('meta[name="sentry-trace"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="mytracelight-trace"]')).toHaveCount(0);
     await expect(page.locator('meta[name="baggage"]')).toHaveCount(0);
   });
 });
@@ -98,7 +98,7 @@ test('ISR route should be identified correctly in the route manifest', async ({ 
     contexts: {
       trace: {
         data: {
-          'sentry.segment.name.source': 'route',
+          'mytracelight.segment.name.source': 'route',
         },
       },
     },

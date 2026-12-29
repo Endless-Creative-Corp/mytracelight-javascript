@@ -36,7 +36,6 @@ describe('Stacktrace', () => {
       expect(frames).toHaveLength(1);
     });
 
-    // Regression test for https://github.com/getsentry/sentry-javascript/issues/20052
     it('processes long non-whitespace lines without hanging', () => {
       const mockParser = vi.fn().mockReturnValue(undefined);
       const parser = createStackParser([0, mockParser]);

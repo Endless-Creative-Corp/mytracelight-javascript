@@ -32,7 +32,7 @@ describe('captureLogEvent', () => {
         trace_id: expect.any(String),
         severity_number: 9,
         attributes: {
-          'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+          'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
         },
       }),
     );
@@ -72,15 +72,15 @@ describe('captureLogEvent', () => {
 
     const logAttributes = getLogBuffer(client)?.[0]?.attributes;
     expect(logAttributes).toEqual({
-      'sentry.release': {
+      'mytracelight.release': {
         value: '1.0.0',
         type: 'string',
       },
-      'sentry.environment': {
+      'mytracelight.environment': {
         value: 'test',
         type: 'string',
       },
-      'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+      'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
     });
   });
 
@@ -103,15 +103,15 @@ describe('captureLogEvent', () => {
 
     const logAttributes = getLogBuffer(client)?.[0]?.attributes;
     expect(logAttributes).toEqual({
-      'sentry.sdk.name': {
+      'mytracelight.sdk.name': {
         value: 'mytracelight.javascript.node',
         type: 'string',
       },
-      'sentry.sdk.version': {
+      'mytracelight.sdk.version': {
         value: '7.0.0',
         type: 'string',
       },
-      'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+      'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
     });
   });
 
@@ -130,8 +130,8 @@ describe('captureLogEvent', () => {
     const logAttributes = getLogBuffer(client)?.[0]?.attributes;
     expect(logAttributes).not.toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ key: 'sentry.sdk.name' }),
-        expect.objectContaining({ key: 'sentry.sdk.version' }),
+        expect.objectContaining({ key: 'mytracelight.sdk.name' }),
+        expect.objectContaining({ key: 'mytracelight.sdk.version' }),
       ]),
     );
   });
@@ -162,7 +162,7 @@ describe('captureLogEvent', () => {
           value: 'auth',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -222,7 +222,7 @@ describe('captureLogEvent', () => {
           value: [true, false, true],
           unit: 'second',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
   });
@@ -270,19 +270,19 @@ describe('captureLogEvent', () => {
 
     const logAttributes = getLogBuffer(client)?.[0]?.attributes;
     expect(logAttributes).toEqual({
-      'sentry.message.template': {
+      'mytracelight.message.template': {
         value: 'Hello %s, welcome to %s',
         type: 'string',
       },
-      'sentry.message.parameter.0': {
+      'mytracelight.message.parameter.0': {
         value: 'John',
         type: 'string',
       },
-      'sentry.message.parameter.1': {
+      'mytracelight.message.parameter.1': {
         value: 'MyTraceLight',
         type: 'string',
       },
-      'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+      'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
     });
   });
 
@@ -296,7 +296,7 @@ describe('captureLogEvent', () => {
 
     const logAttributes = getLogBuffer(client)?.[0]?.attributes;
     expect(logAttributes).toEqual({
-      'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+      'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
     });
   });
 
@@ -360,7 +360,7 @@ describe('captureLogEvent', () => {
             unit: 'gigabytes',
             type: 'integer',
           },
-          'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+          'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
         },
       }),
     );
@@ -382,7 +382,7 @@ describe('captureLogEvent', () => {
 
     expect(getLogBuffer(client)?.[0]?.attributes).toEqual({
       kept: { value: 'value', type: 'string' },
-      'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+      'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
     });
   });
 
@@ -398,7 +398,7 @@ describe('captureLogEvent', () => {
     expect(beforeSendLog.mock.calls[0]?.[0].attributes).toEqual({ object: { foo: 'bar' } });
     expect(getLogBuffer(client)?.[0]?.attributes).toEqual({
       object: { value: '{"foo":"bar"}', type: 'string' },
-      'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+      'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
     });
   });
 
@@ -506,11 +506,11 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'sampled-replay-id',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -537,7 +537,7 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -564,15 +564,15 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'buffer-replay-id',
           type: 'string',
         },
-        'sentry._internal.replay_is_buffering': {
+        'mytracelight._internal.replay_is_buffering': {
           value: true,
           type: 'boolean',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -589,7 +589,7 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -630,19 +630,19 @@ describe('captureLogEvent', () => {
           value: 'login',
           type: 'string',
         },
-        'sentry.release': {
+        'mytracelight.release': {
           value: '1.0.0',
           type: 'string',
         },
-        'sentry.environment': {
+        'mytracelight.environment': {
           value: 'test',
           type: 'string',
         },
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'test-replay-id',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -668,9 +668,9 @@ describe('captureLogEvent', () => {
 
         const logAttributes = getLogBuffer(client)?.[0]?.attributes;
         expect(logAttributes).toEqual({
-          'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+          'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
         });
-        expect(logAttributes).not.toHaveProperty('sentry.replay_id');
+        expect(logAttributes).not.toHaveProperty('mytracelight.replay_id');
       });
     });
 
@@ -695,15 +695,15 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'buffer-replay-id',
           type: 'string',
         },
-        'sentry._internal.replay_is_buffering': {
+        'mytracelight._internal.replay_is_buffering': {
           value: true,
           type: 'boolean',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -728,13 +728,13 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'session-replay-id',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
-      expect(logAttributes).not.toHaveProperty('sentry._internal.replay_is_buffering');
+      expect(logAttributes).not.toHaveProperty('mytracelight._internal.replay_is_buffering');
     });
 
     it('does not set replay_is_buffering attribute when replay is undefined mode', () => {
@@ -758,13 +758,13 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'stopped-replay-id',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
-      expect(logAttributes).not.toHaveProperty('sentry._internal.replay_is_buffering');
+      expect(logAttributes).not.toHaveProperty('mytracelight._internal.replay_is_buffering');
     });
 
     it('does not set replay_is_buffering attribute when no replay ID is available', () => {
@@ -789,10 +789,10 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
-      expect(logAttributes).not.toHaveProperty('sentry.replay_id');
-      expect(logAttributes).not.toHaveProperty('sentry.internal.replay_is_buffering');
+      expect(logAttributes).not.toHaveProperty('mytracelight.replay_id');
+      expect(logAttributes).not.toHaveProperty('mytracelight.internal.replay_is_buffering');
     });
 
     it('does not set replay_is_buffering attribute when replay integration is missing', () => {
@@ -808,10 +808,10 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
-      expect(logAttributes).not.toHaveProperty('sentry.replay_id');
-      expect(logAttributes).not.toHaveProperty('sentry._internal.replay_is_buffering');
+      expect(logAttributes).not.toHaveProperty('mytracelight.replay_id');
+      expect(logAttributes).not.toHaveProperty('mytracelight._internal.replay_is_buffering');
     });
 
     it('combines replay_is_buffering with other replay attributes', () => {
@@ -851,23 +851,23 @@ describe('captureLogEvent', () => {
           value: 'login',
           type: 'string',
         },
-        'sentry.release': {
+        'mytracelight.release': {
           value: '1.0.0',
           type: 'string',
         },
-        'sentry.environment': {
+        'mytracelight.environment': {
           value: 'test',
           type: 'string',
         },
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'buffer-replay-id',
           type: 'string',
         },
-        'sentry._internal.replay_is_buffering': {
+        'mytracelight._internal.replay_is_buffering': {
           value: true,
           type: 'boolean',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
   });
@@ -902,7 +902,7 @@ describe('captureLogEvent', () => {
           value: 'testuser',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -926,7 +926,7 @@ describe('captureLogEvent', () => {
           value: '123',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -955,7 +955,7 @@ describe('captureLogEvent', () => {
           value: 'testuser',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -972,7 +972,7 @@ describe('captureLogEvent', () => {
 
       const logAttributes = getLogBuffer(client)?.[0]?.attributes;
       expect(logAttributes).toEqual({
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -1017,15 +1017,15 @@ describe('captureLogEvent', () => {
           value: 'user@example.com',
           type: 'string',
         },
-        'sentry.release': {
+        'mytracelight.release': {
           value: '1.0.0',
           type: 'string',
         },
-        'sentry.environment': {
+        'mytracelight.environment': {
           value: 'test',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -1054,7 +1054,7 @@ describe('captureLogEvent', () => {
           value: 'user@example.com',
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -1096,7 +1096,7 @@ describe('captureLogEvent', () => {
           value: 'user@example.com', // Only added because user.email wasn't already present
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
 
@@ -1143,7 +1143,7 @@ describe('captureLogEvent', () => {
           value: 'scope-user', // Added from scope because not present
           type: 'string',
         },
-        'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
       });
     });
   });
@@ -1171,10 +1171,10 @@ describe('captureLogEvent', () => {
         level: 'info',
         message: 'test log with user-provided system attributes',
         attributes: {
-          'sentry.release': 'user-release-2.0.0',
-          'sentry.environment': 'user-environment',
-          'sentry.sdk.name': 'user-sdk-name',
-          'sentry.sdk.version': 'user-sdk-version',
+          'mytracelight.release': 'user-release-2.0.0',
+          'mytracelight.environment': 'user-environment',
+          'mytracelight.sdk.name': 'user-sdk-name',
+          'mytracelight.sdk.version': 'user-sdk-version',
           'user.custom': 'preserved-value',
         },
       },
@@ -1187,27 +1187,27 @@ describe('captureLogEvent', () => {
         value: 'preserved-value',
         type: 'string',
       },
-      'sentry.release': {
+      'mytracelight.release': {
         value: 'sdk-release-1.0.0',
         type: 'string',
       },
-      'sentry.environment': {
+      'mytracelight.environment': {
         value: 'sdk-environment',
         type: 'string',
       },
-      'sentry.sdk.name': {
+      'mytracelight.sdk.name': {
         value: 'mytracelight.javascript.node',
         type: 'string',
       },
-      'sentry.sdk.version': {
+      'mytracelight.sdk.version': {
         value: '7.0.0',
         type: 'string',
       },
-      'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
+      'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
     });
   });
 
-  describe('sentry.timestamp.sequence', () => {
+  describe('mytracelight.timestamp.sequence', () => {
     it('increments the sequence number across consecutive logs', () => {
       vi.spyOn(timeModule, 'timestampInSeconds').mockReturnValue(1000.001);
 
@@ -1221,9 +1221,9 @@ describe('captureLogEvent', () => {
       captureLogEvent({ level: 'info', message: 'third' }, scope);
 
       const buffer = getLogBuffer(client);
-      expect(buffer?.[0]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
-      expect(buffer?.[1]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 1, type: 'integer' });
-      expect(buffer?.[2]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 2, type: 'integer' });
+      expect(buffer?.[0]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
+      expect(buffer?.[1]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 1, type: 'integer' });
+      expect(buffer?.[2]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 2, type: 'integer' });
 
       vi.restoreAllMocks();
     });
@@ -1249,8 +1249,8 @@ describe('captureLogEvent', () => {
 
       const buffer = getLogBuffer(client);
       expect(buffer).toHaveLength(2);
-      expect(buffer?.[0]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
-      expect(buffer?.[1]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 1, type: 'integer' });
+      expect(buffer?.[0]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
+      expect(buffer?.[1]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 1, type: 'integer' });
 
       vi.restoreAllMocks();
     });
@@ -1272,8 +1272,8 @@ describe('captureLogEvent', () => {
       expect(buffer).toHaveLength(count);
 
       for (let i = 1; i < count; i++) {
-        const prev = (buffer[i - 1]?.attributes?.['sentry.timestamp.sequence'] as { value: number }).value;
-        const curr = (buffer[i]?.attributes?.['sentry.timestamp.sequence'] as { value: number }).value;
+        const prev = (buffer[i - 1]?.attributes?.['mytracelight.timestamp.sequence'] as { value: number }).value;
+        const curr = (buffer[i]?.attributes?.['mytracelight.timestamp.sequence'] as { value: number }).value;
         expect(curr).toBe(prev + 1);
       }
 
@@ -1297,7 +1297,7 @@ describe('captureLogEvent', () => {
       captureLogEvent({ level: 'info', message: 'after reset' }, scope2);
 
       const buffer2 = getLogBuffer(client2);
-      expect(buffer2?.[0]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
+      expect(buffer2?.[0]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
     });
   });
 
@@ -1437,7 +1437,7 @@ describe('_removeLoneSurrogates', () => {
     expect(_removeLoneSurrogates('\uD83D\uDE00\uD800')).toBe('😀\uFFFD');
   });
 
-  it.runIf(hasToWellFormed)('handles the exact reproduction case from issue #5186', () => {
+  it.runIf(hasToWellFormed)('handles the exact reproduction case', () => {
     const badValue = '{"a":"\uD800"}';
     const result = _removeLoneSurrogates(badValue);
     expect(result).toBe('{"a":"\uFFFD"}');

@@ -24,8 +24,8 @@ import {
   DB_NAMESPACE,
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { DB_SYSTEM_VALUE_DYNAMODB } from '../constants';
 import type { NormalizedRequest, NormalizedResponse } from '../types';
 import type { RequestMetadata, ServiceExtension } from './ServiceExtension';

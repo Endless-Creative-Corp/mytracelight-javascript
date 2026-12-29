@@ -5,12 +5,12 @@ import { beforeEach, describe, it } from 'vitest';
 import { browserTracingIntegration, init, TraceClass, TraceDirective } from '../src/index';
 import { _updateSpanAttributesForParametrizedUrl, getParameterizedRouteFromSnapshot } from '../src/tracing';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_FULL,
   URL_PATH,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect } from 'vitest';
 
 describe('browserTracingIntegration', () => {
@@ -84,15 +84,15 @@ describe('Angular Tracing', () => {
       const route = '/users/:id/';
       const url = '/users/123/';
       const span = new MyTraceLightSpan({ name: 'initial-span-name' });
-      span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'url');
+      span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'url');
 
       _updateSpanAttributesForParametrizedUrl(route, url, span);
 
       expect(spanToJSON(span)).toEqual(
         expect.objectContaining({
           attributes: expect.objectContaining({
-            [SENTRY_ORIGIN]: 'auto.undefined.angular',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+            [MYTRACELIGHT_ORIGIN]: 'auto.undefined.angular',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
             [URL_TEMPLATE]: route,
             // URL_FULL is resolved against jsdom's http://localhost origin
             [URL_FULL]: expect.stringContaining('/users/123/'),
@@ -109,15 +109,15 @@ describe('Angular Tracing', () => {
       const route = '/users/:id/';
       const url = '/users/123/';
       const span = new MyTraceLightSpan({ name: 'initial-span-name' });
-      span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'sample-source');
+      span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'sample-source');
 
       _updateSpanAttributesForParametrizedUrl(route, url, span);
 
       expect(spanToJSON(span)).toEqual(
         expect.objectContaining({
           attributes: {
-            [SENTRY_ORIGIN]: 'manual',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'sample-source',
+            [MYTRACELIGHT_ORIGIN]: 'manual',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'sample-source',
           },
           name: 'initial-span-name',
         }),
@@ -136,7 +136,7 @@ describe('Angular Tracing', () => {
       const spans: MyTraceLightSpan[] = [];
       const client = init({ defaultIntegrations: false, tracesSampleRate: 1, traceLifecycle: 'stream' });
       client?.on('spanEnd', span => {
-        if (spanToJSON(span).attributes['sentry.origin'] === 'auto.ui.angular.trace_directive') {
+        if (spanToJSON(span).attributes['mytracelight.origin'] === 'auto.ui.angular.trace_directive') {
           spans.push(span as MyTraceLightSpan);
         }
       });
@@ -149,7 +149,7 @@ describe('Angular Tracing', () => {
 
       expect(spans).toHaveLength(1);
       expect(spanToJSON(spans[0]!).name).toBe('app-profile');
-      expect(spanToJSON(spans[0]!).attributes['sentry.description']).toBe('<app-profile>');
+      expect(spanToJSON(spans[0]!).attributes['mytracelight.description']).toBe('<app-profile>');
       expect(spanToJSON(spans[0]!).attributes['ui.component_name']).toBe('app-profile');
     });
   });
@@ -160,7 +160,7 @@ describe('Angular Tracing', () => {
       const spans: MyTraceLightSpan[] = [];
       const client = init({ defaultIntegrations: false, tracesSampleRate: 1, traceLifecycle: 'stream' });
       client?.on('spanEnd', span => {
-        if (spanToJSON(span).attributes['sentry.origin'] === 'auto.ui.angular.trace_class_decorator') {
+        if (spanToJSON(span).attributes['mytracelight.origin'] === 'auto.ui.angular.trace_class_decorator') {
           spans.push(span as MyTraceLightSpan);
         }
       });
@@ -179,7 +179,7 @@ describe('Angular Tracing', () => {
 
       expect(spans).toHaveLength(1);
       expect(spanToJSON(spans[0]!).name).toBe('ProfileCard');
-      expect(spanToJSON(spans[0]!).attributes['sentry.description']).toBe('<unnamed>');
+      expect(spanToJSON(spans[0]!).attributes['mytracelight.description']).toBe('<unnamed>');
       expect(spanToJSON(spans[0]!).attributes['ui.component_name']).toBe('ProfileCard');
     });
 
@@ -188,7 +188,7 @@ describe('Angular Tracing', () => {
       const spans: MyTraceLightSpan[] = [];
       const client = init({ defaultIntegrations: false, tracesSampleRate: 1 });
       client?.on('spanEnd', span => {
-        if (spanToJSON(span).attributes['sentry.origin'] === 'auto.ui.angular.trace_class_decorator') {
+        if (spanToJSON(span).attributes['mytracelight.origin'] === 'auto.ui.angular.trace_class_decorator') {
           spans.push(span as MyTraceLightSpan);
         }
       });

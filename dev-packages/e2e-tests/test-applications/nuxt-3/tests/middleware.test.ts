@@ -52,8 +52,8 @@ test.describe('Server Middleware Instrumentation', () => {
         expect.objectContaining({
           is_segment: false,
           attributes: expect.objectContaining({
-            'sentry.op': { type: 'string', value: 'middleware' },
-            'sentry.origin': { type: 'string', value: 'auto.middleware.nuxt' },
+            'mytracelight.op': { type: 'string', value: 'middleware' },
+            'mytracelight.origin': { type: 'string', value: 'auto.middleware.nuxt' },
             'http.request.method': { type: 'string', value: 'GET' },
             'http.route': { type: 'string', value: '/api/middleware-test' },
           }),

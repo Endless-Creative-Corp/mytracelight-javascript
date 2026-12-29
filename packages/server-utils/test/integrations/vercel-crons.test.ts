@@ -1,4 +1,4 @@
-import { FAAS_CRON, FAAS_TRIGGER } from '@sentry/conventions/attributes';
+import { FAAS_CRON, FAAS_TRIGGER } from '@mytracelight/conventions/attributes';
 import type { RequestEventData, Span } from '@mytracelight/core';
 import {
   getCurrentScope,
@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_RUNTIME_MINUTES, vercelCronsIntegration } from '../../src/integrations/vercel-crons';
 import { getDefaultTestClientOptions, TestClient } from '../mocks/client';
 
-const globalWithVercelCrons = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryVercelCronsConfig?: string };
+const globalWithVercelCrons = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightVercelCronsConfig?: string };
 
 const CHECK_IN_ID = 'b5d5b5c7a3a74d4e9b0d2b8c1d1e2f3a';
 const CLEANUP_CRON = { path: '/api/cron/cleanup', schedule: '0 5 * * *' };
@@ -25,7 +25,7 @@ const CRON_REQUEST: RequestEventData = {
 };
 
 function setUpClient(cronsJson: string, tracesSampleRate = 1): ReturnType<typeof vi.fn> {
-  globalWithVercelCrons._sentryVercelCronsConfig = cronsJson;
+  globalWithVercelCrons._mytracelightVercelCronsConfig = cronsJson;
 
   const client = new TestClient(
     getDefaultTestClientOptions({
@@ -55,7 +55,7 @@ function finishedCheckIn(status: 'ok' | 'error'): Record<string, unknown> {
 
 describe('vercelCronsIntegration', () => {
   afterEach(() => {
-    delete globalWithVercelCrons._sentryVercelCronsConfig;
+    delete globalWithVercelCrons._mytracelightVercelCronsConfig;
     getCurrentScope().setClient(undefined);
   });
 

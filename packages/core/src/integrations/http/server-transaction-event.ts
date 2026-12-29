@@ -6,7 +6,7 @@
  * status code handling for free. Both run this from their `processEvent` hook instead.
  */
 
-import { HTTP_RESPONSE_STATUS_CODE } from '@sentry/conventions/attributes';
+import { HTTP_RESPONSE_STATUS_CODE } from '@mytracelight/conventions/attributes';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { Event } from '../../types/event';
 import { debug } from '../../utils/debug-logger';

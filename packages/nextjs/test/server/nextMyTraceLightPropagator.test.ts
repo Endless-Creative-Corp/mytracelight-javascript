@@ -1,6 +1,6 @@
 import type { Span } from '@opentelemetry/api';
 import { context, propagation, ROOT_CONTEXT, trace } from '@opentelemetry/api';
-import { HTTP_METHOD, HTTP_TARGET, SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { HTTP_METHOD, HTTP_TARGET, MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import type { Span as MyTraceLightSpan } from '@mytracelight/core';
 import {
   getCurrentScope,
@@ -14,7 +14,10 @@ import { NodeClient, getDefaultIntegrations } from '@mytracelight/node';
 import { MyTraceLightPropagator, MyTraceLightTracerProvider } from '@mytracelight/opentelemetry';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../../src/common/nextSpanAttributes';
-import { NextMyTraceLightPropagator, registerNextMyTraceLightPropagator } from '../../src/server/nextMyTraceLightPropagator';
+import {
+  NextMyTraceLightPropagator,
+  registerNextMyTraceLightPropagator,
+} from '../../src/server/nextMyTraceLightPropagator';
 import { isPrerenderContext, isPrerenderSpanStart } from '../../src/server/prerenderContext';
 
 const PRERENDER_SPAN_OPTIONS = {
@@ -76,8 +79,8 @@ describe('NextMyTraceLightPropagator', () => {
     propagation.disable();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryDeterministicPrerenders?: string })
-      ._sentryDeterministicPrerenders;
+    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightDeterministicPrerenders?: string })
+      ._mytracelightDeterministicPrerenders;
   });
 
   it('replaces the registered global propagator', () => {
@@ -90,8 +93,8 @@ describe('NextMyTraceLightPropagator', () => {
     trace.getTracer('next.js').startActiveSpan('render route (app) /blocking', RENDER_SPAN_OPTIONS, span => {
       expect(isPrerenderContext(context.active())).toBe(false);
       expect(inject()).toEqual({
-        'sentry-trace': `${span.spanContext().traceId}-${span.spanContext().spanId}-1`,
-        baggage: expect.stringContaining('sentry-trace_id='),
+        'mytracelight-trace': `${span.spanContext().traceId}-${span.spanContext().spanId}-1`,
+        baggage: expect.stringContaining('mytracelight-trace_id='),
       });
       span.end();
     });
@@ -115,7 +118,9 @@ describe('NextMyTraceLightPropagator', () => {
         'mytracelight-cache-origin': expect.stringMatching(/-1$/),
         'mytracelight-render-start': expect.stringMatching(/^\d+$/),
       });
-      expect(injectHeaders()['sentry-trace']).toBe(`${span.spanContext().traceId}-${span.spanContext().spanId}-1`);
+      expect(injectHeaders()['mytracelight-trace']).toBe(
+        `${span.spanContext().traceId}-${span.spanContext().spanId}-1`,
+      );
       span.end();
     });
   });
@@ -134,7 +139,7 @@ describe('NextMyTraceLightPropagator', () => {
 
     trace.getTracer('next.js').startActiveSpan('GET /[id]', span => {
       expect(span.isRecording()).toBe(false);
-      expect(inject()['sentry-trace']).toMatch(/-0$/);
+      expect(inject()['mytracelight-trace']).toMatch(/-0$/);
 
       trace
         .getTracer('next.js')
@@ -148,12 +153,13 @@ describe('NextMyTraceLightPropagator', () => {
   });
 
   it.each([
-    ['the env variable', () => vi.stubEnv('_sentryDeterministicPrerenders', 'true')],
+    ['the env variable', () => vi.stubEnv('_mytracelightDeterministicPrerenders', 'true')],
     [
       'the injected global',
       () => {
-        (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryDeterministicPrerenders?: string })._sentryDeterministicPrerenders =
-          'true';
+        (
+          GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightDeterministicPrerenders?: string }
+        )._mytracelightDeterministicPrerenders = 'true';
       },
     ],
   ])(
@@ -164,7 +170,9 @@ describe('NextMyTraceLightPropagator', () => {
       trace.getTracer('next.js').startActiveSpan('prerender route (app) /[id]', PRERENDER_SPAN_OPTIONS, span => {
         expect(span.isRecording()).toBe(true);
         expect(inject()).toEqual({ 'mytracelight-cache-origin': '' });
-        expect(injectHeaders()['sentry-trace']).toBe(`${span.spanContext().traceId}-${span.spanContext().spanId}-1`);
+        expect(injectHeaders()['mytracelight-trace']).toBe(
+          `${span.spanContext().traceId}-${span.spanContext().spanId}-1`,
+        );
         span.end();
       });
     },
@@ -180,7 +188,7 @@ describe('NextMyTraceLightPropagator', () => {
 
     const renderSpan = trace.getTracer('next.js').startSpan('render route (app) /blocking', RENDER_SPAN_OPTIONS);
     context.with(trace.setSpan(context.active(), renderSpan), () => {
-      expect(inject()['sentry-trace']).toBeDefined();
+      expect(inject()['mytracelight-trace']).toBeDefined();
     });
     renderSpan.end();
   });
@@ -237,8 +245,8 @@ describe('NextMyTraceLightPropagator', () => {
       });
     });
 
-    it('prefers the hand-off over the sentry-trace the proxy received', () => {
-      const incoming = { 'sentry-trace': '12312012123120121231201212312012-1121201211212012-1' };
+    it('prefers the hand-off over the mytracelight-trace the proxy received', () => {
+      const incoming = { 'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1' };
       // As in next-server: the proxy continues the trace of the request, and the render gets the same request headers.
       const { span, requestHeaders } = context.with(propagation.extract(ROOT_CONTEXT, incoming), handOff);
       expect(requestHeaders.tracestate).toContain(';parent:1121201211212012');
@@ -247,14 +255,14 @@ describe('NextMyTraceLightPropagator', () => {
       expect(trace.getSpanContext(ctx)?.spanId).toBe(span.spanContext().spanId);
     });
 
-    it('prefers a newer sentry-trace of a request the proxy forwarded its headers on', () => {
+    it('prefers a newer mytracelight-trace of a request the proxy forwarded its headers on', () => {
       const { requestHeaders } = handOff();
 
-      // E.g. `fetch(url, { headers: request.headers })` in a proxy that received no `sentry-trace`: the fetch
+      // E.g. `fetch(url, { headers: request.headers })` in a proxy that received no `mytracelight-trace`: the fetch
       // instrumentation adds the one of its span.
       const ctx = propagation.extract(ROOT_CONTEXT, {
         ...requestHeaders,
-        'sentry-trace': '12312012123120121231201212312012-2222222222222222-1',
+        'mytracelight-trace': '12312012123120121231201212312012-2222222222222222-1',
       });
       expect(trace.getSpanContext(ctx)?.spanId).toBe('2222222222222222');
     });
@@ -276,7 +284,7 @@ describe('NextMyTraceLightPropagator', () => {
     it('recognizes a span that was started inactive and activated by the caller', () => {
       const span = trace.getTracer('next.js').startSpan('GET', HAND_OFF_SPAN_OPTIONS);
       context.with(trace.setSpan(context.active(), span), () => {
-        expect(Object.keys(injectHeaders())).toEqual(['sentry-trace', 'baggage', 'traceparent', 'tracestate']);
+        expect(Object.keys(injectHeaders())).toEqual(['mytracelight-trace', 'baggage', 'traceparent', 'tracestate']);
       });
       span.end();
     });
@@ -284,7 +292,7 @@ describe('NextMyTraceLightPropagator', () => {
     it('adds no trace context of its own outside of the span', () => {
       trace.getTracer('next.js').startActiveSpan('GET', HAND_OFF_SPAN_OPTIONS, span => {
         startSpan({ name: 'outgoing request' }, () => {
-          expect(Object.keys(injectHeaders())).toEqual(['sentry-trace', 'baggage']);
+          expect(Object.keys(injectHeaders())).toEqual(['mytracelight-trace', 'baggage']);
         });
         span.end();
       });
@@ -292,15 +300,15 @@ describe('NextMyTraceLightPropagator', () => {
 
     it('adds no trace context of its own to the meta tags of a document', () => {
       trace.getTracer('next.js').startActiveSpan('GET', HAND_OFF_SPAN_OPTIONS, span => {
-        expect(Object.keys(inject())).toEqual(['sentry-trace', 'baggage']);
+        expect(Object.keys(inject())).toEqual(['mytracelight-trace', 'baggage']);
         span.end();
       });
     });
   });
 
   it('names the root span of next-server after the route of the proxy run before it hands the trace over', () => {
-    const globalWithManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRouteManifest?: string };
-    globalWithManifest._sentryRouteManifest = JSON.stringify({
+    const globalWithManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRouteManifest?: string };
+    globalWithManifest._mytracelightRouteManifest = JSON.stringify({
       staticRoutes: [],
       dynamicRoutes: [{ path: '/users/:id', regex: '^/users/([^/]+)$', paramNames: ['id'] }],
     });
@@ -311,7 +319,7 @@ describe('NextMyTraceLightPropagator', () => {
           [ATTR_NEXT_SPAN_TYPE]: 'BaseServer.handleRequest',
           [HTTP_METHOD]: 'GET',
           [HTTP_TARGET]: '/users/123',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
         },
       };
       const { span, requestHeaders } = trace.getTracer('next.js').startActiveSpan('GET', options, span => {
@@ -327,7 +335,7 @@ describe('NextMyTraceLightPropagator', () => {
         });
       });
     } finally {
-      delete globalWithManifest._sentryRouteManifest;
+      delete globalWithManifest._mytracelightRouteManifest;
     }
   });
 

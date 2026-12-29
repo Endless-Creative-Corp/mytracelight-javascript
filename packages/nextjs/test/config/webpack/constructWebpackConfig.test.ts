@@ -496,7 +496,8 @@ describe('constructWebpackConfigFunction()', () => {
       });
 
       const definePlugin = finalWebpackConfig.plugins?.find(
-        plugin => plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__MYTRACELIGHT_DEBUG__ !== undefined,
+        plugin =>
+          plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__MYTRACELIGHT_DEBUG__ !== undefined,
       ) as any;
 
       expect(definePlugin).toBeDefined();
@@ -524,7 +525,8 @@ describe('constructWebpackConfigFunction()', () => {
       });
 
       const definePlugin = finalWebpackConfig.plugins?.find(
-        plugin => plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__MYTRACELIGHT_TRACING__ !== undefined,
+        plugin =>
+          plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__MYTRACELIGHT_TRACING__ !== undefined,
       ) as any;
 
       expect(definePlugin).toBeDefined();
@@ -688,7 +690,8 @@ describe('constructWebpackConfigFunction()', () => {
       });
 
       const definePlugin = finalWebpackConfig.plugins?.find(
-        plugin => plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__MYTRACELIGHT_TRACING__ !== undefined,
+        plugin =>
+          plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__MYTRACELIGHT_TRACING__ !== undefined,
       ) as any;
 
       expect(definePlugin.definitions).toEqual({
@@ -763,7 +766,8 @@ describe('constructWebpackConfigFunction()', () => {
 
       const treeshakePlugin = definePlugins.find(
         plugin =>
-          plugin.definitions.__MYTRACELIGHT_DEBUG__ !== undefined || plugin.definitions.__MYTRACELIGHT_TRACING__ !== undefined,
+          plugin.definitions.__MYTRACELIGHT_DEBUG__ !== undefined ||
+          plugin.definitions.__MYTRACELIGHT_TRACING__ !== undefined,
       );
 
       expect(treeshakePlugin).toBeDefined();
@@ -855,7 +859,9 @@ describe('constructWebpackConfigFunction()', () => {
 
   describe('orchestrion webpack plugin', () => {
     const findOrchestrionPlugin = (config: { plugins?: unknown[] }): unknown =>
-      config.plugins?.find(plugin => (plugin as { _name?: string })._name === 'mytracelight-orchestrion-webpack-plugin');
+      config.plugins?.find(
+        plugin => (plugin as { _name?: string })._name === 'mytracelight-orchestrion-webpack-plugin',
+      );
 
     it('adds the plugin to the node server build by default', async () => {
       const finalWebpackConfig = await materializeFinalWebpackConfig({
@@ -973,7 +979,7 @@ describe('constructWebpackConfigFunction()', () => {
         .flatMap(rule => rule.use ?? [])
         .find(loader => String(loader.loader).endsWith('valueInjectionLoader.js'));
       expect(valueInjectionLoader?.options).toMatchObject({
-        values: { _sentryTunnelRoute: '/monitoring' },
+        values: { _mytracelightTunnelRoute: '/monitoring' },
       });
     });
   });
@@ -995,7 +1001,7 @@ describe('basePath value injection', () => {
       const valueInjectionLoader = finalWebpackConfig.module.rules
         .flatMap(rule => rule.use ?? [])
         .find(loader => String(loader.loader).endsWith('valueInjectionLoader.js'));
-      expect(valueInjectionLoader?.options).toMatchObject({ values: { _sentryBasePath: '/docs' } });
+      expect(valueInjectionLoader?.options).toMatchObject({ values: { _mytracelightBasePath: '/docs' } });
     },
   );
 });
@@ -1015,7 +1021,9 @@ describe('release value injection', () => {
       releaseName: 'my-release',
     });
 
-    expect(getInjectedValues(finalWebpackConfig)).toMatchObject({ values: { MYTRACELIGHT_RELEASE: { id: 'my-release' } } });
+    expect(getInjectedValues(finalWebpackConfig)).toMatchObject({
+      values: { MYTRACELIGHT_RELEASE: { id: 'my-release' } },
+    });
   });
 
   it('keeps the release out of the client bundle with `release.inject: false`', async () => {
@@ -1045,9 +1053,9 @@ describe('release value injection', () => {
       mytracelightBuildTimeOptions,
     });
 
-    expect(getInjectedValues(serverConfig)).toMatchObject({ values: { _sentryDeterministicPrerenders: 'true' } });
+    expect(getInjectedValues(serverConfig)).toMatchObject({ values: { _mytracelightDeterministicPrerenders: 'true' } });
     expect(getInjectedValues(clientConfig)).toEqual({
-      values: expect.not.objectContaining({ _sentryDeterministicPrerenders: expect.anything() }),
+      values: expect.not.objectContaining({ _mytracelightDeterministicPrerenders: expect.anything() }),
     });
   });
 
@@ -1065,7 +1073,7 @@ describe('release value injection', () => {
         mytracelightBuildTimeOptions: { release: { inject: false } },
       });
 
-      expect(getInjectedValues(finalWebpackConfig)).toMatchObject({ values: { _sentryRelease: 'my-release' } });
+      expect(getInjectedValues(finalWebpackConfig)).toMatchObject({ values: { _mytracelightRelease: 'my-release' } });
     },
   );
 });

@@ -1,5 +1,5 @@
-import { URL_PATH } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, escapeStringForRegex } from '@mytracelight/core';
 import type { NodeClient, NodeOptions } from '@mytracelight/node';
 import { init as initNodeSdk } from '@mytracelight/node';

@@ -5,10 +5,10 @@ import { getTraceData, isObjectLike, type SerializedTraceData } from '@mytraceli
  * This enables transparent trace propagation across Cloudflare Workers RPC
  * calls (Cap'n Proto), which have no native header/metadata support.
  */
-const MYTRACELIGHT_RPC_META_KEY = '__sentry_rpc_meta__';
+const MYTRACELIGHT_RPC_META_KEY = '__mytracelight_rpc_meta__';
 
 interface MyTraceLightRpcMeta {
-  __sentry_rpc_meta__: SerializedTraceData;
+  __mytracelight_rpc_meta__: SerializedTraceData;
 }
 
 function isMyTraceLightRpcMeta(value: unknown): value is MyTraceLightRpcMeta {
@@ -25,7 +25,7 @@ function isMyTraceLightRpcMeta(value: unknown): value is MyTraceLightRpcMeta {
 export function appendRpcMeta(args: unknown[]): unknown[] {
   const traceData = getTraceData();
 
-  if (!traceData['sentry-trace']) {
+  if (!traceData['mytracelight-trace']) {
     return args;
   }
 
@@ -61,7 +61,7 @@ export function extractRpcMeta<T extends unknown[]>(
   if (isMyTraceLightRpcMeta(last)) {
     return {
       args: args.slice(0, -1) as T,
-      rpcMeta: last.__sentry_rpc_meta__,
+      rpcMeta: last.__mytracelight_rpc_meta__,
     };
   }
 

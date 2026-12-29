@@ -6,8 +6,8 @@ import {
   waitForStreamedSpan,
   waitForStreamedSpans,
 } from '@mytracelight-internal/test-utils';
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HANDLER, HTTP_SERVER } from '@sentry/conventions/op';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { HANDLER, HTTP_SERVER } from '@mytracelight/conventions/op';
 
 test('Sends a segment span for a successful route', async ({ request }) => {
   const spansPromise = collectStreamedSpans('nitro-3', spans =>
@@ -21,14 +21,14 @@ test('Sends a segment span for a successful route', async ({ request }) => {
   // The node http server integration creates the segment span, and the only http.server span
   const segmentSpan = spans.find(span => span.is_segment && span.name === 'GET /api/test-transaction');
   expect(segmentSpan).toBeDefined();
-  expect(segmentSpan?.attributes[SENTRY_ORIGIN]?.value).toBe('auto.http.http_server');
+  expect(segmentSpan?.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.http.http_server');
   expect(getSpanOp(segmentSpan!)).toBe(HTTP_SERVER);
 
   expect(spans.filter(span => getSpanOp(span) === HTTP_SERVER)).toHaveLength(1);
 
   // h3 creates a child span for the route handler
   const h3HandlerSpan = spans.find(
-    span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.http.nitro.h3' && getSpanOp(span) === HANDLER,
+    span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.http.nitro.h3' && getSpanOp(span) === HANDLER,
   );
   expect(h3HandlerSpan?.parent_span_id).toBe(segmentSpan?.span_id);
 });
@@ -42,9 +42,9 @@ test('Sends a single http.server span for a request', async ({ request }) => {
     return spans.some(span => span.is_segment && span.trace_id === laterTraceId);
   });
 
-  await request.get('/api/test-transaction', { headers: { 'sentry-trace': `${traceId}-1234567890123456-1` } });
+  await request.get('/api/test-transaction', { headers: { 'mytracelight-trace': `${traceId}-1234567890123456-1` } });
   // A dev server in front of Nitro would send its span after Nitro's, so a later request gives it time to arrive
-  await request.get('/api/test-param/123', { headers: { 'sentry-trace': `${laterTraceId}-1234567890123456-1` } });
+  await request.get('/api/test-param/123', { headers: { 'mytracelight-trace': `${laterTraceId}-1234567890123456-1` } });
   await spansPromise;
 
   expect(httpServerSpans).toEqual([
@@ -78,7 +78,7 @@ test('Uses parameterized route for segment span name', async ({ request }) => {
     name: 'GET /api/test-param/:id',
     is_segment: true,
     attributes: expect.objectContaining({
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'http.route': { type: 'string', value: '/api/test-param/:id' },
     }),
   });
@@ -89,6 +89,6 @@ test('Sets Server-Timing response headers for trace propagation', async ({ reque
   const headers = response.headers();
 
   expect(headers['server-timing']).toBeDefined();
-  expect(headers['server-timing']).toContain('sentry-trace;desc="');
+  expect(headers['server-timing']).toContain('mytracelight-trace;desc="');
   expect(headers['server-timing']).toContain('baggage;desc="');
 });

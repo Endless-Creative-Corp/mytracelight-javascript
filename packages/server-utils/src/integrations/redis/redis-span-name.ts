@@ -1,4 +1,4 @@
-import { DB_STORED_PROCEDURE_NAME } from '@sentry/conventions/attributes';
+import { DB_STORED_PROCEDURE_NAME } from '@mytracelight/conventions/attributes';
 import type { SpanAttributes } from '@mytracelight/core';
 import { getClient, hasSpanStreamingEnabled } from '@mytracelight/core';
 

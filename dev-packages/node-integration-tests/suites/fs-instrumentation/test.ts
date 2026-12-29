@@ -1,5 +1,5 @@
 import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { join } from 'path';
 import { afterAll, describe, expect } from 'vitest';
 import { supports } from '../../utils';
@@ -17,7 +17,7 @@ function expectFileSpans(
     expect(segment).toBeDefined();
 
     const fileSpans = spans.filter(
-      span => span.attributes[SENTRY_OP]?.value === 'file' && span.trace_id === segment!.trace_id,
+      span => span.attributes[MYTRACELIGHT_OP]?.value === 'file' && span.trace_id === segment!.trace_id,
     );
     expect(
       fileSpans.map(({ name, status, attributes }) => ({
@@ -25,7 +25,11 @@ function expectFileSpans(
         status,
         attributes: Object.fromEntries(
           Object.entries(attributes).filter(
-            ([key]) => key.endsWith('_argument') || key === 'error.type' || key === SENTRY_OP || key === SENTRY_ORIGIN,
+            ([key]) =>
+              key.endsWith('_argument') ||
+              key === 'error.type' ||
+              key === MYTRACELIGHT_OP ||
+              key === MYTRACELIGHT_ORIGIN,
           ),
         ),
       })),
@@ -93,8 +97,8 @@ describe('fs instrumentation', () => {
                   type: 'string',
                   value: expect.stringMatching('/fixtures/some-file-that-doesnt-exist.txt'),
                 },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
           ])(container);
@@ -110,8 +114,8 @@ describe('fs instrumentation', () => {
               status: 'ok',
               attributes: {
                 path_argument: { type: 'string', value: expect.stringMatching('/fixtures/some-file.txt') },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
             {
@@ -119,8 +123,8 @@ describe('fs instrumentation', () => {
               status: 'ok',
               attributes: {
                 path_argument: { type: 'string', value: expect.stringMatching('/fixtures/some-file-promises.txt') },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
             {
@@ -131,8 +135,8 @@ describe('fs instrumentation', () => {
                   type: 'string',
                   value: expect.stringMatching('/fixtures/some-file-promisify.txt'),
                 },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
           ])(container);
@@ -151,8 +155,8 @@ describe('fs instrumentation', () => {
                 status: 'ok',
                 attributes: {
                   path_argument: { type: 'string', value: expect.stringMatching('/fixtures/some-file.txt') },
-                  [SENTRY_OP]: { type: 'string', value: 'file' },
-                  [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                  [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
                 },
               },
               {
@@ -163,8 +167,8 @@ describe('fs instrumentation', () => {
                     type: 'string',
                     value: expect.stringMatching('/fixtures/some-file-promises.txt'),
                   },
-                  [SENTRY_OP]: { type: 'string', value: 'file' },
-                  [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                  [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
                 },
               },
             ])(container);
@@ -182,8 +186,8 @@ describe('fs instrumentation', () => {
               attributes: {
                 src_argument: { type: 'string', value: expect.stringMatching('/fixtures/some-file.txt') },
                 dest_argument: { type: 'string', value: expect.stringMatching('/fixtures/some-file.txt.copy') },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
             {
@@ -195,8 +199,8 @@ describe('fs instrumentation', () => {
                   type: 'string',
                   value: expect.stringMatching('/fixtures/some-file-promises.txt.copy'),
                 },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
             {
@@ -208,8 +212,8 @@ describe('fs instrumentation', () => {
                   type: 'string',
                   value: expect.stringMatching('/fixtures/some-file-promisify.txt.copy'),
                 },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
           ])(container);
@@ -234,8 +238,8 @@ describe('fs instrumentation', () => {
                     type: 'string',
                     value: expect.stringMatching('/fixtures/some-file.txt.link'),
                   },
-                  [SENTRY_OP]: { type: 'string', value: 'file' },
-                  [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                  [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
                 },
               },
               {
@@ -250,8 +254,8 @@ describe('fs instrumentation', () => {
                     type: 'string',
                     value: expect.stringMatching('/some-file-promises.txt.link'),
                   },
-                  [SENTRY_OP]: { type: 'string', value: 'file' },
-                  [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                  [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
                 },
               },
               {
@@ -266,8 +270,8 @@ describe('fs instrumentation', () => {
                     type: 'string',
                     value: expect.stringMatching('/fixtures/some-file-promisify.txt.link'),
                   },
-                  [SENTRY_OP]: { type: 'string', value: 'file' },
-                  [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                  [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
                 },
               },
             ])(container);
@@ -284,8 +288,8 @@ describe('fs instrumentation', () => {
               status: 'ok',
               attributes: {
                 prefix_argument: { type: 'string', value: expect.stringMatching('/foo-') },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
             {
@@ -293,8 +297,8 @@ describe('fs instrumentation', () => {
               status: 'ok',
               attributes: {
                 prefix_argument: { type: 'string', value: expect.stringMatching('/foo-') },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
             {
@@ -302,8 +306,8 @@ describe('fs instrumentation', () => {
               status: 'ok',
               attributes: {
                 prefix_argument: { type: 'string', value: expect.stringMatching('/foo-') },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
           ])(container);
@@ -320,8 +324,8 @@ describe('fs instrumentation', () => {
               attributes: {
                 target_argument: { type: 'string', value: expect.stringMatching('/some-file-promisify.txt') },
                 path_argument: { type: 'string', value: expect.stringMatching('/some-file-promisify.txt.symlink') },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
             {
@@ -336,8 +340,8 @@ describe('fs instrumentation', () => {
                   type: 'string',
                   value: expect.stringMatching('/fixtures/some-file-promisify.txt.symlink'),
                 },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
             {
@@ -352,8 +356,8 @@ describe('fs instrumentation', () => {
                   type: 'string',
                   value: expect.stringMatching('/fixtures/some-file-promisify.txt.symlink'),
                 },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
           ])(container);
@@ -369,8 +373,8 @@ describe('fs instrumentation', () => {
               status: 'ok',
               attributes: {
                 path_argument: { type: 'string', value: expect.stringMatching('/fixtures/some-file.txt') },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
             {
@@ -381,8 +385,8 @@ describe('fs instrumentation', () => {
                   type: 'string',
                   value: expect.stringMatching('/fixtures/some-file-promisify.txt'),
                 },
-                [SENTRY_OP]: { type: 'string', value: 'file' },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
               },
             },
           ])(container);
@@ -415,8 +419,8 @@ describe('fs instrumentation', () => {
                       type: 'string',
                       value: expect.stringMatching('/fixtures/some-file-that-doesnt-exist.txt'),
                     },
-                    [SENTRY_OP]: { type: 'string', value: 'file' },
-                    [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                    [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                    [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
                   },
                 },
               ]),
@@ -450,8 +454,8 @@ describe('fs instrumentation', () => {
                   // `error.type` is recorded, but `path_argument` is NOT, since `recordFilePaths` is off
                   attributes: {
                     'error.type': { type: 'string', value: 'ENOENT' },
-                    [SENTRY_OP]: { type: 'string', value: 'file' },
-                    [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                    [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                    [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
                   },
                 },
               ]),
@@ -472,8 +476,8 @@ describe('fs instrumentation', () => {
                   status: 'ok',
                   // Neither `path_argument` nor `error.type` are recorded
                   attributes: {
-                    [SENTRY_OP]: { type: 'string', value: 'file' },
-                    [SENTRY_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
+                    [MYTRACELIGHT_OP]: { type: 'string', value: 'file' },
+                    [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.file.fs' },
                   },
                 },
               ]),

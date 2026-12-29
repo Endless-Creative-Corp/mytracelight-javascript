@@ -3,11 +3,11 @@ import {
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
   HTTP_TARGET,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME_SOURCE,
-} from '@sentry/conventions/attributes';
-import { MIDDLEWARE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+} from '@mytracelight/conventions/attributes';
+import { MIDDLEWARE } from '@mytracelight/conventions/op';
 import type { Client } from '@mytracelight/core';
 import { addChildSpanToSpan, GLOBAL_OBJ, MyTraceLightSpan, spanToStaticSpanJSON } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -16,7 +16,7 @@ import { handleOnSpanStart } from '../../src/server/serverSpanHooks';
 
 const client = { getOptions: () => ({}) } as unknown as Client;
 
-const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRouteManifest?: string };
+const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRouteManifest?: string };
 
 describe('handleOnSpanStart', () => {
   it('names the root span after the middleware when Next.js started the root span', () => {
@@ -31,21 +31,21 @@ describe('handleOnSpanStart', () => {
     const { description, data } = spanToStaticSpanJSON(middlewareSpan);
     expect(description).toBe('middleware GET');
     expect(data).toEqual({
-      [SENTRY_OP]: MIDDLEWARE,
-      [SENTRY_ORIGIN]: 'auto',
+      [MYTRACELIGHT_OP]: MIDDLEWARE,
+      [MYTRACELIGHT_ORIGIN]: 'auto',
       [ATTR_NEXT_SPAN_TYPE]: 'Middleware.execute',
       [ATTR_NEXT_SPAN_NAME]: 'middleware GET',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
     });
   });
 
   describe('with a route manifest', () => {
     afterEach(() => {
-      globalWithInjectedValues._sentryRouteManifest = undefined;
+      globalWithInjectedValues._mytracelightRouteManifest = undefined;
     });
 
     it('names the root span after the middleware and the route of the request', () => {
-      globalWithInjectedValues._sentryRouteManifest = JSON.stringify({
+      globalWithInjectedValues._mytracelightRouteManifest = JSON.stringify({
         staticRoutes: [],
         dynamicRoutes: [{ path: '/users/:id', regex: '^/users/([^/]+)$', paramNames: ['id'] }],
       });
@@ -63,16 +63,20 @@ describe('handleOnSpanStart', () => {
 
       const { description, data } = spanToStaticSpanJSON(middlewareSpan);
       expect(description).toBe('middleware GET /users/[id]');
-      expect(data[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+      expect(data[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
       expect(data[HTTP_ROUTE]).toBeUndefined();
     });
 
     it('names a root span that another SDK started after the middleware and the route of the request', () => {
-      globalWithInjectedValues._sentryRouteManifest = JSON.stringify({
+      globalWithInjectedValues._mytracelightRouteManifest = JSON.stringify({
         staticRoutes: [],
         dynamicRoutes: [{ path: '/users/:id', regex: '^/users/([^/]+)$', paramNames: ['id'] }],
       });
-      const rootSpan = new MyTraceLightSpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
+      const rootSpan = new MyTraceLightSpan({
+        sampled: true,
+        name: 'GET',
+        attributes: { [HTTP_REQUEST_METHOD]: 'GET' },
+      });
       const middlewareSpan = new MyTraceLightSpan({
         sampled: true,
         name: 'middleware GET',
@@ -90,7 +94,7 @@ describe('handleOnSpanStart', () => {
     });
 
     it('names the Next.request root span after the route of the request when it starts', () => {
-      globalWithInjectedValues._sentryRouteManifest = JSON.stringify({
+      globalWithInjectedValues._mytracelightRouteManifest = JSON.stringify({
         staticRoutes: [],
         dynamicRoutes: [{ path: '/users/:id', regex: '^/users/([^/]+)$', paramNames: ['id'] }],
       });
@@ -109,11 +113,11 @@ describe('handleOnSpanStart', () => {
 
       const { description, data } = spanToStaticSpanJSON(rootSpan);
       expect(description).toBe('middleware GET /users/[id]');
-      expect(data[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+      expect(data[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
     });
 
     it('names the Next.request root span of a proxy run after the middleware and the route of the request', () => {
-      globalWithInjectedValues._sentryRouteManifest = JSON.stringify({
+      globalWithInjectedValues._mytracelightRouteManifest = JSON.stringify({
         staticRoutes: [{ path: '/pricing' }],
         dynamicRoutes: [],
       });
@@ -143,9 +147,9 @@ describe('handleOnSpanStart', () => {
 
       const root = spanToStaticSpanJSON(rootSpan);
       expect(root.description).toBe('middleware GET /pricing');
-      expect(root.data[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+      expect(root.data[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
       expect(root.data[HTTP_ROUTE]).toBeUndefined();
-      expect(spanToStaticSpanJSON(middlewareSpan).data[SENTRY_OP]).toBe(MIDDLEWARE);
+      expect(spanToStaticSpanJSON(middlewareSpan).data[MYTRACELIGHT_OP]).toBe(MIDDLEWARE);
     });
   });
 
@@ -160,7 +164,11 @@ describe('handleOnSpanStart', () => {
       name: 'middleware GET',
       attributes: { 'next.span_type': 'Middleware.execute', 'next.span_name': 'middleware GET' },
     });
-    const routeSpan = new MyTraceLightSpan({ sampled: true, name: 'route', attributes: { 'next.route': '/api/endpoint' } });
+    const routeSpan = new MyTraceLightSpan({
+      sampled: true,
+      name: 'route',
+      attributes: { 'next.route': '/api/endpoint' },
+    });
     addChildSpanToSpan(rootSpan, middlewareSpan);
     addChildSpanToSpan(middlewareSpan, routeSpan);
 
@@ -184,9 +192,9 @@ describe('handleOnSpanStart', () => {
     const root = spanToStaticSpanJSON(rootSpan);
     expect(root.description).toBe('middleware GET');
     expect(root.data).toEqual({
-      [SENTRY_ORIGIN]: 'manual',
+      [MYTRACELIGHT_ORIGIN]: 'manual',
       [HTTP_REQUEST_METHOD]: 'GET',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
     });
   });
 
@@ -201,7 +209,7 @@ describe('handleOnSpanStart', () => {
 
     handleOnSpanStart(middlewareSpan, client);
 
-    expect(spanToStaticSpanJSON(middlewareSpan).data[SENTRY_OP]).toBe(MIDDLEWARE);
+    expect(spanToStaticSpanJSON(middlewareSpan).data[MYTRACELIGHT_OP]).toBe(MIDDLEWARE);
   });
 
   it('names a root span that another SDK started after the route once a route span starts behind the middleware', () => {
@@ -225,7 +233,7 @@ describe('handleOnSpanStart', () => {
     const root = spanToStaticSpanJSON(rootSpan);
     expect(root.description).toBe('GET /api/endpoint');
     expect(root.data[HTTP_ROUTE]).toBe('/api/endpoint');
-    expect(root.data[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+    expect(root.data[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
   });
 
   it('keeps the middleware name of a root span that another SDK started when Next.js renders an error page', () => {

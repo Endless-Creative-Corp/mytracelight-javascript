@@ -13,8 +13,8 @@ try {
   let stack = new globalObject.Error().stack;
 
   if (stack) {
-    globalObject._sentryDebugIds = globalObject._sentryDebugIds || {};
-    globalObject._sentryDebugIds[stack] = '__MYTRACELIGHT_DEBUG_ID__';
-    globalObject._sentryDebugIdIdentifier = 'sentry-dbid-__MYTRACELIGHT_DEBUG_ID__';
+    globalObject._mytracelightDebugIds = globalObject._mytracelightDebugIds || {};
+    globalObject._mytracelightDebugIds[stack] = '__MYTRACELIGHT_DEBUG_ID__';
+    globalObject._mytracelightDebugIdIdentifier = 'mytracelight-dbid-__MYTRACELIGHT_DEBUG_ID__';
   }
 } catch {}

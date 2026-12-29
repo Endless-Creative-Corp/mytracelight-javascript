@@ -11,7 +11,7 @@ test.describe('Cache Instrumentation', () => {
       span => span.attributes['http.route']?.value === '/api/test-cache',
     );
 
-    return spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.cache.nitro');
+    return spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.cache.nitro');
   }
 
   test('instruments cachedFunction and cachedHandler calls and creates spans with correct attributes', async ({
@@ -43,8 +43,8 @@ test.describe('Cache Instrumentation', () => {
     );
     expect(cacheMissSpan).toBeDefined();
     expect(cacheMissSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.get' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.op': { type: 'string', value: 'cache.get' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: { type: 'boolean', value: false },
       'db.operation.name': { type: 'string', value: 'getItem' },
     });
@@ -58,8 +58,8 @@ test.describe('Cache Instrumentation', () => {
     );
     expect(cacheHitSpan).toBeDefined();
     expect(cacheHitSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.get' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.op': { type: 'string', value: 'cache.get' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: { type: 'boolean', value: true },
       'db.operation.name': { type: 'string', value: 'getItem' },
     });
@@ -73,8 +73,8 @@ test.describe('Cache Instrumentation', () => {
     );
     expect(cacheSetSpan).toBeDefined();
     expect(cacheSetSpan?.attributes).toMatchObject({
-      'sentry.op': { type: 'string', value: 'cache.put' },
-      'sentry.origin': { type: 'string', value: 'auto.cache.nitro' },
+      'mytracelight.op': { type: 'string', value: 'cache.put' },
+      'mytracelight.origin': { type: 'string', value: 'auto.cache.nitro' },
       'db.operation.name': { type: 'string', value: 'setItem' },
     });
 
@@ -109,8 +109,8 @@ test.describe('Cache Instrumentation', () => {
     const allCacheSpans = await cacheSpansPromise;
     expect(allCacheSpans.length).toBeGreaterThan(0);
 
-    const allGetItemSpans = allCacheSpans.filter(span => span.attributes['sentry.op']?.value === 'cache.get');
-    const allSetItemSpans = allCacheSpans.filter(span => span.attributes['sentry.op']?.value === 'cache.put');
+    const allGetItemSpans = allCacheSpans.filter(span => span.attributes['mytracelight.op']?.value === 'cache.get');
+    const allSetItemSpans = allCacheSpans.filter(span => span.attributes['mytracelight.op']?.value === 'cache.put');
 
     expect(allGetItemSpans.length).toBeGreaterThan(0);
     expect(allSetItemSpans.length).toBeGreaterThan(0);

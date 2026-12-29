@@ -22,16 +22,16 @@ test.describe('server - performance', () => {
 
     expect(getSpanOp(span)).toBe('http.server');
     expect(span.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': {
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': {
         value: RUNTIME === 'node' ? 'mytracelight.javascript.react-router' : `mytracelight.javascript.${RUNTIME}`,
         type: 'string',
       },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
-      'sentry.sdk.integrations': { value: expect.arrayContaining([expect.any(String)]), type: 'array' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.sdk.integrations': { value: expect.arrayContaining([expect.any(String)]), type: 'array' },
       'url.full': { value: expect.stringContaining('/performance'), type: 'string' },
     });
   });
@@ -59,16 +59,16 @@ test.describe('server - performance', () => {
 
     expect(getSpanOp(span)).toBe('http.server');
     expect(span.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': {
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': {
         value: RUNTIME === 'node' ? 'mytracelight.javascript.react-router' : `mytracelight.javascript.${RUNTIME}`,
         type: 'string',
       },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
-      'sentry.sdk.integrations': { value: expect.arrayContaining([expect.any(String)]), type: 'array' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.sdk.integrations': { value: expect.arrayContaining([expect.any(String)]), type: 'array' },
       'url.full': { value: expect.stringContaining('/performance/with/some-param'), type: 'string' },
     });
   });

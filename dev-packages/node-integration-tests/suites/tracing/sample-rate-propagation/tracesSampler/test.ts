@@ -12,7 +12,7 @@ describe('parentSampleRate propagation with tracesSampler', () => {
   test('should propagate sample_rate equivalent to sample rate returned by tracesSampler when there is no incoming trace', async () => {
     const runner = createRunner(__dirname, 'server.js').start();
     const response = await runner.makeRequest('get', '/check');
-    expect((response as any).propagatedData.baggage).toMatch(/sentry-sample_rate=0\.69/);
+    expect((response as any).propagatedData.baggage).toMatch(/mytracelight-sample_rate=0\.69/);
   });
 
   test.each(LIFECYCLES)(
@@ -21,18 +21,18 @@ describe('parentSampleRate propagation with tracesSampler', () => {
       const runner = createRunner(__dirname, 'server.js').withEnv({ TRACE_LIFECYCLE: lifecycle }).start();
       const response = await runner.makeRequest('get', '/check', {
         headers: {
-          'sentry-trace': '530699e319cc067ce440315d74acb312-414dc2a08d5d1dac-1',
+          'mytracelight-trace': '530699e319cc067ce440315d74acb312-414dc2a08d5d1dac-1',
           baggage: '',
         },
       });
 
       expect(parseBaggageHeader((response as any).propagatedData.baggage)).toMatchObject({
-        'sentry-environment': 'production',
-        'sentry-public_key': 'public',
-        'sentry-trace_id': '530699e319cc067ce440315d74acb312',
-        'sentry-sample_rand': expect.stringMatching(/^0\.\d+$/),
-        'sentry-sample_rate': '1', //  1 because there is a positive sampling decision and inheritOrSampleWith was used
-        'sentry-sampled': 'true',
+        'mytracelight-environment': 'production',
+        'mytracelight-public_key': 'public',
+        'mytracelight-trace_id': '530699e319cc067ce440315d74acb312',
+        'mytracelight-sample_rand': expect.stringMatching(/^0\.\d+$/),
+        'mytracelight-sample_rate': '1', //  1 because there is a positive sampling decision and inheritOrSampleWith was used
+        'mytracelight-sampled': 'true',
       });
     },
   );
@@ -43,18 +43,18 @@ describe('parentSampleRate propagation with tracesSampler', () => {
       const runner = createRunner(__dirname, 'server.js').withEnv({ TRACE_LIFECYCLE: lifecycle }).start();
       const response = await runner.makeRequest('get', '/check', {
         headers: {
-          'sentry-trace': '530699e319cc067ce440315d74acb312-414dc2a08d5d1dac-0',
+          'mytracelight-trace': '530699e319cc067ce440315d74acb312-414dc2a08d5d1dac-0',
           baggage: '',
         },
       });
 
       expect(parseBaggageHeader((response as any).propagatedData.baggage)).toMatchObject({
-        'sentry-environment': 'production',
-        'sentry-public_key': 'public',
-        'sentry-trace_id': '530699e319cc067ce440315d74acb312',
-        'sentry-sample_rand': expect.stringMatching(/^0\.\d+$/),
-        'sentry-sample_rate': '0', // 0 because there is a negative sampling decision and inheritOrSampleWith was used
-        'sentry-sampled': 'false',
+        'mytracelight-environment': 'production',
+        'mytracelight-public_key': 'public',
+        'mytracelight-trace_id': '530699e319cc067ce440315d74acb312',
+        'mytracelight-sample_rand': expect.stringMatching(/^0\.\d+$/),
+        'mytracelight-sample_rate': '0', // 0 because there is a negative sampling decision and inheritOrSampleWith was used
+        'mytracelight-sampled': 'false',
       });
     },
   );
@@ -65,21 +65,21 @@ describe('parentSampleRate propagation with tracesSampler', () => {
       const runner = createRunner(__dirname, 'server.js').withEnv({ TRACE_LIFECYCLE: lifecycle }).start();
       const response = await runner.makeRequest('get', '/check', {
         headers: {
-          'sentry-trace': '530699e319cc067ce440315d74acb312-414dc2a08d5d1dac',
+          'mytracelight-trace': '530699e319cc067ce440315d74acb312-414dc2a08d5d1dac',
           baggage: '',
         },
       });
 
       const baggage = parseBaggageHeader((response as any).propagatedData.baggage);
       expect(baggage).toMatchObject({
-        'sentry-environment': 'production',
-        'sentry-public_key': 'public',
-        'sentry-trace_id': '530699e319cc067ce440315d74acb312',
-        'sentry-sample_rand': expect.stringMatching(/^0\.\d+$/),
-        'sentry-sample_rate': '0.69',
-        'sentry-sampled': expect.stringMatching(/^(true|false)$/),
+        'mytracelight-environment': 'production',
+        'mytracelight-public_key': 'public',
+        'mytracelight-trace_id': '530699e319cc067ce440315d74acb312',
+        'mytracelight-sample_rand': expect.stringMatching(/^0\.\d+$/),
+        'mytracelight-sample_rate': '0.69',
+        'mytracelight-sampled': expect.stringMatching(/^(true|false)$/),
       });
-      expect(Number(baggage?.['sentry-sample_rand']) < 0.69).toBe(baggage?.['sentry-sampled'] === 'true');
+      expect(Number(baggage?.['mytracelight-sample_rand']) < 0.69).toBe(baggage?.['mytracelight-sampled'] === 'true');
     },
   );
 
@@ -87,11 +87,11 @@ describe('parentSampleRate propagation with tracesSampler', () => {
     const runner = createRunner(__dirname, 'server.js').start();
     const response = await runner.makeRequest('get', '/check', {
       headers: {
-        'sentry-trace': '530699e319cc067ce440315d74acb312-414dc2a08d5d1dac-1',
-        baggage: 'sentry-sample_rate=0.1337',
+        'mytracelight-trace': '530699e319cc067ce440315d74acb312-414dc2a08d5d1dac-1',
+        baggage: 'mytracelight-sample_rate=0.1337',
       },
     });
 
-    expect((response as any).propagatedData.baggage).toMatch(/sentry-sample_rate=0\.1337/);
+    expect((response as any).propagatedData.baggage).toMatch(/mytracelight-sample_rate=0\.1337/);
   });
 });

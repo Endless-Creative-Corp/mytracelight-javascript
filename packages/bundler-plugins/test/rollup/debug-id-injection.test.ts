@@ -11,8 +11,8 @@ const UUID_PATTERN = /[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-
 
 function provisionalCode(userCode = 'console.log("test");'): string {
   return [
-    `globalThis._sentryDebugIds[stack]="${ROLLDOWN_DEBUG_ID_PLACEHOLDER}";`,
-    `globalThis._sentryDebugIdIdentifier="sentry-dbid-${ROLLDOWN_DEBUG_ID_PLACEHOLDER}";`,
+    `globalThis._mytracelightDebugIds[stack]="${ROLLDOWN_DEBUG_ID_PLACEHOLDER}";`,
+    `globalThis._mytracelightDebugIdIdentifier="mytracelight-dbid-${ROLLDOWN_DEBUG_ID_PLACEHOLDER}";`,
     userCode,
   ].join('');
 }
@@ -45,7 +45,7 @@ describe('debug ID injection', () => {
   });
 
   it('detects existing inline and comment debug IDs at chunk boundaries', () => {
-    expect(hasExistingDebugID('globalThis._sentryDebugIdIdentifier="sentry-dbid-existing";')).toBe(true);
+    expect(hasExistingDebugID('globalThis._mytracelightDebugIdIdentifier="mytracelight-dbid-existing";')).toBe(true);
     expect(hasExistingDebugID('console.log("test");\n//# debugId=existing')).toBe(true);
     expect(hasExistingDebugID('console.log("test");')).toBe(false);
   });
@@ -71,7 +71,7 @@ describe('debug ID injection', () => {
   });
 
   it('does not replace marker-shaped strings before the injected identifier', () => {
-    const userCode = `// sentry-dbid-${ROLLDOWN_DEBUG_ID_PLACEHOLDER}\n`;
+    const userCode = `// mytracelight-dbid-${ROLLDOWN_DEBUG_ID_PLACEHOLDER}\n`;
     const finalizedCode = finalize(`${userCode}${provisionalCode()}`);
 
     expect(finalizedCode).toContain(userCode);
@@ -79,9 +79,11 @@ describe('debug ID injection', () => {
   });
 
   it('fails when the injected placeholder is incomplete', () => {
-    const code = `globalThis._sentryDebugIdIdentifier="sentry-dbid-${ROLLDOWN_DEBUG_ID_PLACEHOLDER}";`;
+    const code = `globalThis._mytracelightDebugIdIdentifier="mytracelight-dbid-${ROLLDOWN_DEBUG_ID_PLACEHOLDER}";`;
 
-    expect(() => finalize(code)).toThrow('Failed to locate the MyTraceLight debug ID placeholder for chunk `bundle.js`.');
+    expect(() => finalize(code)).toThrow(
+      'Failed to locate the MyTraceLight debug ID placeholder for chunk `bundle.js`.',
+    );
   });
 
   it('ignores non-chunk assets and chunks without provisional IDs', () => {

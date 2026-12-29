@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ATTR_NEXT_SPAN_TYPE } from '../../src/common/nextSpanAttributes';
 
 // normally this is set as part of the build process, so mock it here
-(GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRewriteFramesDistDir: string })._sentryRewriteFramesDistDir = '.next';
+(GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRewriteFramesDistDir: string })._mytracelightRewriteFramesDistDir =
+  '.next';
 
 type BeforeSamplingHandler = (data: { spanAttributes: SpanAttributes }) => void;
 

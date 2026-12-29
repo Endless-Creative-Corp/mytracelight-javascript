@@ -1,8 +1,8 @@
 import {
   PAGE_SERVER_RENDERING_AGE,
   PAGE_SERVER_RENDERING_TYPE,
-  SENTRY_LINK_TYPE,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_LINK_TYPE,
+} from '@mytracelight/conventions/attributes';
 import type { SpanLink } from '../types/link';
 import type { Span } from '../types/span';
 import type { StartSpanOptions } from '../types/startSpanOptions';
@@ -13,12 +13,12 @@ import { extractTraceparentData } from './tracing';
 import { GLOBAL_OBJ } from './worldwide';
 
 /**
- * Replaces `sentry-trace` and `baggage` in a cached or prerendered page, so that no visitor continues the
+ * Replaces `mytracelight-trace` and `baggage` in a cached or prerendered page, so that no visitor continues the
  * trace of the render.
  *
  * - No tag: the server rendered the page for this request, or rendered no content (a client-side shell)
  * - Empty `content`: there is no trace of the render to link, for example for a page prerendered in the build
- * - A `sentry-trace` value: the client links the render
+ * - A `mytracelight-trace` value: the client links the render
  */
 export const _INTERNAL_CACHE_ORIGIN_META_TAG_NAME = 'mytracelight-cache-origin';
 
@@ -48,11 +48,11 @@ export function _INTERNAL_getCacheOriginMetaTags(renderTrace: string | undefined
 }
 
 /**
- * Returns the `sentry-trace` of the request's root span, which a cached page links as its render. Unlike
+ * Returns the `mytracelight-trace` of the request's root span, which a cached page links as its render. Unlike
  * `getTraceData()`, it ignores an active child span, such as SvelteKit's `sveltekit.resolve`.
  */
 export function _INTERNAL_getRootSpanMyTraceLightTrace(): string | undefined {
-  return getTraceData({ span: getActiveRootSpan() })['sentry-trace'];
+  return getTraceData({ span: getActiveRootSpan() })['mytracelight-trace'];
 }
 
 /**
@@ -71,7 +71,7 @@ function getActiveRootSpan(): Span | undefined {
 
 /**
  * Sets `page.server_rendering.type` on a pageload whose document has a `mytracelight-cache-origin` tag, even an
- * empty one. Links the render if the tag holds the `sentry-trace` of a sampled render, and sets
+ * empty one. Links the render if the tag holds the `mytracelight-trace` of a sampled render, and sets
  * `page.server_rendering.age` if the document has a `mytracelight-render-start` tag. Pass `undefined` as
  * `serverRenderingType` while the type is not known.
  *
@@ -127,6 +127,6 @@ function getSampledRenderLink(renderTrace: string): SpanLink | undefined {
   }
   return {
     context: { traceId: traceparent.traceId, spanId: traceparent.parentSpanId, traceFlags: TRACE_FLAG_SAMPLED },
-    attributes: { [SENTRY_LINK_TYPE]: 'cache_origin' },
+    attributes: { [MYTRACELIGHT_LINK_TYPE]: 'cache_origin' },
   };
 }

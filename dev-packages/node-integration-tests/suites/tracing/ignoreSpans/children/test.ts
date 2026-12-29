@@ -1,4 +1,4 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 
@@ -29,7 +29,7 @@ describe('filtering child spans with ignoreSpans', () => {
             // Would be 7 if we didn't ignore the 'middleware - expressInit' and 'custom-to-drop' spans
             expect(container.items).toHaveLength(8);
             const getSpan = (name: string, op: string) =>
-              container.items.find(item => item.name === name && item.attributes[SENTRY_OP]?.value === op);
+              container.items.find(item => item.name === name && item.attributes[MYTRACELIGHT_OP]?.value === op);
             const queryMiddlewareSpan = getSpan('query', 'middleware');
             const corsMiddlewareSpan = getSpan('corsMiddleware', 'middleware');
             const requestHandlerSpan = getSpan('/test/express', 'handler');

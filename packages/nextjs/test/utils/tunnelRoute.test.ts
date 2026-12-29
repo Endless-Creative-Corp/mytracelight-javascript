@@ -5,11 +5,11 @@ import { applyTunnelRouteOption } from '../../src/client/tunnelRoute';
 const DSN = 'https://11111111111111111111111111111111@o2222222.ingest.mytracelight.my.id/3333333';
 
 const globalWithInjectedValues = global as typeof global & {
-  _sentryTunnelRoute?: string;
+  _mytracelightTunnelRoute?: string;
 };
 
 beforeEach(() => {
-  globalWithInjectedValues._sentryTunnelRoute = undefined;
+  globalWithInjectedValues._mytracelightTunnelRoute = undefined;
 });
 
 afterEach(() => {
@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe('applyTunnelRouteOption()', () => {
   it('sends events to the fixed path of the `tunnelRoute`', () => {
-    globalWithInjectedValues._sentryTunnelRoute = '/docs/monitoring';
+    globalWithInjectedValues._mytracelightTunnelRoute = '/docs/monitoring';
     const options: BrowserOptions = { dsn: DSN };
 
     applyTunnelRouteOption(options);
@@ -27,7 +27,7 @@ describe('applyTunnelRouteOption()', () => {
   });
 
   it('sends events to the path derived from the DSN for `tunnelRoute: true`', () => {
-    globalWithInjectedValues._sentryTunnelRoute = 'true';
+    globalWithInjectedValues._mytracelightTunnelRoute = 'true';
     const options: BrowserOptions = { dsn: DSN };
 
     applyTunnelRouteOption(options);
@@ -36,7 +36,7 @@ describe('applyTunnelRouteOption()', () => {
   });
 
   it('keeps the `tunnel` the user set', () => {
-    globalWithInjectedValues._sentryTunnelRoute = '/monitoring';
+    globalWithInjectedValues._mytracelightTunnelRoute = '/monitoring';
     const options: BrowserOptions = { dsn: DSN, tunnel: 'https://tunnel.example.com' };
 
     applyTunnelRouteOption(options);

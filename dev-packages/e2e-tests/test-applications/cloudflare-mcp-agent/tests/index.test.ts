@@ -81,8 +81,8 @@ test('sends spans for MCP tool calls via MCPAgent (DurableObject)', async ({ bas
     status: 'ok',
     is_segment: true,
     attributes: expect.objectContaining({
-      'sentry.origin': { value: 'auto.function.mcp_server', type: 'string' },
-      'sentry.op': { value: 'mcp.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.function.mcp_server', type: 'string' },
+      'mytracelight.op': { value: 'mcp.server', type: 'string' },
       'mcp.method.name': { value: 'tools/call', type: 'string' },
       'mcp.tool.name': { value: 'my-tool', type: 'string' },
       'mcp.tool.extra': { value: 'from-mcpagent', type: 'string' },

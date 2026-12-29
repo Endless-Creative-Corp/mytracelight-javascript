@@ -1,4 +1,4 @@
-import { HTTP_ROUTE } from '@sentry/conventions/attributes';
+import { HTTP_ROUTE } from '@mytracelight/conventions/attributes';
 import type { Client, Span } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -80,9 +80,9 @@ describe('maybeEnhanceServerComponentSpanName', () => {
 
       expect(span.name).toBe(expectedName);
       expect(span.attributes).toMatchObject({
-        'sentry.description': expectedDescription,
+        'mytracelight.description': expectedDescription,
         'code.function.name': expectedName,
-        'sentry.op': 'function',
+        'mytracelight.op': 'function',
       });
     });
   });
@@ -99,7 +99,7 @@ describe('maybeEnhanceServerComponentSpanName', () => {
 
       expect(span.name).toBe(expectedName);
       // The description is set in both lifecycles, so it always matches what the static name was.
-      expect(span.attributes['sentry.description']).toBe(expectedName);
+      expect(span.attributes['mytracelight.description']).toBe(expectedName);
     });
   });
 
@@ -107,12 +107,12 @@ describe('maybeEnhanceServerComponentSpanName', () => {
     mockClient('stream');
 
     expect(enhance('__PAGE__').attributes).toMatchObject({
-      'sentry.nextjs.ssr.function.type': 'Page',
-      'sentry.nextjs.ssr.function.route': '/nested-layout/[dynamic]',
+      'mytracelight.nextjs.ssr.function.type': 'Page',
+      'mytracelight.nextjs.ssr.function.route': '/nested-layout/[dynamic]',
       'http.route': '/nested-layout/[dynamic]',
     });
     expect(enhance('[dynamic]').attributes).toMatchObject({
-      'sentry.nextjs.ssr.function.type': 'Layout',
+      'mytracelight.nextjs.ssr.function.type': 'Layout',
       'http.route': '/nested-layout/[dynamic]',
     });
   });

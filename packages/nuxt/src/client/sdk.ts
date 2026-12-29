@@ -1,6 +1,10 @@
-import { getDefaultIntegrations as getBrowserDefaultIntegrations, init as initBrowser, WINDOW } from '@mytracelight/browser';
-import { URL_FULL } from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import {
+  getDefaultIntegrations as getBrowserDefaultIntegrations,
+  init as initBrowser,
+  WINDOW,
+} from '@mytracelight/browser';
+import { URL_FULL } from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import type { Client } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,

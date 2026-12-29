@@ -29,8 +29,8 @@ describe('moduleMetadataInjectionLoader', () => {
 
     const result = moduleMetadataInjectionLoader.call(loaderThis, userCode);
 
-    expect(result).toContain('_sentryModuleMetadata');
-    expect(result).toContain('_sentryBundlerPluginAppKey:my-app');
+    expect(result).toContain('_mytracelightModuleMetadata');
+    expect(result).toContain('_mytracelightBundlerPluginAppKey:my-app');
     // Wrapped in try-catch IIFE
     expect(result).toContain('!function(){try{');
   });
@@ -41,7 +41,7 @@ describe('moduleMetadataInjectionLoader', () => {
 
     const result = moduleMetadataInjectionLoader.call(loaderThis, userCode);
 
-    const metadataIndex = result.indexOf('_sentryModuleMetadata');
+    const metadataIndex = result.indexOf('_mytracelightModuleMetadata');
     const directiveIndex = result.indexOf('"use strict"');
     expect(metadataIndex).toBeGreaterThan(directiveIndex);
   });
@@ -52,7 +52,7 @@ describe('moduleMetadataInjectionLoader', () => {
 
     const result = moduleMetadataInjectionLoader.call(loaderThis, userCode);
 
-    const metadataIndex = result.indexOf('_sentryModuleMetadata');
+    const metadataIndex = result.indexOf('_mytracelightModuleMetadata');
     const directiveIndex = result.indexOf('"use client"');
     expect(metadataIndex).toBeGreaterThan(directiveIndex);
   });
@@ -63,8 +63,8 @@ describe('moduleMetadataInjectionLoader', () => {
 
     const result = moduleMetadataInjectionLoader.call(loaderThis, userCode);
 
-    expect(result).toContain('_sentryBundlerPluginAppKey:my-app');
-    const metadataIndex = result.indexOf('_sentryModuleMetadata');
+    expect(result).toContain('_mytracelightBundlerPluginAppKey:my-app');
+    const metadataIndex = result.indexOf('_mytracelightModuleMetadata');
     const directiveIndex = result.indexOf('"use client"');
     expect(metadataIndex).toBeGreaterThan(directiveIndex);
   });
@@ -75,7 +75,7 @@ describe('moduleMetadataInjectionLoader', () => {
 
     const result = moduleMetadataInjectionLoader.call(loaderThis, userCode);
 
-    expect(result).toContain('_sentryBundlerPluginAppKey:my-app');
+    expect(result).toContain('_mytracelightBundlerPluginAppKey:my-app');
   });
 
   it('should set cacheable to false', () => {
@@ -102,7 +102,7 @@ describe('moduleMetadataInjectionLoader', () => {
 
     const result = moduleMetadataInjectionLoader.call(loaderThis, userCode);
 
-    expect(result).toContain('_sentryBundlerPluginAppKey:my-app');
+    expect(result).toContain('_mytracelightBundlerPluginAppKey:my-app');
   });
 
   it('should use try-catch IIFE pattern matching the webpack plugin', () => {
@@ -118,7 +118,7 @@ describe('moduleMetadataInjectionLoader', () => {
     expect(result).toContain('typeof window');
     expect(result).toContain('typeof globalThis');
     // Should key by stack trace like the webpack plugin does
-    expect(result).toContain('e._sentryModuleMetadata[(new e.Error).stack]');
+    expect(result).toContain('e._mytracelightModuleMetadata[(new e.Error).stack]');
     // Should use Object.assign to merge metadata
     expect(result).toContain('Object.assign({}');
   });
@@ -129,7 +129,7 @@ describe('moduleMetadataInjectionLoader', () => {
 
     const result = moduleMetadataInjectionLoader.call(loaderThis, userCode);
 
-    expect(result).toContain('"_sentryBundlerPluginAppKey:test-key-123":true');
+    expect(result).toContain('"_mytracelightBundlerPluginAppKey:test-key-123":true');
   });
 
   it('should inject after multiple directives', () => {
@@ -138,7 +138,7 @@ describe('moduleMetadataInjectionLoader', () => {
 
     const result = moduleMetadataInjectionLoader.call(loaderThis, userCode);
 
-    const metadataIndex = result.indexOf('_sentryModuleMetadata');
+    const metadataIndex = result.indexOf('_mytracelightModuleMetadata');
     const clientDirectiveIndex = result.indexOf('"use client"');
     const importIndex = result.indexOf("import React from 'react';");
 
@@ -152,7 +152,7 @@ describe('moduleMetadataInjectionLoader', () => {
 
     const result = moduleMetadataInjectionLoader.call(loaderThis, userCode);
 
-    const metadataIndex = result.indexOf('_sentryModuleMetadata');
+    const metadataIndex = result.indexOf('_mytracelightModuleMetadata');
     const clientDirectiveIndex = result.indexOf('"use client"');
 
     expect(metadataIndex).toBeGreaterThan(clientDirectiveIndex);

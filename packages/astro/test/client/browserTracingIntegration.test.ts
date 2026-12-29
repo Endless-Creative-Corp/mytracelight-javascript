@@ -3,7 +3,7 @@
  */
 
 import * as MyTraceLightBrowser from '@mytracelight/browser';
-import { PAGE_SERVER_RENDERING_TYPE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { PAGE_SERVER_RENDERING_TYPE, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { Span } from '@mytracelight/core';
 import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,7 +41,7 @@ describe('browserTracingIntegration', () => {
       fakeClient,
       expect.objectContaining({
         attributes: expect.objectContaining({
-          [SENTRY_ORIGIN]: 'auto.pageload.astro',
+          [MYTRACELIGHT_ORIGIN]: 'auto.pageload.astro',
           [PAGE_SERVER_RENDERING_TYPE]: 'static',
         }),
       }),

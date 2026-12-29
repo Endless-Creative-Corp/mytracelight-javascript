@@ -5,7 +5,7 @@ import {
   NETWORK_PEER_PORT,
   NETWORK_TRANSPORT,
   NETWORK_TYPE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { Hono } from 'hono';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
@@ -112,7 +112,9 @@ describe('Hono Node Middleware', () => {
       const app = new Hono();
       mytracelight(app);
 
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('not initialized with `@mytracelight/hono/node`'));
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('not initialized with `@mytracelight/hono/node`'),
+      );
       consoleWarnSpy.mockRestore();
     });
 
@@ -124,7 +126,9 @@ describe('Hono Node Middleware', () => {
       const app = new Hono();
       mytracelight(app);
 
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('not initialized with `@mytracelight/hono/node`'));
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('not initialized with `@mytracelight/hono/node`'),
+      );
       consoleWarnSpy.mockRestore();
     });
   });

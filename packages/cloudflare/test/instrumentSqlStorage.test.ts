@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import * as mytracelightCore from '@mytracelight/core';
 import * as serverUtils from '@mytracelight/server-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,8 +26,8 @@ describe('instrumentSqlStorage', () => {
       {
         name: 'SELECT users',
         attributes: {
-          'sentry.op': 'db.query',
-          [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
+          'mytracelight.op': 'db.query',
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
           'db.system.name': 'cloudflare-durable-object-sql',
           'db.operation.name': 'exec',
           'db.query.text': 'SELECT * FROM users WHERE id = ?',
@@ -50,8 +50,8 @@ describe('instrumentSqlStorage', () => {
       {
         name: 'SELECT users',
         attributes: {
-          'sentry.op': 'db.query',
-          [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
+          'mytracelight.op': 'db.query',
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
           'db.system.name': 'cloudflare-durable-object-sql',
           'db.operation.name': 'exec',
           'db.query.text': 'SELECT * FROM users WHERE name = ? AND age > ?',
@@ -83,8 +83,8 @@ describe('instrumentSqlStorage', () => {
       {
         name: 'INSERT users',
         attributes: {
-          'sentry.op': 'db.query',
-          [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
+          'mytracelight.op': 'db.query',
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
           'db.system.name': 'cloudflare-durable-object-sql',
           'db.operation.name': 'exec',
           'db.query.text': 'INSERT INTO users (name, email) VALUES (?, ?)',
@@ -303,8 +303,8 @@ describe('instrumentSqlStorage', () => {
       {
         name: 'exec',
         attributes: {
-          'sentry.op': 'db.query',
-          [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
+          'mytracelight.op': 'db.query',
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
           'db.system.name': 'cloudflare-durable-object-sql',
           'db.operation.name': 'exec',
         },

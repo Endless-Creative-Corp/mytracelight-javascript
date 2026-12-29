@@ -1,4 +1,4 @@
-import { HTTP_RESPONSE_STATUS_CODE, HTTP_ROUTE } from '@sentry/conventions/attributes';
+import { HTTP_RESPONSE_STATUS_CODE, HTTP_ROUTE } from '@mytracelight/conventions/attributes';
 import {
   getActiveSpan,
   getIsolationScope,
@@ -91,8 +91,8 @@ function addServerTimingHeaders(response: Response, request: Request, route: str
   // carries the route only. The route is the same for every request to it.
   if (!isSharedCacheable(name => response.headers.get(name) ?? undefined)) {
     const traceData = getTraceData();
-    if (traceData['sentry-trace']) {
-      entries.push(`sentry-trace;desc="${traceData['sentry-trace']}"`);
+    if (traceData['mytracelight-trace']) {
+      entries.push(`mytracelight-trace;desc="${traceData['mytracelight-trace']}"`);
     }
     if (traceData.baggage) {
       entries.push(`baggage;desc="${traceData.baggage}"`);

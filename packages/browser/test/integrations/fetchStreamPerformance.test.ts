@@ -1,7 +1,7 @@
 import type { Client, HandlerDataFetch } from '@mytracelight/core';
 import * as utils from '@mytracelight/core';
 import * as coreBrowser from '@mytracelight/core/browser';
-import { URL_DOMAIN } from '@sentry/conventions/attributes';
+import { URL_DOMAIN } from '@mytracelight/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchStreamPerformanceIntegration } from '../../src/integrations/fetchStreamPerformance';
 

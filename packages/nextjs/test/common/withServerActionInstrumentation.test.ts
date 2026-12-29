@@ -33,10 +33,10 @@ describe('withServerActionInstrumentation', () => {
       expect.objectContaining({
         name: 'myServerAction',
         attributes: expect.objectContaining({
-          'sentry.description': 'serverAction/myServerAction',
+          'mytracelight.description': 'serverAction/myServerAction',
           'code.function.name': 'myServerAction',
-          'sentry.op': 'function',
-          'sentry.origin': 'auto.function.nextjs.server_action',
+          'mytracelight.op': 'function',
+          'mytracelight.origin': 'auto.function.nextjs.server_action',
         }),
       }),
       expect.any(Function),
@@ -53,7 +53,7 @@ describe('withServerActionInstrumentation', () => {
       expect.objectContaining({
         name: 'serverAction/myServerAction',
         attributes: expect.objectContaining({
-          'sentry.description': 'serverAction/myServerAction',
+          'mytracelight.description': 'serverAction/myServerAction',
           'code.function.name': 'myServerAction',
         }),
       }),

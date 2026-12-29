@@ -7,8 +7,13 @@ import {
   UI_UPDATE_SPAN_NAME_FALLBACK,
 } from '@mytracelight/core';
 import { startInactiveSpan } from '@mytracelight/core/browser';
-import { SENTRY_DESCRIPTION, SENTRY_OP, UI_COMPONENT_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { UI_MOUNT, UI_UPDATE } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  UI_COMPONENT_NAME,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { UI_MOUNT, UI_UPDATE } from '@mytracelight/conventions/op';
 import { afterUpdate, beforeUpdate, onMount } from 'svelte';
 import { DEBUG_BUILD } from './debug_build';
 import type { TrackComponentOptions } from './types';
@@ -63,10 +68,10 @@ function recordInitSpan(componentName: string | undefined, description: string):
     onlyIfParent: true,
     name: hasSpanStreaming ? componentName || UI_MOUNT_SPAN_NAME_FALLBACK : description,
     attributes: {
-      [SENTRY_OP]: UI_MOUNT,
-      [SENTRY_ORIGIN]: 'auto.ui.svelte',
+      [MYTRACELIGHT_OP]: UI_MOUNT,
+      [MYTRACELIGHT_ORIGIN]: 'auto.ui.svelte',
       [UI_COMPONENT_NAME]: componentName || undefined,
-      ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+      ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
     },
   });
 
@@ -85,10 +90,10 @@ function recordUpdateSpans(componentName: string | undefined, description: strin
       onlyIfParent: true,
       name: hasSpanStreaming ? componentName || UI_UPDATE_SPAN_NAME_FALLBACK : description,
       attributes: {
-        [SENTRY_OP]: UI_UPDATE,
-        [SENTRY_ORIGIN]: 'auto.ui.svelte',
+        [MYTRACELIGHT_OP]: UI_UPDATE,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.svelte',
         [UI_COMPONENT_NAME]: componentName || undefined,
-        ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+        ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
       },
     });
   });

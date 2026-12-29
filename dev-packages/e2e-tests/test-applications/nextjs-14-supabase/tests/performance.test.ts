@@ -13,8 +13,8 @@ test.describe.configure({ mode: 'serial' });
 
 const DB_ATTRIBUTES = {
   'db.system.name': { value: 'postgresql', type: 'string' },
-  'sentry.op': { value: 'db', type: 'string' },
-  'sentry.origin': { value: 'auto.db.supabase', type: 'string' },
+  'mytracelight.op': { value: 'db', type: 'string' },
+  'mytracelight.origin': { value: 'auto.db.supabase', type: 'string' },
 };
 
 function expectDbSpan(
@@ -91,7 +91,7 @@ test('Sends client-side Supabase db-operation spans to MyTraceLight', async ({ p
   // Fill in login credentials
   // The email and password should be the same as the ones used in the `create-test-user` endpoint
   await page.locator('input[name=email]').fill('test@mytracelight.test');
-  await page.locator('input[name=password]').fill('sentry.test');
+  await page.locator('input[name=password]').fill('mytracelight.test');
   await page.locator('button[type=submit]').click();
 
   // Wait for login to complete

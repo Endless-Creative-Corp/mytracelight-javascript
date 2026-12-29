@@ -13,13 +13,13 @@ import {
   DB_NAMESPACE,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 
 const INTEGRATION_NAME = 'Mysql2' as const;
 const ORIGIN = 'auto.db.mysql2';
@@ -70,9 +70,9 @@ function subscribeQueryChannel(channelName: ChannelName): void {
     data => {
       const statement = getQueryText(data.arguments);
       const attributes: SpanAttributes = {
-        [SENTRY_KIND]: 'client',
-        [SENTRY_ORIGIN]: ORIGIN,
-        [SENTRY_OP]: DB,
+        [MYTRACELIGHT_KIND]: 'client',
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB,
         [DB_SYSTEM_NAME]: DB_SYSTEM_VALUE_MYSQL,
         ...getSqlQueryAttributes(statement, 'mysql'),
         ...getConnectionAttributes(data.self?.config),

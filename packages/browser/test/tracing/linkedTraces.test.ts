@@ -95,7 +95,7 @@ describe('linkTraces', () => {
       expect(spanToJSON(rootSpanTrace2).links).toEqual([
         {
           attributes: {
-            'sentry.link.type': 'previous_trace',
+            'mytracelight.link.type': 'previous_trace',
           },
           span_id: '123',
           trace_id: '456',
@@ -188,7 +188,7 @@ describe('addPreviousTraceSpanLink', () => {
     expect(spanJson.links).toEqual([
       {
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
         trace_id: '123',
         span_id: '456',
@@ -460,7 +460,7 @@ describe('addPreviousTraceSpanLink', () => {
       },
       {
         attributes: {
-          'sentry.link.type': 'previous_trace',
+          'mytracelight.link.type': 'previous_trace',
         },
         trace_id: '123',
         span_id: '456',

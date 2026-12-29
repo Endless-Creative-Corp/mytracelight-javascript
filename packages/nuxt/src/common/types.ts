@@ -12,8 +12,8 @@ export type MyTraceLightNuxtServerOptions = Parameters<typeof initNode>[0] & {
    * When enabled, exceptions are automatically sent to MyTraceLight with additional data such as the transaction name and Nitro error context.
    * It's recommended to keep this enabled unless you need to implement a custom error handler.
    *
-   * If you need a custom implementation, disable this option and refer to the default handler as a reference:
-   * https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/da8ba8d77a28b43da5014acc8dd98906d2180cc1/packages/nuxt/src/runtime/plugins/mytracelight.server.ts#L20-L46
+   * If you need a custom implementation, disable this option and refer to the default handler in
+   * `packages/nuxt/src/runtime/plugins/mytracelight.server.ts` as a reference.
    *
    * @default true
    */

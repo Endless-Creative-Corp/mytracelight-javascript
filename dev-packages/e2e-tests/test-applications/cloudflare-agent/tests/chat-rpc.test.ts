@@ -19,6 +19,6 @@ test('creates an rpc span for a @callable() invocation on an AIChatAgent', async
   const spans = await spansPromise;
   const rpcSpan = spans.find(span => getSpanOp(span) === 'rpc' && span.name === 'greet')!;
 
-  expect(rpcSpan.attributes['sentry.op']?.value).toBe('rpc');
-  expect(rpcSpan.attributes['sentry.origin']?.value).toBe('auto.faas.cloudflare.agents');
+  expect(rpcSpan.attributes['mytracelight.op']?.value).toBe('rpc');
+  expect(rpcSpan.attributes['mytracelight.origin']?.value).toBe('auto.faas.cloudflare.agents');
 });

@@ -8,9 +8,9 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import { isObjectLike, SPAN_STATUS_ERROR, startInactiveSpan, withActiveSpan } from '@mytracelight/core';
 import type { GenAiSpanHooks } from '../core/span-hooks';
@@ -59,7 +59,7 @@ function getRequestAttributes(
   recordInputs: boolean,
 ): SpanAttributes {
   return {
-    [SENTRY_ORIGIN]: TYPESAFE_ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: TYPESAFE_ORIGIN,
     [GEN_AI_OPERATION_NAME]: 'decide',
     [GEN_AI_PROVIDER_NAME]: TYPESAFE_PROVIDER_NAME,
     [GEN_AI_REQUEST_MODEL]: model,

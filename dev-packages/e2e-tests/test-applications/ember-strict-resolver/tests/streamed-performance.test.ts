@@ -9,7 +9,7 @@ test('adds the route ID to a streamed pageload', async ({ page }) => {
     return (
       span.is_segment &&
       getSpanOp(span) === 'pageload' &&
-      span.attributes['sentry.origin']?.value === 'auto.pageload.ember'
+      span.attributes['mytracelight.origin']?.value === 'auto.pageload.ember'
     );
   });
 
@@ -26,7 +26,7 @@ test('adds the route ID to a streamed navigation', async ({ page }) => {
     return (
       span.is_segment &&
       getSpanOp(span) === 'pageload' &&
-      span.attributes['sentry.origin']?.value === 'auto.pageload.ember'
+      span.attributes['mytracelight.origin']?.value === 'auto.pageload.ember'
     );
   });
 
@@ -37,7 +37,7 @@ test('adds the route ID to a streamed navigation', async ({ page }) => {
     return (
       span.is_segment &&
       getSpanOp(span) === 'navigation' &&
-      span.attributes['sentry.origin']?.value === 'auto.navigation.ember'
+      span.attributes['mytracelight.origin']?.value === 'auto.navigation.ember'
     );
   });
 
@@ -61,7 +61,7 @@ test('names the transition span with the low cardinality fallback', async ({ pag
   // The route pair (`route:index -> route:tracing`) is not one of the convention's name templates,
   // so a streamed router span takes the static fallback instead.
   expect(transitionSpan.name).toBe('Router');
-  expect(transitionSpan.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.ui.ember' });
+  expect(transitionSpan.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.ui.ember' });
 });
 
 test('names route hook spans after the hook and keeps the route as the description', async ({ page }) => {
@@ -70,7 +70,7 @@ test('names route hook spans after the hook and keeps the route as the descripti
     span =>
       getSpanOp(span) === 'function' &&
       span.attributes['code.function.name']?.value === 'model' &&
-      span.attributes['sentry.description']?.value === 'slow-loading-route.index',
+      span.attributes['mytracelight.description']?.value === 'slow-loading-route.index',
   );
 
   await page.goto('/tracing');
@@ -80,6 +80,9 @@ test('names route hook spans after the hook and keeps the route as the descripti
 
   expect(modelSpan.name).toBe('model');
   expect(modelSpan.attributes['code.function.name']).toEqual({ type: 'string', value: 'model' });
-  expect(modelSpan.attributes['sentry.description']).toEqual({ type: 'string', value: 'slow-loading-route.index' });
-  expect(modelSpan.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.ui.ember' });
+  expect(modelSpan.attributes['mytracelight.description']).toEqual({
+    type: 'string',
+    value: 'slow-loading-route.index',
+  });
+  expect(modelSpan.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.ui.ember' });
 });

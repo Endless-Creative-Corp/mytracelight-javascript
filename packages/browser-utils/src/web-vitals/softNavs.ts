@@ -1,6 +1,6 @@
 import type { Client, Span } from '@mytracelight/core';
 import { debug, LRUMap, spanToJSON } from '@mytracelight/core';
-import { BROWSER_NAVIGATION_ID, SENTRY_OP } from '@sentry/conventions/attributes';
+import { BROWSER_NAVIGATION_ID, MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { DEBUG_BUILD } from '../debug-build';
 import type { PerformanceSoftNavigation } from '../instrumentation/performanceObserver';
 import { addPerformanceInstrumentationHandler, isPerformanceEventTiming } from '../instrumentation/performanceObserver';
@@ -113,7 +113,7 @@ export function startSoftNavigationCorrelation(client: Client): void {
   WINDOW.addEventListener('keydown', onInteraction, { capture: true, passive: true });
 
   client.on('spanStart', span => {
-    if (spanToJSON(span).attributes?.[SENTRY_OP] !== 'navigation') {
+    if (spanToJSON(span).attributes?.[MYTRACELIGHT_OP] !== 'navigation') {
       return;
     }
 

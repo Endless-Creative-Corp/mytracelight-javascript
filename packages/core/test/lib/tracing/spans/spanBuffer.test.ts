@@ -12,7 +12,12 @@ import {
 import type { SerializedStreamedSpanWithSegmentSpan } from '../../../../src/tracing/spans/captureSpan';
 import { captureSpan } from '../../../../src/tracing/spans/captureSpan';
 import { getDefaultTestClientOptions, TestClient } from '../../../mocks/client';
-import { HTTP_METHOD, SENTRY_SEGMENT_NAME, SENTRY_SEGMENT_NAME_SOURCE, URL_FULL } from '@sentry/conventions/attributes';
+import {
+  HTTP_METHOD,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_FULL,
+} from '@mytracelight/conventions/attributes';
 
 describe('SpanBuffer', () => {
   let client: TestClient;
@@ -386,7 +391,10 @@ describe('SpanBuffer', () => {
 
       withScope(scope => {
         const sampleRand = scope.getPropagationContext().sampleRand;
-        const root = startInactiveSpan({ name: 'GET /old', attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'route' } });
+        const root = startInactiveSpan({
+          name: 'GET /old',
+          attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route' },
+        });
         const traceId = root.spanContext().traceId;
 
         const child = startInactiveSpan({ name: 'child', parentSpan: root });
@@ -419,7 +427,7 @@ describe('SpanBuffer', () => {
   describe('segment name', () => {
     function getSentSegmentNames(): Record<string, unknown> {
       const items = sentEnvelopes[0]?.[1]?.[0]?.[1]?.items ?? [];
-      return Object.fromEntries(items.map(item => [item.name, item.attributes[SENTRY_SEGMENT_NAME]?.value]));
+      return Object.fromEntries(items.map(item => [item.name, item.attributes[MYTRACELIGHT_SEGMENT_NAME]?.value]));
     }
 
     it('uses the final segment span name for spans that ended before the segment span was renamed', () => {
@@ -472,7 +480,7 @@ describe('SpanBuffer', () => {
       const child = startInactiveSpan({
         name: 'child',
         parentSpan: root,
-        attributes: { [SENTRY_SEGMENT_NAME]: 'custom segment name' },
+        attributes: { [MYTRACELIGHT_SEGMENT_NAME]: 'custom segment name' },
       });
       child.end();
       buffer.add(captureSpan(child, client));
@@ -487,7 +495,7 @@ describe('SpanBuffer', () => {
       client.getOptions().traceLifecycle = 'stream';
       client.getOptions().beforeSendSpan = withStreamedSpan(span => {
         if (span.name === 'child') {
-          span.attributes = { ...span.attributes, [SENTRY_SEGMENT_NAME]: 'from beforeSendSpan' };
+          span.attributes = { ...span.attributes, [MYTRACELIGHT_SEGMENT_NAME]: 'from beforeSendSpan' };
         }
         return span;
       });

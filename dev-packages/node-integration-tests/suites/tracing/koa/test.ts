@@ -79,8 +79,8 @@ describe('koa auto-instrumentation', () => {
               attributes: expect.objectContaining({
                 'http.route': { type: 'string', value: '/' },
                 'koa.type': { type: 'string', value: 'router' },
-                'sentry.op': { type: 'string', value: 'router' },
-                'sentry.origin': { type: 'string', value: origin },
+                'mytracelight.op': { type: 'string', value: 'router' },
+                'mytracelight.origin': { type: 'string', value: origin },
               }),
             }),
           );
@@ -92,8 +92,8 @@ describe('koa auto-instrumentation', () => {
               attributes: expect.objectContaining({
                 'koa.type': { type: 'string', value: 'middleware' },
                 'code.function.name': { type: 'string', value: 'simpleMiddleware' },
-                'sentry.op': { type: 'string', value: 'middleware' },
-                'sentry.origin': { type: 'string', value: origin },
+                'mytracelight.op': { type: 'string', value: 'middleware' },
+                'mytracelight.origin': { type: 'string', value: origin },
               }),
             }),
           );
@@ -109,8 +109,8 @@ describe('koa auto-instrumentation', () => {
               attributes: expect.objectContaining({
                 'http.route': { type: 'string', value: '/test-param/:id' },
                 'koa.type': { type: 'string', value: 'router' },
-                'sentry.op': { type: 'string', value: 'router' },
-                'sentry.origin': { type: 'string', value: origin },
+                'mytracelight.op': { type: 'string', value: 'router' },
+                'mytracelight.origin': { type: 'string', value: origin },
               }),
             }),
           );

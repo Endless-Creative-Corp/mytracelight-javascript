@@ -50,13 +50,13 @@ export function wrapErrorGetInitialPropsWithMyTraceLight(
 
         if (isObjectLike(errorGetInitialProps)) {
           if (mytracelightTrace) {
-            // The Next.js serializer throws on undefined values so we need to guard for it (#12102)
-            errorGetInitialProps._sentryTraceData = mytracelightTrace;
+            // The Next.js serializer throws on undefined values so we need to guard for it
+            errorGetInitialProps._mytracelightTraceData = mytracelightTrace;
           }
 
-          // The Next.js serializer throws on undefined values so we need to guard for it (#12102)
+          // The Next.js serializer throws on undefined values so we need to guard for it
           if (baggage) {
-            errorGetInitialProps._sentryBaggage = baggage;
+            errorGetInitialProps._mytracelightBaggage = baggage;
           }
         }
 

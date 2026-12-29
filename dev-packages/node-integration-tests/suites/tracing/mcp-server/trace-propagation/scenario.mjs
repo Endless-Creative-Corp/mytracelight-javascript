@@ -14,7 +14,7 @@ async function run() {
   await client.callTool({
     name: 'echo',
     arguments: {},
-    _meta: { 'sentry-trace': '4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-1' },
+    _meta: { 'mytracelight-trace': '4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-1' },
   });
 
   await client.close();

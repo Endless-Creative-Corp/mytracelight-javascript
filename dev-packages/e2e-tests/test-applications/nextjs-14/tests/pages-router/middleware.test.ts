@@ -13,7 +13,7 @@ test('Should create a span for middleware', async ({ request }) => {
 
   expect(middlewareSpan.status).toBe('ok');
   expect(getSpanOp(middlewareSpan)).toBe('middleware');
-  expect(middlewareSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(middlewareSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Faulty middlewares', async ({ request }) => {
@@ -33,7 +33,7 @@ test('Faulty middlewares', async ({ request }) => {
     const middlewareSpan = await middlewareSpanPromise;
     expect(middlewareSpan.status).toBe('error');
     expect(getSpanOp(middlewareSpan)).toBe('middleware');
-    expect(middlewareSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
+    expect(middlewareSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   });
 
   await test.step('should record exceptions', async () => {
@@ -76,7 +76,7 @@ test('Should trace outgoing fetch requests inside middleware', async ({ request 
     'url.domain': { value: 'localhost', type: 'string' },
     'server.address': { value: 'localhost', type: 'string' },
     'server.port': { value: 3030, type: 'integer' },
-    'sentry.op': { value: 'http.client', type: 'string' },
-    'sentry.origin': { value: 'auto.http.fetch', type: 'string' },
+    'mytracelight.op': { value: 'http.client', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.fetch', type: 'string' },
   });
 });

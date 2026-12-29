@@ -8,7 +8,8 @@ function mcpSpan(
 ): SerializedStreamedSpanContainer['items'][number] {
   const span = container.items.find(
     item =>
-      item.attributes['sentry.op']?.value === 'mcp.server' && item.attributes['mcp.method.name']?.value === method,
+      item.attributes['mytracelight.op']?.value === 'mcp.server' &&
+      item.attributes['mcp.method.name']?.value === method,
   );
   expect(span, `expected an mcp.server span for ${method}`).toBeDefined();
   return span!;
@@ -28,7 +29,7 @@ describe('MCP server spans (streamed, auto-instrumentation, v2)', () => {
         runner.collectStreamedSpans(spans =>
           spans.some(
             span =>
-              span.attributes['sentry.op']?.value === 'mcp.server' &&
+              span.attributes['mytracelight.op']?.value === 'mcp.server' &&
               span.attributes['mcp.method.name']?.value === method,
           ),
         );
@@ -45,7 +46,7 @@ describe('MCP server spans (streamed, auto-instrumentation, v2)', () => {
       ]);
       const initialize = mcpSpan({ items: initializeSpans }, 'initialize');
       expect(initialize.name).toBe('initialize');
-      expect(initialize.attributes['sentry.origin']).toEqual({
+      expect(initialize.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.function.mcp_server',
       });

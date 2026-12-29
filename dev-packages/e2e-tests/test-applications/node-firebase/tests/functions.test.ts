@@ -30,10 +30,10 @@ test('should create one segment for an HTTP function', async () => {
       'faas.provider': { value: 'firebase', type: 'string' },
       'faas.trigger': { value: 'http.request', type: 'string' },
       'gcp.function.context.type': { value: 'firebase.function.http.request', type: 'string' },
-      'sentry.kind': { value: 'server', type: 'string' },
-      'sentry.origin': { value: 'auto.function.firebase', type: 'string' },
-      'sentry.sample_rate': { value: expect.any(Number), type: 'integer' },
-      'sentry.segment.name.source': { value: 'component', type: 'string' },
+      'mytracelight.kind': { value: 'server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.function.firebase', type: 'string' },
+      'mytracelight.sample_rate': { value: expect.any(Number), type: 'integer' },
+      'mytracelight.segment.name.source': { value: 'component', type: 'string' },
     }),
   });
 });
@@ -94,11 +94,11 @@ test('should create a document and trigger onDocumentCreated and another with au
         'faas.provider': { value: 'firebase', type: 'string' },
         'faas.trigger': { value: trigger, type: 'string' },
         'gcp.function.context.type': { value: `firebase.function.${trigger}`, type: 'string' },
-        'sentry.kind': { value: 'server', type: 'string' },
-        'sentry.op': { value: 'function.gcp', type: 'string' },
-        'sentry.origin': { value: 'auto.function.firebase', type: 'string' },
-        'sentry.sample_rate': { value: expect.any(Number), type: 'integer' },
-        'sentry.segment.name.source': { value: 'component', type: 'string' },
+        'mytracelight.kind': { value: 'server', type: 'string' },
+        'mytracelight.op': { value: 'function.gcp', type: 'string' },
+        'mytracelight.origin': { value: 'auto.function.firebase', type: 'string' },
+        'mytracelight.sample_rate': { value: expect.any(Number), type: 'integer' },
+        'mytracelight.segment.name.source': { value: 'component', type: 'string' },
       }),
     });
   });

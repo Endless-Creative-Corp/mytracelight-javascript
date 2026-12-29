@@ -2,7 +2,7 @@ import type { BrowserTunnelOptions, Options } from '@mytracelight/core';
 import { applyBrowserTunnelDefaults, GLOBAL_OBJ } from '@mytracelight/core';
 
 /** Set by the MyTraceLight Astro integration from the `base` and `trailingSlash` config. */
-export const TUNNEL_OPTIONS_GLOBAL = '__sentry_astro_tunnel_options';
+export const TUNNEL_OPTIONS_GLOBAL = '__mytracelight_astro_tunnel_options';
 
 /**
  * Serves the managed tunnel under the app's base path and with Astro's trailing slash policy, which Astro enforces

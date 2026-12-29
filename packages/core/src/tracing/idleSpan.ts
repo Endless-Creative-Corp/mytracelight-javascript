@@ -1,4 +1,4 @@
-import { SENTRY_IDLE_SPAN_FINISH_REASON } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_IDLE_SPAN_FINISH_REASON } from '@mytracelight/conventions/attributes';
 import { getClient, getCurrentScope, getIsolationScope } from '../currentScopes';
 import { DEBUG_BUILD } from '../debug-build';
 import type { Span } from '../types/span';
@@ -313,8 +313,8 @@ export function startIdleSpan(startSpanOptions: StartSpanOptions, options: Parti
     }
 
     const attributes = spanJSON.data;
-    if (!attributes[SENTRY_IDLE_SPAN_FINISH_REASON]) {
-      span.setAttribute(SENTRY_IDLE_SPAN_FINISH_REASON, _finishReason);
+    if (!attributes[MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]) {
+      span.setAttribute(MYTRACELIGHT_IDLE_SPAN_FINISH_REASON, _finishReason);
     }
 
     // Set span status to 'ok' if it hasn't been explicitly set to an error status
@@ -364,7 +364,7 @@ export function startIdleSpan(startSpanOptions: StartSpanOptions, options: Parti
     });
 
     if (discardedSpans > 0) {
-      span.setAttribute('sentry.idle_span_discarded_spans', discardedSpans);
+      span.setAttribute('mytracelight.idle_span_discarded_spans', discardedSpans);
     }
   }
 

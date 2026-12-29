@@ -18,22 +18,22 @@ import { scopeContextsToSpanAttributes } from '../../../../src/tracing/spans/sco
 import type { TestClientOptions } from '../../../mocks/client';
 import { getDefaultTestClientOptions, TestClient } from '../../../mocks/client';
 import {
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   USER_EMAIL,
   USER_ID,
   USER_IP_ADDRESS,
   USER_NAME,
-  SENTRY_ENVIRONMENT,
-  SENTRY_RELEASE,
-  SENTRY_SDK_INTEGRATIONS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_INTEGRATIONS,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 
 describe('captureSpan', () => {
   // User attributes are gated with dataCollection.userInfo, but could me manually set on the scope (and we send it)
@@ -56,7 +56,7 @@ describe('captureSpan', () => {
         ip_address: '127.0.0.1',
       });
 
-      const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+      const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
       span.end();
 
       return span;
@@ -73,15 +73,15 @@ describe('captureSpan', () => {
       status: 'ok',
       is_segment: true,
       attributes: {
-        [SENTRY_TRACE_LIFECYCLE]: {
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: {
           type: 'string',
           value: 'stream',
         },
-        [SENTRY_OP]: {
+        [MYTRACELIGHT_OP]: {
           type: 'string',
           value: 'http.client',
         },
-        [SENTRY_ORIGIN]: {
+        [MYTRACELIGHT_ORIGIN]: {
           type: 'string',
           value: 'manual',
         },
@@ -89,23 +89,23 @@ describe('captureSpan', () => {
           type: 'integer',
           value: 1,
         },
-        [SENTRY_SEGMENT_NAME]: {
+        [MYTRACELIGHT_SEGMENT_NAME]: {
           value: 'my-span',
           type: 'string',
         },
-        [SENTRY_SEGMENT_ID]: {
+        [MYTRACELIGHT_SEGMENT_ID]: {
           value: span.spanContext().spanId,
           type: 'string',
         },
-        [SENTRY_SEGMENT_NAME_SOURCE]: {
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: {
           value: 'custom',
           type: 'string',
         },
-        [SENTRY_RELEASE]: {
+        [MYTRACELIGHT_RELEASE]: {
           value: '1.0.0',
           type: 'string',
         },
-        [SENTRY_ENVIRONMENT]: {
+        [MYTRACELIGHT_ENVIRONMENT]: {
           value: 'staging',
           type: 'string',
         },
@@ -157,7 +157,7 @@ describe('captureSpan', () => {
         ip_address: '127.0.0.1',
       });
 
-      const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+      const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
       span.end();
 
       return span;
@@ -174,11 +174,11 @@ describe('captureSpan', () => {
       status: 'ok',
       is_segment: true,
       attributes: {
-        [SENTRY_OP]: {
+        [MYTRACELIGHT_OP]: {
           type: 'string',
           value: 'http.client',
         },
-        [SENTRY_ORIGIN]: {
+        [MYTRACELIGHT_ORIGIN]: {
           type: 'string',
           value: 'manual',
         },
@@ -186,35 +186,35 @@ describe('captureSpan', () => {
           type: 'integer',
           value: 1,
         },
-        [SENTRY_SEGMENT_NAME]: {
+        [MYTRACELIGHT_SEGMENT_NAME]: {
           value: 'my-span',
           type: 'string',
         },
-        [SENTRY_SEGMENT_ID]: {
+        [MYTRACELIGHT_SEGMENT_ID]: {
           value: span.spanContext().spanId,
           type: 'string',
         },
-        [SENTRY_SEGMENT_NAME_SOURCE]: {
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: {
           value: 'custom',
           type: 'string',
         },
-        [SENTRY_RELEASE]: {
+        [MYTRACELIGHT_RELEASE]: {
           value: '1.0.0',
           type: 'string',
         },
-        [SENTRY_ENVIRONMENT]: {
+        [MYTRACELIGHT_ENVIRONMENT]: {
           value: 'staging',
           type: 'string',
         },
-        [SENTRY_TRACE_LIFECYCLE]: {
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: {
           value: 'stream',
           type: 'string',
         },
-        [SENTRY_SDK_NAME]: {
+        [MYTRACELIGHT_SDK_NAME]: {
           value: 'mytracelight.javascript.node',
           type: 'string',
         },
-        [SENTRY_SDK_VERSION]: {
+        [MYTRACELIGHT_SDK_VERSION]: {
           value: '1.0.0',
           type: 'string',
         },
@@ -254,7 +254,7 @@ describe('captureSpan', () => {
     const span = withScope(scope => {
       scope.setClient(client);
 
-      const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+      const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
       span.end();
 
       return span;
@@ -271,11 +271,11 @@ describe('captureSpan', () => {
       status: 'ok',
       is_segment: true,
       attributes: {
-        [SENTRY_OP]: {
+        [MYTRACELIGHT_OP]: {
           type: 'string',
           value: 'http.client',
         },
-        [SENTRY_ORIGIN]: {
+        [MYTRACELIGHT_ORIGIN]: {
           type: 'string',
           value: 'manual',
         },
@@ -283,27 +283,27 @@ describe('captureSpan', () => {
           type: 'integer',
           value: 1,
         },
-        [SENTRY_SEGMENT_NAME]: {
+        [MYTRACELIGHT_SEGMENT_NAME]: {
           value: 'my-span',
           type: 'string',
         },
-        [SENTRY_SEGMENT_ID]: {
+        [MYTRACELIGHT_SEGMENT_ID]: {
           value: span.spanContext().spanId,
           type: 'string',
         },
-        [SENTRY_SEGMENT_NAME_SOURCE]: {
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: {
           value: 'custom',
           type: 'string',
         },
-        [SENTRY_RELEASE]: {
+        [MYTRACELIGHT_RELEASE]: {
           value: '1.0.0',
           type: 'string',
         },
-        [SENTRY_ENVIRONMENT]: {
+        [MYTRACELIGHT_ENVIRONMENT]: {
           value: 'production',
           type: 'string',
         },
-        [SENTRY_TRACE_LIFECYCLE]: {
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: {
           value: 'stream',
           type: 'string',
         },
@@ -313,7 +313,7 @@ describe('captureSpan', () => {
     });
   });
 
-  it('adds sentry.sdk.integrations to segment spans as an array attribute', () => {
+  it('adds mytracelight.sdk.integrations to segment spans as an array attribute', () => {
     const client = new TestClient(
       getDefaultTestClientOptions({
         dsn: 'https://dsn@ingest.f00.f00/1',
@@ -336,7 +336,7 @@ describe('captureSpan', () => {
 
     const span = withScope(scope => {
       scope.setClient(client);
-      const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+      const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
       span.end();
       return span;
     });
@@ -352,18 +352,18 @@ describe('captureSpan', () => {
       status: 'ok',
       is_segment: true,
       attributes: {
-        [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-        [SENTRY_OP]: { type: 'string', value: 'http.client' },
-        [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: 'http.client' },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
-        [SENTRY_SEGMENT_NAME]: { value: 'my-span', type: 'string' },
-        [SENTRY_SEGMENT_ID]: { value: span.spanContext().spanId, type: 'string' },
-        [SENTRY_SEGMENT_NAME_SOURCE]: { value: 'custom', type: 'string' },
-        [SENTRY_RELEASE]: { value: '1.0.0', type: 'string' },
-        [SENTRY_ENVIRONMENT]: { value: 'staging', type: 'string' },
-        [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.browser', type: 'string' },
-        [SENTRY_SDK_VERSION]: { value: '9.0.0', type: 'string' },
-        [SENTRY_SDK_INTEGRATIONS]: {
+        [MYTRACELIGHT_SEGMENT_NAME]: { value: 'my-span', type: 'string' },
+        [MYTRACELIGHT_SEGMENT_ID]: { value: span.spanContext().spanId, type: 'string' },
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { value: 'custom', type: 'string' },
+        [MYTRACELIGHT_RELEASE]: { value: '1.0.0', type: 'string' },
+        [MYTRACELIGHT_ENVIRONMENT]: { value: 'staging', type: 'string' },
+        [MYTRACELIGHT_SDK_NAME]: { value: 'mytracelight.javascript.browser', type: 'string' },
+        [MYTRACELIGHT_SDK_VERSION]: { value: '9.0.0', type: 'string' },
+        [MYTRACELIGHT_SDK_INTEGRATIONS]: {
           type: 'array',
           value: ['EventFilters', 'BrowserTracing'],
         },
@@ -373,7 +373,7 @@ describe('captureSpan', () => {
     });
   });
 
-  it('does not add sentry.sdk.integrations to non-segment child spans', () => {
+  it('does not add mytracelight.sdk.integrations to non-segment child spans', () => {
     const client = new TestClient(
       getDefaultTestClientOptions({
         dsn: 'https://dsn@ingest.f00.f00/1',
@@ -393,7 +393,7 @@ describe('captureSpan', () => {
     });
 
     expect(serializedChild.is_segment).toBe(false);
-    expect(serializedChild.attributes[SENTRY_SDK_INTEGRATIONS]).toBeUndefined();
+    expect(serializedChild.attributes[MYTRACELIGHT_SDK_INTEGRATIONS]).toBeUndefined();
   });
 
   describe('client hooks', () => {
@@ -414,7 +414,7 @@ describe('captureSpan', () => {
       client.on('processSpan', processSpanFn);
       client.on('processSegmentSpan', processSegmentSpanFn);
 
-      const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+      const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
 
       captureSpan(span, client);
 
@@ -482,7 +482,7 @@ describe('captureSpan', () => {
         }),
       );
 
-      const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+      const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
       span.end();
 
       captureSpan(span, client);
@@ -503,7 +503,7 @@ describe('captureSpan', () => {
         }),
       );
 
-      const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+      const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
       span.end();
 
       captureSpan(span, client);
@@ -527,7 +527,7 @@ describe('captureSpan', () => {
 
       const span = withScope(scope => {
         scope.setClient(client);
-        const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+        const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
         span.end();
         return span;
       });
@@ -541,7 +541,7 @@ describe('captureSpan', () => {
     it('keeps the span and logs an error if the beforeSendSpan callback throws', () => {
       const debugErrorSpy = vi.spyOn(debug, 'error').mockImplementation(() => undefined);
       const error = new Error('beforeSendSpan is broken');
-      // A v10 callback that was not migrated to the streamed format throws like this, because
+      // A callback for the static span format throws like this, because
       // `data` doesn't exist on a `StreamedSpanJSON`.
       const beforeSendSpan = vi.fn(() => {
         throw error;
@@ -558,7 +558,7 @@ describe('captureSpan', () => {
 
       const span = withScope(scope => {
         scope.setClient(client);
-        const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+        const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
         span.end();
         return span;
       });
@@ -566,7 +566,7 @@ describe('captureSpan', () => {
       const serialized = captureSpan(span, client);
 
       expect(serialized.name).toBe('my-span');
-      expect(serialized.attributes['sentry.op']).toEqual({ type: 'string', value: 'http.client' });
+      expect(serialized.attributes['mytracelight.op']).toEqual({ type: 'string', value: 'http.client' });
       expect(debugErrorSpy).toHaveBeenCalledWith(
         'The `beforeSendSpan` callback threw an error, sending the span unmodified:',
         error,
@@ -621,7 +621,7 @@ describe('captureStandaloneSpanWithStaticCallback', () => {
 
     const span = withScope(scope => {
       scope.setClient(client);
-      const span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+      const span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
       span.end();
       return span;
     });
@@ -632,7 +632,7 @@ describe('captureStandaloneSpanWithStaticCallback', () => {
     expect(beforeSendSpan).toHaveBeenCalledWith(expect.objectContaining({ span_id: span.spanContext().spanId }));
 
     expect(serialized.name).toBe('my-span');
-    expect(serialized.attributes['sentry.op']).toEqual({ type: 'string', value: 'http.client' });
+    expect(serialized.attributes['mytracelight.op']).toEqual({ type: 'string', value: 'http.client' });
   });
 
   it("doesn't throw if the beforeSendSpan callback throws", () => {
@@ -654,7 +654,7 @@ describe('captureStandaloneSpanWithStaticCallback', () => {
 
       expect(() => {
         scope.setClient(client);
-        span = startInactiveSpan({ name: 'my-span', attributes: { 'sentry.op': 'http.client' } });
+        span = startInactiveSpan({ name: 'my-span', attributes: { 'mytracelight.op': 'http.client' } });
         span.end();
       }).not.toThrow();
 
@@ -754,17 +754,17 @@ describe('scopeContextsToSpanAttributes', () => {
   });
 
   describe('profile context', () => {
-    it('maps profile_id to sentry.profile_id', () => {
+    it('maps profile_id to mytracelight.profile_id', () => {
       const contexts: Contexts = { profile: { profile_id: 'abc123' } };
       expect(scopeContextsToSpanAttributes(contexts)).toEqual({
-        'sentry.profile_id': 'abc123',
+        'mytracelight.profile_id': 'abc123',
       });
     });
 
-    it('maps profiler_id to sentry.profiler_id', () => {
+    it('maps profiler_id to mytracelight.profiler_id', () => {
       const contexts: Contexts = { profile: { profile_id: '', profiler_id: 'prof-1' } };
       expect(scopeContextsToSpanAttributes(contexts)).toEqual({
-        'sentry.profiler_id': 'prof-1',
+        'mytracelight.profiler_id': 'prof-1',
       });
     });
 

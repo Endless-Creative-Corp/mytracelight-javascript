@@ -47,12 +47,12 @@ function filesContaining(dir: string, needle: string): string[] {
 function debugIdsOfChunksWithoutSourceMap(dir: string): Set<string> {
   const debugIds = new Set<string>();
 
-  for (const file of filesContaining(dir, 'sentry-dbid-')) {
+  for (const file of filesContaining(dir, 'mytracelight-dbid-')) {
     if (file.endsWith('.map') || fs.existsSync(`${file}.map`)) {
       continue;
     }
 
-    for (const match of fs.readFileSync(file, 'utf8').matchAll(/sentry-dbid-([\da-f-]{36})/gi)) {
+    for (const match of fs.readFileSync(file, 'utf8').matchAll(/mytracelight-dbid-([\da-f-]{36})/gi)) {
       debugIds.add((match[1] as string).toLowerCase());
     }
   }
@@ -151,7 +151,6 @@ if (!noUpload) {
     console.log(`  ${outputDir}: ${injectedDebugIds.length} injected debug ID(s)`);
 
     // Nitro bundles the SSR build again, so its debug IDs can end up next to Nitro's own.
-    // Reference issue: https://github.com/getsentry/sentry-javascript/issues/18519
     const filesWithMultipleDebugIds = findFilesWithMultipleDebugIds({ outputDir });
     assert.deepEqual(filesWithMultipleDebugIds, [], `Expected at most one debug ID per file in ${outputDir}`);
 

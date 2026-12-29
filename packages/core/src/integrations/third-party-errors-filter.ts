@@ -181,7 +181,11 @@ function isSameFrame(a: StackFrame | undefined, b: StackFrame | undefined): bool
 }
 
 /** Checks if a frame is MyTraceLight-internal via the `mytracelightWrapped` catch site, function name, or source patterns. */
-function isMyTraceLightInternalFrame(frame: StackFrame, frameIndex: number, mytracelightWrappedFrameIndex?: number): boolean {
+function isMyTraceLightInternalFrame(
+  frame: StackFrame,
+  frameIndex: number,
+  mytracelightWrappedFrameIndex?: number,
+): boolean {
   if (frameIndex === mytracelightWrappedFrameIndex) {
     return true;
   }
@@ -224,8 +228,8 @@ function isMyTraceLightInternalFrame(frame: StackFrame, frameIndex: number, mytr
 
 /** Returns the frame of the SDK fetch instrumentation, which is the innermost frame of the original exception. */
 function getFetchInstrumentationFrame(event: Event, hint: EventHint): StackFrame | undefined {
-  const originalException = hint.originalException as { __sentry_fetch_frame__?: boolean } | undefined;
-  if (!originalException?.__sentry_fetch_frame__) {
+  const originalException = hint.originalException as { __mytracelight_fetch_frame__?: boolean } | undefined;
+  if (!originalException?.__mytracelight_fetch_frame__) {
     return undefined;
   }
 
@@ -261,7 +265,9 @@ function getBundleKeysForAllFramesWithFilenames(
         return false;
       }
       // Optionally ignore MyTraceLight internal frames
-      return !ignoreMyTraceLightInternalFrames || !isMyTraceLightInternalFrame(frame, index, mytracelightWrappedFrameIndex);
+      return (
+        !ignoreMyTraceLightInternalFrames || !isMyTraceLightInternalFrame(frame, index, mytracelightWrappedFrameIndex)
+      );
     })
     .map(frame => {
       if (!frame.module_metadata) {
@@ -273,6 +279,6 @@ function getBundleKeysForAllFramesWithFilenames(
     });
 }
 
-const BUNDLER_PLUGIN_APP_KEY_PREFIX = '_sentryBundlerPluginAppKey:';
+const BUNDLER_PLUGIN_APP_KEY_PREFIX = '_mytracelightBundlerPluginAppKey:';
 const MYTRACELIGHT_INTERNAL_COMMENT = 'Attempt to invoke user-land function';
 const MYTRACELIGHT_INTERNAL_FN_APPLY = 'fn.apply(this, wrappedArguments)';

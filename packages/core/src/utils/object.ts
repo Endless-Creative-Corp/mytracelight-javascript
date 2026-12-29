@@ -80,7 +80,7 @@ export function markFunctionWrapped(wrapped: WrappedFunction, original: WrappedF
   try {
     const proto = original.prototype || {};
     wrapped.prototype = original.prototype = proto;
-    addNonEnumerableProperty(wrapped, '__sentry_original__', original);
+    addNonEnumerableProperty(wrapped, '__mytracelight_original__', original);
   } catch {} // eslint-disable-line no-empty
 }
 
@@ -124,7 +124,7 @@ export function wrapMethod<O extends {}, T extends string & keyof O>(
  */
 // eslint-disable-next-line @typescript-eslint/ban-types
 export function getOriginalFunction<T extends Function>(func: WrappedFunction<T>): T | undefined {
-  return func.__sentry_original__;
+  return func.__mytracelight_original__;
 }
 
 /**

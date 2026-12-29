@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { URL_PATH } from '@sentry/conventions/attributes';
-import { HTTP_SERVER, PAGELOAD } from '@sentry/conventions/op';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER, PAGELOAD } from '@mytracelight/conventions/op';
 import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('continues the server trace in the pageload', async ({ page }) => {

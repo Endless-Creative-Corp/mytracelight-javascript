@@ -4,9 +4,9 @@ import {
   GEN_AI_RESPONSE_ID,
   GEN_AI_RESPONSE_STREAMING,
   GEN_AI_TOOL_NAME,
-  SENTRY_OP,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../../../../../../packages/server-utils/src/ai/core/gen-ai-attributes';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
@@ -34,7 +34,7 @@ describe('Anthropic integration (0.129)', () => {
                 span => span.attributes[GEN_AI_RESPONSE_ID]?.value === 'msg_stream_1',
               );
               expect(streamingSpans).toHaveLength(1);
-              expect(streamingSpans[0]!.attributes[SENTRY_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
+              expect(streamingSpans[0]!.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
               expect(streamingSpans[0]!.attributes[GEN_AI_RESPONSE_STREAMING]).toEqual({
                 type: 'boolean',
                 value: true,
@@ -67,7 +67,7 @@ describe('Anthropic integration (0.129)', () => {
               for (const id of ['msg_beta_stream', 'msg_tool_runner_eager']) {
                 const spans = container.items.filter(span => span.attributes[GEN_AI_RESPONSE_ID]?.value === id);
                 expect(spans, id).toHaveLength(1);
-                expect(spans[0]!.attributes[SENTRY_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
+                expect(spans[0]!.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
               }
             },
           })
@@ -117,7 +117,7 @@ describe('Anthropic integration (0.129)', () => {
           parent_span_id: main.span_id,
           status: 'ok',
           attributes: expect.objectContaining({
-            [SENTRY_OP]: { type: 'string', value: GEN_AI_EXECUTE_TOOL },
+            [MYTRACELIGHT_OP]: { type: 'string', value: GEN_AI_EXECUTE_TOOL },
             [GEN_AI_TOOL_CALL_ID_ATTRIBUTE]: { type: 'string', value: 'toolu_weather' },
           }),
         });
@@ -155,7 +155,9 @@ describe('Anthropic integration (0.129)', () => {
 
         await createRunner().unordered().expect(sessionSegment).expect(sessionSegment).start().completed();
 
-        const agentSpans = receivedSpans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_INVOKE_AGENT);
+        const agentSpans = receivedSpans.filter(
+          span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_INVOKE_AGENT,
+        );
         expect(agentSpans).toHaveLength(2);
         expect(agentSpans[0]!.trace_id).not.toBe(agentSpans[1]!.trace_id);
 
@@ -166,7 +168,7 @@ describe('Anthropic integration (0.129)', () => {
 
           const toolSpans = receivedSpans.filter(
             span =>
-              span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL &&
+              span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL &&
               span.attributes[GEN_AI_CONVERSATION_ID]?.value === sessionId,
           );
           expect(toolSpans).toHaveLength(1);
@@ -207,7 +209,9 @@ describe('Anthropic integration (0.129)', () => {
           .completed();
 
         const main = receivedSpans.find(span => span.is_segment && span.name === 'main')!;
-        const agentSpans = receivedSpans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_INVOKE_AGENT);
+        const agentSpans = receivedSpans.filter(
+          span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_INVOKE_AGENT,
+        );
         expect(agentSpans).toHaveLength(2);
         const weatherSession = agentSpans.find(
           span => span.attributes[GEN_AI_CONVERSATION_ID]?.value === 'sesn_weather',
@@ -218,7 +222,7 @@ describe('Anthropic integration (0.129)', () => {
         expect(weatherSession).toMatchObject({ name: 'invoke_agent', parent_span_id: main.span_id, status: 'ok' });
         expect(directSession).toMatchObject({ name: 'invoke_agent', parent_span_id: main.span_id, status: 'ok' });
 
-        const toolSpans = receivedSpans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL);
+        const toolSpans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL);
         expect(toolSpans).toHaveLength(3);
         const weather = toolSpans.find(span => span.attributes[GEN_AI_TOOL_NAME]?.value === 'weather')!;
         const explode = toolSpans.find(span => span.attributes[GEN_AI_TOOL_NAME]?.value === 'explode')!;

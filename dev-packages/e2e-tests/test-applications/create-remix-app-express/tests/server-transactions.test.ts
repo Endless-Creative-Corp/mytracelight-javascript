@@ -79,7 +79,7 @@ test('Sends a loader span to MyTraceLight', async ({ page }) => {
 });
 
 test('Propagates the trace when the ErrorBoundary is triggered', async ({ page }) => {
-  // The ErrorBoundary replaces the document, so there is no `sentry-trace` meta tag to read this
+  // The ErrorBoundary replaces the document, so there is no `mytracelight-trace` meta tag to read this
   // page load's trace off. A unique path identifies all three of its spans instead, which lets each
   // one be awaited on its own rather than selected out of an accumulated trace.
   const path = `/error-boundary-capture/${crypto.randomUUID()}`;
@@ -125,7 +125,7 @@ test('Parameterizes a 2-level nested route on the server', async ({ page }) => {
   const spans = await spansPromise;
   const segment = spans.find(isSegmentNamed('GET users/:userId/posts/:postId'))!;
 
-  expect(segment.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(segment.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(spans.some(span => isDataFunction('loader')(span) && getSpanOp(span) === 'function')).toBe(true);
 });
 
@@ -136,7 +136,7 @@ test('Parameterizes a 3-level nested API route on the server', async ({ page }) 
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Parameterizes a deeply nested route on the server', async ({ page }) => {
@@ -146,7 +146,7 @@ test('Parameterizes a deeply nested route on the server', async ({ page }) => {
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Parameterizes a flat dot-notation route on the server', async ({ page }) => {
@@ -156,7 +156,7 @@ test('Parameterizes a flat dot-notation route on the server', async ({ page }) =
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Records action and loader spans on a parameterized action route', async ({ request }) => {
@@ -188,19 +188,20 @@ test('Records loader spans on a deferred loader response', async ({ page }) => {
   const spans = await spansPromise;
   const segment = spans.find(isSegmentNamed('GET loader-defer-response/:id'))!;
 
-  expect(segment.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(segment.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(spans.some(isDataFunction('loader', routeId))).toBe(true);
 });
 
-test('Continues a trace from incoming sentry-trace and baggage headers', async ({ request }) => {
+test('Continues a trace from incoming mytracelight-trace and baggage headers', async ({ request }) => {
   const spanPromise = waitForStreamedSpan(APP_NAME, span => {
     return span.trace_id === '12312012123120121231201212312012' && span.is_segment;
   });
 
   await request.get('/loader-json-response/3', {
     headers: {
-      'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
-      baggage: 'sentry-version=1.0,sentry-environment=production,sentry-trace_id=12312012123120121231201212312012',
+      'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
+      baggage:
+        'mytracelight-version=1.0,mytracelight-environment=production,mytracelight-trace_id=12312012123120121231201212312012',
     },
   });
 
@@ -218,7 +219,7 @@ test('Sends two linked spans (server & client) to MyTraceLight', async ({ page }
 
   await page.goto('/');
 
-  const mytracelightTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+  const mytracelightTrace = await page.getAttribute('meta[name="mytracelight-trace"]', 'content');
   const [traceId, loaderSpanId] = (mytracelightTrace ?? '').split('-');
   expect(traceId).toMatch(/^[a-f0-9]{32}$/);
   expect(loaderSpanId).toMatch(/^[a-f0-9]{16}$/);

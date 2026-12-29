@@ -5,7 +5,7 @@ import {
   BROWSER_WEB_VITAL_FP_VALUE,
   BROWSER_PERFORMANCE_TIME_ORIGIN,
   BROWSER_PERFORMANCE_NAVIGATION_ACTIVATION_START,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';

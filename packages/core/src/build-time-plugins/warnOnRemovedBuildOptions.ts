@@ -1,7 +1,7 @@
 import { consoleSandbox } from '../utils/debug-logger';
 
 /**
- * Warns when a build option that was removed in v11 is still present in a user's build config.
+ * Warns when an unsupported build option is present in a user's build config.
  *
  * TypeScript already rejects these keys, but meta-framework build configs are frequently plain
  * JavaScript (`next.config.js`, `next.config.mjs`), where a removed option would otherwise be a
@@ -16,7 +16,7 @@ import { consoleSandbox } from '../utils/debug-logger';
  * @internal Only meant for MyTraceLight-internal SDK usage.
  * @hidden
  */
-// TODO(v12): Remove this helper along with the warnings it powers.
+// TODO(v2): Remove this helper along with the warnings it powers.
 export function warnOnRemovedBuildOptions(
   options: object | undefined,
   removedKeys: string[],
@@ -38,7 +38,7 @@ export function warnOnRemovedBuildOptions(
   }
 
   logWarning(
-    `[MyTraceLight] Removed in v11 and ignored: ${presentKeys.join(', ')}. ` +
+    `[MyTraceLight] Not supported and ignored: ${presentKeys.join(', ')}. ` +
       'Set bundler plugin options directly on the MyTraceLight build options.',
   );
 }

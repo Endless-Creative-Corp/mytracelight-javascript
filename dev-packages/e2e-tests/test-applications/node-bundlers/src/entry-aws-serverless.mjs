@@ -22,7 +22,7 @@ async function main() {
   const spans = [];
   MyTraceLight.getClient()?.on('spanEnd', span => {
     const json = MyTraceLight.spanToJSON(span);
-    spans.push({ name: json.name, origin: json.attributes?.['sentry.origin'] });
+    spans.push({ name: json.name, origin: json.attributes?.['mytracelight.origin'] });
   });
 
   const { runWorkload } = await import('./app.mjs');

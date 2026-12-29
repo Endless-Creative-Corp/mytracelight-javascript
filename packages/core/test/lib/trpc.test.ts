@@ -61,9 +61,9 @@ describe('trpcMiddleware', () => {
       {
         name: 'trpc/test.procedure',
         attributes: {
-          'sentry.op': 'rpc',
-          'sentry.segment.name.source': 'route',
-          'sentry.origin': 'auto.rpc.trpc',
+          'mytracelight.op': 'rpc',
+          'mytracelight.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.rpc.trpc',
           'rpc.system.name': 'trpc',
           'rpc.method': 'test.procedure',
           'trpc.procedure_path': 'test.procedure',
@@ -84,7 +84,7 @@ describe('trpcMiddleware', () => {
     expect(tracing.startSpanManual).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.segment.name.source': 'route',
+          'mytracelight.segment.name.source': 'route',
         }),
       }),
       expect.any(Function),

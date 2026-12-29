@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE, MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import * as MyTraceLight from '@mytracelight/node';
 import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
@@ -17,8 +17,8 @@ MyTraceLight.startSpan(
     attributes: {
       'http.request.method': 'GET',
       'http.route': '/route',
-      [SENTRY_OP]: 'http.server',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+      [MYTRACELIGHT_OP]: 'http.server',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
     },
   },
   () => {

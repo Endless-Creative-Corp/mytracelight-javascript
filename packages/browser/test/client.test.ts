@@ -138,7 +138,7 @@ describe('BrowserClient', () => {
 
       expect(client.getOptions().tunnel).toBe(getTunnelPath(client.getDsn()!));
       expect(client.getOptions().transportOptions?.headers).toEqual({
-        'Content-Type': 'application/x-sentry-envelope',
+        'Content-Type': 'application/x-mytracelight-envelope',
       });
     });
   });
@@ -235,7 +235,7 @@ describe('applyDefaultOptions', () => {
     WINDOW.MYTRACELIGHT_RELEASE = releaseBefore;
   });
 
-  describe('`sentry-release` meta tag', () => {
+  describe('`mytracelight-release` meta tag', () => {
     afterEach(() => {
       vi.unstubAllGlobals();
       document.head.innerHTML = '';
@@ -243,7 +243,7 @@ describe('applyDefaultOptions', () => {
 
     function addReleaseMetaTag(content: string): void {
       const meta = document.createElement('meta');
-      meta.name = 'sentry-release';
+      meta.name = 'mytracelight-release';
       meta.content = content;
       document.head.appendChild(meta);
     }

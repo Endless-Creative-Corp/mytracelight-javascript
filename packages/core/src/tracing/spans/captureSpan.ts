@@ -17,19 +17,19 @@ import { spanJsonToSerializedStreamedSpan } from './spanJsonToStreamedSpan';
 import { scopeContextsToSpanAttributes } from './scopeContextAttributes';
 import { DEFAULT_ENVIRONMENT } from '../../constants';
 import {
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   USER_EMAIL,
   USER_ID,
   USER_IP_ADDRESS,
   USER_NAME,
-  SENTRY_ENVIRONMENT,
-  SENTRY_RELEASE,
-  SENTRY_SDK_INTEGRATIONS,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_INTEGRATIONS,
+} from '@mytracelight/conventions/attributes';
 
 export type SerializedStreamedSpanWithSegmentSpan = SerializedStreamedSpan & {
   _segmentSpan: Span;
@@ -125,7 +125,7 @@ function applySdkMetadataToSegmentSpan(segmentSpanJSON: StreamedSpanJSON, client
   if (!integrationNames.length) return;
 
   safeSetSpanJSONAttributes(segmentSpanJSON, {
-    [SENTRY_SDK_INTEGRATIONS]: integrationNames,
+    [MYTRACELIGHT_SDK_INTEGRATIONS]: integrationNames,
   });
 }
 
@@ -141,13 +141,13 @@ function commonSpanAttributes(
   const { release, environment } = client.getOptions();
 
   return {
-    [SENTRY_TRACE_LIFECYCLE]: 'stream',
-    [SENTRY_SEGMENT_NAME]: serializedSegmentSpan.name,
-    [SENTRY_SEGMENT_ID]: serializedSegmentSpan.span_id,
-    [SENTRY_SDK_NAME]: sdk?.sdk?.name,
-    [SENTRY_SDK_VERSION]: sdk?.sdk?.version,
-    [SENTRY_RELEASE]: release,
-    [SENTRY_ENVIRONMENT]: environment || DEFAULT_ENVIRONMENT,
+    [MYTRACELIGHT_TRACE_LIFECYCLE]: 'stream',
+    [MYTRACELIGHT_SEGMENT_NAME]: serializedSegmentSpan.name,
+    [MYTRACELIGHT_SEGMENT_ID]: serializedSegmentSpan.span_id,
+    [MYTRACELIGHT_SDK_NAME]: sdk?.sdk?.name,
+    [MYTRACELIGHT_SDK_VERSION]: sdk?.sdk?.version,
+    [MYTRACELIGHT_RELEASE]: release,
+    [MYTRACELIGHT_ENVIRONMENT]: environment || DEFAULT_ENVIRONMENT,
     [USER_ID]: scopeData.user?.id,
     [USER_EMAIL]: scopeData.user?.email,
     [USER_IP_ADDRESS]: scopeData.user?.ip_address,

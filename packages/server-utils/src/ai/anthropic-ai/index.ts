@@ -10,8 +10,8 @@ import {
   GEN_AI_REQUEST_TOP_K,
   GEN_AI_REQUEST_TOP_P,
   GEN_AI_TOOL_DEFINITIONS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { GEN_AI_REQUEST_STREAM_ATTRIBUTE } from '../core/gen-ai-attributes';
 import { type GenAiSpanResult, runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import type { GenAiOptions, InstrumentedMethodEntry } from '../core/utils';
@@ -49,7 +49,7 @@ export function extractRequestAttributes(
   const attributes: Record<string, unknown> = {
     [GEN_AI_PROVIDER_NAME]: providerName,
     [GEN_AI_OPERATION_NAME]: operationName,
-    [SENTRY_ORIGIN]: ANTHROPIC_AI_ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: ANTHROPIC_AI_ORIGIN,
   };
 
   if (args.length > 0 && typeof args[0] === 'object' && args[0] !== null) {
@@ -168,7 +168,7 @@ function handleStreamingRequest<T extends unknown[], R>(
 /**
  * Instrument a method with MyTraceLight spans
  * Following MyTraceLight AI Agents Manual Instrumentation conventions
- * @see https://docs.mytracelight.my.id/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
+ * @see https://app.mytracelight.my.id/docs/platforms/javascript
  */
 function instrumentMethod<T extends unknown[], R>(
   originalMethod: (...args: T) => R | Promise<R>,

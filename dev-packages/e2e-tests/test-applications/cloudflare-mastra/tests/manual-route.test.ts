@@ -25,7 +25,7 @@ test('wraps a worker route in an http.server span with correct attributes', asyn
   expect(serverSpan).toBeDefined();
   expect(getSpanOp(serverSpan!)).toBe('http.server');
   expect(serverSpan!.name).toBe('GET');
-  expect(attrValue(serverSpan!, 'sentry.origin')).toBe('auto.http.cloudflare');
+  expect(attrValue(serverSpan!, 'mytracelight.origin')).toBe('auto.http.cloudflare');
   expect(attrValue(serverSpan!, 'http.request.method')).toBe('GET');
   expect(attrValue(serverSpan!, 'http.response.status_code')).toBe(200);
   expect(String(attrValue(serverSpan!, 'url.full') ?? '')).toContain('/manual-route');
@@ -33,6 +33,6 @@ test('wraps a worker route in an http.server span with correct attributes', asyn
   // Codifies current behavior: the worker serves routes through its own `fetch`, which
   // MyTraceLight does not route-instrument, so there is no `http.route` and the transaction
   // name is derived from the URL path (`url`), not a route pattern.
-  expect(attrValue(serverSpan!, 'sentry.segment.name.source')).toBe('url');
+  expect(attrValue(serverSpan!, 'mytracelight.segment.name.source')).toBe('url');
   expect(attrValue(serverSpan!, 'http.route')).toBeUndefined();
 });

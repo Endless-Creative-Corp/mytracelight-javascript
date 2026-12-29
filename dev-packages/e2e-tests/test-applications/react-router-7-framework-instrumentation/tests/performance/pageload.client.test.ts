@@ -33,7 +33,7 @@ test.describe('client - instrumentation API pageload', () => {
     const span = await spanPromise;
 
     expect(span.attributes).toMatchObject({
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'url.template': { value: '/performance/with/:param', type: 'string' },
       'url.path': { value: '/performance/with/some-param', type: 'string' },
       'url.full': {

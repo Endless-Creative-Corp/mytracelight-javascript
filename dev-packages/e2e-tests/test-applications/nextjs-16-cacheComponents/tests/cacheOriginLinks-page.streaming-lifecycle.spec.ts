@@ -4,7 +4,7 @@ import { CACHE_ORIGIN_LINK_ATTRIBUTES } from './cacheOriginLinks-utils';
 
 // Origin links for `use cache` inside rendered pages (cached components and nested cached
 // functions). Target behavior: a cache hit records a `cache.get` span carrying a
-// `sentry.link.type: 'cache_origin'` span link to the `cache.put` span of the trace that filled
+// `mytracelight.link.type: 'cache_origin'` span link to the `cache.put` span of the trace that filled
 // the entry.
 
 // Two cached sibling components are two cache entries (props are part of the key), so one request

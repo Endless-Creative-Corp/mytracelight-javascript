@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { IntegrationFn } from '@mytracelight/core';
 import { defineIntegration, startInactiveSpan } from '@mytracelight/core';
 import type { HonoRuntime } from './connInfo';
@@ -114,8 +114,8 @@ function instrumentInternalRequests(): void {
         name: `${method} ${extractPathname(input)}`,
         onlyIfParent: true,
         attributes: {
-          [SENTRY_OP]: HTTP_SERVER,
-          [SENTRY_ORIGIN]: INTERNAL_REQUEST_ORIGIN,
+          [MYTRACELIGHT_OP]: HTTP_SERVER,
+          [MYTRACELIGHT_ORIGIN]: INTERNAL_REQUEST_ORIGIN,
         },
       });
     },

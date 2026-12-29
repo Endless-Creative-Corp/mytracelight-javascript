@@ -1,4 +1,9 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  URL_PATH,
+} from '@mytracelight/conventions/attributes';
 import type { Client, Event } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { NodeClient, setCurrentClient } from '@mytracelight/node';
@@ -51,15 +56,15 @@ function getServerOnlyArgs() {
       method: 'GET',
       headers: {
         get: (key: string) => {
-          if (key === 'sentry-trace') {
+          if (key === 'mytracelight-trace') {
             return '1234567890abcdef1234567890abcdef-1234567890abcdef-1';
           }
 
           if (key === 'baggage') {
             return (
-              'sentry-environment=production,sentry-release=1.0.0,sentry-transaction=dogpark,' +
-              'sentry-public_key=dogsarebadatkeepingsecrets,' +
-              'sentry-trace_id=1234567890abcdef1234567890abcdef,sentry-sample_rate=1'
+              'mytracelight-environment=production,mytracelight-release=1.0.0,mytracelight-transaction=dogpark,' +
+              'mytracelight-public_key=dogsarebadatkeepingsecrets,' +
+              'mytracelight-trace_id=1234567890abcdef1234567890abcdef,mytracelight-sample_rate=1'
             );
           }
 
@@ -165,10 +170,10 @@ describe('wrapLoadWithMyTraceLight calls `startSpan`', () => {
     expect(mockStartSpan).toHaveBeenCalledWith(
       {
         attributes: {
-          [SENTRY_OP]: 'function',
+          [MYTRACELIGHT_OP]: 'function',
           'code.function.name': 'load',
-          [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           'url.path': '/users/123',
           'http.route': '/users/[id]',
         },
@@ -186,10 +191,10 @@ describe('wrapLoadWithMyTraceLight calls `startSpan`', () => {
     expect(mockStartSpan).toHaveBeenCalledWith(
       {
         attributes: {
-          [SENTRY_OP]: 'function',
+          [MYTRACELIGHT_OP]: 'function',
           'code.function.name': 'load',
-          [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
           'url.path': '/users/123',
         },
         name: '/users/123',
@@ -256,13 +261,13 @@ describe('wrapServerLoadWithMyTraceLight calls `startSpan`', () => {
 
     expect(transaction.contexts?.trace).toEqual({
       data: {
-        [SENTRY_ORIGIN]: 'auto.function.sveltekit.server',
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-        [SENTRY_OP]: 'function',
+        [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit.server',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_OP]: 'function',
         'code.function.name': 'load',
         'http.request.method': 'GET',
         'url.path': '/users/123',
-        'sentry.sample_rate': 1,
+        'mytracelight.sample_rate': 1,
       },
       op: 'function',
       span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -300,7 +305,7 @@ describe('wrapServerLoadWithMyTraceLight calls `startSpan`', () => {
     expect(mockStartSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          [SENTRY_OP]: 'function',
+          [MYTRACELIGHT_OP]: 'function',
         }),
         name: '/users/[id]', // <-- this shows that the route was still accessed
       }),
@@ -325,7 +330,7 @@ describe('wrapServerLoadWithMyTraceLight calls `startSpan`', () => {
       expect.objectContaining({
         name: '/users/[id]',
         attributes: expect.objectContaining({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         }),
       }),
       expect.any(Function),
@@ -385,13 +390,13 @@ describe('with span streaming enabled', () => {
     expect(mockStartSpan).toHaveBeenCalledWith(
       {
         attributes: {
-          [SENTRY_OP]: 'function',
+          [MYTRACELIGHT_OP]: 'function',
           'code.function.name': 'load',
-          [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           'url.path': '/users/123',
           'http.route': '/users/[id]',
-          'sentry.description': '/users/[id]',
+          'mytracelight.description': '/users/[id]',
         },
         name: 'load',
       },
@@ -406,12 +411,12 @@ describe('with span streaming enabled', () => {
     expect(mockStartSpan).toHaveBeenCalledWith(
       {
         attributes: {
-          [SENTRY_OP]: 'function',
+          [MYTRACELIGHT_OP]: 'function',
           'code.function.name': 'load',
-          [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
           'url.path': '/users/123',
-          'sentry.description': '/users/123',
+          'mytracelight.description': '/users/123',
         },
         name: 'load',
       },
@@ -426,14 +431,14 @@ describe('with span streaming enabled', () => {
     expect(mockStartSpan).toHaveBeenCalledWith(
       {
         attributes: {
-          [SENTRY_OP]: 'function',
+          [MYTRACELIGHT_OP]: 'function',
           'code.function.name': 'load',
-          [SENTRY_ORIGIN]: 'auto.function.sveltekit.server',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit.server',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           'http.request.method': 'GET',
           'url.path': '/users/123',
           'http.route': '/users/[id]',
-          'sentry.description': '/users/[id]',
+          'mytracelight.description': '/users/[id]',
         },
         name: 'load',
       },

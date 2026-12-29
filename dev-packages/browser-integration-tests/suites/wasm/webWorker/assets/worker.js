@@ -56,8 +56,8 @@ function registerModuleAndForward(module, url) {
     }
 
     self.postMessage({
-      _sentryMessage: true,
-      _sentryWasmImages: [image],
+      _mytracelightMessage: true,
+      _mytracelightWasmImages: [image],
     });
   }
 }
@@ -123,8 +123,8 @@ self.addEventListener('message', async event => {
       instance.exports.internal_func();
     } catch (err) {
       self.postMessage({
-        _sentryMessage: true,
-        _sentryWorkerError: {
+        _mytracelightMessage: true,
+        _mytracelightWorkerError: {
           reason: err,
           filename: self.location.href,
         },
@@ -135,8 +135,8 @@ self.addEventListener('message', async event => {
 
 self.addEventListener('unhandledrejection', event => {
   self.postMessage({
-    _sentryMessage: true,
-    _sentryWorkerError: {
+    _mytracelightMessage: true,
+    _mytracelightWorkerError: {
       reason: event.reason,
       filename: self.location.href,
     },
@@ -144,4 +144,4 @@ self.addEventListener('unhandledrejection', event => {
 });
 
 // Let the main thread know that worker is ready
-self.postMessage({ _sentryMessage: false, type: 'WORKER_READY' });
+self.postMessage({ _mytracelightMessage: false, type: 'WORKER_READY' });

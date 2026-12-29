@@ -32,8 +32,11 @@ test('Sends a log of a route handler in the trace of the request', async ({ requ
   expect(logs[0]!.level).toBe('info');
   expect(logs[0]!.severity_number).toBe(9);
   expect(logs[0]!.attributes?.['e2e.attr']).toEqual({ value: 'value', type: 'string' });
-  expect(logs[0]!.attributes?.['sentry.environment']).toEqual({ value: 'qa', type: 'string' });
-  expect(logs[0]!.attributes?.['sentry.sdk.name']).toEqual({ value: 'mytracelight.javascript.nextjs', type: 'string' });
-  expect(logs[0]!.attributes?.['sentry.trace.parent_span_id']?.value).toMatch(/^[a-f0-9]{16}$/);
+  expect(logs[0]!.attributes?.['mytracelight.environment']).toEqual({ value: 'qa', type: 'string' });
+  expect(logs[0]!.attributes?.['mytracelight.sdk.name']).toEqual({
+    value: 'mytracelight.javascript.nextjs',
+    type: 'string',
+  });
+  expect(logs[0]!.attributes?.['mytracelight.trace.parent_span_id']?.value).toMatch(/^[a-f0-9]{16}$/);
   expect(logs[0]!.attributes?.['server.address']?.type).toBe(serverAddressType);
 });

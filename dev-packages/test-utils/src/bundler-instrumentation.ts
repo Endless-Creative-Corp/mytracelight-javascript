@@ -23,7 +23,7 @@ export interface InstrumentationFixture {
    * the runtime `--import` hook to intercept).
    */
   moduleName: string;
-  /** `sentry.origin` the instrumentation stamps on the spans it emits. */
+  /** `mytracelight.origin` the instrumentation stamps on the spans it emits. */
   origin: string;
   /**
    * An identifier that appears only in the library's own source. Present in the bundle iff the

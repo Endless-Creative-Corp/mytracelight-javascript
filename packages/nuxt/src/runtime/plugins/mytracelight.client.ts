@@ -1,4 +1,4 @@
-import { PAGELOAD } from '@sentry/conventions/op';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import { getClient, GLOBAL_OBJ } from '@mytracelight/core';
 import { _INTERNAL_withCacheOrigin } from '@mytracelight/core/browser';
 import {
@@ -85,11 +85,11 @@ export default defineNuxtPlugin({
       if (mytracelightClient) {
         // Adding the Vue integration without the Vue error handler
         // Nuxt is registering their own error handler, which is unset after hydration: https://github.com/nuxt/nuxt/blob/d3fdbcaac6cf66d21e25d259390d7824696f1a87/packages/nuxt/src/app/entry.ts#L64-L73
-        // We don't want to wrap the existing error handler, as it leads to a 500 error: https://github.com/getsentry/sentry-javascript/issues/12515
+        // We don't want to wrap the existing error handler, as it leads to a 500 error
         mytracelightClient.addIntegration(
           vueIntegration({
             // We pick up the options from the "fake" vueIntegration exported by the SDK.
-            ...(GLOBAL_OBJ as GlobalObjWithIntegrationOptions)._sentryNuxtVueIntegrationOptions,
+            ...(GLOBAL_OBJ as GlobalObjWithIntegrationOptions)._mytracelightNuxtVueIntegrationOptions,
             app: vueApp,
             attachErrorHandler: false,
           }),

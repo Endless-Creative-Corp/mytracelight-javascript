@@ -1,4 +1,9 @@
-import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@mytracelight/core';
+import type {
+  BaseTransportOptions,
+  Transport,
+  TransportMakeRequestResponse,
+  TransportRequest,
+} from '@mytracelight/core';
 import { createTransport, MYTRACELIGHT_BUFFER_FULL_ERROR, suppressTracing } from '@mytracelight/core';
 
 export interface CloudflareTransportOptions extends BaseTransportOptions {
@@ -130,7 +135,6 @@ export function makeCloudflareTransport(options: CloudflareTransportOptions): Tr
         // The runtime requires all fetch response bodies to be read or explicitly canceled
         // to prevent connection stalls and potential deadlocks. We read the body as text
         // even though we don't use the content, as MyTraceLight's response information is in the headers.
-        // See: https://github.com/getsentry/sentry-javascript/issues/18534
         try {
           await response.text();
         } catch {
@@ -140,7 +144,7 @@ export function makeCloudflareTransport(options: CloudflareTransportOptions): Tr
         return {
           statusCode: response.status,
           headers: {
-            'x-sentry-rate-limits': response.headers.get('X-Sentry-Rate-Limits'),
+            'x-mytracelight-rate-limits': response.headers.get('X-MyTraceLight-Rate-Limits'),
             'retry-after': response.headers.get('Retry-After'),
           },
         };

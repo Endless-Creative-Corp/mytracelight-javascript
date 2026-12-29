@@ -5,7 +5,7 @@ import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 mytracelightTest.skip(shouldSkipTracingTest());
 
 mytracelightTest(
-  "doesn't attach `sentry-trace` and `baggage` or `traceparent` (if `propagateTraceparent` is true) header to cross-origin requests when no tracePropagationTargets are defined",
+  "doesn't attach `mytracelight-trace` and `baggage` or `traceparent` (if `propagateTraceparent` is true) header to cross-origin requests when no tracePropagationTargets are defined",
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -21,7 +21,7 @@ mytracelightTest(
     for (const request of requests) {
       const requestHeaders = request.headers();
       expect(requestHeaders).not.toMatchObject({
-        'sentry-trace': expect.any(String),
+        'mytracelight-trace': expect.any(String),
         baggage: expect.any(String),
         traceparent: expect.any(String),
       });

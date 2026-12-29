@@ -3,7 +3,7 @@ import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
 
-it('sync alarm links to the trace that scheduled it via sentry.previous_trace', async ({ signal }) => {
+it('sync alarm links to the trace that scheduled it via mytracelight.previous_trace', async ({ signal }) => {
   let setAlarmSpan: SerializedStreamedSpan | undefined;
   let alarmSpan: SerializedStreamedSpan | undefined;
   const testId = Date.now().toString();
@@ -21,7 +21,7 @@ it('sync alarm links to the trace that scheduled it via sentry.previous_trace', 
 
       expect(segmentSpan?.name).toBe('setAlarm');
       expect(getSpanOp(segmentSpan!)).toBe('rpc');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.durable_object',
       });
@@ -32,7 +32,7 @@ it('sync alarm links to the trace that scheduled it via sentry.previous_trace', 
 
       expect(segmentSpan?.name).toBe('alarm');
       expect(getSpanOp(segmentSpan!)).toBe('function');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.durable_object',
       });
@@ -45,9 +45,9 @@ it('sync alarm links to the trace that scheduled it via sentry.previous_trace', 
   await runner.completed();
 
   // This is the key assertion: even though the alarm handler is synchronous,
-  // sentry.previous_trace should still be set because we await the linkPromise
+  // mytracelight.previous_trace should still be set because we await the linkPromise
   // before teardown in the sync path
-  const previousTrace = alarmSpan?.attributes['sentry.previous_trace']?.value as string | undefined;
+  const previousTrace = alarmSpan?.attributes['mytracelight.previous_trace']?.value as string | undefined;
 
   expect(previousTrace).toBeDefined();
   expect(previousTrace).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-[01]$/);

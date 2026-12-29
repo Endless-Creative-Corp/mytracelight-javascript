@@ -16,15 +16,15 @@ import {
 } from '@mytracelight/react';
 import { stripTrailingSlash } from '../../common/utils/parameterization';
 import {
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_FULL,
   URL_PATH,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   NAVIGATION_TYPE,
-} from '@sentry/conventions/attributes';
-import { NAVIGATION } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION } from '@mytracelight/conventions/op';
 
 /**
  * Unlike `getAbsoluteUrl`, keeps a `//host/path` target protocol-relative: Next.js treats such an
@@ -124,7 +124,7 @@ const GLOBAL_OBJ_WITH_NEXT_ROUTER = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
 };
 
 const globalWithInjectedBasePath = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryBasePath: string | undefined;
+  _mytracelightBasePath: string | undefined;
 };
 
 /*
@@ -142,7 +142,7 @@ const globalWithInjectedBasePath = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
 /** Instruments the Next.js app router for navigation. */
 export function appRouterInstrumentNavigation(client: Client): void {
   routerTransitionHandler = (href, navigationType) => {
-    const basePath = process.env._sentryBasePath ?? globalWithInjectedBasePath._sentryBasePath;
+    const basePath = process.env._mytracelightBasePath ?? globalWithInjectedBasePath._mytracelightBasePath;
     const normalizedHref = basePath && href.startsWith('/') && !href.startsWith(basePath) ? `${basePath}${href}` : href;
     const unparameterizedPathname = stripTrailingSlash(new URL(normalizedHref, WINDOW.location.href).pathname);
     const parameterizedPathname = resolveRoute(normalizedHref, client);
@@ -161,7 +161,7 @@ export function appRouterInstrumentNavigation(client: Client): void {
       currentNavigationSpan.setAttributes({
         // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
         [NAVIGATION_TYPE]: `router.${navigationType}`,
-        [SENTRY_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
         ...(parameterizedPathname && { [URL_TEMPLATE]: parameterizedPathname }),
       });
       setNavigationSpanUrlAttributes(currentNavigationSpan, unparameterizedPathname, normalizedHref);
@@ -172,9 +172,9 @@ export function appRouterInstrumentNavigation(client: Client): void {
         {
           name: spanName,
           attributes: {
-            [SENTRY_OP]: NAVIGATION,
-            [SENTRY_ORIGIN]: 'auto.navigation.nextjs.app_router_instrumentation',
-            [SENTRY_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
+            [MYTRACELIGHT_OP]: NAVIGATION,
+            [MYTRACELIGHT_ORIGIN]: 'auto.navigation.nextjs.app_router_instrumentation',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
             // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
             [NAVIGATION_TYPE]: `router.${navigationType}`,
             [URL_TEMPLATE]: parameterizedPathname,
@@ -197,7 +197,7 @@ export function appRouterInstrumentNavigation(client: Client): void {
     if (!traversal && currentRouterPatchingNavigationSpanRef.current?.isRecording()) {
       currentRouterPatchingNavigationSpanRef.current.updateName(spanName);
       currentRouterPatchingNavigationSpanRef.current.setAttribute(
-        SENTRY_SEGMENT_NAME_SOURCE,
+        MYTRACELIGHT_SEGMENT_NAME_SOURCE,
         parameterizedPathname ? 'route' : 'url',
       );
       if (parameterizedPathname) {
@@ -211,8 +211,8 @@ export function appRouterInstrumentNavigation(client: Client): void {
           name: spanName,
           startTime: traversal?.startTime,
           attributes: {
-            [SENTRY_ORIGIN]: 'auto.navigation.nextjs.app_router_instrumentation',
-            [SENTRY_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
+            [MYTRACELIGHT_ORIGIN]: 'auto.navigation.nextjs.app_router_instrumentation',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
             // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
             [NAVIGATION_TYPE]: traversal?.navigationType ?? 'browser.popstate',
             [URL_TEMPLATE]: parameterizedPathname,
@@ -292,7 +292,7 @@ function patchRouter(client: Client, router: NextRouter, currentNavigationSpanRe
           }
 
           const href = argArray[0];
-          const basePath = process.env._sentryBasePath ?? globalWithInjectedBasePath._sentryBasePath;
+          const basePath = process.env._mytracelightBasePath ?? globalWithInjectedBasePath._mytracelightBasePath;
           const normalizedHref =
             basePath && typeof href === 'string' && href.startsWith('/') && !href.startsWith(basePath)
               ? `${basePath}${href}`
@@ -308,9 +308,9 @@ function patchRouter(client: Client, router: NextRouter, currentNavigationSpanRe
                 parameterizedPathname ??
                 (hasSpanStreamingEnabled(client) ? NAVIGATION_SPAN_NAME_FALLBACK : transactionName),
               attributes: {
-                [SENTRY_OP]: NAVIGATION,
-                [SENTRY_ORIGIN]: 'auto.navigation.nextjs.app_router_instrumentation',
-                [SENTRY_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
+                [MYTRACELIGHT_OP]: NAVIGATION,
+                [MYTRACELIGHT_ORIGIN]: 'auto.navigation.nextjs.app_router_instrumentation',
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
                 // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
                 [NAVIGATION_TYPE]: `router.${routerFunctionName}`,
                 [URL_TEMPLATE]: parameterizedPathname,

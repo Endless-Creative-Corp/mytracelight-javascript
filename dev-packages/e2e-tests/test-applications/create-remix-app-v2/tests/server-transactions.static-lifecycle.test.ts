@@ -21,11 +21,15 @@ test('Sends two linked transactions (server & client) to MyTraceLight', async ({
   const testTag = crypto.randomUUID();
 
   const httpServerTransactionPromise = waitForTransaction('create-remix-app-v2', transactionEvent => {
-    return transactionEvent.contexts?.trace?.op === 'http.server' && transactionEvent.tags?.['sentry_test'] === testTag;
+    return (
+      transactionEvent.contexts?.trace?.op === 'http.server' && transactionEvent.tags?.['mytracelight_test'] === testTag
+    );
   });
 
   const pageLoadTransactionPromise = waitForTransaction('create-remix-app-v2', transactionEvent => {
-    return transactionEvent.contexts?.trace?.op === 'pageload' && transactionEvent.tags?.['sentry_test'] === testTag;
+    return (
+      transactionEvent.contexts?.trace?.op === 'pageload' && transactionEvent.tags?.['mytracelight_test'] === testTag
+    );
   });
 
   page.goto(`/?tag=${testTag}`);

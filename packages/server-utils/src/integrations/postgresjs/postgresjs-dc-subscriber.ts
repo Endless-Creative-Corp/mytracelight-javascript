@@ -4,11 +4,11 @@ import {
   DB_QUERY_TEXT,
   DB_RESPONSE_STATUS_CODE,
   DB_SYSTEM_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import { debug, getActiveSpan, isObjectLike, startInactiveSpan } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
@@ -75,9 +75,9 @@ export function subscribePostgresJsDiagnosticChannels(
       const connectionContext = getPostgresJsConnectionContext(data);
 
       const attributes: SpanAttributes = {
-        [SENTRY_OP]: DB,
-        [SENTRY_KIND]: 'client',
-        [SENTRY_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB,
+        [MYTRACELIGHT_KIND]: 'client',
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
         [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_POSTGRES,
         ...queryAttributes,
         ..._getConnectionAttributes(connectionContext),
@@ -146,7 +146,7 @@ function callRequestHook(
   try {
     requestHook(span, sanitizedSqlQuery, connectionContext);
   } catch (e) {
-    span.setAttribute('sentry.hook.error', 'requestHook failed');
+    span.setAttribute('mytracelight.hook.error', 'requestHook failed');
     DEBUG_BUILD && debug.error('[instrumentation:postgresjs] error in requestHook:', e);
   }
 }

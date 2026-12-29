@@ -44,9 +44,9 @@ describe('wrapMiddlewareWithMyTraceLight', () => {
 
   it('names errors of the middleware like its segment', async () => {
     const globalWithInjectedValues = MyTraceLightCore.GLOBAL_OBJ as typeof MyTraceLightCore.GLOBAL_OBJ & {
-      _sentryRouteManifest?: string;
+      _mytracelightRouteManifest?: string;
     };
-    globalWithInjectedValues._sentryRouteManifest = JSON.stringify({
+    globalWithInjectedValues._mytracelightRouteManifest = JSON.stringify({
       staticRoutes: [],
       dynamicRoutes: [{ path: '/users/:id', regex: '^/users/([^/]+)$', paramNames: ['id'] }],
     });
@@ -64,7 +64,7 @@ describe('wrapMiddlewareWithMyTraceLight', () => {
 
       expect(transactionNames).toEqual(['middleware GET /users/[id]', 'middleware POST']);
     } finally {
-      globalWithInjectedValues._sentryRouteManifest = undefined;
+      globalWithInjectedValues._mytracelightRouteManifest = undefined;
     }
   });
 

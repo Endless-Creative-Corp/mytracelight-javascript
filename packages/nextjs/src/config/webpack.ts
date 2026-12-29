@@ -244,7 +244,7 @@ export function constructWebpackConfigFunction({
       );
     };
 
-    // TODO(v12): remove the deprecated `webpack.autoInstrument*` options
+    // TODO(v2): remove the deprecated `webpack.autoInstrument*` options
     /* oxlint-disable typescript/no-deprecated */
     const deprecatedServerFunctions = userMyTraceLightOptions.webpack?.autoInstrumentServerFunctions ?? true;
     const autoInstrument =
@@ -252,7 +252,8 @@ export function constructWebpackConfigFunction({
         ? {
             serverFunctions: deprecatedServerFunctions,
             // `webpack.autoInstrumentServerFunctions: false` also turns off the middleware.
-            middleware: deprecatedServerFunctions && (userMyTraceLightOptions.webpack?.autoInstrumentMiddleware ?? true),
+            middleware:
+              deprecatedServerFunctions && (userMyTraceLightOptions.webpack?.autoInstrumentMiddleware ?? true),
             appDirectory: userMyTraceLightOptions.webpack?.autoInstrumentAppDirectory ?? true,
           }
         : resolveAutoInstrument(userMyTraceLightOptions.autoInstrument, {
@@ -352,7 +353,7 @@ export function constructWebpackConfigFunction({
         !process.env.MYTRACELIGHT_SUPPRESS_GLOBAL_ERROR_HANDLER_FILE_WARNING
       ) {
         logger.log(
-          "[@mytracelight/nextjs] It seems like you don't have a global error handler set up. It is recommended that you add a 'global-error.js' file with MyTraceLight instrumentation so that React rendering errors are reported to MyTraceLight. Read more: https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/manual-setup/#react-render-errors-in-app-router (you can suppress this warning by setting MYTRACELIGHT_SUPPRESS_GLOBAL_ERROR_HANDLER_FILE_WARNING=1 as environment variable)",
+          "[@mytracelight/nextjs] It seems like you don't have a global error handler set up. It is recommended that you add a 'global-error.js' file with MyTraceLight instrumentation so that React rendering errors are reported to MyTraceLight. Read more: https://app.mytracelight.my.id/docs/platforms/nextjs (you can suppress this warning by setting MYTRACELIGHT_SUPPRESS_GLOBAL_ERROR_HANDLER_FILE_WARNING=1 as environment variable)",
         );
         showedMissingGlobalErrorWarningMsg = true;
       }
@@ -532,7 +533,7 @@ function getInstrumentationFile(projectDir: string, dotPrefixedExtensions: strin
 function warnAboutMissingOnRequestErrorHandler(instrumentationFile: string | null, silent?: boolean): void {
   if (instrumentationFile && !instrumentationFile.includes('onRequestError')) {
     getBuildLogger(silent).warn(
-      '[@mytracelight/nextjs] Could not find `onRequestError` hook in instrumentation file. This indicates outdated configuration of the MyTraceLight SDK. Use `MyTraceLight.captureRequestError` to instrument the `onRequestError` hook: https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/manual-setup/#errors-from-nested-react-server-components',
+      '[@mytracelight/nextjs] Could not find `onRequestError` hook in instrumentation file. This indicates outdated configuration of the MyTraceLight SDK. Use `MyTraceLight.captureRequestError` to instrument the `onRequestError` hook: https://app.mytracelight.my.id/docs/platforms/nextjs',
     );
   }
 }
@@ -730,23 +731,23 @@ function addValueInjectionLoader({
     // Only inject if release creation is not explicitly disabled (to maintain build determinism)
     MYTRACELIGHT_RELEASE: releaseToInject && !buildContext.dev ? { id: releaseToInject } : undefined,
     // The server reads it to serve the managed tunnel under the base path, dev symbolication to reach the dev server.
-    _sentryBasePath: userNextConfig.basePath,
+    _mytracelightBasePath: userNextConfig.basePath,
     // This is used to determine version-based dev-symbolication behavior
-    _sentryNextJsVersion: nextJsVersion,
+    _mytracelightNextJsVersion: nextJsVersion,
   };
 
   const serverValues = {
     ...isomorphicValues,
     // Without `release.inject`, `env` has no release, so the server SDK reads this one.
-    _sentryRelease: releaseName,
+    _mytracelightRelease: releaseName,
     // Names proxy runs after the route of the request, including route handlers.
-    _sentryRouteManifest: JSON.stringify(routeManifest),
+    _mytracelightRouteManifest: JSON.stringify(routeManifest),
     // Make sure that if we have a windows path, the backslashes are interpreted as such (rather than as escape
     // characters)
-    _sentryRewriteFramesDistDir: userNextConfig.distDir?.replace(/\\/g, '\\\\') || '.next',
+    _mytracelightRewriteFramesDistDir: userNextConfig.distDir?.replace(/\\/g, '\\\\') || '.next',
     // Inject Vercel crons config for server-side cron auto-instrumentation
-    _sentryVercelCronsConfig: vercelCronsConfig ? JSON.stringify(vercelCronsConfig) : undefined,
-    _sentryDeterministicPrerenders: userMyTraceLightOptions.deterministicPrerenders ? 'true' : undefined,
+    _mytracelightVercelCronsConfig: vercelCronsConfig ? JSON.stringify(vercelCronsConfig) : undefined,
+    _mytracelightDeterministicPrerenders: userMyTraceLightOptions.deterministicPrerenders ? 'true' : undefined,
   };
 
   const clientValues = {
@@ -756,14 +757,15 @@ function addValueInjectionLoader({
       : undefined,
     // Get the path part of `assetPrefix`, minus any trailing slash. (We use a placeholder for the origin if
     // `assetPrefix` doesn't include one. Since we only care about the path, it doesn't matter what it is.)
-    _sentryRewriteFramesAssetPrefixPath: assetPrefix
+    _mytracelightRewriteFramesAssetPrefixPath: assetPrefix
       ? new URL(assetPrefix, 'http://dogs.are.great').pathname.replace(/\/$/, '')
       : '',
-    _sentryAssetPrefix: userNextConfig.assetPrefix,
-    _sentryExperimentalThirdPartyOriginStackFrames: userMyTraceLightOptions._experimental?.thirdPartyOriginStackFrames
+    _mytracelightAssetPrefix: userNextConfig.assetPrefix,
+    _mytracelightExperimentalThirdPartyOriginStackFrames: userMyTraceLightOptions._experimental
+      ?.thirdPartyOriginStackFrames
       ? 'true'
       : undefined,
-    _sentryRouteManifest: JSON.stringify(routeManifest && getClientRouteManifest(routeManifest)),
+    _mytracelightRouteManifest: JSON.stringify(routeManifest && getClientRouteManifest(routeManifest)),
   };
 
   if (buildContext.isServer) {
@@ -844,7 +846,6 @@ function getRequestAsyncStorageModuleLocation(
 
 function addOtelWarningIgnoreRule(newConfig: WebpackConfigObjectWithModuleRules): void {
   const ignoreRules = [
-    // Inspired by @matmannion: https://github.com/getsentry/sentry-javascript/issues/12077#issuecomment-2180307072
     (warning, compilation) => {
       // This is wrapped in try-catch because we are vendoring types for this hook and we can't be 100% sure that we are accessing API that is there
       try {
@@ -908,7 +909,7 @@ export function isTracingExcludedAtBuildTime(
 
 /**
  * Returns the tree-shaking flags to define, based on the user's configuration.
- * https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/configuration/tree-shaking/
+ * https://app.mytracelight.my.id/docs/platforms/nextjs
  */
 export function getTreeshakeDefines(userMyTraceLightOptions: MyTraceLightBuildOptions): Record<string, boolean> {
   const defines: Record<string, boolean> = {};

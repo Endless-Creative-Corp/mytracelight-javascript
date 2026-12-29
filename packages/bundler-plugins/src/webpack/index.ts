@@ -668,7 +668,8 @@ function createMyTraceLightWebpackPlugin(userOptions: MyTraceLightWebpackPluginI
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const mytracelightWebpackPlugin: (options?: MyTraceLightWebpackPluginInternalOptions) => any = createMyTraceLightWebpackPlugin;
+export const mytracelightWebpackPlugin: (options?: MyTraceLightWebpackPluginInternalOptions) => any =
+  createMyTraceLightWebpackPlugin;
 
 /** @internal For MyTraceLight SDK packages only. See `InternalOptions`. */
 export type MyTraceLightWebpackPluginInternalOptions = InternalOptions & WebpackExperiments;
@@ -680,8 +681,6 @@ type WebpackExperiments = {
     /**
      * If enabled, the webpack plugin will exit the build process after the build completes.
      * Use this with caution, as it will terminate the process.
-     *
-     * More information: https://github.com/Endless-Creative-Corp/mytracelight-javascript-bundler-plugins/issues/345
      *
      * @default false
      */

@@ -14,16 +14,16 @@ describe('GraphQL/Apollo Tests > resolve spans', () => {
             expect(container.items.find(span => span.is_segment && span.name === 'Test Server Start')).toBeDefined();
             const segment = container.items.find(span => span.is_segment && span.name === 'Test Transaction');
             const children = container.items.filter(
-              span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment?.span_id,
+              span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment?.span_id,
             );
 
-            expect(segment?.attributes['sentry.graphql.operation']).toEqual({ value: 'query', type: 'string' });
+            expect(segment?.attributes['mytracelight.graphql.operation']).toEqual({ value: 'query', type: 'string' });
             const executeSpan = children.find(span => span.attributes['graphql.processing.type']?.value === 'execute');
             expect(executeSpan?.name).toBe('GraphQL query');
             expect(executeSpan?.attributes['graphql.operation.type']).toEqual({ value: 'query', type: 'string' });
             expect(executeSpan?.attributes['graphql.processing.type']).toEqual({ value: 'execute', type: 'string' });
             expect(executeSpan?.attributes['graphql.document']).toEqual({ value: '{hello}', type: 'string' });
-            expect(executeSpan?.attributes['sentry.origin']).toEqual({
+            expect(executeSpan?.attributes['mytracelight.origin']).toEqual({
               value: 'auto.graphql.graphql',
               type: 'string',
             });

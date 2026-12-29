@@ -1,4 +1,8 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/browser';
 import { type Event, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME } from '@mytracelight/core';
@@ -19,10 +23,10 @@ mytracelightTest(
     expect(traceContextData).toBeDefined();
 
     expect(traceContextData).toMatchObject({
-      [SENTRY_ORIGIN]: 'auto.pageload.browser',
+      [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
-      [SENTRY_OP]: 'pageload',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
+      [MYTRACELIGHT_OP]: 'pageload',
     });
 
     expect(traceContextData![SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME]).toBeUndefined();

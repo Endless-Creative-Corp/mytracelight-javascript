@@ -126,8 +126,8 @@ describe('instrumentDurableObjectNamespace', () => {
 
     it('propagates RPC trace context from stubs of the jurisdiction-restricted namespace', () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
       const { namespace, subnamespace, rpcMethod } = createJurisdictionNamespace();
       const instrumented = instrumentDurableObjectNamespace(namespace, true);
@@ -139,16 +139,16 @@ describe('instrumentDurableObjectNamespace', () => {
       expect(namespace.jurisdiction).toHaveBeenCalledWith('eu');
       expect(subnamespace.get).toHaveBeenCalledOnce();
       expect(rpcMethod).toHaveBeenCalledWith('arg1', {
-        __sentry_rpc_meta__: {
-          'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-          baggage: 'sentry-environment=production',
+        __mytracelight_rpc_meta__: {
+          'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+          baggage: 'mytracelight-environment=production',
         },
       });
     });
 
     it('does not propagate RPC trace context when propagation is off for the binding', () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
       });
       const { namespace, rpcMethod } = createJurisdictionNamespace();
       const instrumented = instrumentDurableObjectNamespace(namespace);
@@ -196,8 +196,8 @@ describe('instrumentDurableObjectNamespace', () => {
 
     it('propagates trace headers on stub.fetch', async () => {
       getTraceDataMock.mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const { namespace, mockStub } = createMockNamespace();
@@ -210,8 +210,8 @@ describe('instrumentDurableObjectNamespace', () => {
 
       const [, init] = mockStub.fetch.mock.calls[0]!;
       const headers = new Headers(init?.headers);
-      expect(headers.get('sentry-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
-      expect(headers.get('baggage')).toBe('sentry-environment=production');
+      expect(headers.get('mytracelight-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
+      expect(headers.get('baggage')).toBe('mytracelight-environment=production');
     });
 
     it('passes non-fetch properties through', () => {
@@ -229,8 +229,8 @@ describe('instrumentDurableObjectNamespace', () => {
   describe('RPC method instrumentation', () => {
     it('injects MyTraceLight RPC meta into RPC method calls', () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const rpcMethod = vi.fn().mockReturnValue('rpc-result');
@@ -249,9 +249,9 @@ describe('instrumentDurableObjectNamespace', () => {
       (stub as any).myRpcMethod('arg1', 42);
 
       expect(rpcMethod).toHaveBeenCalledWith('arg1', 42, {
-        __sentry_rpc_meta__: {
-          'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-          baggage: 'sentry-environment=production',
+        __mytracelight_rpc_meta__: {
+          'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+          baggage: 'mytracelight-environment=production',
         },
       });
     });
@@ -279,7 +279,7 @@ describe('instrumentDurableObjectNamespace', () => {
 
     it('does not inject meta when RPC trace propagation is off for the binding', () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
       });
 
       const rpcMethod = vi.fn();
@@ -302,7 +302,7 @@ describe('instrumentDurableObjectNamespace', () => {
 
     it('does not wrap built-in stub methods (connect, dup)', () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': 'abc-def-1',
+        'mytracelight-trace': 'abc-def-1',
       });
 
       const connectFn = vi.fn();

@@ -6,7 +6,7 @@ const APP = 'node-eve';
 const useOrchestrion = process.env.USE_ORCHESTRION === '1';
 
 const isDataloaderSpan = (span: { attributes?: Record<string, { value?: unknown }> }): boolean =>
-  getSpanOp(span) === 'cache.get' && span.attributes?.['sentry.origin']?.value === 'auto.db.dataloader';
+  getSpanOp(span) === 'cache.get' && span.attributes?.['mytracelight.origin']?.value === 'auto.db.dataloader';
 
 /**
  * `MyTraceLight.init()` registers a module hook that instruments `dataloader` when Node loads it.
@@ -35,6 +35,6 @@ test('captures orchestrion-instrumented dataloader spans', async ({ baseURL }) =
   const spans = await spansPromise;
   const dataloaderSpan = spans.find(isDataloaderSpan);
 
-  expect(dataloaderSpan?.attributes?.['sentry.op']?.value).toBe('cache.get');
-  expect(dataloaderSpan?.attributes?.['sentry.origin']?.value).toBe('auto.db.dataloader');
+  expect(dataloaderSpan?.attributes?.['mytracelight.op']?.value).toBe('cache.get');
+  expect(dataloaderSpan?.attributes?.['mytracelight.origin']?.value).toBe('auto.db.dataloader');
 });

@@ -18,15 +18,15 @@ import {
   NETWORK_PROTOCOL_NAME,
   NETWORK_PROTOCOL_VERSION,
   NETWORK_TRANSPORT,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_FULL,
   USER_AGENT_ORIGINAL,
   HTTP_RESPONSE_STATUS_TEXT,
-} from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 
 /**
  * Build the initial span name and attributes for an outgoing HTTP request.
@@ -52,8 +52,8 @@ export function getOutgoingRequestSpanData(request: HttpClientRequest): StartSpa
   return {
     name: spanName,
     attributes: {
-      [SENTRY_OP]: HTTP_CLIENT,
-      [SENTRY_KIND]: 'client',
+      [MYTRACELIGHT_OP]: HTTP_CLIENT,
+      [MYTRACELIGHT_KIND]: 'client',
       [URL_FULL]: filterCollectedUrl(url),
       // The old `http.target` (path plus query) has no separate replacement here: `url.path`,
       // `url.query` and `http.request.method` all come from `attributes` below.

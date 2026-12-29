@@ -1,8 +1,8 @@
 /** @vitest-environment node */
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE, HANDLER, HTTP_SERVER, MIDDLEWARE } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE, HANDLER, HTTP_SERVER, MIDDLEWARE } from '@mytracelight/conventions/op';
 import type { Client, StreamedSpanJSON } from '@mytracelight/core';
 import { createTransport, getCurrentScope, spanToJSON, startNewTrace, startSpan } from '@mytracelight/core';
 import { defineHandler, H3 } from 'nitro/h3';
@@ -33,10 +33,10 @@ interface SpanSummary {
 function summarize(span: StreamedSpanJSON, spans: StreamedSpanJSON[]): SpanSummary {
   const parent = spans.find(candidate => candidate.span_id === span.parent_span_id);
   return {
-    op: span.attributes[SENTRY_OP],
+    op: span.attributes[MYTRACELIGHT_OP],
     name: span.name,
-    origin: span.attributes[SENTRY_ORIGIN],
-    parentOp: parent?.attributes[SENTRY_OP],
+    origin: span.attributes[MYTRACELIGHT_ORIGIN],
+    parentOp: parent?.attributes[MYTRACELIGHT_OP],
   };
 }
 

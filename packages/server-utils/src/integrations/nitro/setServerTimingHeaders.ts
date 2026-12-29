@@ -37,7 +37,7 @@ export function captureServerTimingHeaders(): void {
  * The browser SDK reads these via the Performance API to connect pageload traces.
  */
 function setServerTimingHeaders(event: NitroH3Event): void {
-  if (event.context?._sentryServerTimingSet) {
+  if (event.context?._mytracelightServerTimingSet) {
     return;
   }
 
@@ -47,14 +47,14 @@ function setServerTimingHeaders(event: NitroH3Event): void {
   }
 
   const traceData = getTraceData();
-  if (traceData['sentry-trace']) {
-    headers.append('Server-Timing', `sentry-trace;desc="${traceData['sentry-trace']}"`);
+  if (traceData['mytracelight-trace']) {
+    headers.append('Server-Timing', `mytracelight-trace;desc="${traceData['mytracelight-trace']}"`);
   }
   if (traceData.baggage) {
     headers.append('Server-Timing', `baggage;desc="${traceData.baggage}"`);
   }
 
   if (event.context) {
-    event.context._sentryServerTimingSet = true;
+    event.context._mytracelightServerTimingSet = true;
   }
 }

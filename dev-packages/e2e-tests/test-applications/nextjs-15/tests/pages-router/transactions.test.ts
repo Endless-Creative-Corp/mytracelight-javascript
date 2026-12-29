@@ -22,9 +22,9 @@ test('Sends a pageload span', async ({ page }) => {
   expect(span.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(span.status).toBe('ok');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.nextjs.pages_router_instrumentation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.nextjs.pages_router_instrumentation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.path': { value: '/pages-router', type: 'string' },
     'url.template': { value: '/pages-router', type: 'string' },
     'react.version': { value: expect.any(String), type: 'string' },
@@ -51,11 +51,11 @@ test('Sends a navigation span', async ({ page }) => {
   expect(span.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(span.status).toBe('ok');
   expect(span.attributes).toMatchObject({
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.nextjs.pages_router_instrumentation', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.nextjs.pages_router_instrumentation', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.path': { value: '/user/5', type: 'string' },
     'url.template': { value: '/user/[id]', type: 'string' },
     'react.version': { value: expect.any(String), type: 'string' },
@@ -66,7 +66,7 @@ test('Sends a navigation span', async ({ page }) => {
   expect(span.links).toEqual([
     expect.objectContaining({
       attributes: expect.objectContaining({
-        'sentry.link.type': { value: 'previous_trace', type: 'string' },
+        'mytracelight.link.type': { value: 'previous_trace', type: 'string' },
       }),
       span_id: expect.stringMatching(/[a-f0-9]{16}/),
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),

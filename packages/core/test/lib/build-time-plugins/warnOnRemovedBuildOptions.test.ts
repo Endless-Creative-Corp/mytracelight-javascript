@@ -5,10 +5,12 @@ describe('warnOnRemovedBuildOptions', () => {
   it('falls back to console.warn when no logger is given', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    warnOnRemovedBuildOptions({ unstable_sentryVitePluginOptions: {} }, ['unstable_sentryVitePluginOptions']);
+    warnOnRemovedBuildOptions({ unstable_mytracelightVitePluginOptions: {} }, [
+      'unstable_mytracelightVitePluginOptions',
+    ]);
 
     expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
-    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_sentryVitePluginOptions'));
+    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_mytracelightVitePluginOptions'));
 
     consoleWarnSpy.mockRestore();
   });
@@ -16,7 +18,7 @@ describe('warnOnRemovedBuildOptions', () => {
   it('stays silent by default when no removed key is present', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    warnOnRemovedBuildOptions({ org: 'my-org' }, ['unstable_sentryVitePluginOptions']);
+    warnOnRemovedBuildOptions({ org: 'my-org' }, ['unstable_mytracelightVitePluginOptions']);
 
     expect(consoleWarnSpy).not.toHaveBeenCalled();
 
@@ -26,7 +28,7 @@ describe('warnOnRemovedBuildOptions', () => {
   it('does not warn when no removed key is present', () => {
     const logWarning = vi.fn();
 
-    warnOnRemovedBuildOptions({ org: 'my-org' }, ['unstable_sentryVitePluginOptions'], logWarning);
+    warnOnRemovedBuildOptions({ org: 'my-org' }, ['unstable_mytracelightVitePluginOptions'], logWarning);
 
     expect(logWarning).not.toHaveBeenCalled();
   });
@@ -34,7 +36,7 @@ describe('warnOnRemovedBuildOptions', () => {
   it('does not warn for undefined options', () => {
     const logWarning = vi.fn();
 
-    warnOnRemovedBuildOptions(undefined, ['unstable_sentryVitePluginOptions'], logWarning);
+    warnOnRemovedBuildOptions(undefined, ['unstable_mytracelightVitePluginOptions'], logWarning);
 
     expect(logWarning).not.toHaveBeenCalled();
   });
@@ -43,14 +45,14 @@ describe('warnOnRemovedBuildOptions', () => {
     const logWarning = vi.fn();
 
     warnOnRemovedBuildOptions(
-      { unstable_sentryVitePluginOptions: {}, unstable_sentryRollupPluginOptions: {} },
-      ['unstable_sentryVitePluginOptions', 'unstable_sentryRollupPluginOptions'],
+      { unstable_mytracelightVitePluginOptions: {}, unstable_mytracelightRollupPluginOptions: {} },
+      ['unstable_mytracelightVitePluginOptions', 'unstable_mytracelightRollupPluginOptions'],
       logWarning,
     );
 
     expect(logWarning).toHaveBeenCalledTimes(1);
     expect(logWarning).toHaveBeenCalledWith(
-      expect.stringContaining('unstable_sentryVitePluginOptions, unstable_sentryRollupPluginOptions'),
+      expect.stringContaining('unstable_mytracelightVitePluginOptions, unstable_mytracelightRollupPluginOptions'),
     );
   });
 
@@ -58,12 +60,12 @@ describe('warnOnRemovedBuildOptions', () => {
     const logWarning = vi.fn();
 
     warnOnRemovedBuildOptions(
-      { unstable_sentryVitePluginOptions: {} },
-      ['unstable_sentryVitePluginOptions', 'unstable_sentryRollupPluginOptions'],
+      { unstable_mytracelightVitePluginOptions: {} },
+      ['unstable_mytracelightVitePluginOptions', 'unstable_mytracelightRollupPluginOptions'],
       logWarning,
     );
 
-    expect(logWarning).toHaveBeenCalledWith(expect.not.stringContaining('unstable_sentryRollupPluginOptions'));
+    expect(logWarning).toHaveBeenCalledWith(expect.not.stringContaining('unstable_mytracelightRollupPluginOptions'));
   });
 
   // A user who comments out the nested fields leaves the key behind with an `undefined` value.
@@ -72,8 +74,8 @@ describe('warnOnRemovedBuildOptions', () => {
     const logWarning = vi.fn();
 
     warnOnRemovedBuildOptions(
-      { unstable_sentryVitePluginOptions: undefined },
-      ['unstable_sentryVitePluginOptions'],
+      { unstable_mytracelightVitePluginOptions: undefined },
+      ['unstable_mytracelightVitePluginOptions'],
       logWarning,
     );
 
@@ -84,8 +86,8 @@ describe('warnOnRemovedBuildOptions', () => {
     const logWarning = vi.fn();
 
     warnOnRemovedBuildOptions(
-      { unstable_sentryVitePluginOptions: {} },
-      ['unstable_sentryVitePluginOptions'],
+      { unstable_mytracelightVitePluginOptions: {} },
+      ['unstable_mytracelightVitePluginOptions'],
       logWarning,
     );
 

@@ -9,7 +9,7 @@ export type TransportMakeRequestResponse = {
   statusCode?: number;
   headers?: {
     [key: string]: string | null;
-    'x-sentry-rate-limits': string | null;
+    'x-mytracelight-rate-limits': string | null;
     'retry-after': string | null;
   };
 };

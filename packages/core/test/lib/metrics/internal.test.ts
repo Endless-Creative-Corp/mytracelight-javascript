@@ -10,7 +10,7 @@ import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 
 const PUBLIC_DSN = 'https://username@domain/123';
 
-const SEQUENCE_ATTR = { 'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' } };
+const SEQUENCE_ATTR = { 'mytracelight.timestamp.sequence': { value: expect.any(Number), type: 'integer' } };
 
 describe('captureMetricEvent', () => {
   beforeEach(() => {
@@ -71,11 +71,11 @@ describe('captureMetricEvent', () => {
     const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
     expect(metricAttributes).toEqual({
       ...SEQUENCE_ATTR,
-      'sentry.release': {
+      'mytracelight.release': {
         value: '1.0.0',
         type: 'string',
       },
-      'sentry.environment': {
+      'mytracelight.environment': {
         value: 'test',
         type: 'string',
       },
@@ -102,11 +102,11 @@ describe('captureMetricEvent', () => {
     const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
     expect(metricAttributes).toEqual({
       ...SEQUENCE_ATTR,
-      'sentry.sdk.name': {
+      'mytracelight.sdk.name': {
         value: 'mytracelight.javascript.node',
         type: 'string',
       },
-      'sentry.sdk.version': {
+      'mytracelight.sdk.version': {
         value: '10.0.0',
         type: 'string',
       },
@@ -128,8 +128,8 @@ describe('captureMetricEvent', () => {
     const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
     expect(metricAttributes).not.toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ key: 'sentry.sdk.name' }),
-        expect.objectContaining({ key: 'sentry.sdk.version' }),
+        expect.objectContaining({ key: 'mytracelight.sdk.name' }),
+        expect.objectContaining({ key: 'mytracelight.sdk.version' }),
       ]),
     );
   });
@@ -460,7 +460,7 @@ describe('captureMetricEvent', () => {
       const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
       expect(metricAttributes).toEqual({
         ...SEQUENCE_ATTR,
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'sampled-replay-id',
           type: 'string',
         },
@@ -513,11 +513,11 @@ describe('captureMetricEvent', () => {
       const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
       expect(metricAttributes).toEqual({
         ...SEQUENCE_ATTR,
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'buffer-replay-id',
           type: 'string',
         },
-        'sentry._internal.replay_is_buffering': {
+        'mytracelight._internal.replay_is_buffering': {
           value: true,
           type: 'boolean',
         },
@@ -579,15 +579,15 @@ describe('captureMetricEvent', () => {
           value: 'GET',
           type: 'string',
         },
-        'sentry.release': {
+        'mytracelight.release': {
           value: '1.0.0',
           type: 'string',
         },
-        'sentry.environment': {
+        'mytracelight.environment': {
           value: 'test',
           type: 'string',
         },
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'test-replay-id',
           type: 'string',
         },
@@ -616,7 +616,7 @@ describe('captureMetricEvent', () => {
 
         const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
         expect(metricAttributes).toEqual({ ...SEQUENCE_ATTR });
-        expect(metricAttributes).not.toHaveProperty('sentry.replay_id');
+        expect(metricAttributes).not.toHaveProperty('mytracelight.replay_id');
       });
     });
 
@@ -642,11 +642,11 @@ describe('captureMetricEvent', () => {
       const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
       expect(metricAttributes).toEqual({
         ...SEQUENCE_ATTR,
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'buffer-replay-id',
           type: 'string',
         },
-        'sentry._internal.replay_is_buffering': {
+        'mytracelight._internal.replay_is_buffering': {
           value: true,
           type: 'boolean',
         },
@@ -675,12 +675,12 @@ describe('captureMetricEvent', () => {
       const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
       expect(metricAttributes).toEqual({
         ...SEQUENCE_ATTR,
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'session-replay-id',
           type: 'string',
         },
       });
-      expect(metricAttributes).not.toHaveProperty('sentry._internal.replay_is_buffering');
+      expect(metricAttributes).not.toHaveProperty('mytracelight._internal.replay_is_buffering');
     });
 
     it('does not set replay_is_buffering attribute when replay is undefined mode', () => {
@@ -705,12 +705,12 @@ describe('captureMetricEvent', () => {
       const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
       expect(metricAttributes).toEqual({
         ...SEQUENCE_ATTR,
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'stopped-replay-id',
           type: 'string',
         },
       });
-      expect(metricAttributes).not.toHaveProperty('sentry._internal.replay_is_buffering');
+      expect(metricAttributes).not.toHaveProperty('mytracelight._internal.replay_is_buffering');
     });
 
     it('does not set replay_is_buffering attribute when no replay ID is available', () => {
@@ -735,8 +735,8 @@ describe('captureMetricEvent', () => {
 
       const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
       expect(metricAttributes).toEqual({ ...SEQUENCE_ATTR });
-      expect(metricAttributes).not.toHaveProperty('sentry.replay_id');
-      expect(metricAttributes).not.toHaveProperty('sentry._internal.replay_is_buffering');
+      expect(metricAttributes).not.toHaveProperty('mytracelight.replay_id');
+      expect(metricAttributes).not.toHaveProperty('mytracelight._internal.replay_is_buffering');
     });
 
     it('does not set replay_is_buffering attribute when replay integration is missing', () => {
@@ -752,8 +752,8 @@ describe('captureMetricEvent', () => {
 
       const metricAttributes = getMetricBuffer(client)?.[0]?.attributes;
       expect(metricAttributes).toEqual({ ...SEQUENCE_ATTR });
-      expect(metricAttributes).not.toHaveProperty('sentry.replay_id');
-      expect(metricAttributes).not.toHaveProperty('sentry._internal.replay_is_buffering');
+      expect(metricAttributes).not.toHaveProperty('mytracelight.replay_id');
+      expect(metricAttributes).not.toHaveProperty('mytracelight._internal.replay_is_buffering');
     });
 
     it('combines replay_is_buffering with other replay attributes', () => {
@@ -796,19 +796,19 @@ describe('captureMetricEvent', () => {
           value: 'GET',
           type: 'string',
         },
-        'sentry.release': {
+        'mytracelight.release': {
           value: '1.0.0',
           type: 'string',
         },
-        'sentry.environment': {
+        'mytracelight.environment': {
           value: 'test',
           type: 'string',
         },
-        'sentry.replay_id': {
+        'mytracelight.replay_id': {
           value: 'buffer-replay-id',
           type: 'string',
         },
-        'sentry._internal.replay_is_buffering': {
+        'mytracelight._internal.replay_is_buffering': {
           value: true,
           type: 'boolean',
         },
@@ -962,11 +962,11 @@ describe('captureMetricEvent', () => {
           value: 'user@example.com',
           type: 'string',
         },
-        'sentry.release': {
+        'mytracelight.release': {
           value: '1.0.0',
           type: 'string',
         },
-        'sentry.environment': {
+        'mytracelight.environment': {
           value: 'test',
           type: 'string',
         },
@@ -1118,10 +1118,10 @@ describe('captureMetricEvent', () => {
         name: 'test.metric',
         value: 1,
         attributes: {
-          'sentry.release': 'user-release-2.0.0',
-          'sentry.environment': 'user-environment',
-          'sentry.sdk.name': 'user-sdk-name',
-          'sentry.sdk.version': 'user-sdk-version',
+          'mytracelight.release': 'user-release-2.0.0',
+          'mytracelight.environment': 'user-environment',
+          'mytracelight.sdk.name': 'user-sdk-name',
+          'mytracelight.sdk.version': 'user-sdk-version',
           'user.custom': 'preserved-value',
         },
       },
@@ -1135,26 +1135,26 @@ describe('captureMetricEvent', () => {
         value: 'preserved-value',
         type: 'string',
       },
-      'sentry.release': {
+      'mytracelight.release': {
         value: 'sdk-release-1.0.0',
         type: 'string',
       },
-      'sentry.environment': {
+      'mytracelight.environment': {
         value: 'sdk-environment',
         type: 'string',
       },
-      'sentry.sdk.name': {
+      'mytracelight.sdk.name': {
         value: 'mytracelight.javascript.node',
         type: 'string',
       },
-      'sentry.sdk.version': {
+      'mytracelight.sdk.version': {
         value: '10.0.0',
         type: 'string',
       },
     });
   });
 
-  describe('sentry.timestamp.sequence', () => {
+  describe('mytracelight.timestamp.sequence', () => {
     it('increments the sequence number across consecutive metrics', () => {
       // Mock timestampInSeconds to return a fixed value so the sequence number
       // does not reset due to millisecond boundary crossings between calls.
@@ -1170,9 +1170,9 @@ describe('captureMetricEvent', () => {
       captureMetricEvent({ type: 'counter', name: 'third', value: 3 }, { scope });
 
       const buffer = getMetricBuffer(client);
-      expect(buffer?.[0]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
-      expect(buffer?.[1]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 1, type: 'integer' });
-      expect(buffer?.[2]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 2, type: 'integer' });
+      expect(buffer?.[0]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
+      expect(buffer?.[1]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 1, type: 'integer' });
+      expect(buffer?.[2]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 2, type: 'integer' });
 
       timestampSpy.mockRestore();
     });
@@ -1194,7 +1194,7 @@ describe('captureMetricEvent', () => {
       captureMetricEvent({ type: 'counter', name: 'after reset', value: 2 }, { scope: scope2 });
 
       const buffer2 = getMetricBuffer(client2);
-      expect(buffer2?.[0]?.attributes?.['sentry.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
+      expect(buffer2?.[0]?.attributes?.['mytracelight.timestamp.sequence']).toEqual({ value: 0, type: 'integer' });
     });
   });
 });

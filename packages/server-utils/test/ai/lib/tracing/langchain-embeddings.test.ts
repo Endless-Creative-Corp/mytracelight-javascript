@@ -6,8 +6,8 @@ import {
   GEN_AI_OPERATION_NAME,
   GEN_AI_PROVIDER_NAME,
   GEN_AI_REQUEST_MODEL,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EMBEDDINGS } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EMBEDDINGS } from '@mytracelight/conventions/op';
 import {
   GEN_AI_REQUEST_DIMENSIONS_ATTRIBUTE,
   GEN_AI_REQUEST_ENCODING_FORMAT_ATTRIBUTE,
@@ -81,7 +81,7 @@ describe('instrumentEmbeddingMethod', () => {
 
     expect(capturedSpanConfig).toBeDefined();
     expect(capturedSpanConfig!.name).toBe('embeddings text-embedding-3-small');
-    expect(capturedSpanConfig!.attributes['sentry.op']).toBe(GEN_AI_EMBEDDINGS);
+    expect(capturedSpanConfig!.attributes['mytracelight.op']).toBe(GEN_AI_EMBEDDINGS);
     expect(capturedSpanConfig!.attributes[GEN_AI_OPERATION_NAME]).toBe('embeddings');
     expect(capturedSpanConfig!.attributes[GEN_AI_REQUEST_MODEL]).toBe('text-embedding-3-small');
     expect(capturedSpanConfig!.attributes[GEN_AI_PROVIDER_NAME]).toBe('openai');

@@ -69,7 +69,7 @@ function isDocument(response: HttpServerResponse, headers: HeaderObject | undefi
  * Adds the trace of the current context to the `Server-Timing` header of a document response that no
  * shared cache may store. Next.js sends static and ISR documents with `s-maxage`, and a CDN in front of
  * the server that stores them would replay the trace, and the sampling decision, of one visitor to
- * everyone who gets the cached copy. An existing `sentry-trace` entry of the app is left alone.
+ * everyone who gets the cached copy. An existing `mytracelight-trace` entry of the app is left alone.
  *
  * @internal
  */
@@ -84,7 +84,7 @@ export function setServerTimingTraceHeader(response: HttpServerResponse, headers
     }
 
     const existingValue = readHeader(response, headers, SERVER_TIMING_HEADER);
-    if (existingValue?.includes('sentry-trace')) {
+    if (existingValue?.includes('mytracelight-trace')) {
       return;
     }
 

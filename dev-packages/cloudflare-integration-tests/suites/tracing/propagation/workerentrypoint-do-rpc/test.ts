@@ -13,7 +13,7 @@ it('propagates trace from WorkerEntrypoint to durable object via this.env RPC ca
 
       expect(segmentSpan?.name).toBe('sayHello');
       expect(getSpanOp(segmentSpan!)).toBe('rpc');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.durable_object',
       });
@@ -23,7 +23,7 @@ it('propagates trace from WorkerEntrypoint to durable object via this.env RPC ca
       const segmentSpan = getSpansFromEnvelope(envelope).find(span => span.is_segment);
 
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
       // `/rpc/hello` is a raw URL, so the streamed segment name keeps the method only.
       expect(segmentSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/rpc/hello' });
       workerSpan = segmentSpan;

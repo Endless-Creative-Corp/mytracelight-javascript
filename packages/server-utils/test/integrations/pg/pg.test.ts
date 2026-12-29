@@ -2,7 +2,7 @@ import type { OrchestrionChannelContext } from '../../../src/orchestrion/types';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { EventEmitter } from 'node:events';
 import { tracingChannel } from 'node:diagnostics_channel';
-import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
+import { DB_RESPONSE_RETURNED_ROWS } from '@mytracelight/conventions/attributes';
 import type { Client, Scope, Span } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import {
@@ -114,7 +114,7 @@ describe('postgresIntegration', () => {
       expect.objectContaining({
         name: 'SELECT * FROM "User"',
         attributes: expect.objectContaining({
-          'sentry.op': 'db',
+          'mytracelight.op': 'db',
           'db.system.name': 'postgresql',
           'db.namespace': 'tests',
           'db.user': 'tim',
@@ -122,7 +122,7 @@ describe('postgresIntegration', () => {
           'server.port': 5432,
           'db.connection_string': 'postgresql://localhost:5432/tests',
           'db.query.text': 'SELECT * FROM "User"',
-          'sentry.origin': 'auto.db.postgres',
+          'mytracelight.origin': 'auto.db.postgres',
         }),
       }),
     );
@@ -142,10 +142,10 @@ describe('postgresIntegration', () => {
       expect.objectContaining({
         name: 'SELECT * FROM "User" WHERE "email" = $1',
         attributes: expect.objectContaining({
-          'sentry.op': 'db',
+          'mytracelight.op': 'db',
           'db.query.text': 'SELECT * FROM "User" WHERE "email" = $1',
           'db.postgresql.plan': 'select-user-by-email',
-          'sentry.origin': 'auto.db.postgres',
+          'mytracelight.origin': 'auto.db.postgres',
         }),
       }),
     );
@@ -289,7 +289,7 @@ describe('postgresIntegration', () => {
       expect.objectContaining({
         name: 'pg.connect',
         attributes: expect.objectContaining({
-          'sentry.op': 'db',
+          'mytracelight.op': 'db',
           'db.system.name': 'postgresql',
           'db.namespace': 'tests',
         }),
@@ -297,7 +297,7 @@ describe('postgresIntegration', () => {
     );
     // Connect spans must NOT set an origin (so they default to 'manual').
     const options = startInactiveSpanSpy.mock.calls[0]![0] as { attributes: Record<string, unknown> };
-    expect(options.attributes['sentry.origin']).toBeUndefined();
+    expect(options.attributes['mytracelight.origin']).toBeUndefined();
     expect(span.end).toHaveBeenCalledTimes(1);
   });
 
@@ -320,7 +320,7 @@ describe('postgresIntegration', () => {
       expect.objectContaining({
         name: 'pg-pool.connect',
         attributes: expect.objectContaining({
-          'sentry.op': 'db',
+          'mytracelight.op': 'db',
           'db.system.name': 'postgresql',
           'db.namespace': 'tests',
           'db.user': 'user',
@@ -334,7 +334,7 @@ describe('postgresIntegration', () => {
       }),
     );
     const options = startInactiveSpanSpy.mock.calls[0]![0] as { attributes: Record<string, unknown> };
-    expect(options.attributes['sentry.origin']).toBeUndefined();
+    expect(options.attributes['mytracelight.origin']).toBeUndefined();
   });
 
   it('pool connect: falls back to the explicit `port` when the connection string omits it (OTel parity)', async () => {

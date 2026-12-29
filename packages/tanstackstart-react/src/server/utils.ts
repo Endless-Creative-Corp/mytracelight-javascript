@@ -1,5 +1,5 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { MIDDLEWARE } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { MIDDLEWARE } from '@mytracelight/conventions/op';
 import type { StartSpanOptions } from '@mytracelight/core';
 
 /**
@@ -9,8 +9,8 @@ export function getMiddlewareSpanOptions(name: string): StartSpanOptions {
   return {
     name,
     attributes: {
-      [SENTRY_ORIGIN]: 'auto.middleware.tanstackstart',
-      [SENTRY_OP]: MIDDLEWARE,
+      [MYTRACELIGHT_ORIGIN]: 'auto.middleware.tanstackstart',
+      [MYTRACELIGHT_OP]: MIDDLEWARE,
     },
   };
 }

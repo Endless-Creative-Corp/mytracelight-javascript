@@ -5,7 +5,7 @@ import type { CloudflareTransportOptions } from '../src/transport';
 import { IsolatedPromiseBuffer, makeCloudflareTransport } from '../src/transport';
 
 const DEFAULT_EDGE_TRANSPORT_OPTIONS: CloudflareTransportOptions = {
-  url: 'https://mytracelight.my.id/api/42/store/?sentry_key=123&sentry_version=7',
+  url: 'https://mytracelight.my.id/api/42/store/?mytracelight_key=123&mytracelight_version=7',
   recordDroppedEvent: () => undefined,
 };
 
@@ -76,7 +76,7 @@ describe('Edge Transport', () => {
     await transport.flush();
 
     expect(headers.get).toHaveBeenCalledTimes(2);
-    expect(headers.get).toHaveBeenCalledWith('X-Sentry-Rate-Limits');
+    expect(headers.get).toHaveBeenCalledWith('X-MyTraceLight-Rate-Limits');
     expect(headers.get).toHaveBeenCalledWith('Retry-After');
   });
 
@@ -109,7 +109,7 @@ describe('Edge Transport', () => {
     });
   });
 
-  describe('Response body consumption (issue #18534)', () => {
+  describe('Response body consumption', () => {
     it('consumes the response body to prevent Cloudflare stalled connection warnings', async () => {
       const textMock = vi.fn(() => Promise.resolve('OK'));
       const headers = {
@@ -130,7 +130,7 @@ describe('Edge Transport', () => {
 
       expect(textMock).toHaveBeenCalledTimes(1);
       expect(headers.get).toHaveBeenCalledTimes(2);
-      expect(headers.get).toHaveBeenCalledWith('X-Sentry-Rate-Limits');
+      expect(headers.get).toHaveBeenCalledWith('X-MyTraceLight-Rate-Limits');
       expect(headers.get).toHaveBeenCalledWith('Retry-After');
     });
 
@@ -155,7 +155,7 @@ describe('Edge Transport', () => {
 
       expect(textMock).toHaveBeenCalledTimes(1);
       expect(headers.get).toHaveBeenCalledTimes(2);
-      expect(headers.get).toHaveBeenCalledWith('X-Sentry-Rate-Limits');
+      expect(headers.get).toHaveBeenCalledWith('X-MyTraceLight-Rate-Limits');
       expect(headers.get).toHaveBeenCalledWith('Retry-After');
     });
 
@@ -176,7 +176,7 @@ describe('Edge Transport', () => {
       await expect(transport.send(ERROR_ENVELOPE)).resolves.toBeDefined();
       await expect(transport.flush()).resolves.toBeDefined();
       expect(headers.get).toHaveBeenCalledTimes(2);
-      expect(headers.get).toHaveBeenCalledWith('X-Sentry-Rate-Limits');
+      expect(headers.get).toHaveBeenCalledWith('X-MyTraceLight-Rate-Limits');
       expect(headers.get).toHaveBeenCalledWith('Retry-After');
     });
   });

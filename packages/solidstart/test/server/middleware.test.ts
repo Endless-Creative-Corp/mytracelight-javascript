@@ -6,7 +6,7 @@ import { mytracelightBeforeResponseMiddleware } from '../../src/server';
 describe('middleware', () => {
   describe('mytracelightBeforeResponseMiddleware', () => {
     vi.spyOn(MyTraceLightCore, 'getTraceMetaTags').mockReturnValue(`
-      <meta name="sentry-trace" content="123">,
+      <meta name="mytracelight-trace" content="123">,
       <meta name="baggage" content="abc">
     `);
 
@@ -45,7 +45,7 @@ describe('middleware', () => {
       // mockMiddlewareHTMLResponse has been modified by our middleware
       const html = await new Response(mockMiddlewareHTMLResponse.body).text();
       expect(html).toContain('<meta charset="utf-8">');
-      expect(html).toContain('<meta name="sentry-trace" content="123">');
+      expect(html).toContain('<meta name="mytracelight-trace" content="123">');
       expect(html).toContain('<meta name="baggage" content="abc">');
     });
 
@@ -65,7 +65,7 @@ describe('middleware', () => {
       onBeforeResponse2(mockFetchEvent, mockMiddlewareHTMLResponse);
 
       const html = await new Response(mockMiddlewareHTMLResponse.body).text();
-      expect(html.match(/<meta name="sentry-trace" content="123">/g)).toHaveLength(1);
+      expect(html.match(/<meta name="mytracelight-trace" content="123">/g)).toHaveLength(1);
       expect(html.match(/<meta name="baggage" content="abc">/g)).toHaveLength(1);
     });
 

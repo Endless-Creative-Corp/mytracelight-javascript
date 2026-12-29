@@ -71,7 +71,7 @@ export function showReportDialog(options: ReportDialogOptions = {}): void {
 
   if (onClose) {
     const reportDialogClosedMessageHandler = (event: MessageEvent): void => {
-      if (event.data === '__sentry_reportdialog_closed__') {
+      if (event.data === '__mytracelight_reportdialog_closed__') {
         try {
           onClose();
         } finally {

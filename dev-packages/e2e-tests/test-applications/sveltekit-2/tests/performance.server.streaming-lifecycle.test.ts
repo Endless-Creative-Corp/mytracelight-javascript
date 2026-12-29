@@ -11,9 +11,9 @@ test('server pageload request span has nested request span for sub request', asy
   const serverSpan = serverTraceSpans.find(span => span.name === 'GET /server-load-fetch' && span.is_segment)!;
 
   expect(serverSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'http.request.method': { value: 'GET', type: 'string' },
     'url.path': { value: '/server-load-fetch', type: 'string' },
     'http.request.header.accept': { value: [expect.any(String)], type: 'array' },
@@ -27,17 +27,17 @@ test('server pageload request span has nested request span for sub request', asy
         name: 'load',
         is_segment: false,
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'function', type: 'string' },
+          'mytracelight.op': { value: 'function', type: 'string' },
           'code.function.name': { value: 'load', type: 'string' },
           'http.route': { value: '/server-load-fetch', type: 'string' },
-          'sentry.description': { value: '/server-load-fetch', type: 'string' },
+          'mytracelight.description': { value: '/server-load-fetch', type: 'string' },
         }),
       }),
       // sub request span:
       expect.objectContaining({
         name: 'GET /api/users',
         is_segment: false,
-        attributes: expect.objectContaining({ 'sentry.op': { value: 'http.server', type: 'string' } }),
+        attributes: expect.objectContaining({ 'mytracelight.op': { value: 'http.server', type: 'string' } }),
       }),
     ]),
   );
@@ -56,7 +56,7 @@ test('extracts HTTP request headers as span attributes', async ({ baseURL }) => 
 
   await fetch(`${baseURL}/api/users`, {
     headers: {
-      'sentry-trace': `${traceId}-1234567890123456-1`,
+      'mytracelight-trace': `${traceId}-1234567890123456-1`,
       'User-Agent': 'Custom-SvelteKit-Agent/1.0',
       'Content-Type': 'application/json',
       'X-Test-Header': 'sveltekit-test-value',

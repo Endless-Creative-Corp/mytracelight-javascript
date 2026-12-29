@@ -164,7 +164,7 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transformIndexHtml.handler(html);
 
       expect(result).toContain('<head>');
-      expect(result).toContain('window._sentryRemixRouteManifest');
+      expect(result).toContain('window._mytracelightRemixRouteManifest');
       expect(result).toContain('<script>');
       expect(result).toMatch(/<head>\s*<script>/);
     });
@@ -192,7 +192,7 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transformIndexHtml.handler(html);
 
       expect(result).toContain('<head>');
-      expect(result).toContain('window._sentryRemixRouteManifest');
+      expect(result).toContain('window._mytracelightRemixRouteManifest');
     });
 
     it('should handle HTML with uppercase <HEAD> tag', () => {
@@ -217,7 +217,7 @@ describe('makeRouteManifestPlugin', () => {
       const html = '<HTML><HEAD><TITLE>Test</TITLE></HEAD><BODY></BODY></HTML>';
       const result = plugin.transformIndexHtml.handler(html);
 
-      expect(result).toContain('window._sentryRemixRouteManifest');
+      expect(result).toContain('window._mytracelightRemixRouteManifest');
     });
 
     it('should handle minimal HTML by wrapping it', () => {
@@ -244,7 +244,7 @@ describe('makeRouteManifestPlugin', () => {
 
       expect(result).toContain('<!DOCTYPE html>');
       expect(result).toContain('<head>');
-      expect(result).toContain('window._sentryRemixRouteManifest');
+      expect(result).toContain('window._mytracelightRemixRouteManifest');
     });
 
     it('should properly escape manifest JSON', () => {
@@ -271,7 +271,7 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transformIndexHtml.handler(html);
 
       // Check that the JSON is properly escaped (no unescaped quotes that would break JS)
-      expect(result).toMatch(/window\._sentryRemixRouteManifest = "[^"]*"/);
+      expect(result).toMatch(/window\._mytracelightRemixRouteManifest = "[^"]*"/);
     });
 
     it('should escape HTML-dangerous sequences to prevent XSS attacks', () => {
@@ -341,7 +341,7 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transform(code, id);
 
       expect(result).not.toBeNull();
-      expect(result?.code).toContain('window._sentryRemixRouteManifest');
+      expect(result?.code).toContain('window._mytracelightRemixRouteManifest');
       expect(result?.code).toContain(code);
       expect(result?.code).toContain("typeof window !== 'undefined'");
     });
@@ -367,7 +367,7 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transform(code, id);
 
       expect(result).not.toBeNull();
-      expect(result?.code).toContain('window._sentryRemixRouteManifest');
+      expect(result?.code).toContain('window._mytracelightRemixRouteManifest');
     });
 
     it('should not inject into non-entry files', () => {
@@ -414,7 +414,7 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transform(code, id);
 
       expect(result).not.toBeNull();
-      expect(result?.code).toContain('globalThis._sentryRemixRouteManifest');
+      expect(result?.code).toContain('globalThis._mytracelightRemixRouteManifest');
       expect(result?.code).toContain(code);
       expect(result?.code).toContain("typeof globalThis !== 'undefined'");
     });
@@ -440,7 +440,7 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transform(code, id);
 
       expect(result).not.toBeNull();
-      expect(result?.code).toContain('window._sentryRemixRouteManifest');
+      expect(result?.code).toContain('window._mytracelightRemixRouteManifest');
     });
 
     it('should not double-inject if transformIndexHtml already ran', () => {
@@ -464,7 +464,9 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transform(code, id);
 
       // Should have conditional check to avoid overwriting
-      expect(result?.code).toMatch(/window\._sentryRemixRouteManifest = window\._sentryRemixRouteManifest \|\|/);
+      expect(result?.code).toMatch(
+        /window\._mytracelightRemixRouteManifest = window\._mytracelightRemixRouteManifest \|\|/,
+      );
     });
   });
 
@@ -495,7 +497,7 @@ describe('makeRouteManifestPlugin', () => {
 
       // Extract the manifest from the result
       // The manifest is double-stringified: once by createRemixRouteManifest, then again for injection
-      const match = result.match(/window\._sentryRemixRouteManifest = (".*?");/);
+      const match = result.match(/window\._mytracelightRemixRouteManifest = (".*?");/);
       expect(match).toBeTruthy();
 
       if (match?.[1]) {
@@ -533,11 +535,11 @@ describe('makeRouteManifestPlugin', () => {
       const html = '<html><head></head><body></body></html>';
       const result = plugin.transformIndexHtml.handler(html);
 
-      expect(result).toContain('window._sentryRemixRouteManifest');
+      expect(result).toContain('window._mytracelightRemixRouteManifest');
 
       // Extract and verify the manifest contains the nested route
       // The manifest is double-stringified: once by createRemixRouteManifest, then again for injection
-      const match = result.match(/window\._sentryRemixRouteManifest = (".*?");/);
+      const match = result.match(/window\._mytracelightRemixRouteManifest = (".*?");/);
       expect(match).toBeTruthy();
 
       if (match?.[1]) {
@@ -570,7 +572,7 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transform(code, id);
 
       expect(result).not.toBeNull();
-      expect(result?.code).toContain('globalThis._sentryRemixRouteManifest');
+      expect(result?.code).toContain('globalThis._mytracelightRemixRouteManifest');
     });
 
     it('should handle files with "entry.server" in path', () => {
@@ -594,7 +596,7 @@ describe('makeRouteManifestPlugin', () => {
       const result = plugin.transform(code, id);
 
       expect(result).not.toBeNull();
-      expect(result?.code).toContain('globalThis._sentryRemixRouteManifest');
+      expect(result?.code).toContain('globalThis._mytracelightRemixRouteManifest');
     });
 
     it('should inject manifest into Hydrogen/Cloudflare server.ts files', () => {
@@ -621,7 +623,7 @@ describe('makeRouteManifestPlugin', () => {
       paths.forEach(id => {
         const result = plugin.transform(code, id);
         expect(result).not.toBeNull();
-        expect(result?.code).toContain('globalThis._sentryRemixRouteManifest');
+        expect(result?.code).toContain('globalThis._mytracelightRemixRouteManifest');
         expect(result?.code).toContain('console.log("Hydrogen server");');
       });
     });

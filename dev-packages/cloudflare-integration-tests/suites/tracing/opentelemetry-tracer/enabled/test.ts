@@ -1,4 +1,4 @@
-import { SENTRY_KIND, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_KIND, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
@@ -34,7 +34,7 @@ it('captures spans emitted through @opentelemetry/api and nests them with MyTrac
   for (const span of spans.filter(span => !span.is_segment)) {
     expect(span.trace_id).toBe(segmentSpan?.trace_id);
     expect(span.status).toBe('ok');
-    expect(span.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: 'manual' });
+    expect(span.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: 'manual' });
   }
 
   // Cloudflare installs no OTel context manager, so `context.active()` never carries a span.
@@ -45,7 +45,7 @@ it('captures spans emitted through @opentelemetry/api and nests them with MyTrac
 
   expect(otelParent?.parent_span_id).toBe(segmentSpan?.span_id);
   expect(otelParent?.attributes['test.attribute']).toEqual({ type: 'string', value: 'parent' });
-  expect(otelParent?.attributes[SENTRY_KIND]).toEqual({ type: 'string', value: 'client' });
+  expect(otelParent?.attributes[MYTRACELIGHT_KIND]).toEqual({ type: 'string', value: 'client' });
 
   // Below the OTel parent the two APIs interleave correctly: the tracer publishes its active span
   // on the MyTraceLight scope, so the MyTraceLight span picks it up as parent and the next OTel span picks up

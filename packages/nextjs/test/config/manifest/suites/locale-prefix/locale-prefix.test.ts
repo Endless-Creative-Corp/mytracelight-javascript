@@ -6,7 +6,7 @@ import { createRouteManifest } from '../../../../../src/config/manifest/createRo
 import type { RouteManifest } from '../../../../../src/config/manifest/types';
 
 const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRouteManifest: string | undefined;
+  _mytracelightRouteManifest: string | undefined;
 };
 
 function getRoute(manifest: RouteManifest, routePath: string): RouteManifest['dynamicRoutes'][number] {
@@ -18,10 +18,10 @@ function getRoute(manifest: RouteManifest, routePath: string): RouteManifest['dy
 }
 
 describe('locale-prefix', () => {
-  const originalManifest = globalWithInjectedManifest._sentryRouteManifest;
+  const originalManifest = globalWithInjectedManifest._mytracelightRouteManifest;
 
   afterEach(() => {
-    globalWithInjectedManifest._sentryRouteManifest = originalManifest;
+    globalWithInjectedManifest._mytracelightRouteManifest = originalManifest;
   });
 
   describe('default locale param names', () => {
@@ -34,7 +34,7 @@ describe('locale-prefix', () => {
     });
 
     test('parameterizes unprefixed default-locale paths against the real route, not the catch-all', () => {
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/guides/renting/foo')).toBe('/:lng/guides/:category/:rest*');
       expect(maybeParameterizeRoute('/fr/guides/renting/foo')).toBe('/:lng/guides/:category/:rest*');
@@ -42,7 +42,7 @@ describe('locale-prefix', () => {
     });
 
     test('parameterizes the locale root as the locale page, not the catch-all', () => {
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/')).toBe('/:lng');
       expect(maybeParameterizeRoute('/fr')).toBe('/:lng');

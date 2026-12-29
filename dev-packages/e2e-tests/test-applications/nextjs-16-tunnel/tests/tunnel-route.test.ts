@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { HTTP_REQUEST_METHOD, URL_FULL } from '@sentry/conventions/attributes';
-import { getSpanOp, waitForRequest, waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
+import { HTTP_REQUEST_METHOD, URL_FULL } from '@mytracelight/conventions/attributes';
+import {
+  getSpanOp,
+  waitForRequest,
+  waitForStreamedSpan,
+  waitForStreamedSpans,
+} from '@mytracelight-internal/test-utils';
 import type { Event, SerializedStreamedSpan } from '@mytracelight/core';
 
 test.skip(
@@ -87,10 +92,10 @@ test('forwards events without the cookies of the browser', async ({ page, contex
 
   expect(isTunnelPath(new URL(tunnelRequest.url()).pathname)).toBe(true);
   // The Vercel rewrite only matches envelope requests.
-  expect((await tunnelRequest.allHeaders())['content-type']).toBe('application/x-sentry-envelope');
+  expect((await tunnelRequest.allHeaders())['content-type']).toBe('application/x-mytracelight-envelope');
   expect((await tunnelRequest.allHeaders()).cookie).toBe('session=8f2c1d');
   expect(proxyRequest.rawProxyRequestHeaders.cookie).toBeUndefined();
-  expect(proxyRequest.rawProxyRequestHeaders['content-type']).toBe('application/x-sentry-envelope');
+  expect(proxyRequest.rawProxyRequestHeaders['content-type']).toBe('application/x-mytracelight-envelope');
 });
 
 test('does not create server spans for tunnel requests', async ({ page, baseURL }) => {

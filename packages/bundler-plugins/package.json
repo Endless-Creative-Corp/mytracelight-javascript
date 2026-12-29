@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/bundler-plugins",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "description": "MyTraceLight Bundler Plugins",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/bundler-plugins",
@@ -113,7 +113,7 @@
     }
   },
   "dependencies": {
-    "@mytracelight/core": "11.27.0",
+    "@mytracelight/core": "1.0.0",
     "glob": "^14.0.6",
     "magic-string": "~0.30.8 || ^1.0.0",
     "oxc-parser": "^0.152.0"
@@ -134,8 +134,8 @@
     "@babel/core": "^7.18.5",
     "@babel/parser": "^8.0.10",
     "@babel/preset-react": "^7.23.3",
-    "@mytracelight-internal/rollup-utils": "11.27.0",
-    "@mytracelight-internal/test-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "1.0.0",
+    "@mytracelight-internal/test-utils": "1.0.0",
     "@types/babel__core": "^7.20.5",
     "@types/node": "^20.19.0",
     "rolldown": "^1.0.0",

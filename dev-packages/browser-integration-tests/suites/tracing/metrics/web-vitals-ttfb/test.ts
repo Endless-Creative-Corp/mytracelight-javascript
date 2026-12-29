@@ -1,4 +1,7 @@
-import { BROWSER_WEB_VITAL_TTFB_VALUE, BROWSER_WEB_VITAL_TTFB_REQUEST_TIME } from '@sentry/conventions/attributes';
+import {
+  BROWSER_WEB_VITAL_TTFB_VALUE,
+  BROWSER_WEB_VITAL_TTFB_REQUEST_TIME,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { hidePage, shouldSkipTracingTest } from '../../../../utils/helpers';

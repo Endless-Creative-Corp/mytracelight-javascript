@@ -3,10 +3,10 @@ import {
   CACHE_OPERATION,
   NETWORK_PEER_ADDRESS,
   NETWORK_PEER_PORT,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -49,7 +49,7 @@ describe('redis cache', () => {
       expect(result).toStrictEqual({
         name: 'cache:test-key',
         attributes: {
-          [SENTRY_OP]: 'cache.get',
+          [MYTRACELIGHT_OP]: 'cache.get',
           [CACHE_KEY]: ['cache:test-key'],
           [CACHE_OPERATION]: 'get',
           [NETWORK_PEER_ADDRESS]: 'localhost',
@@ -64,7 +64,7 @@ describe('redis cache', () => {
       expect(result).toStrictEqual({
         name: 'cache:test-key',
         attributes: {
-          [SENTRY_OP]: 'cache.remove',
+          [MYTRACELIGHT_OP]: 'cache.remove',
           [CACHE_KEY]: ['cache:test-key'],
           [CACHE_OPERATION]: 'remove',
         },
@@ -130,7 +130,7 @@ describe('redis cache', () => {
         expect(result).toStrictEqual({
           name: op,
           attributes: {
-            [SENTRY_OP]: op,
+            [MYTRACELIGHT_OP]: op,
             [CACHE_OPERATION]: operation,
             [CACHE_KEY]: ['cache:user-42'],
           },
@@ -150,7 +150,7 @@ describe('redis cache', () => {
 
   describe('applyCacheResponseAttributes', () => {
     const cacheSpan = (op: string): MyTraceLightSpan =>
-      new MyTraceLightSpan({ name: 'cache:test-key', attributes: { [SENTRY_OP]: op } });
+      new MyTraceLightSpan({ name: 'cache:test-key', attributes: { [MYTRACELIGHT_OP]: op } });
 
     it('should set item size and cache hit on a cache.get span', () => {
       const span = cacheSpan('cache.get');

@@ -1,15 +1,15 @@
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import {
   HTTP_REQUEST_METHOD,
   URL_FULL,
   URL_QUERY,
   HTTP_RESPONSE_STATUS_CODE,
   HTTP_RESPONSE_BODY_SIZE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   URL_FRAGMENT,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -44,8 +44,8 @@ mytracelightTest('strips query params in fetch request spans', async ({ getLocal
       [URL_QUERY]: { type: 'string', value: 'id=123;page=5' },
       [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
       [HTTP_RESPONSE_BODY_SIZE]: { type: 'integer', value: 2 },
-      [SENTRY_OP]: { type: 'string', value: HTTP_CLIENT },
-      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
+      [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_CLIENT },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
       type: { type: 'string', value: 'fetch' },
       [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
     }),
@@ -81,8 +81,8 @@ mytracelightTest('strips hash fragment in fetch request spans', async ({ getLoca
       [URL_FRAGMENT]: { type: 'string', value: 'fragment' },
       [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
       [HTTP_RESPONSE_BODY_SIZE]: { type: 'integer', value: 2 },
-      [SENTRY_OP]: { type: 'string', value: HTTP_CLIENT },
-      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
+      [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_CLIENT },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
       type: { type: 'string', value: 'fetch' },
       [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
     }),
@@ -119,8 +119,8 @@ mytracelightTest('strips hash fragment and query params in fetch request spans',
       [URL_FRAGMENT]: { type: 'string', value: 'fragment' },
       [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
       [HTTP_RESPONSE_BODY_SIZE]: { type: 'integer', value: 2 },
-      [SENTRY_OP]: { type: 'string', value: HTTP_CLIENT },
-      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
+      [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_CLIENT },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
       type: { type: 'string', value: 'fetch' },
       [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
     }),
@@ -157,8 +157,8 @@ mytracelightTest(
         [URL_FRAGMENT]: { type: 'string', value: 'fragment' },
         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
         [HTTP_RESPONSE_BODY_SIZE]: { type: 'integer', value: 2 },
-        [SENTRY_OP]: { type: 'string', value: HTTP_CLIENT },
-        [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_CLIENT },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
         type: { type: 'string', value: 'fetch' },
         [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test.io' },
       }),

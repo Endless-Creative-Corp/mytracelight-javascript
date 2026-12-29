@@ -1,6 +1,10 @@
 /* oxlint-disable max-lines */
 import type { Nuxt } from '@nuxt/schema';
-import { getDisabledSourcemapsOptions, type InternalOptions, resolveReleaseName } from '@mytracelight/bundler-plugins/core';
+import {
+  getDisabledSourcemapsOptions,
+  type InternalOptions,
+  resolveReleaseName,
+} from '@mytracelight/bundler-plugins/core';
 import { mytracelightRollupPlugin } from '@mytracelight/bundler-plugins/rollup';
 import { mytracelightVitePlugin } from '@mytracelight/bundler-plugins/vite';
 import { resolveSourceMapsFeatures, warnOnRemovedBuildOptions } from '@mytracelight/core';
@@ -37,7 +41,7 @@ export type UserSourceMapSetting = 'enabled' | 'disabled' | 'unset' | undefined;
 type AddVitePluginOptions = { dev?: boolean; build?: boolean; server?: boolean; client?: boolean };
 
 /** The public runtime config key that gives the release to the client SDK. */
-export const NUXT_RELEASE_RUNTIME_CONFIG_KEY = '_sentryRelease';
+export const NUXT_RELEASE_RUNTIME_CONFIG_KEY = '_mytracelightRelease';
 
 /**
  *  Setup source maps for MyTraceLight inside the Nuxt module during build time (in Vite for Nuxt and Rollup for Nitro).
@@ -51,11 +55,11 @@ export function setupSourceMaps(
 ): void {
   // Warn here rather than in `getPluginOptions`, which runs once per bundler (Vite and Nitro's
   // Rollup) and would emit the same warning twice.
-  warnOnRemovedBuildOptions(moduleOptions, ['unstable_sentryBundlerPluginOptions']);
+  warnOnRemovedBuildOptions(moduleOptions, ['unstable_mytracelightBundlerPluginOptions']);
 
   const isDebug = moduleOptions.debug;
 
-  // TODO(v12): Add the MyTraceLight plugins with `sourcemaps.disable: true` too, like with the options that replace it.
+  // TODO(v2): Add the MyTraceLight plugins with `sourcemaps.disable: true` too, like with the options that replace it.
   const sourceMapsEnabled = resolveSourceMapsFeatures(moduleOptions.sourcemaps).legacyDisable !== true;
 
   // In case we overwrite the source map settings, we default to deleting the files
@@ -308,7 +312,9 @@ function resolveFilesToDeleteAfterUpload(
   }
 
   if (typeof filesToDeleteAfterUpload === 'undefined' && shouldDeleteFilesAfterUpload && moduleOptions.debug) {
-    console.log(`[MyTraceLight] Deleting the generated source maps after the upload: ${fallbackFilesToDelete.join(', ')}`);
+    console.log(
+      `[MyTraceLight] Deleting the generated source maps after the upload: ${fallbackFilesToDelete.join(', ')}`,
+    );
   }
 
   return filesToDeleteAfterUpload !== undefined
@@ -318,7 +324,7 @@ function resolveFilesToDeleteAfterUpload(
       : undefined;
 }
 
-/*  There are multiple ways to set up source maps (https://github.com/getsentry/sentry-javascript/issues/13993 and https://github.com/getsentry/sentry-javascript/pull/15859)
+/*  There are multiple ways to set up source maps
     1. User explicitly disabled source maps
       - keep this setting (emit a warning that errors won't be unminified in MyTraceLight)
       - We will not upload anything

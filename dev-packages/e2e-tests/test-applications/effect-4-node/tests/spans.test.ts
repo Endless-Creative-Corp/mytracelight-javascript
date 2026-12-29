@@ -13,7 +13,7 @@ import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '@mytraceli
 
     const span = await spanPromise;
     expect(span.name).toBe('GET');
-    expect(span.attributes['sentry.origin']?.value).toBe('auto.http.effect');
+    expect(span.attributes['mytracelight.origin']?.value).toBe('auto.http.effect');
   });
 });
 
@@ -50,8 +50,8 @@ test('Sends Effect spans with correct parent-child structure', async ({ baseURL 
   const segment = spans.find(span => span.is_segment)!;
   const children = spans.filter(span => !span.is_segment);
   expect(segment.name).toBe('GET');
-  expect(segment.attributes['sentry.origin']?.value).toBe('auto.http.effect');
-  expect(segment.attributes['sentry.sdk.name']?.value).toBe('mytracelight.javascript.effect');
+  expect(segment.attributes['mytracelight.origin']?.value).toBe('auto.http.effect');
+  expect(segment.attributes['mytracelight.sdk.name']?.value).toBe('mytracelight.javascript.effect');
   expect(children).toHaveLength(2);
   const parent = children.find(span => span.name === 'custom-effect-span')!;
   const nested = children.find(span => span.name === 'nested-span')!;
@@ -61,7 +61,7 @@ test('Sends Effect spans with correct parent-child structure', async ({ baseURL 
     // These spans come from user code calling `Effect.withSpan`, so the SDK does not claim an op or
     // an `auto.*` origin for them.
     expect(getSpanOp(child)).toBeUndefined();
-    expect(child.attributes['sentry.origin']?.value).toBe('manual');
+    expect(child.attributes['mytracelight.origin']?.value).toBe('manual');
     expect(child.trace_id).toBe(segment.trace_id);
   }
 });

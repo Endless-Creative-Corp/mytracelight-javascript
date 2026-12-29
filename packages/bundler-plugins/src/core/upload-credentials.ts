@@ -28,6 +28,14 @@ export function parseProjectEnvVar(value: string | undefined): string | string[]
   return value?.includes(',') ? value.split(',').map(p => p.trim()) : value;
 }
 
+/**
+ * Whether the token belongs to an organization, so that no org slug is needed. `sntrys_` is the prefix of tokens that
+ * were issued before `mtlorg_`.
+ */
+export function isOrgAuthToken(authToken: string): boolean {
+  return authToken.startsWith('mtlorg_') || authToken.startsWith('sntrys_');
+}
+
 /** The first credential the upload needs that is missing. */
 export function getMissingUploadCredential({
   authToken,
@@ -37,7 +45,7 @@ export function getMissingUploadCredential({
   if (!authToken) {
     return 'no-auth-token';
   }
-  if (!org && !authToken.startsWith('sntrys_')) {
+  if (!org && !isOrgAuthToken(authToken)) {
     return 'no-org';
   }
   if (!getProjects(project)?.[0]) {

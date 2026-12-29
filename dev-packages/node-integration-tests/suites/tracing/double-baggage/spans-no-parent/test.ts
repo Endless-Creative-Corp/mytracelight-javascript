@@ -1,5 +1,5 @@
-import { SENTRY_OP, URL_FULL } from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, URL_FULL } from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import { createTestServer } from '@mytracelight-internal/test-utils';
 import { describe, expect } from 'vitest';
 import { createEsmAndCjsTests } from '../../../../utils/runner';
@@ -11,20 +11,20 @@ describe('double baggage prevention', () => {
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/fetch-custom-headers', headers => {
           // fetch with manual getTraceData() headers
-          expect(headers['sentry-trace']).not.toContain(',');
+          expect(headers['mytracelight-trace']).not.toContain(',');
           expectNoDuplicateMyTraceLightBaggageKeys(headers['baggage']);
           expectConsistentTraceId(headers);
           expectUserSetTraceId(headers);
         })
         .get('/api/fetch', headers => {
           // fetch without manual headers (baseline)
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^[a-f\d]{32}-[a-f\d]{16}(-[01])?$/));
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^[a-f\d]{32}-[a-f\d]{16}(-[01])?$/));
           expectNoDuplicateMyTraceLightBaggageKeys(headers['baggage']);
           expectConsistentTraceId(headers);
         })
         .get('/api/http-custom-headers', headers => {
           // http.request with manual getTraceData() headers
-          expect(headers['sentry-trace']).not.toContain(',');
+          expect(headers['mytracelight-trace']).not.toContain(',');
           expectNoDuplicateMyTraceLightBaggageKeys(headers['baggage']);
           expectConsistentTraceId(headers);
           expectUserSetTraceId(headers);
@@ -49,7 +49,7 @@ describe('double baggage prevention', () => {
               `${SERVER_URL}/api/fetch-custom-headers`,
             ]);
             for (const span of spans) {
-              expect(span.attributes[SENTRY_OP]?.value).toBe(HTTP_CLIENT);
+              expect(span.attributes[MYTRACELIGHT_OP]?.value).toBe(HTTP_CLIENT);
               expect(span.is_segment).toBe(true);
               expect(span.parent_span_id).toBeUndefined();
             }

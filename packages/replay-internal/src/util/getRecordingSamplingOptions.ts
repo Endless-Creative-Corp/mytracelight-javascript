@@ -4,7 +4,6 @@ const NAVIGATOR = GLOBAL_OBJ.navigator;
 
 /**
  *  Disable sampling mousemove events on iOS browsers as this can cause blocking the main thread
- *  https://github.com/getsentry/sentry-javascript/issues/14534
  */
 export function getRecordingSamplingOptions(): Partial<{ sampling: { mousemove: boolean } }> {
   if (

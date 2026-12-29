@@ -20,7 +20,7 @@ mytracelightTest(
     const requestHeaders = request.headers();
 
     expect(requestHeaders).toMatchObject({
-      'sentry-trace': expect.stringMatching(TRACEPARENT_REGEXP),
+      'mytracelight-trace': expect.stringMatching(TRACEPARENT_REGEXP),
     });
 
     const baggageHeader = requestHeaders.baggage;
@@ -34,6 +34,6 @@ mytracelightTest(
     expect(baggageItems).toContainEqual(expect.stringContaining('key3=value3; propertyKey=propertyValue'));
 
     // Verify MyTraceLight baggage is also present
-    expect(baggageHeader).toMatch(/sentry-/);
+    expect(baggageHeader).toMatch(/mytracelight-/);
   },
 );

@@ -1,4 +1,4 @@
-import { CULTURE_CALENDAR, CULTURE_LOCALE, CULTURE_TIMEZONE } from '@sentry/conventions/attributes';
+import { CULTURE_CALENDAR, CULTURE_LOCALE, CULTURE_TIMEZONE } from '@mytracelight/conventions/attributes';
 import type { CultureContext, IntegrationFn } from '@mytracelight/core';
 import { defineIntegration, safeSetSpanJSONAttributes } from '@mytracelight/core';
 import { WINDOW } from '../helpers';

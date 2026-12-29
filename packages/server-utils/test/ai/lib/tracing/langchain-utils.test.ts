@@ -1,4 +1,4 @@
-import { GEN_AI_CONVERSATION_ID, GEN_AI_RESPONSE_FINISH_REASONS } from '@sentry/conventions/attributes';
+import { GEN_AI_CONVERSATION_ID, GEN_AI_RESPONSE_FINISH_REASONS } from '@mytracelight/conventions/attributes';
 import { describe, expect, it, vi } from 'vitest';
 import type { LangChainMessage } from '../../../../src/ai/langchain/types';
 import {
@@ -75,8 +75,14 @@ describe('_INTERNAL_addLangChainCallbackHandler', () => {
   const listener = { name: 'Listener' };
 
   it('appends even when the mytracelight handler is already present', () => {
-    expect(_INTERNAL_addLangChainCallbackHandler([mytracelightHandler], listener)).toStrictEqual([mytracelightHandler, listener]);
-    expect(_INTERNAL_addLangChainCallbackHandler(mytracelightHandler, listener)).toStrictEqual([mytracelightHandler, listener]);
+    expect(_INTERNAL_addLangChainCallbackHandler([mytracelightHandler], listener)).toStrictEqual([
+      mytracelightHandler,
+      listener,
+    ]);
+    expect(_INTERNAL_addLangChainCallbackHandler(mytracelightHandler, listener)).toStrictEqual([
+      mytracelightHandler,
+      listener,
+    ]);
     expect(_INTERNAL_addLangChainCallbackHandler(undefined, listener)).toStrictEqual([listener]);
   });
 
@@ -119,7 +125,9 @@ describe('_INTERNAL_mergeLangChainCallbackHandler', () => {
   }
 
   it('returns a fresh array when no existing callbacks are present', () => {
-    expect(_INTERNAL_mergeLangChainCallbackHandler(undefined, mytracelightHandler)).toStrictEqual([mytracelightHandler]);
+    expect(_INTERNAL_mergeLangChainCallbackHandler(undefined, mytracelightHandler)).toStrictEqual([
+      mytracelightHandler,
+    ]);
     expect(_INTERNAL_mergeLangChainCallbackHandler(null, mytracelightHandler)).toStrictEqual([mytracelightHandler]);
   });
 
@@ -174,7 +182,10 @@ describe('_INTERNAL_mergeLangChainCallbackHandler', () => {
 
   it('wraps a lone callback object into an array with the mytracelight handler', () => {
     const opaque = { name: 'NotAManager' };
-    expect(_INTERNAL_mergeLangChainCallbackHandler(opaque, mytracelightHandler)).toStrictEqual([opaque, mytracelightHandler]);
+    expect(_INTERNAL_mergeLangChainCallbackHandler(opaque, mytracelightHandler)).toStrictEqual([
+      opaque,
+      mytracelightHandler,
+    ]);
   });
 
   it('returns unchanged when the lone callback object is already a mytracelight handler', () => {

@@ -26,8 +26,8 @@ test('Sends a server function transaction with auto-instrumentation', async ({ p
         op: 'function',
         origin: 'auto.function.tanstackstart.server',
         data: {
-          'sentry.op': 'function',
-          'sentry.origin': 'auto.function.tanstackstart.server',
+          'mytracelight.op': 'function',
+          'mytracelight.origin': 'auto.function.tanstackstart.server',
           'code.function.name': 'testLog',
           'http.request.method': 'GET',
           'code.file.path': 'app/routes/test-serverFn.tsx',
@@ -64,8 +64,8 @@ test('Sends a server function transaction for a nested server function', async (
         op: 'function',
         origin: 'auto.function.tanstackstart.server',
         data: {
-          'sentry.op': 'function',
-          'sentry.origin': 'auto.function.tanstackstart.server',
+          'mytracelight.op': 'function',
+          'mytracelight.origin': 'auto.function.tanstackstart.server',
           'code.function.name': 'testNestedLog',
           'http.request.method': 'GET',
           'code.file.path': 'app/routes/test-serverFn.tsx',

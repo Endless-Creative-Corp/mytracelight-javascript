@@ -5,7 +5,7 @@ import type { NextConfigObject, MyTraceLightBuildOptions } from '../types';
 import { DEFAULT_PAGE_EXTENSIONS } from '../util';
 
 /** The values that the client, server and edge bundles read to enable the managed tunnel for the `tunnelRoute`. */
-export type TunnelRouteInjectedValues = { _sentryTunnelRoute: string } | Record<string, never>;
+export type TunnelRouteInjectedValues = { _mytracelightTunnelRoute: string } | Record<string, never>;
 
 /**
  * Returns the tunnel route handler file relative to `projectDir` (for example `app/mytracelight-tunnel/route.ts`), or
@@ -67,7 +67,7 @@ export function getTunnelRouteInjectedValues(
   }
 
   return {
-    _sentryTunnelRoute: tunnelRoute === true ? 'true' : `${userNextConfig.basePath ?? ''}${tunnelRoute}`,
+    _mytracelightTunnelRoute: tunnelRoute === true ? 'true' : `${userNextConfig.basePath ?? ''}${tunnelRoute}`,
   };
 }
 
@@ -119,7 +119,7 @@ export function setUpManagedTunnelVercelRoute(
     // Next.js adds the `basePath`. The content type keeps other requests out, and the handler forwards only envelopes
     // for allowed DSNs.
     source: '/:path*',
-    has: [{ type: 'header', key: 'content-type', value: 'application/x-sentry-envelope' }],
+    has: [{ type: 'header', key: 'content-type', value: 'application/x-mytracelight-envelope' }],
     destination: TUNNEL_ROUTE_HANDLER_PATH,
   };
 

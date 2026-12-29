@@ -6,7 +6,7 @@ import {
   GEN_AI_REQUEST_TOP_P,
   GEN_AI_SYSTEM_INSTRUCTIONS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { getTokenUsageAttributes } from '../core/utils';
 import type {
   TanstackAIChunk,

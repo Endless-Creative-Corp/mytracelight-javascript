@@ -2,7 +2,12 @@
  * @vitest-environment jsdom
  */
 import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
-import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { render } from '@testing-library/react';
 import * as React from 'react';
 import {
@@ -33,7 +38,7 @@ const mockRootSpan = {
   updateName: vi.fn(),
   setAttribute: vi.fn(),
   getSpanJSON() {
-    return { attributes: { 'sentry.op': 'pageload' } };
+    return { attributes: { 'mytracelight.op': 'pageload' } };
   },
   getStaticSpanJSON() {
     return { op: 'pageload' };
@@ -176,7 +181,7 @@ describe('React Router Descendant Routes', () => {
 
       // A descendant <MyTraceLightRoutes> whose matched route (`:id` via its index) sits above further nested
       // non-wildcard child routes (`:sub`). The nested subtree must not steal the transaction name from
-      // the `child/*` parent (see issue #22194).
+      // the `child/*` parent.
       const ChildRouter = () => (
         <MyTraceLightRoutes>
           <Route path=":id">
@@ -200,7 +205,7 @@ describe('React Router Descendant Routes', () => {
 
       expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenCalledTimes(1);
       expect(mockRootSpan.updateName).toHaveBeenLastCalledWith('/child/:id');
-      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
       expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(URL_TEMPLATE, '/child/:id');
     });
 
@@ -244,10 +249,10 @@ describe('React Router Descendant Routes', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/child/:id',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/child/:id',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -332,7 +337,7 @@ describe('React Router Descendant Routes', () => {
 
       expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenCalledTimes(1);
       expect(mockRootSpan.updateName).toHaveBeenLastCalledWith('/:orgId/:id');
-      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
       expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(URL_TEMPLATE, '/:orgId/:id');
     });
 
@@ -376,10 +381,10 @@ describe('React Router Descendant Routes', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/:orgId/:id',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/:orgId/:id',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -431,7 +436,7 @@ describe('React Router Descendant Routes', () => {
 
       expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenCalledTimes(1);
       expect(mockRootSpan.updateName).toHaveBeenLastCalledWith('/projects/:projectId/views/:viewId/:detailId');
-      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
       expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(
         URL_TEMPLATE,
         '/projects/:projectId/views/:viewId/:detailId',
@@ -487,10 +492,10 @@ describe('React Router Descendant Routes', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/projects/:projectId/views/:viewId/:detailId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/projects/:projectId/views/:viewId/:detailId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -548,10 +553,10 @@ describe('React Router Descendant Routes', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/projects/:projectId/views/:viewId/:detailId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/projects/:projectId/views/:viewId/:detailId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });
@@ -623,7 +628,7 @@ describe('React Router Descendant Routes', () => {
       expect(container.innerHTML).toContain('Details');
       expect(mockStartBrowserTracingPageLoadSpan).toHaveBeenCalledTimes(1);
       expect(mockRootSpan.updateName).toHaveBeenLastCalledWith('/projects/:projectId/views/:viewId/:detailId');
-      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
       expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(
         URL_TEMPLATE,
         '/projects/:projectId/views/:viewId/:detailId',
@@ -701,10 +706,10 @@ describe('React Router Descendant Routes', () => {
       expect(mockStartBrowserTracingNavigationSpan).toHaveBeenLastCalledWith(expect.any(BrowserClient), {
         name: '/projects/:projectId/views/:viewId/:detailId',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/projects/:projectId/views/:viewId/:detailId',
-          [SENTRY_OP]: 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
+          [MYTRACELIGHT_OP]: 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react.reactrouter_v6',
         },
       });
     });

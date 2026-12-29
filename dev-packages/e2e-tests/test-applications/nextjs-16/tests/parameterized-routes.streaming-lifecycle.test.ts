@@ -18,10 +18,10 @@ test('should create a parameterized pageload span when the `app` directory is us
   expect(span.span_id).toEqual(expect.stringMatching(/[a-f0-9]{16}/));
   expect(span.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
-    'sentry.environment': { value: 'qa', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.environment': { value: 'qa', type: 'string' },
     'url.path': { value: '/parameterized/cappuccino', type: 'string' },
     'url.template': { value: '/parameterized/:one', type: 'string' },
     'react.version': { value: expect.any(String), type: 'string' },
@@ -46,10 +46,10 @@ test('should create a span named after the static route when the `app` directory
   expect(span.span_id).toEqual(expect.stringMatching(/[a-f0-9]{16}/));
   expect(span.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
-    'sentry.environment': { value: 'qa', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.environment': { value: 'qa', type: 'string' },
     'url.path': { value: '/parameterized/static', type: 'string' },
     'url.template': { value: '/parameterized/static', type: 'string' },
     'react.version': { value: expect.any(String), type: 'string' },
@@ -68,7 +68,7 @@ test('should fall back to a low cardinality span name for routes the manifest do
 
   expect(span.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'url', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'url', type: 'string' },
     'url.path': { value: '/this-route-does-not-exist', type: 'string' },
   });
 });
@@ -90,10 +90,10 @@ test('should create a partially parameterized pageload span when the `app` direc
   expect(span.span_id).toEqual(expect.stringMatching(/[a-f0-9]{16}/));
   expect(span.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
-    'sentry.environment': { value: 'qa', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.environment': { value: 'qa', type: 'string' },
     'url.path': { value: '/parameterized/cappuccino/beep', type: 'string' },
     'url.template': { value: '/parameterized/:one/beep', type: 'string' },
     'react.version': { value: expect.any(String), type: 'string' },
@@ -120,10 +120,10 @@ test('should create a nested parameterized pageload span when the `app` director
   expect(span.span_id).toEqual(expect.stringMatching(/[a-f0-9]{16}/));
   expect(span.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
-    'sentry.environment': { value: 'qa', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.environment': { value: 'qa', type: 'string' },
     'url.path': { value: '/parameterized/cappuccino/beep/espresso', type: 'string' },
     'url.template': { value: '/parameterized/:one/beep/:two', type: 'string' },
     'react.version': { value: expect.any(String), type: 'string' },

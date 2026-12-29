@@ -12,9 +12,9 @@ test('sends a pageload span with a parameterized URL', async ({ page }) => {
 
   expect(span.name).toBe('/');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -40,9 +40,9 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
 
   expect(navigationSpan.name).toBe('/user/:id');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/user/:id', type: 'string' },
     'url.path': { value: '/user/5', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/user\/5$/), type: 'string' },
@@ -95,21 +95,21 @@ test('sends an INP span', async ({ page }) => {
   // the stable subset rather than the exhaustive attribute set.
   expect(inpSpan.attributes).toEqual(
     expect.objectContaining({
-      'sentry.op': { value: 'ui.interaction.click', type: 'string' },
-      'sentry.origin': { value: 'auto.ui.browser.inp', type: 'string' },
+      'mytracelight.op': { value: 'ui.interaction.click', type: 'string' },
+      'mytracelight.origin': { value: 'auto.ui.browser.inp', type: 'string' },
       'browser.web_vital.inp.target': {
         value: 'body > div#root > input#exception-button[type="button"]',
         type: 'string',
       },
-      'sentry.exclusive_time': { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
+      'mytracelight.exclusive_time': { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
       'browser.web_vital.inp.value': { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
-      'sentry.transaction': { value: '/', type: 'string' },
-      'sentry.segment.name': { value: '/', type: 'string' },
-      'sentry.segment.id': { value: pageloadSpanId, type: 'string' },
-      'sentry.pageload.span_id': { value: pageloadSpanId, type: 'string' },
-      'sentry.trace_lifecycle': { value: 'stream', type: 'string' },
-      'sentry.release': { value: 'e2e-test', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
+      'mytracelight.transaction': { value: '/', type: 'string' },
+      'mytracelight.segment.name': { value: '/', type: 'string' },
+      'mytracelight.segment.id': { value: pageloadSpanId, type: 'string' },
+      'mytracelight.pageload.span_id': { value: pageloadSpanId, type: 'string' },
+      'mytracelight.trace_lifecycle': { value: 'stream', type: 'string' },
+      'mytracelight.release': { value: 'e2e-test', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
       'user_agent.original': { value: expect.stringContaining('Chrome'), type: 'string' },
     }),
   );

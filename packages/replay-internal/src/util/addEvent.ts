@@ -95,8 +95,7 @@ async function _addEvent(
     const client = getClient();
 
     if (client) {
-      // We are limited in the drop reasons:
-      // https://github.com/getsentry/snuba/blob/6c73be60716c2fb1c30ca627883207887c733cbd/rust_snuba/src/processors/outcomes.rs#L39
+      // We are limited in the drop reasons that the server accepts
       const dropReason = isExceeded ? 'buffer_overflow' : 'internal_sdk_error';
       client.recordDroppedEvent(dropReason, 'replay');
     }

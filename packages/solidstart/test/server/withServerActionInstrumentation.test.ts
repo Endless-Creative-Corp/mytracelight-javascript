@@ -1,9 +1,9 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import * as MyTraceLightCore from '@mytracelight/core';
 import * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import * as MyTraceLightNode from '@mytracelight/node';
@@ -99,10 +99,10 @@ describe('withServerActionInstrumentation', () => {
       expect.objectContaining({
         name: 'getPrefecture',
         attributes: expect.objectContaining({
-          [SENTRY_OP]: 'function',
+          [MYTRACELIGHT_OP]: 'function',
           [CODE_FUNCTION_NAME]: 'getPrefecture',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-          [SENTRY_ORIGIN]: 'auto.function.solidstart',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.solidstart',
         }),
       }),
     );
@@ -126,7 +126,7 @@ describe('withServerActionInstrumentation', () => {
     const span = new MyTraceLightCore.MyTraceLightSpan({
       attributes: {
         'http.target': '/_server',
-        [SENTRY_OP]: 'http.server',
+        [MYTRACELIGHT_OP]: 'http.server',
       },
     });
     mockGetActiveSpan.mockReturnValue(span);
@@ -142,7 +142,7 @@ describe('withServerActionInstrumentation', () => {
 
     expect(mockGetActiveSpan).to.toHaveBeenCalledTimes(2);
     expect(mockSpanSetAttribute).to.toHaveBeenCalledWith('http.route', 'getPrefecture');
-    expect(mockSpanSetAttribute).to.toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    expect(mockSpanSetAttribute).to.toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
   });
 
   // `@mytracelight/node`'s HTTP spans only carry `url.path`, so gating on `http.target` alone silently
@@ -151,7 +151,7 @@ describe('withServerActionInstrumentation', () => {
     const span = new MyTraceLightCore.MyTraceLightSpan({
       attributes: {
         'url.path': '/_server',
-        [SENTRY_OP]: 'http.server',
+        [MYTRACELIGHT_OP]: 'http.server',
       },
     });
     mockGetActiveSpan.mockReturnValue(span);
@@ -166,19 +166,19 @@ describe('withServerActionInstrumentation', () => {
     await getPrefecture();
 
     expect(mockSpanSetAttribute).to.toHaveBeenCalledWith('http.route', 'getPrefecture');
-    expect(mockSpanSetAttribute).to.toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    expect(mockSpanSetAttribute).to.toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
   });
 
   it('sets a server action name on the root span when the active span is a nested handler span', async () => {
     const rootSpan = new MyTraceLightCore.MyTraceLightSpan({
       attributes: {
         'url.path': '/_server',
-        [SENTRY_OP]: 'http.server',
+        [MYTRACELIGHT_OP]: 'http.server',
       },
     });
     const handlerSpan = new MyTraceLightCore.MyTraceLightSpan({
       attributes: {
-        [SENTRY_OP]: 'handler',
+        [MYTRACELIGHT_OP]: 'handler',
       },
     });
     MyTraceLightCore.addChildSpanToSpan(rootSpan, handlerSpan);
@@ -188,7 +188,7 @@ describe('withServerActionInstrumentation', () => {
     await serverActionGetPrefecture();
 
     expect(mockRootSpanSetAttribute).toHaveBeenCalledWith('http.route', 'getPrefecture');
-    expect(mockRootSpanSetAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    expect(mockRootSpanSetAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
   });
 
   it('does not set a server action name if the active span had a non `/_server` `url.path`', async () => {

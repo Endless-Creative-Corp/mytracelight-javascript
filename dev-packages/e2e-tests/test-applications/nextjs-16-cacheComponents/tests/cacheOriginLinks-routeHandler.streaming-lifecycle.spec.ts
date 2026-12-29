@@ -3,7 +3,7 @@ import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-uti
 import { CACHE_ORIGIN_LINK_ATTRIBUTES, findCacheSpan } from './cacheOriginLinks-utils';
 
 // Origin links for `use cache` in route handlers: a cache hit records a `cache.get` span
-// carrying a `sentry.link.type: 'cache_origin'` span link to the `cache.put` span of the trace
+// carrying a `mytracelight.link.type: 'cache_origin'` span link to the `cache.put` span of the trace
 // that filled the entry; unknown origin means no link.
 
 test('links a route handler cache hit to the trace that filled the entry', async ({ request }) => {

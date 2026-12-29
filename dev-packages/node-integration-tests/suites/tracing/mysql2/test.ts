@@ -1,5 +1,5 @@
-import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+import { DB_RESPONSE_RETURNED_ROWS } from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { afterAll, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
 
@@ -9,7 +9,7 @@ describeWithDockerCompose('mysql2 auto instrumentation', { workingDirectory: [__
   });
 
   // With orchestrion injection enabled (`INJECT_ORCHESTRION`), the diagnostics-channel integration
-  // records the spans instead of the OTel patcher, so they carry a different `sentry.origin`.
+  // records the spans instead of the OTel patcher, so they carry a different `mytracelight.origin`.
   const ORIGIN = 'auto.db.mysql2';
 
   const EXPECTED_TRANSACTION = {

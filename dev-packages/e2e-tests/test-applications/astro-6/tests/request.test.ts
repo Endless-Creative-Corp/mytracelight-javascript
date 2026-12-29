@@ -14,9 +14,9 @@ test('names the request span of an endpoint after the parameterized route', asyn
   const segmentSpan = (await spansPromise).find(span => span.is_segment)!;
   expect(segmentSpan.status).toBe('ok');
   expect(segmentSpan.attributes).toMatchObject({
-    'sentry.op': { type: 'string', value: 'http.server' },
-    'sentry.origin': { type: 'string', value: 'auto.http.astro' },
-    'sentry.segment.name.source': { type: 'string', value: 'route' },
+    'mytracelight.op': { type: 'string', value: 'http.server' },
+    'mytracelight.origin': { type: 'string', value: 'auto.http.astro' },
+    'mytracelight.segment.name.source': { type: 'string', value: 'route' },
     'http.request.method': { type: 'string', value: 'GET' },
     'http.response.status_code': { type: 'integer', value: 200 },
     'http.route': { type: 'string', value: '/api/user/[userId].json' },
@@ -50,8 +50,8 @@ test('continues the trace of an incoming request', async ({ request }) => {
 
   await request.get('/test-ssr', {
     headers: {
-      'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
-      baggage: `sentry-trace_id=${TRACE_ID},sentry-environment=qa,sentry-public_key=public,sentry-sampled=true`,
+      'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
+      baggage: `mytracelight-trace_id=${TRACE_ID},mytracelight-environment=qa,mytracelight-public_key=public,mytracelight-sampled=true`,
     },
   });
 
@@ -78,6 +78,6 @@ test('propagates the trace to an outgoing fetch request', async ({ request }) =>
   expect(fetchSpan!.attributes['http.request.method']).toEqual({ type: 'string', value: 'GET' });
 
   expect(receivedHeaders.mytracelightTrace).toBe(`${segmentSpan.trace_id}-${fetchSpan!.span_id}-1`);
-  expect(receivedHeaders.baggage).toContain(`sentry-trace_id=${segmentSpan.trace_id}`);
-  expect(receivedHeaders.baggage).toContain('sentry-environment=qa');
+  expect(receivedHeaders.baggage).toContain(`mytracelight-trace_id=${segmentSpan.trace_id}`);
+  expect(receivedHeaders.baggage).toContain('mytracelight-environment=qa');
 });

@@ -24,13 +24,13 @@ afterEach(() => {
 });
 
 describe('setUpBuildTimeVariables', () => {
-  describe('_sentryHasPagesRouter', () => {
+  describe('_mytracelightHasPagesRouter', () => {
     it('is set to "false" for a project that only has App Router pages', () => {
       const nextConfig = {};
 
       setUpBuildTimeVariables(nextConfig, {}, undefined, makeProject(['app/page.tsx', 'pages/api/hello.ts']));
 
-      expect(nextConfig).toEqual({ env: expect.objectContaining({ _sentryHasPagesRouter: 'false' }) });
+      expect(nextConfig).toEqual({ env: expect.objectContaining({ _mytracelightHasPagesRouter: 'false' }) });
     });
 
     it('is left unset for a project with Pages Router pages', () => {
@@ -38,7 +38,9 @@ describe('setUpBuildTimeVariables', () => {
 
       setUpBuildTimeVariables(nextConfig, {}, undefined, makeProject(['app/page.tsx', 'pages/index.tsx']));
 
-      expect(nextConfig).toEqual({ env: expect.not.objectContaining({ _sentryHasPagesRouter: expect.anything() }) });
+      expect(nextConfig).toEqual({
+        env: expect.not.objectContaining({ _mytracelightHasPagesRouter: expect.anything() }),
+      });
     });
 
     it('is left unset when the project layout cannot be determined', () => {
@@ -46,19 +48,21 @@ describe('setUpBuildTimeVariables', () => {
 
       setUpBuildTimeVariables(nextConfig, {}, undefined, makeProject(['package.json']));
 
-      expect(nextConfig).toEqual({ env: expect.not.objectContaining({ _sentryHasPagesRouter: expect.anything() }) });
+      expect(nextConfig).toEqual({
+        env: expect.not.objectContaining({ _mytracelightHasPagesRouter: expect.anything() }),
+      });
     });
 
     it('does not override a value the user set themselves', () => {
-      const nextConfig = { env: { _sentryHasPagesRouter: 'true' } };
+      const nextConfig = { env: { _mytracelightHasPagesRouter: 'true' } };
 
       setUpBuildTimeVariables(nextConfig, {}, undefined, makeProject(['app/page.tsx']));
 
-      expect(nextConfig.env._sentryHasPagesRouter).toBe('true');
+      expect(nextConfig.env._mytracelightHasPagesRouter).toBe('true');
     });
   });
 
-  describe('_sentryTracing', () => {
+  describe('_mytracelightTracing', () => {
     it('is set to "false" with `excludeTracing`', () => {
       const nextConfig = {};
 
@@ -69,7 +73,7 @@ describe('setUpBuildTimeVariables', () => {
         makeProject(['app/page.tsx']),
       );
 
-      expect(nextConfig).toEqual({ env: expect.objectContaining({ _sentryTracing: 'false' }) });
+      expect(nextConfig).toEqual({ env: expect.objectContaining({ _mytracelightTracing: 'false' }) });
     });
 
     it('is set to "false" when the user defines `__MYTRACELIGHT_TRACING__` as `false` themselves', () => {
@@ -78,7 +82,7 @@ describe('setUpBuildTimeVariables', () => {
       setUpBuildTimeVariables(nextConfig, {}, undefined, makeProject(['app/page.tsx']));
 
       expect(nextConfig).toEqual(
-        expect.objectContaining({ env: expect.objectContaining({ _sentryTracing: 'false' }) }),
+        expect.objectContaining({ env: expect.objectContaining({ _mytracelightTracing: 'false' }) }),
       );
     });
 
@@ -87,17 +91,17 @@ describe('setUpBuildTimeVariables', () => {
 
       setUpBuildTimeVariables(nextConfig, {}, undefined, makeProject(['app/page.tsx']));
 
-      expect(nextConfig).toEqual({ env: expect.not.objectContaining({ _sentryTracing: expect.anything() }) });
+      expect(nextConfig).toEqual({ env: expect.not.objectContaining({ _mytracelightTracing: expect.anything() }) });
     });
   });
 
-  describe('_sentryDeterministicPrerenders', () => {
+  describe('_mytracelightDeterministicPrerenders', () => {
     it('is set to "true" with `deterministicPrerenders`', () => {
       const nextConfig = {};
 
       setUpBuildTimeVariables(nextConfig, { deterministicPrerenders: true }, undefined, makeProject(['app/page.tsx']));
 
-      expect(nextConfig).toEqual({ env: expect.objectContaining({ _sentryDeterministicPrerenders: 'true' }) });
+      expect(nextConfig).toEqual({ env: expect.objectContaining({ _mytracelightDeterministicPrerenders: 'true' }) });
     });
 
     it('is left unset by default', () => {
@@ -106,18 +110,18 @@ describe('setUpBuildTimeVariables', () => {
       setUpBuildTimeVariables(nextConfig, {}, undefined, makeProject(['app/page.tsx']));
 
       expect(nextConfig).toEqual({
-        env: expect.not.objectContaining({ _sentryDeterministicPrerenders: expect.anything() }),
+        env: expect.not.objectContaining({ _mytracelightDeterministicPrerenders: expect.anything() }),
       });
     });
   });
 
-  describe('_sentryRelease', () => {
+  describe('_mytracelightRelease', () => {
     it('is set by default', () => {
       const nextConfig = {};
 
       setUpBuildTimeVariables(nextConfig, {}, 'my-release', makeProject(['app/page.tsx']));
 
-      expect(nextConfig).toEqual({ env: expect.objectContaining({ _sentryRelease: 'my-release' }) });
+      expect(nextConfig).toEqual({ env: expect.objectContaining({ _mytracelightRelease: 'my-release' }) });
     });
 
     it('is left out of the client bundles with `release.inject: false`', () => {
@@ -125,7 +129,7 @@ describe('setUpBuildTimeVariables', () => {
 
       setUpBuildTimeVariables(nextConfig, { release: { inject: false } }, 'my-release', makeProject(['app/page.tsx']));
 
-      expect(nextConfig).toEqual({ env: expect.not.objectContaining({ _sentryRelease: expect.anything() }) });
+      expect(nextConfig).toEqual({ env: expect.not.objectContaining({ _mytracelightRelease: expect.anything() }) });
     });
 
     it('is set for a static export even with `release.inject: false`', () => {
@@ -133,7 +137,10 @@ describe('setUpBuildTimeVariables', () => {
 
       setUpBuildTimeVariables(nextConfig, { release: { inject: false } }, 'my-release', makeProject(['app/page.tsx']));
 
-      expect(nextConfig).toEqual({ output: 'export', env: expect.objectContaining({ _sentryRelease: 'my-release' }) });
+      expect(nextConfig).toEqual({
+        output: 'export',
+        env: expect.objectContaining({ _mytracelightRelease: 'my-release' }),
+      });
     });
   });
 
@@ -146,23 +153,23 @@ describe('setUpBuildTimeVariables', () => {
       expect(nextConfig).toEqual({
         basePath: '/docs',
         env: expect.objectContaining({
-          _sentryTunnelRoute: '/docs/monitoring',
+          _mytracelightTunnelRoute: '/docs/monitoring',
         }),
       });
     });
   });
 });
 
-describe('_sentryCacheComponents', () => {
+describe('_mytracelightCacheComponents', () => {
   it('is set when the Next.js config enables cacheComponents', () => {
     const config: NextConfigObject = { cacheComponents: true };
     setUpBuildTimeVariables(config, {}, undefined);
-    expect(config.env?._sentryCacheComponents).toBe('true');
+    expect(config.env?._mytracelightCacheComponents).toBe('true');
   });
 
   it('is left unset otherwise', () => {
     const config: NextConfigObject = {};
     setUpBuildTimeVariables(config, {}, undefined);
-    expect(config.env?._sentryCacheComponents).toBeUndefined();
+    expect(config.env?._mytracelightCacheComponents).toBeUndefined();
   });
 });

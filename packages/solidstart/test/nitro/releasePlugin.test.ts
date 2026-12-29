@@ -22,19 +22,19 @@ function createEvent(contentType: string): { node: { res: { getHeader: () => str
 }
 
 afterEach(() => {
-  delete (GLOBAL_OBJ as { __sentry_solidstart_release?: string }).__sentry_solidstart_release;
+  delete (GLOBAL_OBJ as { __mytracelight_solidstart_release?: string }).__mytracelight_solidstart_release;
 });
 
 describe('releasePlugin', () => {
   it('adds the release that the server bundle sets to HTML pages', () => {
-    (GLOBAL_OBJ as { __sentry_solidstart_release?: string }).__sentry_solidstart_release = '1.0.0';
+    (GLOBAL_OBJ as { __mytracelight_solidstart_release?: string }).__mytracelight_solidstart_release = '1.0.0';
     const { beforeResponse } = setUpPlugin();
     const event = createEvent('text/html');
     const response = { body: '<head></head>' };
 
     beforeResponse(event, response);
 
-    expect(response.body).toBe('<head><meta name="sentry-release" content="1.0.0"/></head>');
+    expect(response.body).toBe('<head><meta name="mytracelight-release" content="1.0.0"/></head>');
     expect(event.node.res.removeHeader).toHaveBeenCalledWith('content-length');
   });
 

@@ -1,5 +1,10 @@
-import { HTTP_CLIENT } from '@sentry/conventions/op';
-import { HTTP_RESPONSE_STATUS_CODE, SENTRY_OP, SENTRY_ORIGIN, URL_FULL } from '@sentry/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
+import {
+  HTTP_RESPONSE_STATUS_CODE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  URL_FULL,
+} from '@mytracelight/conventions/attributes';
 import { createTestServer } from '@mytracelight-internal/test-utils';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createCjsTests } from '../../../../utils/runner';
@@ -39,11 +44,11 @@ describe('outgoing fetch spans - request/response hooks', () => {
                 status: 'ok',
                 attributes: expect.objectContaining({
                   [URL_FULL]: { type: 'string', value: expect.stringMatching(/.*\/api\/v0/) },
-                  [SENTRY_OP]: { type: 'string', value: HTTP_CLIENT },
-                  [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.node_fetch' },
-                  'sentry.request.hook': { type: 'string', value: '/api/v0' },
-                  'sentry.response.hook.path': { type: 'string', value: '/api/v0' },
-                  'sentry.response.hook.status_code': { type: 'integer', value: 200 },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_CLIENT },
+                  [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.node_fetch' },
+                  'mytracelight.request.hook': { type: 'string', value: '/api/v0' },
+                  'mytracelight.response.hook.path': { type: 'string', value: '/api/v0' },
+                  'mytracelight.response.hook.status_code': { type: 'integer', value: 200 },
                 }),
               }),
               expect.objectContaining({
@@ -51,11 +56,11 @@ describe('outgoing fetch spans - request/response hooks', () => {
                 status: 'error',
                 attributes: expect.objectContaining({
                   [URL_FULL]: { type: 'string', value: expect.stringMatching(/.*\/api\/v1/) },
-                  [SENTRY_OP]: { type: 'string', value: HTTP_CLIENT },
-                  [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.node_fetch' },
-                  'sentry.request.hook': { type: 'string', value: '/api/v1' },
-                  'sentry.response.hook.path': { type: 'string', value: '/api/v1' },
-                  'sentry.response.hook.status_code': { type: 'integer', value: 404 },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_CLIENT },
+                  [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.node_fetch' },
+                  'mytracelight.request.hook': { type: 'string', value: '/api/v1' },
+                  'mytracelight.response.hook.path': { type: 'string', value: '/api/v1' },
+                  'mytracelight.response.hook.status_code': { type: 'integer', value: 404 },
                   [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 404 },
                 }),
               }),

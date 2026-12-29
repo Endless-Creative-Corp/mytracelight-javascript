@@ -5,7 +5,7 @@ import type { ResolvedKitConfig } from './kitConfig';
 import { getHooksFileName, makeEntryFileMatcher } from './svelteConfig';
 import { stringifyForCodeInjection } from '@mytracelight/core';
 
-const VIRTUAL_BASE_PATH_FILE = '\0sentry-sveltekit-tunnel-base-path';
+const VIRTUAL_BASE_PATH_FILE = '\0mytracelight-sveltekit-tunnel-base-path';
 
 /**
  * Hands the app's `paths.base` to the client and server SDKs so `tunnel: true` works under a base path without

@@ -4,9 +4,9 @@ import {
   GEN_AI_OPERATION_NAME,
   GEN_AI_PROVIDER_NAME,
   GEN_AI_REQUEST_MODEL,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
 const EXPECTED_ORIGIN = 'auto.ai.google_genai';
@@ -23,7 +23,7 @@ describe('Google GenAI integration', () => {
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
             const spans = container.items.filter(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.google_genai',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.google_genai',
             );
             expect(spans).toHaveLength(3);
             expect(spans.map(span => span.name).sort()).toEqual([
@@ -37,9 +37,9 @@ describe('Google GenAI integration', () => {
             );
             expect(successfulSpans).toHaveLength(2);
             for (const span of successfulSpans) {
-              expect(span.attributes[SENTRY_OP].value).toBe('gen_ai.embeddings');
+              expect(span.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.embeddings');
               expect(span.attributes[GEN_AI_OPERATION_NAME].value).toBe('embeddings');
-              expect(span.attributes[SENTRY_ORIGIN].value).toBe(EXPECTED_ORIGIN);
+              expect(span.attributes[MYTRACELIGHT_ORIGIN].value).toBe(EXPECTED_ORIGIN);
               expect(span.attributes[GEN_AI_PROVIDER_NAME].value).toBe('google_genai');
               expect(span.attributes[GEN_AI_REQUEST_MODEL].value).toBe('text-embedding-004');
               expect(span.attributes[GEN_AI_EMBEDDINGS_INPUT]).toBeUndefined();
@@ -47,7 +47,7 @@ describe('Google GenAI integration', () => {
 
             const errorSpan = spans.find(span => span.name === 'embeddings error-model');
             expect(errorSpan!.status).toBe('error');
-            expect(errorSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.embeddings');
+            expect(errorSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.embeddings');
             expect(errorSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('embeddings');
           },
         })
@@ -63,7 +63,7 @@ describe('Google GenAI integration', () => {
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
             const spans = container.items.filter(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.google_genai',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.google_genai',
             );
             expect(spans).toHaveLength(3);
             expect(spans.map(span => span.name).sort()).toEqual([

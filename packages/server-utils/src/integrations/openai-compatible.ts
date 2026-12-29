@@ -6,7 +6,7 @@ import {
   hasSpanStreamingEnabled,
   startInactiveSpan,
 } from '@mytracelight/core';
-import { GEN_AI_PROVIDER_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { GEN_AI_PROVIDER_NAME, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { getGenAiSpanOp, getRequestSignal, markCancelledIfAborted, resolveGenAiCallRecording } from '../ai/core/utils';
 import { wrapApiPromiseResponse } from '../ai/core/apiPromise';
 import { type GenAiSpanResult, runGenAiSpanEnd, runGenAiSpanStart } from '../ai/core/span-hooks';
@@ -20,8 +20,8 @@ import { bindTracingChannelToSpan } from '../tracing-channel';
 
 // The recording decision is made once, when the span starts, in the caller's async context.
 type OpenAiChannelContext = OrchestrionChannelContext & {
-  _sentryRecordOutputs?: boolean;
-  _sentryOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
+  _mytracelightRecordOutputs?: boolean;
+  _mytracelightOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
 };
 
 /**
@@ -66,8 +66,8 @@ export function createOpenAiCompatibleIntegration<T extends OpenAiCompatibleProv
             if ('error' in data) {
               markCancelledIfAborted(span, getRequestSignal(data.arguments?.[1]));
             }
-            addResponseAttributes(span, data.result, !!data._sentryRecordOutputs);
-            data._sentryOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result });
+            addResponseAttributes(span, data.result, !!data._mytracelightRecordOutputs);
+            data._mytracelightOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result });
           },
           deferSpanEnd: ({ span, data, end }) =>
             wrapApiPromiseResponse(
@@ -117,12 +117,12 @@ function createGenAiSpan(
 
   const call: OpenAiCallInfo = { operation, request: params };
   const { recordInputs, recordOutputs } = resolveGenAiCallRecording(options, call);
-  data._sentryRecordOutputs = recordOutputs;
+  data._mytracelightRecordOutputs = recordOutputs;
 
   // `extractRequestAttributes` defaults the provider to openai; override it for the concrete provider.
   const attributes = extractRequestAttributes(args, operation, recordInputs);
   attributes[GEN_AI_PROVIDER_NAME] = provider.providerName;
-  attributes[SENTRY_ORIGIN] = provider.origin;
+  attributes[MYTRACELIGHT_ORIGIN] = provider.origin;
   const model = (params?.model as string) || 'unknown';
   const client = getClient();
 
@@ -138,7 +138,7 @@ function createGenAiSpan(
   }
 
   runGenAiSpanStart(options, span, call);
-  data._sentryOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
+  data._mytracelightOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
 
   return span;
 }
@@ -168,8 +168,8 @@ function wrapStreamResult(span: Span, data: OpenAiChannelContext): boolean {
   const instrumented = instrumentStream(
     { [Symbol.asyncIterator]: iterate },
     span,
-    !!data._sentryRecordOutputs,
-    data._sentryOnSpanEnd,
+    !!data._mytracelightRecordOutputs,
+    data._mytracelightOnSpanEnd,
   );
   result[Symbol.asyncIterator] = () => instrumented;
 

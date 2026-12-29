@@ -1,13 +1,19 @@
 import { mytracelightVitePlugin } from '@mytracelight/bundler-plugins/vite';
-import { resolveSourceMapsFeatures, warnOnConflictingSourceMapOptions, warnOnRemovedBuildOptions } from '@mytracelight/core';
+import {
+  resolveSourceMapsFeatures,
+  warnOnConflictingSourceMapOptions,
+  warnOnRemovedBuildOptions,
+} from '@mytracelight/core';
 import { type Plugin } from 'vite';
 import type { MyTraceLightReactRouterBuildOptions } from './types';
 
 /**
  * Create a custom subset of mytracelight's vite plugins
  */
-export async function makeCustomMyTraceLightVitePlugins(options: MyTraceLightReactRouterBuildOptions): Promise<Plugin[]> {
-  warnOnRemovedBuildOptions(options, ['unstable_sentryVitePluginOptions']);
+export async function makeCustomMyTraceLightVitePlugins(
+  options: MyTraceLightReactRouterBuildOptions,
+): Promise<Plugin[]> {
+  warnOnRemovedBuildOptions(options, ['unstable_mytracelightVitePluginOptions']);
   // The Vite plugin does not get the user's source map options.
   warnOnConflictingSourceMapOptions(options.sourcemaps);
 

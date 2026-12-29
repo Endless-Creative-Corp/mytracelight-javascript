@@ -25,8 +25,8 @@ import {
   GEN_AI_TOOL_CALL_RESULT,
   GEN_AI_TOOL_DESCRIPTION,
   GEN_AI_TOOL_NAME,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { instrumentAnthropicAiClient } from '../../../../src/ai/anthropic-ai';
 import { instrumentSessionToolRunner } from '../../../../src/ai/anthropic-ai/tool-runner';
 import { setAsyncLocalStorageAsyncContextStrategy } from '../../../../src/async-context';
@@ -562,7 +562,7 @@ describe('instrumentAnthropicAiClient tool runner', () => {
       initClient();
       const sentTraceIds: string[] = [];
       const explode = tool('explode', async () => {
-        sentTraceIds.push(getTraceData()['sentry-trace']!.split('-')[0]!);
+        sentTraceIds.push(getTraceData()['mytracelight-trace']!.split('-')[0]!);
         throw new Error('disk full');
       });
       await Promise.all(

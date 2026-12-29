@@ -5,7 +5,7 @@ import { attr, isTurnOf, newAgentId, runAgentTurn, type StreamedSpan } from './u
 const APP = 'cloudflare-think';
 
 const isDataloaderSpan = (span: { attributes?: Record<string, { value?: unknown }> }): boolean =>
-  span.attributes?.['sentry.origin']?.value === 'auto.db.dataloader';
+  span.attributes?.['mytracelight.origin']?.value === 'auto.db.dataloader';
 
 /**
  * `dataloader` is instrumented by the orchestrion module transform rather than by patching anything

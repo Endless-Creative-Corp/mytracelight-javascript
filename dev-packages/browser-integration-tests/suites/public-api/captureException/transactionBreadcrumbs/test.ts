@@ -14,7 +14,7 @@ mytracelightTest(
 
     expect(errorEvent.breadcrumbs).toHaveLength(1);
     expect(errorEvent.breadcrumbs?.[0]).toMatchObject({
-      category: 'sentry.transaction',
+      category: 'mytracelight.transaction',
       message: expect.any(String),
     });
   },

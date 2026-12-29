@@ -4,13 +4,13 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { maybeParameterizeRoute } from '../../../../../src/common/utils/parameterization';
 import { createRouteManifest, getClientRouteManifest } from '../../../../../src/config/manifest/createRouteManifest';
 
-const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRouteManifest?: string };
+const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRouteManifest?: string };
 
 describe('route-handlers', () => {
   const manifest = createRouteManifest({ appDirPath: path.join(__dirname, 'app') });
 
   afterEach(() => {
-    globalWithInjectedManifest._sentryRouteManifest = undefined;
+    globalWithInjectedManifest._mytracelightRouteManifest = undefined;
   });
 
   test('marks route handlers in the manifest', () => {
@@ -49,7 +49,7 @@ describe('route-handlers', () => {
   });
 
   test('matches a route handler rather than a catch-all page', () => {
-    globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+    globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
     expect(maybeParameterizeRoute('/api/health')).toBe('/api/health');
     expect(maybeParameterizeRoute('/api/users/123')).toBe('/api/users/:id');

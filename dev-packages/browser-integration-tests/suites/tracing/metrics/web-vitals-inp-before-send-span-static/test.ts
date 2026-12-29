@@ -1,5 +1,5 @@
-import { UI_INTERACTION_CLICK } from '@sentry/conventions/op';
-import { BROWSER_WEB_VITAL_INP_VALUE } from '@sentry/conventions/attributes';
+import { UI_INTERACTION_CLICK } from '@mytracelight/conventions/op';
+import { BROWSER_WEB_VITAL_INP_VALUE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { hidePage, shouldSkipTracingTest } from '../../../../utils/helpers';

@@ -34,8 +34,8 @@ describe('patchAppRequest', () => {
         name: 'GET /hello',
         onlyIfParent: true,
         attributes: expect.objectContaining({
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.hono.internal_request',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.hono.internal_request',
         }),
       }),
       expect.any(Function),
@@ -108,13 +108,13 @@ describe('patchAppRequest', () => {
     expect(body).toEqual({ message: 'world' });
   });
 
-  it('stores the original request via __sentry_original__', () => {
+  it('stores the original request via __mytracelight_original__', () => {
     const app = new Hono();
     const originalRequest = app.request;
     applyHonoPatches(app);
 
     // oxlint-disable-next-line typescript/no-explicit-any
-    const mytracelightOriginal = (app.request as any).__sentry_original__;
+    const mytracelightOriginal = (app.request as any).__mytracelight_original__;
     expect(mytracelightOriginal).toBe(originalRequest);
   });
 

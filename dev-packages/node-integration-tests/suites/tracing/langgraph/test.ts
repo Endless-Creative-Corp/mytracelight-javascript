@@ -19,10 +19,10 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { getStringAttributeValue } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
@@ -38,7 +38,9 @@ describe('LangGraph integration', () => {
           span: container => {
             const segment = container.items.find(span => span.is_segment && span.name === 'langgraph-test');
             expect(segment).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langgraph');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langgraph',
+            );
             expect(spans).toHaveLength(2);
             expect(spans.map(span => span.name).sort()).toEqual([
               'invoke_agent weather_assistant',
@@ -49,8 +51,8 @@ describe('LangGraph integration', () => {
             expect(invokeAgentSpans).toHaveLength(2);
             for (const span of invokeAgentSpans) {
               expect(span.status).toBe('ok');
-              expect(span.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
-              expect(span.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langgraph');
+              expect(span.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
+              expect(span.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langgraph');
               expect(span.attributes[GEN_AI_OPERATION_NAME].value).toBe('invoke_agent');
               expect(span.attributes[GEN_AI_AGENT_NAME].value).toBe('weather_assistant');
               expect(span.attributes[GEN_AI_PIPELINE_NAME].value).toBe('weather_assistant');
@@ -69,7 +71,9 @@ describe('LangGraph integration', () => {
           span: container => {
             const segment = container.items.find(span => span.is_segment && span.name === 'langgraph-test');
             expect(segment).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langgraph');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langgraph',
+            );
             expect(spans).toHaveLength(2);
 
             const weatherTodaySpan = spans.find(span =>
@@ -79,8 +83,8 @@ describe('LangGraph integration', () => {
             );
             expect(weatherTodaySpan!.name).toBe('invoke_agent weather_assistant');
             expect(weatherTodaySpan!.status).toBe('ok');
-            expect(weatherTodaySpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
-            expect(weatherTodaySpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langgraph');
+            expect(weatherTodaySpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
+            expect(weatherTodaySpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langgraph');
 
             const weatherDetailsSpan = spans.find(span =>
               getStringAttributeValue(span.attributes[GEN_AI_INPUT_MESSAGES]?.value)?.includes(
@@ -89,7 +93,7 @@ describe('LangGraph integration', () => {
             );
             expect(weatherDetailsSpan!.name).toBe('invoke_agent weather_assistant');
             expect(weatherDetailsSpan!.status).toBe('ok');
-            expect(weatherDetailsSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(weatherDetailsSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
           },
         })
         .start()
@@ -104,7 +108,9 @@ describe('LangGraph integration', () => {
           span: container => {
             const segment = container.items.find(span => span.is_segment && span.name === 'langgraph-tools-test');
             expect(segment).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langgraph');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langgraph',
+            );
             expect(spans).toHaveLength(2);
             expect(spans.map(span => span.name).sort()).toEqual([
               'invoke_agent tool_agent',
@@ -113,7 +119,7 @@ describe('LangGraph integration', () => {
 
             const toolAgentInvokeSpan = spans.find(span => span.name === 'invoke_agent tool_agent');
             expect(toolAgentInvokeSpan!.status).toBe('ok');
-            expect(toolAgentInvokeSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(toolAgentInvokeSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(toolAgentInvokeSpan!.attributes[GEN_AI_TOOL_DEFINITIONS].value).toContain('get_weather');
             expect(toolAgentInvokeSpan!.attributes[GEN_AI_INPUT_MESSAGES].value).toContain('What is the weather?');
             expect(toolAgentInvokeSpan!.attributes[GEN_AI_RESPONSE_MODEL].value).toBe('gpt-4-0613');
@@ -127,7 +133,7 @@ describe('LangGraph integration', () => {
 
             const toolCallingInvokeSpan = spans.find(span => span.name === 'invoke_agent tool_calling_agent');
             expect(toolCallingInvokeSpan!.status).toBe('ok');
-            expect(toolCallingInvokeSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(toolCallingInvokeSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(toolCallingInvokeSpan!.attributes[GEN_AI_INPUT_MESSAGES].value).toContain('San Francisco');
             expect(toolCallingInvokeSpan!.attributes[GEN_AI_RESPONSE_MODEL].value).toBe('gpt-4-0613');
             expect(toolCallingInvokeSpan!.attributes[GEN_AI_RESPONSE_TEXT].value).toMatch(/"role":"tool"/);
@@ -150,7 +156,9 @@ describe('LangGraph integration', () => {
           span: container => {
             const segment = container.items.find(span => span.is_segment && span.name === 'langgraph-thread-id-test');
             expect(segment).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langgraph');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langgraph',
+            );
             expect(spans).toHaveLength(3);
 
             const firstThreadSpan = spans.find(
@@ -158,7 +166,7 @@ describe('LangGraph integration', () => {
             );
             expect(firstThreadSpan!.name).toBe('invoke_agent thread_test_agent');
             expect(firstThreadSpan!.status).toBe('ok');
-            expect(firstThreadSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(firstThreadSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
 
             const secondThreadSpan = spans.find(
               span => span.attributes[GEN_AI_CONVERSATION_ID]?.value === 'thread_xyz789_session_2',
@@ -190,7 +198,7 @@ describe('LangGraph integration', () => {
               const segment = container.items.find(span => span.is_segment && span.name === 'main');
               expect(segment).toBeDefined();
               const spans = container.items.filter(
-                span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langgraph',
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langgraph',
               );
               expect(spans).toHaveLength(1);
               const invokeAgentSpan = spans.find(span => span.name === 'invoke_agent test-agent');
@@ -214,7 +222,9 @@ describe('LangGraph integration', () => {
           span: container => {
             const segment = container.items.find(span => span.is_segment && span.name === 'langgraph-resume-test');
             expect(segment?.status).toBe('ok');
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langgraph');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langgraph',
+            );
             expect(spans).toHaveLength(2);
 
             const invokeAgentSpan = spans.find(
@@ -222,8 +232,8 @@ describe('LangGraph integration', () => {
             );
             expect(invokeAgentSpan!.name).toBe('invoke_agent resume_agent');
             expect(invokeAgentSpan!.status).toBe('ok');
-            expect(invokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
-            expect(invokeAgentSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langgraph');
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langgraph');
             expect(invokeAgentSpan!.attributes[GEN_AI_AGENT_NAME].value).toBe('resume_agent');
             expect(invokeAgentSpan!.attributes[GEN_AI_PIPELINE_NAME].value).toBe('resume_agent');
           },
@@ -243,8 +253,8 @@ describe('LangGraph integration', () => {
             const invokeAgentSpan = container.items.find(span => span.name === 'invoke_agent custom_state_agent');
             expect(invokeAgentSpan).toBeDefined();
             expect(invokeAgentSpan!.status).toBe('ok');
-            expect(invokeAgentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
-            expect(invokeAgentSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langgraph');
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
+            expect(invokeAgentSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langgraph');
 
             const inputMessages = getStringAttributeValue(invokeAgentSpan!.attributes[GEN_AI_INPUT_MESSAGES]?.value);
             expect(inputMessages).toContain('"role":"user"');
@@ -270,7 +280,9 @@ describe('LangGraph integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            expect(container.items.find(span => span.attributes[SENTRY_OP]?.value === 'http.client')).toBeDefined();
+            expect(
+              container.items.find(span => span.attributes[MYTRACELIGHT_OP]?.value === 'http.client'),
+            ).toBeDefined();
             const spans = container.items;
             expect(spans).toContainEqual(
               expect.objectContaining({
@@ -278,8 +290,8 @@ describe('LangGraph integration', () => {
                 status: 'ok',
                 attributes: expect.objectContaining({
                   [GEN_AI_OPERATION_NAME]: expect.objectContaining({ value: 'invoke_agent' }),
-                  [SENTRY_OP]: expect.objectContaining({ value: 'gen_ai.invoke_agent' }),
-                  [SENTRY_ORIGIN]: expect.objectContaining({ value: 'auto.ai.langgraph' }),
+                  [MYTRACELIGHT_OP]: expect.objectContaining({ value: 'gen_ai.invoke_agent' }),
+                  [MYTRACELIGHT_ORIGIN]: expect.objectContaining({ value: 'auto.ai.langgraph' }),
                   [GEN_AI_AGENT_NAME]: expect.objectContaining({ value: 'helpful_assistant' }),
                   [GEN_AI_PIPELINE_NAME]: expect.objectContaining({ value: 'helpful_assistant' }),
                 }),
@@ -288,7 +300,7 @@ describe('LangGraph integration', () => {
             expect(spans).toContainEqual(
               expect.objectContaining({
                 attributes: expect.objectContaining({
-                  [SENTRY_OP]: expect.objectContaining({ value: 'gen_ai.chat' }),
+                  [MYTRACELIGHT_OP]: expect.objectContaining({ value: 'gen_ai.chat' }),
                   [GEN_AI_AGENT_NAME]: expect.objectContaining({ value: 'helpful_assistant' }),
                 }),
               }),
@@ -307,13 +319,15 @@ describe('LangGraph integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            expect(container.items.filter(span => span.attributes[SENTRY_OP]?.value === 'http.client')).toHaveLength(3);
+            expect(
+              container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === 'http.client'),
+            ).toHaveLength(3);
             const spans = container.items;
             expect(spans).toContainEqual(
               expect.objectContaining({
                 status: 'ok',
                 attributes: expect.objectContaining({
-                  [SENTRY_OP]: expect.objectContaining({ value: 'gen_ai.invoke_agent' }),
+                  [MYTRACELIGHT_OP]: expect.objectContaining({ value: 'gen_ai.invoke_agent' }),
                   [GEN_AI_OPERATION_NAME]: expect.objectContaining({ value: 'invoke_agent' }),
                   [GEN_AI_AGENT_NAME]: expect.objectContaining({ value: 'math_assistant' }),
                 }),
@@ -324,7 +338,7 @@ describe('LangGraph integration', () => {
                 name: 'execute_tool add',
                 status: 'ok',
                 attributes: expect.objectContaining({
-                  [SENTRY_OP]: expect.objectContaining({ value: 'gen_ai.execute_tool' }),
+                  [MYTRACELIGHT_OP]: expect.objectContaining({ value: 'gen_ai.execute_tool' }),
                   [GEN_AI_OPERATION_NAME]: expect.objectContaining({ value: 'execute_tool' }),
                   [GEN_AI_TOOL_NAME]: expect.objectContaining({ value: 'add' }),
                 }),
@@ -335,16 +349,18 @@ describe('LangGraph integration', () => {
                 name: 'execute_tool multiply',
                 status: 'ok',
                 attributes: expect.objectContaining({
-                  [SENTRY_OP]: expect.objectContaining({ value: 'gen_ai.execute_tool' }),
+                  [MYTRACELIGHT_OP]: expect.objectContaining({ value: 'gen_ai.execute_tool' }),
                   [GEN_AI_OPERATION_NAME]: expect.objectContaining({ value: 'execute_tool' }),
                   [GEN_AI_TOOL_NAME]: expect.objectContaining({ value: 'multiply' }),
                 }),
               }),
             );
-            expect(spans.filter(span => span.attributes[SENTRY_OP]?.value === 'gen_ai.chat')).toHaveLength(3);
+            expect(spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === 'gen_ai.chat')).toHaveLength(3);
 
             // `thread_id` reaches the agent span and every chat and tool span under it.
-            const genAiSpans = spans.filter(span => String(span.attributes[SENTRY_OP]?.value).startsWith('gen_ai.'));
+            const genAiSpans = spans.filter(span =>
+              String(span.attributes[MYTRACELIGHT_OP]?.value).startsWith('gen_ai.'),
+            );
             expect(genAiSpans).toHaveLength(6);
             for (const span of genAiSpans) {
               expect(span.attributes[GEN_AI_CONVERSATION_ID]?.value).toBe('math_thread');
@@ -362,7 +378,7 @@ describe('LangGraph integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const chatSpans = container.items.filter(s => s.attributes[SENTRY_OP]?.value === 'gen_ai.chat');
+            const chatSpans = container.items.filter(s => s.attributes[MYTRACELIGHT_OP]?.value === 'gen_ai.chat');
             expect(chatSpans).toHaveLength(1);
             expect(chatSpans[0]?.attributes[GEN_AI_AGENT_NAME]?.value).toBe('plain_assistant');
           },
@@ -378,14 +394,15 @@ describe('LangGraph integration', () => {
         .expect({
           span: container => {
             const spans = container.items;
-            const agentSpans = spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_INVOKE_AGENT);
+            const agentSpans = spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_INVOKE_AGENT);
             const agentSpanFor = (prompt: string) =>
               agentSpans.find(span =>
                 getStringAttributeValue(span.attributes[GEN_AI_INPUT_MESSAGES]?.value)?.includes(prompt),
               );
             const chatSpanUnder = (parent: { span_id: string } | undefined) =>
               spans.find(
-                span => span.attributes[SENTRY_OP]?.value === GEN_AI_CHAT && span.parent_span_id === parent?.span_id,
+                span =>
+                  span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT && span.parent_span_id === parent?.span_id,
               );
 
             expect(agentSpans).toHaveLength(10);
@@ -437,9 +454,9 @@ describe('LangGraph integration', () => {
           .expect({
             span: container => {
               const agentSpans = container.items.filter(
-                span => span.attributes[SENTRY_OP]?.value === GEN_AI_INVOKE_AGENT,
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_INVOKE_AGENT,
               );
-              const chatSpans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_CHAT);
+              const chatSpans = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT);
               expect(agentSpans).toHaveLength(1);
               expect(chatSpans).toHaveLength(1);
               expect(agentSpans[0]!.name).toBe('invoke_agent helpful_assistant');
@@ -467,7 +484,7 @@ describe('LangGraph integration', () => {
             span: container => {
               const recorded: Record<string, { inputs: boolean; outputs: boolean }> = {};
               for (const span of container.items) {
-                const op = String(span.attributes[SENTRY_OP]?.value);
+                const op = String(span.attributes[MYTRACELIGHT_OP]?.value);
                 if (op.startsWith('gen_ai.')) {
                   recorded[`${span.attributes[GEN_AI_CONVERSATION_ID]?.value} ${op}`] = {
                     inputs: GEN_AI_INPUT_MESSAGES in span.attributes || GEN_AI_TOOL_CALL_ARGUMENTS in span.attributes,
@@ -509,7 +526,7 @@ describe('LangGraph integration', () => {
               span: container => {
                 const hooks: Record<string, unknown[]> = {};
                 for (const span of container.items) {
-                  const op = String(span.attributes[SENTRY_OP]?.value);
+                  const op = String(span.attributes[MYTRACELIGHT_OP]?.value);
                   if (op.startsWith('gen_ai.')) {
                     hooks[`${span.attributes[GEN_AI_CONVERSATION_ID]?.value} ${op}`] = [
                       span.attributes['test.start']?.value,

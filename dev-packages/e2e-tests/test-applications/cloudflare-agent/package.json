@@ -15,8 +15,8 @@
   },
   "dependencies": {
     "@cloudflare/ai-chat": "latest",
-    "@mytracelight/cloudflare": "^10.68.0",
-    "@mytracelight/core": "^10.68.0",
+    "@mytracelight/cloudflare": "file:../../packed/mytracelight-cloudflare-packed.tgz",
+    "@mytracelight/core": "file:../../packed/mytracelight-core-packed.tgz",
     "agents": "latest",
     "ai": "^6.0.235",
     "react": "^19.2.8",

@@ -17,7 +17,7 @@ const attrValue = (span: SerializedStreamedSpan, key: string): unknown => span.a
 // (`batch` nests under a load — dataloader's own internal structure).
 const isDataloaderLoadSpan = (span: SerializedStreamedSpan): boolean =>
   getSpanOp(span) === 'cache.get' &&
-  attrValue(span, 'sentry.origin') === 'auto.db.dataloader' &&
+  attrValue(span, 'mytracelight.origin') === 'auto.db.dataloader' &&
   attrValue(span, 'db.operation.name') === 'load';
 
 // The `count_items` tool (unique to this test) uses `dataloader` internally. No explicit
@@ -45,7 +45,7 @@ test('nests orchestrion-instrumented dataloader spans under the tool span', asyn
   expect(loadSpans.length).toBeGreaterThan(0);
   for (const loadSpan of loadSpans) {
     expect(getSpanOp(loadSpan)).toBe('cache.get');
-    expect(attrValue(loadSpan, 'sentry.origin')).toBe('auto.db.dataloader');
+    expect(attrValue(loadSpan, 'mytracelight.origin')).toBe('auto.db.dataloader');
   }
 
   // The active-context bridge makes the exporter's tool span the parent — no manual span in the tool.

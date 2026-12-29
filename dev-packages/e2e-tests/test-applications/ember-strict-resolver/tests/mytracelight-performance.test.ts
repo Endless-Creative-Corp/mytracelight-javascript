@@ -167,8 +167,8 @@ test('captures correct spans for navigation', async ({ page }) => {
 
   expect(transitionSpans[0]).toEqual({
     data: {
-      'sentry.op': 'router',
-      'sentry.origin': 'auto.ui.ember',
+      'mytracelight.op': 'router',
+      'mytracelight.origin': 'auto.ui.ember',
     },
     description: 'route:tracing -> route:slow-loading-route.index',
     op: 'router',
@@ -185,8 +185,8 @@ test('captures correct spans for navigation', async ({ page }) => {
     {
       data: {
         'code.function.name': 'beforeModel',
-        'sentry.op': 'function',
-        'sentry.origin': 'auto.ui.ember',
+        'mytracelight.op': 'function',
+        'mytracelight.origin': 'auto.ui.ember',
       },
       description: 'slow-loading-route',
       op: 'function',
@@ -201,8 +201,8 @@ test('captures correct spans for navigation', async ({ page }) => {
     {
       data: {
         'code.function.name': 'beforeModel',
-        'sentry.op': 'function',
-        'sentry.origin': 'auto.ui.ember',
+        'mytracelight.op': 'function',
+        'mytracelight.origin': 'auto.ui.ember',
       },
       description: 'slow-loading-route.index',
       op: 'function',
@@ -220,8 +220,8 @@ test('captures correct spans for navigation', async ({ page }) => {
     {
       data: {
         'code.function.name': 'model',
-        'sentry.op': 'function',
-        'sentry.origin': 'auto.ui.ember',
+        'mytracelight.op': 'function',
+        'mytracelight.origin': 'auto.ui.ember',
       },
       description: 'slow-loading-route',
       op: 'function',
@@ -236,8 +236,8 @@ test('captures correct spans for navigation', async ({ page }) => {
     {
       data: {
         'code.function.name': 'model',
-        'sentry.op': 'function',
-        'sentry.origin': 'auto.ui.ember',
+        'mytracelight.op': 'function',
+        'mytracelight.origin': 'auto.ui.ember',
       },
       description: 'slow-loading-route.index',
       op: 'function',
@@ -255,8 +255,8 @@ test('captures correct spans for navigation', async ({ page }) => {
     {
       data: {
         'code.function.name': 'afterModel',
-        'sentry.op': 'function',
-        'sentry.origin': 'auto.ui.ember',
+        'mytracelight.op': 'function',
+        'mytracelight.origin': 'auto.ui.ember',
       },
       description: 'slow-loading-route',
       op: 'function',
@@ -271,8 +271,8 @@ test('captures correct spans for navigation', async ({ page }) => {
     {
       data: {
         'code.function.name': 'afterModel',
-        'sentry.op': 'function',
-        'sentry.origin': 'auto.ui.ember',
+        'mytracelight.op': 'function',
+        'mytracelight.origin': 'auto.ui.ember',
       },
       description: 'slow-loading-route.index',
       op: 'function',
@@ -289,8 +289,8 @@ test('captures correct spans for navigation', async ({ page }) => {
   expect(renderSpans).toContainEqual({
     data: {
       'ember.runloop.queue': 'render',
-      'sentry.op': 'ui.task',
-      'sentry.origin': 'auto.ui.ember',
+      'mytracelight.op': 'ui.task',
+      'mytracelight.origin': 'auto.ui.ember',
     },
     description: 'runloop',
     op: 'ui.task',

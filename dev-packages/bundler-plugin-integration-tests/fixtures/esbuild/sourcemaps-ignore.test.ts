@@ -20,7 +20,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
   expect(JSON.parse(files["mytracelight-uploaded-sources.json"]!)).toMatchInlineSnapshot(`
     [
       [
-        "mytracelight-debug-id-stub:_sentry-debug-id-injection-stub?mytracelight-module-id=00000000-0000-0000-0000-000000000000",
+        "mytracelight-debug-id-stub:_mytracelight-debug-id-injection-stub?mytracelight-module-id=00000000-0000-0000-0000-000000000000",
         "../../src/entry1.js",
         "../../src/entry1.js",
       ],

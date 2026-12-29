@@ -14,15 +14,15 @@ import {
   WINDOW,
 } from '@mytracelight/svelte';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-  SENTRY_SVELTEKIT_NAVIGATION_FROM,
-  SENTRY_SVELTEKIT_NAVIGATION_TO,
-  SENTRY_SVELTEKIT_NAVIGATION_TYPE,
-} from '@sentry/conventions/attributes';
-import { NAVIGATION, PAGELOAD, ROUTER } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SVELTEKIT_NAVIGATION_FROM,
+  MYTRACELIGHT_SVELTEKIT_NAVIGATION_TO,
+  MYTRACELIGHT_SVELTEKIT_NAVIGATION_TYPE,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION, PAGELOAD, ROUTER } from '@mytracelight/conventions/op';
 import type { Navigation, Page } from '@sveltejs/kit';
 // eslint-disable-next-line typescript/no-deprecated
 import { navigating, page } from '$app/stores';
@@ -59,9 +59,9 @@ function _instrumentPageload(client: Client, pageStore: Readable<Page>): void {
         // asynchronously, which updates the span name then.
         name: hasSpanStreamingEnabled(client) ? PAGELOAD_SPAN_NAME_FALLBACK : initialPath,
         attributes: {
-          [SENTRY_OP]: PAGELOAD,
-          [SENTRY_ORIGIN]: 'auto.pageload.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_OP]: PAGELOAD,
+          [MYTRACELIGHT_ORIGIN]: 'auto.pageload.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
         },
       },
       'static',
@@ -80,7 +80,7 @@ function _instrumentPageload(client: Client, pageStore: Readable<Page>): void {
 
     if (routeId) {
       pageloadSpan.updateName(routeId);
-      pageloadSpan.setAttributes({ [SENTRY_SEGMENT_NAME_SOURCE]: 'route', [URL_TEMPLATE]: routeId });
+      pageloadSpan.setAttributes({ [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route', [URL_TEMPLATE]: routeId });
       getCurrentScope().setTransactionName(routeId);
     }
   });
@@ -128,11 +128,11 @@ function _instrumentNavigations(client: Client, navigatingStore: Readable<Naviga
 
     const navigationInfo = {
       // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
-      [SENTRY_SVELTEKIT_NAVIGATION_TYPE]: navigation.type,
+      [MYTRACELIGHT_SVELTEKIT_NAVIGATION_TYPE]: navigation.type,
       // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
-      [SENTRY_SVELTEKIT_NAVIGATION_FROM]: parameterizedRouteOrigin || undefined,
+      [MYTRACELIGHT_SVELTEKIT_NAVIGATION_FROM]: parameterizedRouteOrigin || undefined,
       // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
-      [SENTRY_SVELTEKIT_NAVIGATION_TO]: parameterizedRouteDestination || undefined,
+      [MYTRACELIGHT_SVELTEKIT_NAVIGATION_TO]: parameterizedRouteDestination || undefined,
     };
 
     startBrowserTracingNavigationSpan(
@@ -143,9 +143,9 @@ function _instrumentNavigations(client: Client, navigatingStore: Readable<Naviga
           parameterizedRouteDestination ||
           (hasSpanStreamingEnabled(client) ? NAVIGATION_SPAN_NAME_FALLBACK : rawRouteDestination || 'unknown'),
         attributes: {
-          [SENTRY_OP]: NAVIGATION,
-          [SENTRY_ORIGIN]: 'auto.navigation.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: parameterizedRouteDestination ? 'route' : 'url',
+          [MYTRACELIGHT_OP]: NAVIGATION,
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: parameterizedRouteDestination ? 'route' : 'url',
           ...(parameterizedRouteDestination && { [URL_TEMPLATE]: parameterizedRouteDestination }),
           ...navigationInfo,
         },
@@ -158,8 +158,8 @@ function _instrumentNavigations(client: Client, navigatingStore: Readable<Naviga
       // of its own, so it's the fallback.
       name: hasSpanStreamingEnabled(client) ? ROUTER_SPAN_NAME_FALLBACK : 'SvelteKit Route Change',
       attributes: {
-        [SENTRY_OP]: ROUTER,
-        [SENTRY_ORIGIN]: 'auto.ui.sveltekit',
+        [MYTRACELIGHT_OP]: ROUTER,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.sveltekit',
         ...navigationInfo,
       },
       onlyIfParent: true,

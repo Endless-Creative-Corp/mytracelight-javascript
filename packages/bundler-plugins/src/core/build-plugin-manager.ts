@@ -25,7 +25,7 @@ import type { SourceMapDecision, SourceMapKind } from './sourcemap-settings';
 import { decideSourceMapHandling, getSourceMapFeatures } from './sourcemap-settings';
 import type { UploadFilter } from './upload-filter';
 import { createUploadFilter } from './upload-filter';
-import { getMissingUploadCredential, readMyTraceLightBuildPluginEnvFile } from './upload-credentials';
+import { getMissingUploadCredential, isOrgAuthToken, readMyTraceLightBuildPluginEnvFile } from './upload-credentials';
 import { LIB_VERSION } from './version';
 
 // Module-level guard to prevent duplicate deploy records when multiple bundler plugin
@@ -457,8 +457,8 @@ export function createMyTraceLightBuildPluginManager(
       // injections, the first injection will always "win" because it comes last in the code. We would generally be
       // fine with making the last bundling pass win. But because it cannot win, we have to use a workaround of storing
       // the app keys in different object keys.
-      // We can simply use the `_sentryBundlerPluginAppKey:` to filter for app keys in the SDK.
-      bundleMetadata[`_sentryBundlerPluginAppKey:${options.applicationKey}`] = true;
+      // We can simply use the `_mytracelightBundlerPluginAppKey:` to filter for app keys in the SDK.
+      bundleMetadata[`_mytracelightBundlerPluginAppKey:${options.applicationKey}`] = true;
     }
 
     if (typeof options.moduleMetadata === 'function') {
@@ -560,10 +560,10 @@ export function createMyTraceLightBuildPluginManager(
         return;
       } else if (!options.authToken) {
         logger.warn(
-          `No auth token provided. Will not create release. Please set the \`authToken\` option. You can find information on how to generate a MyTraceLight auth token here: https://docs.mytracelight.my.id/api/auth/${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_AUTH_TOKEN')}`,
+          `No auth token provided. Will not create release. Please set the \`authToken\` option. You can find information on how to generate a MyTraceLight auth token here: https://app.mytracelight.my.id/docs${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_AUTH_TOKEN')}`,
         );
         return;
-      } else if (!options.org && !options.authToken.startsWith('sntrys_')) {
+      } else if (!options.org && !isOrgAuthToken(options.authToken)) {
         logger.warn(
           `No organization slug provided. Will not create release. Please set the \`org\` option to your MyTraceLight organization slug.${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_ORG')}`,
         );
@@ -1111,7 +1111,7 @@ function canUploadSourceMaps(options: NormalizedOptions, logger: Logger, isDevMo
       return false;
     case 'no-auth-token':
       logger.warn(
-        `No auth token provided. Will not upload source maps. Please set the \`authToken\` option. You can find information on how to generate a MyTraceLight auth token here: https://docs.mytracelight.my.id/api/auth/${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_AUTH_TOKEN')}`,
+        `No auth token provided. Will not upload source maps. Please set the \`authToken\` option. You can find information on how to generate a MyTraceLight auth token here: https://app.mytracelight.my.id/docs${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_AUTH_TOKEN')}`,
       );
       return false;
     case 'no-org':

@@ -223,9 +223,9 @@ mytracelightTest(
     const headers = request.headers();
 
     // sampling decision is propagated from active span sampling decision
-    expect(headers['sentry-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
+    expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
     expect(headers['baggage']).toBe(
-      `sentry-environment=production,sentry-public_key=public,sentry-trace_id=${pageloadTraceId},sentry-sampled=true,sentry-sample_rand=${pageloadTraceHeader?.sample_rand},sentry-sample_rate=1`,
+      `mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=${pageloadTraceId},mytracelight-sampled=true,mytracelight-sample_rand=${pageloadTraceHeader?.sample_rand},mytracelight-sample_rate=1`,
     );
   },
 );
@@ -276,9 +276,9 @@ mytracelightTest(
     const headers = request.headers();
 
     // sampling decision is propagated from active span sampling decision
-    expect(headers['sentry-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
+    expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
     expect(headers['baggage']).toBe(
-      `sentry-environment=production,sentry-public_key=public,sentry-trace_id=${pageloadTraceId},sentry-sampled=true,sentry-sample_rand=${pageloadTraceHeader?.sample_rand},sentry-sample_rate=1`,
+      `mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=${pageloadTraceId},mytracelight-sampled=true,mytracelight-sample_rand=${pageloadTraceHeader?.sample_rand},mytracelight-sample_rate=1`,
     );
   },
 );
@@ -334,9 +334,9 @@ mytracelightTest(
 //     const headers = request.headers();
 
 //     // sampling decision is propagated from active span sampling decision
-//     expect(headers['sentry-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
+//     expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
 //     expect(headers['baggage']).toEqual(
-//       `sentry-environment=production,sentry-public_key=public,sentry-trace_id=${pageloadTraceId},sentry-sample_rate=1,sentry-sampled=true`,
+//       `mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=${pageloadTraceId},mytracelight-sample_rate=1,mytracelight-sampled=true`,
 //     );
 //   },
 // )
@@ -419,43 +419,46 @@ mytracelightTest(
 //     const headers = request.headers();
 
 //     // sampling decision is propagated from active span sampling decision
-//     expect(headers['sentry-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
+//     expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${pageloadTraceId}-[0-9a-f]{16}-1$`));
 //     expect(headers['baggage']).toEqual(
-//       `sentry-environment=production,sentry-public_key=public,sentry-trace_id=${pageloadTraceId},sentry-sample_rate=1,sentry-sampled=true`,
+//       `mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=${pageloadTraceId},mytracelight-sample_rate=1,mytracelight-sampled=true`,
 //     );
 //   },
 // );
 
-mytracelightTest('user feedback event after pageload has pageload traceId in headers', async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true });
+mytracelightTest(
+  'user feedback event after pageload has pageload traceId in headers',
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true });
 
-  const pageloadEvent = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
-  const pageloadTraceContext = pageloadEvent.contexts?.trace;
+    const pageloadEvent = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
+    const pageloadTraceContext = pageloadEvent.contexts?.trace;
 
-  expect(pageloadTraceContext).toMatchObject({
-    op: 'pageload',
-    trace_id: expect.stringMatching(/^[\da-f]{32}$/),
-    span_id: expect.stringMatching(/^[\da-f]{16}$/),
-  });
-  expect(pageloadTraceContext).not.toHaveProperty('parent_span_id');
+    expect(pageloadTraceContext).toMatchObject({
+      op: 'pageload',
+      trace_id: expect.stringMatching(/^[\da-f]{32}$/),
+      span_id: expect.stringMatching(/^[\da-f]{16}$/),
+    });
+    expect(pageloadTraceContext).not.toHaveProperty('parent_span_id');
 
-  const feedbackEventsPromise = getMultipleMyTraceLightEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
+    const feedbackEventsPromise = getMultipleMyTraceLightEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
 
-  await page.getByText('Report a Bug').click();
-  expect(await page.locator(':visible:text-is("Report a Bug")').count()).toEqual(1);
-  await page.locator('[name="name"]').fill('Jane Doe');
-  await page.locator('[name="email"]').fill('janedoe@example.org');
-  await page.locator('[name="message"]').fill('my example feedback');
-  await page.locator('[data-mytracelight-feedback] .btn--primary').click();
+    await page.getByText('Report a Bug').click();
+    expect(await page.locator(':visible:text-is("Report a Bug")').count()).toEqual(1);
+    await page.locator('[name="name"]').fill('Jane Doe');
+    await page.locator('[name="email"]').fill('janedoe@example.org');
+    await page.locator('[name="message"]').fill('my example feedback');
+    await page.locator('[data-mytracelight-feedback] .btn--primary').click();
 
-  const [feedbackEvent] = await feedbackEventsPromise;
+    const [feedbackEvent] = await feedbackEventsPromise;
 
-  expect(feedbackEvent.type).toEqual('feedback');
+    expect(feedbackEvent.type).toEqual('feedback');
 
-  const feedbackTraceContext = feedbackEvent.contexts?.trace;
+    const feedbackTraceContext = feedbackEvent.contexts?.trace;
 
-  expect(feedbackTraceContext).toMatchObject({
-    trace_id: pageloadTraceContext?.trace_id,
-    span_id: expect.stringMatching(/^[\da-f]{16}$/),
-  });
-});
+    expect(feedbackTraceContext).toMatchObject({
+      trace_id: pageloadTraceContext?.trace_id,
+      span_id: expect.stringMatching(/^[\da-f]{16}$/),
+    });
+  },
+);

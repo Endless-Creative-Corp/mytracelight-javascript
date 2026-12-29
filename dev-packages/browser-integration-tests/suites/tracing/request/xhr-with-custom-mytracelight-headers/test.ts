@@ -5,7 +5,7 @@ import { shouldSkipTracingTest } from '../../../../utils/helpers';
 mytracelightTest.skip(shouldSkipTracingTest());
 
 mytracelightTest(
-  'attaches manually passed in `sentry-trace` and `baggage` headers to XHR requests',
+  'attaches manually passed in `mytracelight-trace` and `baggage` headers to XHR requests',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -17,8 +17,8 @@ mytracelightTest(
 
     const requestHeaders = request.headers();
     expect(requestHeaders).toMatchObject({
-      'sentry-trace': '123-abc-1',
-      baggage: 'sentry-release=1.1.1,  sentry-trace_id=123',
+      'mytracelight-trace': '123-abc-1',
+      baggage: 'mytracelight-release=1.1.1,  mytracelight-trace_id=123',
       'x-test-header': 'existing-header',
     });
   },

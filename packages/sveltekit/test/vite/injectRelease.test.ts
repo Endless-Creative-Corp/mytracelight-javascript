@@ -46,7 +46,9 @@ describe('makeReleaseInjectionPlugin', () => {
     async file => {
       const plugin = makePlugin('export const handle = mytracelightHandle();');
 
-      const result = await callHook(plugin, 'transform', 'import "./mytracelight";', path.join(appDir, file), { ssr: true });
+      const result = await callHook(plugin, 'transform', 'import "./mytracelight";', path.join(appDir, file), {
+        ssr: true,
+      });
 
       expect(result.code).toBe(`import "${VIRTUAL_RELEASE_FILE}";\nimport "./mytracelight";`);
     },
@@ -58,7 +60,7 @@ describe('makeReleaseInjectionPlugin', () => {
     const code = await callHook(plugin, 'load', VIRTUAL_RELEASE_FILE, { ssr: true });
 
     expect(code).toBe(
-      'globalThis["MYTRACELIGHT_RELEASE"] = {"id":"1.2.3"};\nglobalThis["__sentry_sveltekit_release"] = "1.2.3";\n',
+      'globalThis["MYTRACELIGHT_RELEASE"] = {"id":"1.2.3"};\nglobalThis["__mytracelight_sveltekit_release"] = "1.2.3";\n',
     );
   });
 

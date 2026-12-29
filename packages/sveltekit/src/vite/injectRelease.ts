@@ -6,7 +6,7 @@ import { getGlobalValueInjectionCode } from './injectGlobalValues';
 import type { ResolvedKitConfig } from './kitConfig';
 import { getEntryFileExtensions, getHooksFileName, makeEntryFileMatcher } from './svelteConfig';
 
-export const VIRTUAL_RELEASE_FILE = '\0sentry-sveltekit-release';
+export const VIRTUAL_RELEASE_FILE = '\0mytracelight-sveltekit-release';
 
 type ReleaseInjectionOptions = {
   release: string;
@@ -63,7 +63,7 @@ export function makeReleaseInjectionPlugin(options: ReleaseInjectionOptions): Pl
       }
       return getGlobalValueInjectionCode(
         loadOptions?.ssr
-          ? { MYTRACELIGHT_RELEASE: { id: release }, __sentry_sveltekit_release: release }
+          ? { MYTRACELIGHT_RELEASE: { id: release }, __mytracelight_sveltekit_release: release }
           : { MYTRACELIGHT_RELEASE: { id: release } },
       );
     },
@@ -71,7 +71,9 @@ export function makeReleaseInjectionPlugin(options: ReleaseInjectionOptions): Pl
     transform: async (code, id, transformOptions) => {
       const { usesMyTraceLightHandle, isServerEntryFile, isClientHooksFile } = await getSetup();
 
-      const shouldInject = transformOptions?.ssr ? isServerEntryFile(id) : !usesMyTraceLightHandle && isClientHooksFile(id);
+      const shouldInject = transformOptions?.ssr
+        ? isServerEntryFile(id)
+        : !usesMyTraceLightHandle && isClientHooksFile(id);
 
       if (!shouldInject) {
         return null;

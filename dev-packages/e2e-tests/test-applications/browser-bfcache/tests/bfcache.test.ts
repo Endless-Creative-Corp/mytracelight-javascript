@@ -56,7 +56,7 @@ test('reports a hit on a genuine back/forward-cache restore', async ({ page }, t
   // No manual flush(): this asserts the real capture -> buffer -> send path.
   const hit = await hitPromise;
   expect(hit.value).toBe(1);
-  expect(attr(hit, 'sentry.origin')).toBe(BFCACHE_ORIGIN);
+  expect(attr(hit, 'mytracelight.origin')).toBe(BFCACHE_ORIGIN);
 });
 
 test('reports a miss with notRestoredReasons when an unload listener blocks bfcache', async ({ page }, testInfo) => {
@@ -95,17 +95,17 @@ test('reports a miss with notRestoredReasons when an unload listener blocks bfca
   const miss = await missPromise;
   expect(miss.value).toBe(1);
   expect(attr(miss, 'browser.bfcache.not_restored_reason_count')).toBeGreaterThanOrEqual(1);
-  expect(attr(miss, 'sentry.origin')).toBe(BFCACHE_ORIGIN);
+  expect(attr(miss, 'mytracelight.origin')).toBe(BFCACHE_ORIGIN);
 
   const maskedReason = await maskedReasonPromise;
   expect(attr(maskedReason, 'browser.bfcache.frame')).toBe('top');
-  expect(attr(maskedReason, 'sentry.origin')).toBe(BFCACHE_ORIGIN);
+  expect(attr(maskedReason, 'mytracelight.origin')).toBe(BFCACHE_ORIGIN);
 
   const reloadDuration = await reloadDurationPromise;
   expect(reloadDuration.type).toBe('distribution');
   expect(reloadDuration.unit).toBe('millisecond');
   expect(typeof reloadDuration.value).toBe('number');
-  expect(attr(reloadDuration, 'sentry.origin')).toBe(BFCACHE_ORIGIN);
+  expect(attr(reloadDuration, 'mytracelight.origin')).toBe(BFCACHE_ORIGIN);
 });
 
 test('reports a miss for an open WebSocket on Chrome < 149 (a hit from 149 on)', async ({
@@ -297,7 +297,7 @@ test('a hit carries the parameterized route that was on the scope before the fre
   });
 
   const hit = await hitPromise;
-  expect(attr(hit, 'sentry.segment.name')).toBe('/users/:id');
+  expect(attr(hit, 'mytracelight.segment.name')).toBe('/users/:id');
 });
 
 // A registered route provider is preferred over the scope, which is what lets a framework SDK name the
@@ -324,7 +324,7 @@ test('a hit carries the route resolved by a registered route provider', async ({
   });
 
   const hit = await hitPromise;
-  expect(attr(hit, 'sentry.segment.name')).toBe('/users/:id');
+  expect(attr(hit, 'mytracelight.segment.name')).toBe('/users/:id');
 });
 
 // Without a routing integration the scope has no transaction name, so the segment name falls back to
@@ -345,7 +345,7 @@ test('a hit falls back to the raw pathname when no route is on the scope', async
   });
 
   const hit = await hitPromise;
-  expect(attr(hit, 'sentry.segment.name')).toBe('/');
+  expect(attr(hit, 'mytracelight.segment.name')).toBe('/');
 });
 
 // A miss is a full reload, so `pageshow` fires with a fresh scope before any route resolves. A route set
@@ -375,7 +375,7 @@ test('a miss reload does not carry a pre-freeze route', async ({ page }, testInf
   );
 
   const miss = await missPromise;
-  expect(attr(miss, 'sentry.segment.name')).toBe('/');
+  expect(attr(miss, 'mytracelight.segment.name')).toBe('/');
 });
 
 test('does not treat an ordinary forward navigation as a restore', async ({ page }) => {
@@ -421,8 +421,8 @@ test.describe('the navigation span for a restore', () => {
     expect(await restorePromise).toMatchObject({
       is_segment: true,
       attributes: {
-        'sentry.op': { type: 'string', value: 'navigation' },
-        'sentry.origin': { type: 'string', value: 'auto.navigation.browser.bfcache' },
+        'mytracelight.op': { type: 'string', value: 'navigation' },
+        'mytracelight.origin': { type: 'string', value: 'auto.navigation.browser.bfcache' },
         'browser.navigation.type': { type: 'string', value: 'back-forward-cache' },
       },
     });
@@ -467,7 +467,7 @@ test.describe('the navigation span for a restore', () => {
           span.attributes?.['user.id']?.value === testInfo.testId &&
           span.is_segment &&
           getSpanOp(span) === 'navigation' &&
-          span.attributes?.['sentry.origin']?.value === 'auto.navigation.browser',
+          span.attributes?.['mytracelight.origin']?.value === 'auto.navigation.browser',
       ),
     );
 
@@ -485,7 +485,7 @@ test.describe('the navigation span for a restore', () => {
       span =>
         span.is_segment &&
         getSpanOp(span) === 'navigation' &&
-        span.attributes?.['sentry.origin']?.value === 'auto.navigation.browser',
+        span.attributes?.['mytracelight.origin']?.value === 'auto.navigation.browser',
     )!;
     expect(softNavSpan.attributes?.['browser.navigation.type']).toBeUndefined();
 

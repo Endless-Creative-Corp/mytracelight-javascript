@@ -17,8 +17,8 @@ describe('express error handling', () => {
                 name: 'GET /test/express/:id',
                 status: 'error',
                 attributes: expect.objectContaining({
-                  'sentry.op': { type: 'string', value: 'http.server' },
-                  'sentry.status.message': { type: 'string', value: 'internal_error' },
+                  'mytracelight.op': { type: 'string', value: 'http.server' },
+                  'mytracelight.status.message': { type: 'string', value: 'internal_error' },
                   'http.response.status_code': { type: 'integer', value: 500 },
                 }),
               });

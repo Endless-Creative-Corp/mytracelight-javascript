@@ -1,5 +1,5 @@
-import { MESSAGING_OPERATION_NAME, MESSAGING_SYSTEM } from '@sentry/conventions/attributes';
-import { MESSAGING_PROCESS_DURATION } from '@sentry/conventions/metrics';
+import { MESSAGING_OPERATION_NAME, MESSAGING_SYSTEM } from '@mytracelight/conventions/attributes';
+import { MESSAGING_PROCESS_DURATION } from '@mytracelight/conventions/metrics';
 import { metrics } from '@mytracelight/core';
 import { toMessagingKey, toMyTraceLightAttributes } from './span';
 import type { AttributeValue, Counter, Gauge, Histogram, Meter, MetricOptions } from './types';

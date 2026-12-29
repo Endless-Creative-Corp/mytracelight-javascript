@@ -1,6 +1,6 @@
 import { spanToJSON } from '@mytracelight/browser';
-import { SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE, URL_FULL } from '@sentry/conventions/attributes';
-import { NAVIGATION } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_SEGMENT_NAME_SOURCE, URL_FULL } from '@mytracelight/conventions/attributes';
+import { NAVIGATION } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -26,7 +26,7 @@ describe('createRouterSpanUpdater', () => {
   });
 
   function lastNavigationSpan(): ReturnType<typeof spanToJSON> | undefined {
-    const span = spans.filter(s => spanToJSON(s).attributes?.[SENTRY_OP] === NAVIGATION).pop();
+    const span = spans.filter(s => spanToJSON(s).attributes?.[MYTRACELIGHT_OP] === NAVIGATION).pop();
     return span ? spanToJSON(span) : undefined;
   }
 
@@ -42,7 +42,7 @@ describe('createRouterSpanUpdater', () => {
 
     const span = lastNavigationSpan();
     expect(span?.name).toBe('/user/:id');
-    expect(span?.attributes?.[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+    expect(span?.attributes?.[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
     expect(span?.attributes?.[URL_FULL]).toMatch(/\/user\/6$/);
   });
 
@@ -52,7 +52,7 @@ describe('createRouterSpanUpdater', () => {
     updater.onBeforeLeave('/about');
     updater.onRouteChange({ pathname: '/' }, [{ route: { pattern: '/' }, params: {} }]);
 
-    expect(lastNavigationSpan()?.attributes?.[SENTRY_SEGMENT_NAME_SOURCE]).toBe('url');
+    expect(lastNavigationSpan()?.attributes?.[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('url');
 
     updater.onRouteChange({ pathname: '/about' }, [{ route: { pattern: '/about' }, params: {} }]);
 

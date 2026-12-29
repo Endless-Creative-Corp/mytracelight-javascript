@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */ // TODO: We might want to split this file up
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import type { ReplayRecordingMode, ReplayStopReason, Span } from '@mytracelight/core';
 import { getActiveSpan, getClient, getRootSpan, spanToJSON } from '@mytracelight/core';
 import { EventType, record } from '@sentry/rrweb';
@@ -849,7 +849,7 @@ export class ReplayContainer implements ReplayContainerInterface {
     }
 
     const spanJson = spanToJSON(lastRootSpan);
-    const source = spanJson.attributes[SENTRY_SEGMENT_NAME_SOURCE] as string | undefined;
+    const source = spanJson.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] as string | undefined;
     if (!source || !['route', 'custom'].includes(source)) {
       return undefined;
     }

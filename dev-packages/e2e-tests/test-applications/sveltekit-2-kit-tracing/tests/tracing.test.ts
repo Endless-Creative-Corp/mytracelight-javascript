@@ -24,18 +24,18 @@ test('capture a distributed pageload trace', async ({ page }) => {
   const serverSpan = traceSpans.find(span => span.name === 'GET /users/[id]' && span.is_segment)!;
 
   expect(clientSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.path': { value: '/users/123xyz', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/123xyz$/), type: 'string' },
     'url.template': { value: '/users/[id]', type: 'string' },
   });
 
   expect(serverSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
   });
 
   expect(traceSpans.length).toBeGreaterThan(5);
@@ -46,8 +46,8 @@ test('capture a distributed pageload trace', async ({ page }) => {
   const serverKitResolveSpan = traceSpans.find(span => span.name === 'sveltekit.resolve');
   expect(serverKitResolveSpan?.status).toBe('ok');
   expect(serverKitResolveSpan?.attributes).toMatchObject({
-    'sentry.op': { value: 'function', type: 'string' },
-    'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
+    'mytracelight.op': { value: 'function', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
   });
 
   // Sveltekit resolve span is the parent span of the client span
@@ -76,18 +76,18 @@ test('capture a distributed navigation trace', async ({ page }) => {
   ]);
 
   expect(clientSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.path': { value: '/users', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/users$/), type: 'string' },
     'url.template': { value: '/users', type: 'string' },
   });
 
   expect(serverSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
   });
 
   // trace is connected
@@ -120,18 +120,18 @@ test('record client-side universal load fetch span and trace', async ({ page }) 
   const serverSpan = traceSpans.find(span => span.name === 'GET /api/users' && span.is_segment)!;
 
   expect(clientSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.path': { value: '/universal-load-fetch', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/universal-load-fetch$/), type: 'string' },
     'url.template': { value: '/universal-load-fetch', type: 'string' },
   });
 
   expect(serverSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'http.server', type: 'string' },
-    'sentry.origin': { value: 'auto.http.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'http.server', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
   });
 
   // trace is connected
@@ -142,8 +142,8 @@ test('record client-side universal load fetch span and trace', async ({ page }) 
   expect(clientFetchSpan?.name).toBe('GET localhost');
   expect(clientFetchSpan?.parent_span_id).toBe(clientSpan.span_id);
   expect(clientFetchSpan?.attributes).toMatchObject({
-    'sentry.op': { value: 'http.client', type: 'string' },
-    'sentry.origin': { value: 'auto.http.browser', type: 'string' },
+    'mytracelight.op': { value: 'http.client', type: 'string' },
+    'mytracelight.origin': { value: 'auto.http.browser', type: 'string' },
     'url.full': { value: expect.stringContaining('/api/users'), type: 'string' },
     type: { value: 'fetch', type: 'string' },
     'http.request.method': { value: 'GET', type: 'string' },
@@ -164,7 +164,7 @@ test('record client-side universal load fetch span and trace', async ({ page }) 
 });
 
 test('captures a navigation span directly after pageload', async ({ page }) => {
-  const traceHeaderPromise = page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const traceHeaderPromise = page.locator('meta[name="mytracelight-trace"]').getAttribute('content');
   const clientPageloadSpanPromise = waitForStreamedSpan('sveltekit-2-kit-tracing', async span => {
     return (
       getSpanOp(span) === 'pageload' && span.is_segment && span.trace_id === (await traceHeaderPromise)?.split('-')[0]
@@ -188,9 +188,9 @@ test('captures a navigation span directly after pageload', async ({ page }) => {
 
   expect(pageloadSpan.name).toBe('/');
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
     'url.template': { value: '/', type: 'string' },
@@ -200,12 +200,12 @@ test('captures a navigation span directly after pageload', async ({ page }) => {
 
   expect(navigationSpan.name).toBe('/users/[id]');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
-    'sentry.sveltekit.navigation.from': { value: '/', type: 'string' },
-    'sentry.sveltekit.navigation.to': { value: '/users/[id]', type: 'string' },
-    'sentry.sveltekit.navigation.type': { value: 'link', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.sveltekit.navigation.from': { value: '/', type: 'string' },
+    'mytracelight.sveltekit.navigation.to': { value: '/users/[id]', type: 'string' },
+    'mytracelight.sveltekit.navigation.type': { value: 'link', type: 'string' },
     'url.path': { value: '/users/123abc', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/123abc$/), type: 'string' },
     'url.template': { value: '/users/[id]', type: 'string' },
@@ -218,11 +218,11 @@ test('captures a navigation span directly after pageload', async ({ page }) => {
   expect(routingSpan.name).toBe('Router');
   expect(routingSpan.parent_span_id).toBe(navigationSpan.span_id);
   expect(routingSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'router', type: 'string' },
-    'sentry.origin': { value: 'auto.ui.sveltekit', type: 'string' },
-    'sentry.sveltekit.navigation.from': { value: '/', type: 'string' },
-    'sentry.sveltekit.navigation.to': { value: '/users/[id]', type: 'string' },
-    'sentry.sveltekit.navigation.type': { value: 'link', type: 'string' },
+    'mytracelight.op': { value: 'router', type: 'string' },
+    'mytracelight.origin': { value: 'auto.ui.sveltekit', type: 'string' },
+    'mytracelight.sveltekit.navigation.from': { value: '/', type: 'string' },
+    'mytracelight.sveltekit.navigation.to': { value: '/users/[id]', type: 'string' },
+    'mytracelight.sveltekit.navigation.type': { value: 'link', type: 'string' },
   });
 });
 
@@ -256,13 +256,13 @@ test('captures one navigation span per redirect', async ({ page }) => {
 
     expect(navigationSpan.name).toBe(route);
     expect(navigationSpan.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
-      'sentry.op': { value: 'navigation', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.sveltekit.navigation.type': { value: 'link', type: 'string' },
-      'sentry.sveltekit.navigation.from': { value: '/', type: 'string' },
-      'sentry.sveltekit.navigation.to': { value: route, type: 'string' },
-      'sentry.sample_rate': { value: 1, type: 'integer' },
+      'mytracelight.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
+      'mytracelight.op': { value: 'navigation', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.sveltekit.navigation.type': { value: 'link', type: 'string' },
+      'mytracelight.sveltekit.navigation.from': { value: '/', type: 'string' },
+      'mytracelight.sveltekit.navigation.to': { value: route, type: 'string' },
+      'mytracelight.sample_rate': { value: 1, type: 'integer' },
       'url.path': { value: path, type: 'string' },
       'url.full': { value: expect.stringMatching(new RegExp(`^https?:\\/\\/localhost:\\d+${path}$`)), type: 'string' },
       'url.template': { value: route, type: 'string' },
@@ -275,11 +275,11 @@ test('captures one navigation span per redirect', async ({ page }) => {
     expect(routingSpan.name).toBe('Router');
     expect(routingSpan.parent_span_id).toBe(navigationSpan.span_id);
     expect(routingSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'router', type: 'string' },
-      'sentry.origin': { value: 'auto.ui.sveltekit', type: 'string' },
-      'sentry.sveltekit.navigation.from': { value: '/', type: 'string' },
-      'sentry.sveltekit.navigation.to': { value: route, type: 'string' },
-      'sentry.sveltekit.navigation.type': { value: 'link', type: 'string' },
+      'mytracelight.op': { value: 'router', type: 'string' },
+      'mytracelight.origin': { value: 'auto.ui.sveltekit', type: 'string' },
+      'mytracelight.sveltekit.navigation.from': { value: '/', type: 'string' },
+      'mytracelight.sveltekit.navigation.to': { value: route, type: 'string' },
+      'mytracelight.sveltekit.navigation.type': { value: 'link', type: 'string' },
     });
   };
 

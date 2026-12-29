@@ -1,5 +1,12 @@
 import type { Integration } from '@mytracelight/core';
-import { debug, getMainCarrier, getTunnelPath, GLOBAL_OBJ, MyTraceLightNonRecordingSpan, spanToJSON } from '@mytracelight/core';
+import {
+  debug,
+  getMainCarrier,
+  getTunnelPath,
+  GLOBAL_OBJ,
+  MyTraceLightNonRecordingSpan,
+  spanToJSON,
+} from '@mytracelight/core';
 import * as MyTraceLightReact from '@mytracelight/react';
 import { close, getClient, getIsolationScope, WINDOW } from '@mytracelight/react';
 import { JSDOM } from 'jsdom';
@@ -106,7 +113,9 @@ describe('Client init()', () => {
         init({ dsn: TEST_DSN_404, tracesSampleRate: 1.0, traceLifecycle: 'stream' });
 
         // Ensure we have no current span, so our next span is a segment span
-        const span = MyTraceLightReact.withActiveSpan(null, () => MyTraceLightReact.startInactiveSpan({ name: '/404' }));
+        const span = MyTraceLightReact.withActiveSpan(null, () =>
+          MyTraceLightReact.startInactiveSpan({ name: '/404' }),
+        );
 
         expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
         expect(debugLogSpy).toHaveBeenCalledWith(expect.stringContaining('matches `ignoreSpans`'));
@@ -190,8 +199,8 @@ describe('Client init()', () => {
       });
 
       it('names the pageload span after the parameterized route', () => {
-        const globalWithManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRouteManifest?: string };
-        globalWithManifest._sentryRouteManifest = JSON.stringify({
+        const globalWithManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRouteManifest?: string };
+        globalWithManifest._mytracelightRouteManifest = JSON.stringify({
           staticRoutes: [{ path: '/' }],
           dynamicRoutes: [],
         });
@@ -201,13 +210,13 @@ describe('Client init()', () => {
         expect(spanToJSON(MyTraceLightReact.getActiveSpan()!)).toMatchObject({
           name: '/',
           attributes: {
-            'sentry.op': 'pageload',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.op': 'pageload',
+            'mytracelight.segment.name.source': 'route',
             'url.template': '/',
           },
         });
 
-        delete globalWithManifest._sentryRouteManifest;
+        delete globalWithManifest._mytracelightRouteManifest;
       });
 
       it('keeps a route provider passed by the user', () => {
@@ -245,7 +254,7 @@ describe('Client init()', () => {
     });
 
     it("serves `tunnel: true` under the app's `basePath`", () => {
-      vi.stubEnv('_sentryBasePath', '/docs');
+      vi.stubEnv('_mytracelightBasePath', '/docs');
 
       const client = init({ dsn: TEST_DSN, tunnel: true });
 
@@ -253,7 +262,7 @@ describe('Client init()', () => {
     });
 
     it('keeps a `basePath` the user set', () => {
-      vi.stubEnv('_sentryBasePath', '/docs');
+      vi.stubEnv('_mytracelightBasePath', '/docs');
 
       const client = init({ dsn: TEST_DSN, tunnel: { basePath: '/shop' } });
 
@@ -261,7 +270,7 @@ describe('Client init()', () => {
     });
 
     it('keeps a `tunnel` URL as written', () => {
-      vi.stubEnv('_sentryBasePath', '/docs');
+      vi.stubEnv('_mytracelightBasePath', '/docs');
 
       const client = init({ dsn: TEST_DSN, tunnel: '/monitoring' });
 
@@ -269,23 +278,23 @@ describe('Client init()', () => {
     });
 
     it('sends events to the fixed path of the `tunnelRoute`', () => {
-      vi.stubEnv('_sentryBasePath', '/docs');
-      vi.stubEnv('_sentryTunnelRoute', '/docs/monitoring');
+      vi.stubEnv('_mytracelightBasePath', '/docs');
+      vi.stubEnv('_mytracelightTunnelRoute', '/docs/monitoring');
 
       const client = init({ dsn: TEST_DSN });
 
       expect(client?.getOptions().tunnel).toBe('/docs/monitoring');
       // The Vercel rewrite only matches envelope requests.
       expect(client?.getOptions().transportOptions?.headers).toEqual({
-        'Content-Type': 'application/x-sentry-envelope',
+        'Content-Type': 'application/x-mytracelight-envelope',
       });
     });
 
     it.each(['/monitoring', '/monitoring/'])(
       'sends events to the `tunnelRoute` %s with the trailing slash Next.js redirects to',
       tunnelRoute => {
-        vi.stubEnv('_sentryTrailingSlash', 'true');
-        vi.stubEnv('_sentryTunnelRoute', tunnelRoute);
+        vi.stubEnv('_mytracelightTrailingSlash', 'true');
+        vi.stubEnv('_mytracelightTunnelRoute', tunnelRoute);
 
         const client = init({ dsn: TEST_DSN });
 
@@ -294,8 +303,8 @@ describe('Client init()', () => {
     );
 
     it("sends events to the path derived from the DSN under the app's `basePath` for `tunnelRoute: true`", () => {
-      vi.stubEnv('_sentryBasePath', '/docs');
-      vi.stubEnv('_sentryTunnelRoute', 'true');
+      vi.stubEnv('_mytracelightBasePath', '/docs');
+      vi.stubEnv('_mytracelightTunnelRoute', 'true');
 
       const client = init({ dsn: TEST_DSN });
 
@@ -320,7 +329,7 @@ describe('Client init()', () => {
     }
 
     it('reads the release from the `Server-Timing` header of the document', () => {
-      mockDocumentServerTiming([{ name: 'sentry-release', description: 'my-app%401.0.0%2Bbuild' }]);
+      mockDocumentServerTiming([{ name: 'mytracelight-release', description: 'my-app%401.0.0%2Bbuild' }]);
 
       const client = init({ dsn: TEST_DSN });
 
@@ -328,8 +337,8 @@ describe('Client init()', () => {
     });
 
     it('prefers the release injected at build time', () => {
-      vi.stubEnv('_sentryRelease', 'injected');
-      mockDocumentServerTiming([{ name: 'sentry-release', description: 'from-header' }]);
+      vi.stubEnv('_mytracelightRelease', 'injected');
+      mockDocumentServerTiming([{ name: 'mytracelight-release', description: 'from-header' }]);
 
       const client = init({ dsn: TEST_DSN });
 
@@ -337,7 +346,7 @@ describe('Client init()', () => {
     });
 
     it('keeps a release passed to init', () => {
-      mockDocumentServerTiming([{ name: 'sentry-release', description: 'from-header' }]);
+      mockDocumentServerTiming([{ name: 'mytracelight-release', description: 'from-header' }]);
 
       const client = init({ dsn: TEST_DSN, release: 'explicit' });
 
@@ -345,7 +354,7 @@ describe('Client init()', () => {
     });
 
     it('ignores a malformed `Server-Timing` release', () => {
-      mockDocumentServerTiming([{ name: 'sentry-release', description: '%E0%A4%A' }]);
+      mockDocumentServerTiming([{ name: 'mytracelight-release', description: '%E0%A4%A' }]);
 
       const client = init({ dsn: TEST_DSN });
 

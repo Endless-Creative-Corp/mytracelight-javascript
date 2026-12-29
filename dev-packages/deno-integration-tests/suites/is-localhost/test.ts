@@ -4,7 +4,7 @@ import * as MyTraceLight from '@mytracelight/deno';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { resetGlobals, spanSink, withTimeout } from '../../src/index.ts';
 
-Deno.test('Deno.serve sets sentry.is_localhost on every streamed span of the request', async () => {
+Deno.test('Deno.serve sets mytracelight.is_localhost on every streamed span of the request', async () => {
   resetGlobals();
   const sink = spanSink();
 
@@ -31,14 +31,14 @@ Deno.test('Deno.serve sets sentry.is_localhost on every streamed span of the req
     'child span',
   );
   const segmentPromise = withTimeout(
-    sink.waitFor(span => span.attributes['sentry.op']?.value === 'http.server'),
+    sink.waitFor(span => span.attributes['mytracelight.op']?.value === 'http.server'),
     5_000,
     'http.server span',
   );
   // The outgoing span is its own segment and ends after the server's, so it flushes separately:
   // waiting for it explicitly avoids depending on it having arrived by the time the others do.
   const clientPromise = withTimeout(
-    sink.waitFor(span => span.attributes['sentry.op']?.value === 'http.client'),
+    sink.waitFor(span => span.attributes['mytracelight.op']?.value === 'http.client'),
     5_000,
     'http.client span',
   );
@@ -47,12 +47,12 @@ Deno.test('Deno.serve sets sentry.is_localhost on every streamed span of the req
   assertEquals(await response.text(), 'OK');
 
   const localhost = { value: true, type: 'boolean' };
-  assertEquals((await segmentPromise).attributes['sentry.is_localhost'], localhost);
-  assertEquals((await childPromise).attributes['sentry.is_localhost'], localhost);
+  assertEquals((await segmentPromise).attributes['mytracelight.is_localhost'], localhost);
+  assertEquals((await childPromise).attributes['mytracelight.is_localhost'], localhost);
 
   // The test's own outgoing `fetch` runs outside any request scope, so there is no request to
   // judge and it is correctly `false` — even though it happens to target localhost.
-  assertEquals((await clientPromise).attributes['sentry.is_localhost'], { value: false, type: 'boolean' });
+  assertEquals((await clientPromise).attributes['mytracelight.is_localhost'], { value: false, type: 'boolean' });
 
   abortController.abort();
   await server.finished;

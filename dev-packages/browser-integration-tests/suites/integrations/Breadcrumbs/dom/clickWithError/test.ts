@@ -3,7 +3,6 @@ import type { Event } from '@mytracelight/browser';
 import { mytracelightTest } from '../../../../../utils/fixtures';
 import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helpers';
 
-// see: https://github.com/getsentry/sentry-javascript/issues/768
 mytracelightTest(
   'should record breadcrumb if accessing the target property of an event throws an exception',
   async ({ getLocalTestUrl, page }) => {

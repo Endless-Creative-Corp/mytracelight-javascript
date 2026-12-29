@@ -8,7 +8,7 @@ test('keeps exporting the app-owned spans over OTLP with the DSN-derived auth he
   const span = await waitForExportedSpan(span => span.spanId === spanId, `the span ${spanId}`);
 
   expect(span).toEqual({
-    mytracelightAuthHeader: expect.stringMatching(/^Sentry sentry_version=7, sentry_key=\w+$/),
+    mytracelightAuthHeader: expect.stringMatching(/^MyTraceLight mytracelight_version=7, mytracelight_key=\w+$/),
     traceId,
     spanId,
     parentSpanId: expect.stringMatching(/^[a-f0-9]{16}$/),

@@ -37,7 +37,7 @@ export interface DenoHttpIntegrationOptions {
   spans?: boolean;
 
   /**
-   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for
+   * Whether the integration should create [Sessions](https://app.mytracelight.my.id/docs) for
    * incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
    *
    * @default `true`
@@ -52,7 +52,7 @@ export interface DenoHttpIntegrationOptions {
   sessionFlushingDelayMS?: number;
 
   /**
-   * Whether to inject trace propagation headers (sentry-trace, baggage) into outgoing HTTP requests.
+   * Whether to inject trace propagation headers (mytracelight-trace, baggage) into outgoing HTTP requests.
    *
    * When set to `false`, MyTraceLight will not inject any trace propagation headers, but will still create breadcrumbs
    * (if `breadcrumbs` is enabled).
@@ -120,7 +120,7 @@ export interface DenoHttpIntegrationOptions {
    * @deprecated This option only has an effect if `traceLifecycle` is set to `'static'`. With span streaming
    * (`traceLifecycle: 'stream'`, the default), the SDK ignores it: child spans are sent as they end, before the
    * response status code is known, so a request's spans cannot be dropped retroactively. `ignoreStatusCodes` will be
-   * removed in v12 of the SDK.
+   * removed in v2 of the SDK.
    */
   ignoreStatusCodes?: (number | [number, number])[];
 

@@ -10,15 +10,15 @@ import {
   CODE_FUNCTION_NAME,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import type { RequestEvent } from '@sveltejs/kit';
 import { sendErrorToMyTraceLight } from './utils';
 
-type PatchedServerRouteEvent = RequestEvent & { __sentry_wrapped__?: boolean };
+type PatchedServerRouteEvent = RequestEvent & { __mytracelight_wrapped__?: boolean };
 
 /**
  * Wraps a server route handler for API or server routes registered in `+server.(js|js)` files.
@@ -49,7 +49,7 @@ export function wrapServerRouteWithMyTraceLight<T extends RequestEvent>(
     apply: async (wrappingTarget, thisArg, args) => {
       const event = args[0] as PatchedServerRouteEvent;
 
-      if (event.__sentry_wrapped__) {
+      if (event.__mytracelight_wrapped__) {
         return wrappingTarget.apply(thisArg, args);
       }
 
@@ -57,7 +57,7 @@ export function wrapServerRouteWithMyTraceLight<T extends RequestEvent>(
       const httpMethod = event.request.method;
       const methodAndRoute = `${httpMethod} ${routeId || 'Server Route'}`;
 
-      addNonEnumerableProperty(event, '__sentry_wrapped__', true);
+      addNonEnumerableProperty(event, '__mytracelight_wrapped__', true);
 
       const client = getClient();
       const hasSpanStreaming = !!client && hasSpanStreamingEnabled(client);
@@ -69,13 +69,13 @@ export function wrapServerRouteWithMyTraceLight<T extends RequestEvent>(
             // function name, which for `+server.js` routes is the HTTP method it is exported as.
             name: hasSpanStreaming ? httpMethod || FUNCTION_SPAN_NAME_FALLBACK : methodAndRoute,
             attributes: {
-              [SENTRY_OP]: FUNCTION,
+              [MYTRACELIGHT_OP]: FUNCTION,
               [CODE_FUNCTION_NAME]: httpMethod,
-              [SENTRY_ORIGIN]: 'auto.function.sveltekit',
+              [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
               [HTTP_REQUEST_METHOD]: httpMethod,
               [HTTP_ROUTE]: routeId,
               // Relay infers the description from `code.function.name`, which would drop the route.
-              ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: methodAndRoute }),
+              ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: methodAndRoute }),
             },
             onlyIfParent: true,
           },

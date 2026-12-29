@@ -1,15 +1,20 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getRuntime, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
+import {
+  collectStreamedSpansUntilSegment,
+  getRuntime,
+  getSpanOp,
+  waitForError,
+} from '@mytracelight-internal/test-utils';
 import {
   HTTP_REQUEST_METHOD,
   HTTP_RESPONSE_STATUS_CODE,
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_PATH,
-} from '@sentry/conventions/attributes';
-import { HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT, HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { IncomingHttpHeaders } from 'node:http';
 import { createServer } from 'node:http';
 
@@ -33,14 +38,14 @@ test('Sends an http.server span named after the parameterized route', async ({ b
   const segmentSpan = (await spansPromise).find(span => span.is_segment)!;
   expect(segmentSpan.status).toBe('ok');
   expect(segmentSpan.attributes).toMatchObject({
-    [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
-    [SENTRY_ORIGIN]: { type: 'string', value: SERVER_ORIGINS[getRuntime()] },
-    [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
+    [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
+    [MYTRACELIGHT_ORIGIN]: { type: 'string', value: SERVER_ORIGINS[getRuntime()] },
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
     [HTTP_ROUTE]: { type: 'string', value: '/api/user/$id' },
     [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
     [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
     [URL_PATH]: { type: 'string', value: '/api/user/123' },
-    'sentry.kind': { type: 'string', value: 'server' },
+    'mytracelight.kind': { type: 'string', value: 'server' },
   });
 });
 
@@ -63,7 +68,7 @@ test('Keeps the scope data of concurrent requests apart', async ({ baseURL }) =>
   await Promise.all(
     requests.map(({ tag, traceId }) =>
       fetch(`${baseURL}/api/isolation?tag=${tag}`, {
-        headers: { 'sentry-trace': `${traceId}-${PARENT_SPAN_ID}-1` },
+        headers: { 'mytracelight-trace': `${traceId}-${PARENT_SPAN_ID}-1` },
       }),
     ),
   );
@@ -73,7 +78,7 @@ test('Keeps the scope data of concurrent requests apart', async ({ baseURL }) =>
   errors.forEach((error, index) => {
     const segmentSpan = spansOfRequests[index]!.find(span => span.is_segment)!;
     expect(segmentSpan.attributes).toMatchObject({
-      [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
       [HTTP_ROUTE]: { type: 'string', value: '/api/isolation' },
     });
     expect(error.tags?.['isolation-tag']).toBe(requests[index]!.tag);
@@ -110,8 +115,8 @@ test('Continues the trace of an incoming request', async ({ baseURL }) => {
 
   await fetch(`${baseURL}/api/user/continued`, {
     headers: {
-      'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
-      baggage: `sentry-trace_id=${TRACE_ID},sentry-environment=qa,sentry-public_key=public,sentry-sampled=true`,
+      'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
+      baggage: `mytracelight-trace_id=${TRACE_ID},mytracelight-environment=qa,mytracelight-public_key=public,mytracelight-sampled=true`,
     },
   });
 
@@ -145,9 +150,9 @@ test('Propagates the trace to an outgoing fetch request', async ({ baseURL }) =>
     expect(fetchSpan.trace_id).toBe(segmentSpan.trace_id);
     expect(fetchSpan.attributes[HTTP_REQUEST_METHOD]).toEqual({ type: 'string', value: 'GET' });
 
-    expect(receivedHeaders?.['sentry-trace']).toBe(`${segmentSpan.trace_id}-${fetchSpan.span_id}-1`);
-    expect(receivedHeaders?.baggage).toContain(`sentry-trace_id=${segmentSpan.trace_id}`);
-    expect(receivedHeaders?.baggage).toContain('sentry-environment=qa');
+    expect(receivedHeaders?.['mytracelight-trace']).toBe(`${segmentSpan.trace_id}-${fetchSpan.span_id}-1`);
+    expect(receivedHeaders?.baggage).toContain(`mytracelight-trace_id=${segmentSpan.trace_id}`);
+    expect(receivedHeaders?.baggage).toContain('mytracelight-environment=qa');
   } finally {
     await new Promise(resolve => server.close(resolve));
   }

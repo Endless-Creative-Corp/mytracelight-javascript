@@ -11,7 +11,7 @@ MyTraceLight.setUser({ id: 'user123' });
 
 app.use(cors());
 
-// Plain outgoing request — used to assert propagated `sentry-trace`/`baggage` headers.
+// Plain outgoing request — used to assert propagated `mytracelight-trace`/`baggage` headers.
 app.get('/test/express', (_req, res) => {
   const headers = http.get('http://somewhere.not.mytracelight/').getHeaders();
   res.send({ test_data: headers });
@@ -38,7 +38,7 @@ app.get('/test/express-third-party-baggage', (_req, res) => {
   res.send({ test_data: headers });
 });
 
-// Sets a third-party baggage header that also contains sentry-* entries, which the
+// Sets a third-party baggage header that also contains mytracelight-* entries, which the
 // SDK should ignore/overwrite with the actual DSC.
 app.get('/test/express-third-party-baggage-with-mytracelight', (_req, res) => {
   const headers = http
@@ -46,7 +46,7 @@ app.get('/test/express-third-party-baggage-with-mytracelight', (_req, res) => {
       hostname: 'somewhere.not.mytracelight',
       headers: {
         baggage:
-          'other=vendor,foo=bar,third=party,sentry-release=9.9.9,sentry-environment=staging,sentry-sample_rate=0.54,last=item',
+          'other=vendor,foo=bar,third=party,mytracelight-release=9.9.9,mytracelight-environment=staging,mytracelight-sample_rate=0.54,last=item',
       },
     })
     .getHeaders();
@@ -57,7 +57,9 @@ app.get('/test/express-third-party-baggage-with-mytracelight', (_req, res) => {
 // property values with `=` signs are preserved during parsing & re-serialization.
 app.get('/test/express-property-values', (req, res) => {
   const incomingBaggage = req.headers.baggage;
-  const headers = http.get({ hostname: 'somewhere.not.mytracelight', headers: { baggage: incomingBaggage } }).getHeaders();
+  const headers = http
+    .get({ hostname: 'somewhere.not.mytracelight', headers: { baggage: incomingBaggage } })
+    .getHeaders();
   res.send({ test_data: headers });
 });
 

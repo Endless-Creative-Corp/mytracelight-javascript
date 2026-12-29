@@ -106,9 +106,9 @@ describe('Integration | Scope', () => {
             contexts: expect.objectContaining({
               trace: {
                 data: {
-                  'sentry.origin': 'manual',
-                  'sentry.sample_rate': 1,
-                  'sentry.segment.name.source': 'custom',
+                  'mytracelight.origin': 'manual',
+                  'mytracelight.sample_rate': 1,
+                  'mytracelight.segment.name.source': 'custom',
                 },
                 span_id: spanId,
                 status: 'ok',

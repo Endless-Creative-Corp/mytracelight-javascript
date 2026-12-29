@@ -6,10 +6,10 @@ import {
   DB_SYSTEM_NAME,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB_QUERY, DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB_QUERY, DB } from '@mytracelight/conventions/op';
 import type { SpanAttributes } from '@mytracelight/core';
 import { startInactiveSpan } from '@mytracelight/core';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
@@ -149,8 +149,8 @@ function setupCommandChannel<T extends RedisCommandData | IORedisCommandData>(
         port: data.serverPort,
       });
       const attributes: SpanAttributes = {
-        [SENTRY_ORIGIN]: ORIGIN,
-        [SENTRY_OP]: DB_QUERY,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB_QUERY,
         [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_VALUE_REDIS,
         [DB_OPERATION_NAME]: data.command,
         ...namingAttributes,
@@ -183,8 +183,8 @@ function setupBatchChannel(
     return startInactiveSpan({
       name: operation,
       attributes: {
-        [SENTRY_ORIGIN]: ORIGIN,
-        [SENTRY_OP]: DB_QUERY,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB_QUERY,
         [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_VALUE_REDIS,
         [DB_OPERATION_NAME]: operation,
         // should only include batch size greater than 1,
@@ -202,8 +202,8 @@ function setupConnectChannel(tracingChannel: RedisTracingChannelFactory, channel
     return startInactiveSpan({
       name: 'redis-connect',
       attributes: {
-        [SENTRY_ORIGIN]: ORIGIN,
-        [SENTRY_OP]: DB,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB,
         [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_VALUE_REDIS,
         ...(data.serverAddress != null ? { [SERVER_ADDRESS]: data.serverAddress } : {}),
         ...(data.serverPort != null ? { [SERVER_PORT]: data.serverPort } : {}),

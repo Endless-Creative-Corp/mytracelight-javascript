@@ -99,7 +99,7 @@ const deferredSegmentSpanCaptureStrategy = {
       const transactionEvent = convert({ isSpanAlreadyCaptured, onSpanCaptured: markSpanCaptured });
       if (transactionEvent?.contexts?.trace?.data) {
         // Tag orphans so they're distinguishable downstream (mirrors the OTel span exporter).
-        transactionEvent.contexts.trace.data['sentry.parent_span_already_sent'] = true;
+        transactionEvent.contexts.trace.data['mytracelight.parent_span_already_sent'] = true;
       }
       if (transactionEvent) {
         client?.captureEvent(transactionEvent);

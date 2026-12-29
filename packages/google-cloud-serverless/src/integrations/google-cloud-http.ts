@@ -1,13 +1,13 @@
 import type * as common from '@google-cloud/common';
 import {
   HTTP_REQUEST_METHOD,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   URL_DOMAIN,
   URL_FULL,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import type { Client, IntegrationFn } from '@mytracelight/core';
 import {
   defineIntegration,
@@ -77,8 +77,8 @@ function wrapRequestFunction(orig: RequestFunction): RequestFunction {
               : `${httpMethod} ${stripUrlQueryAndFragment(reqOpts.uri)}`,
           onlyIfParent: true,
           attributes: {
-            [SENTRY_OP]: HTTP_CLIENT,
-            [SENTRY_ORIGIN]: 'auto.http.serverless',
+            [MYTRACELIGHT_OP]: HTTP_CLIENT,
+            [MYTRACELIGHT_ORIGIN]: 'auto.http.serverless',
             [HTTP_REQUEST_METHOD]: httpMethod,
             [SERVER_ADDRESS]: serverAddress,
             [URL_DOMAIN]: serverAddress,

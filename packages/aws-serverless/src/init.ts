@@ -1,7 +1,13 @@
-import { HTTP_REQUEST_METHOD, URL_PATH } from '@sentry/conventions/attributes';
-import { FUNCTION_AWS } from '@sentry/conventions/op';
+import { HTTP_REQUEST_METHOD, URL_PATH } from '@mytracelight/conventions/attributes';
+import { FUNCTION_AWS } from '@mytracelight/conventions/op';
 import type { Integration, Options } from '@mytracelight/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug, envToBool, getSDKSource } from '@mytracelight/core';
+import {
+  _INTERNAL_captureOptionsSetByUser,
+  applySdkMetadata,
+  debug,
+  envToBool,
+  getSDKSource,
+} from '@mytracelight/core';
 import type { NodeClient, NodeOptions } from '@mytracelight/node';
 import { getDefaultIntegrationsWithoutPerformance, initWithoutDefaultIntegrations } from '@mytracelight/node';
 import { awsIntegration } from '@mytracelight/server-utils';

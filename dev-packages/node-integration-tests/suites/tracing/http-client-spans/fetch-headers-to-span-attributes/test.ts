@@ -1,10 +1,10 @@
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import {
   HTTP_RESPONSE_HEADER_CONTENT_LENGTH,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   URL_FULL,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { createTestServer } from '@mytracelight-internal/test-utils';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createCjsTests } from '../../../../utils/runner';
@@ -35,8 +35,8 @@ describe('outgoing fetch spans - headers to span attributes', () => {
                   name: 'GET localhost',
                   attributes: expect.objectContaining({
                     [URL_FULL]: { type: 'string', value: expect.stringMatching(/.*\/api\/v0/) },
-                    [SENTRY_OP]: { type: 'string', value: HTTP_CLIENT },
-                    [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.node_fetch' },
+                    [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_CLIENT },
+                    [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.node_fetch' },
                     'http.request.header.x-test-header': { type: 'array', value: ['test-value'] },
                     // Listed in `headersToSpanAttributes`, but the built-in denylist still wins.
                     'http.request.header.authorization': { type: 'array', value: ['[Filtered]'] },

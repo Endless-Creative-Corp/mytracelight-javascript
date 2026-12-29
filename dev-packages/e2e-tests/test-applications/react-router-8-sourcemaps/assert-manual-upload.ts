@@ -13,7 +13,7 @@ const CLIENT_ASSETS_DIR = 'build/client/assets';
 
 /** The debug ID that the MyTraceLight Vite plugin injects into a chunk. */
 const DEBUG_ID_ASSIGNMENT =
-  /_sentryDebugIds\[[^\]]+\]\s*=\s*"([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})"/i;
+  /_mytracelightDebugIds\[[^\]]+\]\s*=\s*"([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})"/i;
 
 // `upload: false` with `delete: false`: nothing reaches MyTraceLight, and the hidden maps MyTraceLight turned on
 // stay with the debug IDs of their chunks, ready for an upload with the CLI.

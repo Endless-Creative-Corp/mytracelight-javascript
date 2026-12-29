@@ -19,10 +19,10 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
   LANGCHAIN_CHAIN_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EMBEDDINGS } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EMBEDDINGS } from '@mytracelight/conventions/op';
 import {
   GEN_AI_REQUEST_DIMENSIONS_ATTRIBUTE,
   GEN_AI_RESPONSE_STOP_REASON_ATTRIBUTE,
@@ -41,7 +41,9 @@ describe('LangChain integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain',
+            );
             expect(spans).toHaveLength(3);
             expect(spans.map(span => span.name).sort()).toEqual([
               'chat claude-3-5-sonnet-20241022',
@@ -51,8 +53,8 @@ describe('LangChain integration', () => {
 
             const sonnetSpan = spans.find(span => span.name === 'chat claude-3-5-sonnet-20241022');
             expect(sonnetSpan!.status).toBe('ok');
-            expect(sonnetSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
-            expect(sonnetSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+            expect(sonnetSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
+            expect(sonnetSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
             expect(sonnetSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('chat');
             expect(sonnetSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('anthropic');
             expect(sonnetSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('claude-3-5-sonnet-20241022');
@@ -67,8 +69,8 @@ describe('LangChain integration', () => {
 
             const opusSpan = spans.find(span => span.name === 'chat claude-3-opus-20240229');
             expect(opusSpan!.status).toBe('ok');
-            expect(opusSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
-            expect(opusSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+            expect(opusSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
+            expect(opusSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
             expect(opusSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('anthropic');
             expect(opusSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('claude-3-opus-20240229');
             expect(opusSpan!.attributes[GEN_AI_REQUEST_TEMPERATURE].value).toBe(0.9);
@@ -80,8 +82,8 @@ describe('LangChain integration', () => {
 
             const errorSpan = spans.find(span => span.name === 'chat error-model');
             expect(errorSpan!.status).toBe('error');
-            expect(errorSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
-            expect(errorSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+            expect(errorSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
+            expect(errorSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
             expect(errorSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('anthropic');
             expect(errorSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('error-model');
           },
@@ -97,7 +99,9 @@ describe('LangChain integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain',
+            );
             expect(spans).toHaveLength(3);
             expect(spans.map(span => span.name).sort()).toEqual([
               'chat claude-3-5-sonnet-20241022',
@@ -107,8 +111,8 @@ describe('LangChain integration', () => {
 
             const sonnetSpan = spans.find(span => span.name === 'chat claude-3-5-sonnet-20241022');
             expect(sonnetSpan!.status).toBe('ok');
-            expect(sonnetSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
-            expect(sonnetSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+            expect(sonnetSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
+            expect(sonnetSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
             expect(sonnetSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('anthropic');
             expect(sonnetSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('claude-3-5-sonnet-20241022');
             expect(sonnetSpan!.attributes[GEN_AI_REQUEST_TEMPERATURE].value).toBe(0.7);
@@ -153,15 +157,17 @@ describe('LangChain integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain',
+            );
             expect(spans).toHaveLength(1);
             const [firstSpan] = spans;
 
             // [0] chat with tool_use stop reason
             expect(firstSpan!.name).toBe('chat claude-3-5-sonnet-20241022');
             expect(firstSpan!.status).toBe('ok');
-            expect(firstSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
-            expect(firstSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+            expect(firstSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
+            expect(firstSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
             expect(firstSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('anthropic');
             expect(firstSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('claude-3-5-sonnet-20241022');
             expect(firstSpan!.attributes[GEN_AI_REQUEST_TEMPERATURE].value).toBe(0.7);
@@ -187,15 +193,15 @@ describe('LangChain integration', () => {
 
       const spans = (await spansPromise).filter(
         span =>
-          span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain' ||
-          span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.anthropic',
+          span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain' ||
+          span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.anthropic',
       );
       expect(spans).toHaveLength(2);
-      const anthropicSpan = spans.find(span => span.attributes[SENTRY_ORIGIN].value === 'auto.ai.anthropic');
+      const anthropicSpan = spans.find(span => span.attributes[MYTRACELIGHT_ORIGIN].value === 'auto.ai.anthropic');
       expect(anthropicSpan!.name).toBe('chat claude-3-5-sonnet-20241022');
 
       // LangChain call is instrumented by LangChain.
-      const langchainSpan = spans.find(span => span.attributes[SENTRY_ORIGIN].value === 'auto.ai.langchain');
+      const langchainSpan = spans.find(span => span.attributes[MYTRACELIGHT_ORIGIN].value === 'auto.ai.langchain');
       expect(langchainSpan!.name).toBe('chat claude-3-5-sonnet-20241022');
     });
   });
@@ -211,14 +217,14 @@ describe('LangChain integration', () => {
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
               const spans = container.items.filter(
-                span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain',
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain',
               );
               expect(spans).toHaveLength(1);
               const [firstSpan] = spans;
 
               // [0] chat with extracted system instructions
               expect(firstSpan!.name).toBe('chat claude-3-5-sonnet-20241022');
-              expect(firstSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+              expect(firstSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
               expect(firstSpan!.attributes[GEN_AI_SYSTEM_INSTRUCTIONS].value).toBe(
                 JSON.stringify([{ type: 'text', content: 'You are a helpful assistant' }]),
               );
@@ -236,7 +242,9 @@ describe('LangChain integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain',
+            );
             expect(spans).toHaveLength(4);
             expect(spans.map(span => span.name).sort()).toEqual([
               'chat claude-3-5-sonnet-20241022',
@@ -246,25 +254,25 @@ describe('LangChain integration', () => {
             ]);
 
             const formatPromptSpan = spans.find(span => span.name === 'invoke_agent format_prompt');
-            expect(formatPromptSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
-            expect(formatPromptSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+            expect(formatPromptSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
+            expect(formatPromptSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
             expect(formatPromptSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('invoke_agent');
             expect(formatPromptSpan!.attributes[GEN_AI_PIPELINE_NAME].value).toBe('format_prompt');
             expect(formatPromptSpan!.attributes[LANGCHAIN_CHAIN_NAME]).toBeUndefined();
 
             const chatSpan = spans.find(span => span.name === 'chat claude-3-5-sonnet-20241022');
-            expect(chatSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
-            expect(chatSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+            expect(chatSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
+            expect(chatSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
 
             const parseOutputSpan = spans.find(span => span.name === 'invoke_agent parse_output');
-            expect(parseOutputSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
-            expect(parseOutputSpan!.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+            expect(parseOutputSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
+            expect(parseOutputSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
             expect(parseOutputSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('invoke_agent');
             expect(parseOutputSpan!.attributes[GEN_AI_PIPELINE_NAME].value).toBe('parse_output');
             expect(parseOutputSpan!.attributes[LANGCHAIN_CHAIN_NAME]).toBeUndefined();
 
             const unknownChainSpan = spans.find(span => span.name === 'invoke_agent');
-            expect(unknownChainSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.invoke_agent');
+            expect(unknownChainSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.invoke_agent');
             expect(unknownChainSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('invoke_agent');
             expect(unknownChainSpan!.attributes[GEN_AI_PIPELINE_NAME]).toBeUndefined();
             expect(unknownChainSpan!.attributes[LANGCHAIN_CHAIN_NAME]).toBeUndefined();
@@ -285,7 +293,9 @@ describe('LangChain integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain',
+            );
             expect(spans).toHaveLength(3);
             expect(spans.map(span => span.name).sort()).toEqual([
               'embeddings error-model',
@@ -298,8 +308,8 @@ describe('LangChain integration', () => {
             );
             expect(successfulSpans).toHaveLength(2);
             for (const span of successfulSpans) {
-              expect(span.attributes[SENTRY_OP].value).toBe(GEN_AI_EMBEDDINGS);
-              expect(span.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+              expect(span.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_EMBEDDINGS);
+              expect(span.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
               expect(span.attributes[GEN_AI_OPERATION_NAME].value).toBe('embeddings');
               expect(span.attributes[GEN_AI_PROVIDER_NAME].value).toBe('openai');
               expect(span.attributes[GEN_AI_REQUEST_MODEL].value).toBe('text-embedding-3-small');
@@ -308,7 +318,7 @@ describe('LangChain integration', () => {
 
             const errorSpan = spans.find(span => span.name === 'embeddings error-model');
             expect(errorSpan!.status).toBe('error');
-            expect(errorSpan!.attributes[SENTRY_OP].value).toBe(GEN_AI_EMBEDDINGS);
+            expect(errorSpan!.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_EMBEDDINGS);
             expect(errorSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('openai');
           },
         })
@@ -323,7 +333,9 @@ describe('LangChain integration', () => {
         .expect({
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain',
+            );
             expect(spans).toHaveLength(3);
             expect(spans.map(span => span.name).sort()).toEqual([
               'embeddings error-model',
@@ -360,7 +372,9 @@ describe('LangChain integration', () => {
           span: container => {
             // Four invocations, each producing the outer chain span, the lambda step span and the chat span.
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
-            const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain');
+            const spans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain',
+            );
             expect(spans).toHaveLength(12);
             const idsByName = (name: string): (string | undefined)[] =>
               spans
@@ -391,7 +405,7 @@ describe('LangChain integration', () => {
             span: container => {
               const recorded = Object.fromEntries(
                 container.items
-                  .filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain')
+                  .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain')
                   .map(span => [
                     span.attributes[GEN_AI_RESPONSE_ID]?.value,
                     {
@@ -423,7 +437,7 @@ describe('LangChain integration', () => {
             span: container => {
               const hooksById = Object.fromEntries(
                 container.items
-                  .filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.langchain')
+                  .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.langchain')
                   .map(span => [
                     span.attributes[GEN_AI_RESPONSE_ID]?.value,
                     [span.attributes['test.start']?.value, span.attributes['test.end']?.value],

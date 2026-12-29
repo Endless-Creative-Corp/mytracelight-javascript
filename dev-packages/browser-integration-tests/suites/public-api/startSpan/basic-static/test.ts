@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/browser';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -19,9 +19,9 @@ mytracelightTest(
 
     const attributes = transaction.contexts?.trace?.data;
     expect(attributes).toEqual({
-      [SENTRY_ORIGIN]: 'manual',
+      [MYTRACELIGHT_ORIGIN]: 'manual',
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
     });
 
     expect(transaction.transaction_info?.source).toBe('custom');
@@ -31,16 +31,19 @@ mytracelightTest(
   },
 );
 
-mytracelightTest('should report finished spans as children of the root transaction', async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname });
-  const req = await waitForTransactionRequestOnUrl(page, url);
-  const transaction = envelopeRequestParser(req);
+mytracelightTest(
+  'should report finished spans as children of the root transaction',
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname });
+    const req = await waitForTransactionRequestOnUrl(page, url);
+    const transaction = envelopeRequestParser(req);
 
-  expect(transaction.spans).toHaveLength(1);
+    expect(transaction.spans).toHaveLength(1);
 
-  const span_1 = transaction.spans?.[0];
-  expect(span_1?.description).toBe('child_span');
-  expect(span_1?.parent_span_id).toEqual(transaction?.contexts?.trace?.span_id);
-  expect(span_1?.origin).toEqual('manual');
-  expect(span_1?.data?.[SENTRY_ORIGIN]).toEqual('manual');
-});
+    const span_1 = transaction.spans?.[0];
+    expect(span_1?.description).toBe('child_span');
+    expect(span_1?.parent_span_id).toEqual(transaction?.contexts?.trace?.span_id);
+    expect(span_1?.origin).toEqual('manual');
+    expect(span_1?.data?.[MYTRACELIGHT_ORIGIN]).toEqual('manual');
+  },
+);

@@ -26,7 +26,7 @@ describe('getDebugIdSnippet', () => {
   it('returns the debugId injection snippet for a passed debugId', () => {
     const snippet = getDebugIdSnippet('1234');
     expect(snippet.code()).toMatchInlineSnapshot(
-      `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="1234",e._sentryDebugIdIdentifier="sentry-dbid-1234");}catch(e){}}();"`,
+      `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="1234",e._mytracelightDebugIdIdentifier="mytracelight-dbid-1234");}catch(e){}}();"`,
     );
   });
 
@@ -35,13 +35,13 @@ describe('getDebugIdSnippet', () => {
     // `global` into a `const` declared below the injection. Reading it from the
     // top of the file hits the temporal dead zone, where `typeof` throws rather
     // than returning "undefined".
-    const scope: { Error: ErrorConstructor; _sentryDebugIds?: Record<string, string> } = { Error };
+    const scope: { Error: ErrorConstructor; _mytracelightDebugIds?: Record<string, string> } = { Error };
     // oxlint-disable-next-line typescript/no-implied-eval
     const run = new Function('globalThis', `${getDebugIdSnippet('5678').code()}\nconst global = globalThis;`);
 
     run(scope);
 
-    expect(Object.values(scope._sentryDebugIds ?? {})).toEqual(['5678']);
+    expect(Object.values(scope._mytracelightDebugIds ?? {})).toEqual(['5678']);
   });
 });
 

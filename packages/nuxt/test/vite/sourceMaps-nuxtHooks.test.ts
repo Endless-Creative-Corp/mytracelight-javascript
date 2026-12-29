@@ -130,7 +130,7 @@ describe('setupSourceMaps hooks', () => {
     vi.unstubAllEnvs();
   });
 
-  describe('removed `unstable_sentryBundlerPluginOptions`', () => {
+  describe('removed `unstable_mytracelightBundlerPluginOptions`', () => {
     // `getPluginOptions` runs once per bundler (Vite and Nitro's Rollup), so warning there emitted
     // the same message twice. This pins it to exactly one.
     it('warns exactly once, even though both bundler plugins are set up', async () => {
@@ -138,15 +138,15 @@ describe('setupSourceMaps hooks', () => {
       const { mockAddVitePlugin } = createMockAddVitePlugin();
 
       setupSourceMaps(
-        // @ts-expect-error - removed in v11, but JS configs get no type checking
-        { unstable_sentryBundlerPluginOptions: { org: 'override-org' } },
+        // @ts-expect-error - not an option, but JS configs get no type checking
+        { unstable_mytracelightBundlerPluginOptions: { org: 'override-org' } },
         mockNuxt as unknown as Nuxt,
         mockAddVitePlugin,
       );
       await mockNuxt.triggerHook('nitro:config', { rollupConfig: {} });
 
       const removalWarnings = consoleWarnSpy.mock.calls.filter(([message]) =>
-        String(message).includes('unstable_sentryBundlerPluginOptions'),
+        String(message).includes('unstable_mytracelightBundlerPluginOptions'),
       );
       expect(removalWarnings).toHaveLength(1);
     });
@@ -306,7 +306,9 @@ describe('setupSourceMaps hooks', () => {
       expect(mockMyTraceLightVitePlugin).toHaveBeenCalledWith(
         expect.objectContaining({ release: { name: '1.2.3', inject: false } }),
       );
-      expect(mockMyTraceLightRollupPlugin).toHaveBeenCalledWith(expect.objectContaining({ release: { name: '1.2.3' } }));
+      expect(mockMyTraceLightRollupPlugin).toHaveBeenCalledWith(
+        expect.objectContaining({ release: { name: '1.2.3' } }),
+      );
     });
 
     it('gives the client no release when the user turned off `release.inject`', () => {
@@ -783,16 +785,19 @@ describe('setupSourceMaps hooks', () => {
         nitroConfig: { rollupConfig: { plugins: [] }, dev: false },
       },
       { label: 'dev mode', nuxtOptions: { dev: true }, nitroConfig: { rollupConfig: { plugins: [] }, dev: true } },
-    ])('does not add mytracelightRollupPlugin to nitro rollup config in $label', async ({ nuxtOptions, nitroConfig }) => {
-      const mockNuxt = createMockNuxt(nuxtOptions);
-      const { mockAddVitePlugin } = createMockAddVitePlugin();
+    ])(
+      'does not add mytracelightRollupPlugin to nitro rollup config in $label',
+      async ({ nuxtOptions, nitroConfig }) => {
+        const mockNuxt = createMockNuxt(nuxtOptions);
+        const { mockAddVitePlugin } = createMockAddVitePlugin();
 
-      setupSourceMaps({ debug: true }, mockNuxt as unknown as Nuxt, mockAddVitePlugin);
-      await mockNuxt.triggerHook('modules:done');
-      await mockNuxt.triggerHook('nitro:config', nitroConfig);
+        setupSourceMaps({ debug: true }, mockNuxt as unknown as Nuxt, mockAddVitePlugin);
+        await mockNuxt.triggerHook('modules:done');
+        await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-      expect(mockMyTraceLightRollupPlugin).not.toHaveBeenCalled();
-    });
+        expect(mockMyTraceLightRollupPlugin).not.toHaveBeenCalled();
+      },
+    );
 
     it('only adds mytracelightRollupPlugin for module versions when source maps are disabled', async () => {
       const mockNuxt = createMockNuxt({ _prepare: false, dev: false });
@@ -814,7 +819,10 @@ describe('setupSourceMaps hooks', () => {
         sourcemaps: { upload: false, injectDebugIds: false },
         release: { inject: false, create: false, finalize: false, setCommits: false, deploy: false },
       });
-      expect(nitroConfig.rollupConfig.plugins).toEqual([{ name: 'user-plugin' }, { name: 'mytracelight-rollup-plugin' }]);
+      expect(nitroConfig.rollupConfig.plugins).toEqual([
+        { name: 'user-plugin' },
+        { name: 'mytracelight-rollup-plugin' },
+      ]);
     });
 
     it('does not add mytracelightRollupPlugin for module versions in dev mode when source maps are disabled', async () => {

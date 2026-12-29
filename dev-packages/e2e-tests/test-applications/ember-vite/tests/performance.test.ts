@@ -14,8 +14,8 @@ test('sends a pageload span with a parameterized URL', async ({ page }) => {
     name: 'route:index',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'pageload' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.ember' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.ember' },
     },
   });
 });
@@ -38,8 +38,8 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
     name: 'route:tracing',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'navigation' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.ember' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.ember' },
     },
   });
 });
@@ -66,8 +66,8 @@ test('sends a navigation span even if the pageload span is still active', async 
     name: 'route:index',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'pageload' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.ember' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.ember' },
     },
   });
 
@@ -75,8 +75,8 @@ test('sends a navigation span even if the pageload span is still active', async 
     name: 'route:tracing',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'navigation' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.ember' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.ember' },
     },
   });
 });

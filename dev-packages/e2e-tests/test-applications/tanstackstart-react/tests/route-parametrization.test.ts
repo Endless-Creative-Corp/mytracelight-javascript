@@ -20,10 +20,10 @@ test('should parametrize server and client span names for dynamic routes', async
   const clientSpan = await clientSpanPromise;
 
   expect(serverSpan.name).toBe('GET /param/$id');
-  expect(serverSpan.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+  expect(serverSpan.attributes['mytracelight.segment.name.source']).toEqual({ type: 'string', value: 'route' });
 
   expect(clientSpan.name).toBe('/param/$id');
-  expect(clientSpan.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+  expect(clientSpan.attributes['mytracelight.segment.name.source']).toEqual({ type: 'string', value: 'route' });
 });
 
 test('should parametrize server and client span names for nested dynamic routes', async ({ page }) => {
@@ -45,10 +45,10 @@ test('should parametrize server and client span names for nested dynamic routes'
   const clientSpan = await clientSpanPromise;
 
   expect(serverSpan.name).toBe('GET /users/$userId');
-  expect(serverSpan.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+  expect(serverSpan.attributes['mytracelight.segment.name.source']).toEqual({ type: 'string', value: 'route' });
 
   expect(clientSpan.name).toBe('/users/$userId');
-  expect(clientSpan.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+  expect(clientSpan.attributes['mytracelight.segment.name.source']).toEqual({ type: 'string', value: 'route' });
 });
 
 test('should parametrize API route span names', async ({ baseURL }) => {
@@ -65,7 +65,7 @@ test('should parametrize API route span names', async ({ baseURL }) => {
   const serverSpan = await serverSpanPromise;
 
   expect(serverSpan.name).toBe('GET /api/user/$id');
-  expect(serverSpan.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+  expect(serverSpan.attributes['mytracelight.segment.name.source']).toEqual({ type: 'string', value: 'route' });
 });
 
 test('should parametrize server span names for index routes', async ({ page }) => {
@@ -78,7 +78,7 @@ test('should parametrize server span names for index routes', async ({ page }) =
   const serverSpan = await serverSpanPromise;
 
   expect(serverSpan.name).toBe('GET /artists/');
-  expect(serverSpan.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+  expect(serverSpan.attributes['mytracelight.segment.name.source']).toEqual({ type: 'string', value: 'route' });
 });
 
 test('should parametrize server span names for params with a prefix and suffix', async ({ baseURL }) => {
@@ -95,7 +95,7 @@ test('should parametrize server span names for params with a prefix and suffix',
   const serverSpan = await serverSpanPromise;
 
   expect(serverSpan.name).toBe('GET /api/sitemap-{$page}.xml');
-  expect(serverSpan.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+  expect(serverSpan.attributes['mytracelight.segment.name.source']).toEqual({ type: 'string', value: 'route' });
 });
 
 test('should parametrize server span names for splat routes', async ({ baseURL }) => {
@@ -112,5 +112,5 @@ test('should parametrize server span names for splat routes', async ({ baseURL }
   const serverSpan = await serverSpanPromise;
 
   expect(serverSpan.name).toBe('GET /api/files/$');
-  expect(serverSpan.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+  expect(serverSpan.attributes['mytracelight.segment.name.source']).toEqual({ type: 'string', value: 'route' });
 });

@@ -13,10 +13,11 @@ The MyTraceLight Deno SDK is in beta. Please help us improve the SDK by
 
 ## Documentation
 
-- [Getting started](https://docs.mytracelight.my.id/platforms/javascript/guides/deno/)
-- [Configuration](https://docs.mytracelight.my.id/platforms/javascript/guides/deno/configuration/)
+- [Getting started](https://app.mytracelight.my.id/docs/platforms/javascript)
 
 ## Support
 
 - [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
 - [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+
+Licensed under the MIT License. See LICENSE for copyright notices.

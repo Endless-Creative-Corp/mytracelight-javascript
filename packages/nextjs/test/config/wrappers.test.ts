@@ -70,7 +70,7 @@ describe('data-fetching function wrappers should not create manual spans', () =>
 
     expect(mockGetActiveSpan).toHaveBeenCalled();
     expect(mockGetRootSpan).toHaveBeenCalled();
-    expect(mockSetAttribute).toHaveBeenCalledWith('sentry.route_backfill', '/tricks/[trickName]');
+    expect(mockSetAttribute).toHaveBeenCalledWith('mytracelight.route_backfill', '/tricks/[trickName]');
   });
 
   test('wrapped function does not set route backfill attribute for /_error route', async () => {
@@ -99,8 +99,8 @@ describe('data-fetching function wrappers should not create manual spans', () =>
 describe('wrapMiddlewareWithMyTraceLight', () => {
   afterEach(() => {
     vi.clearAllMocks();
-    if ('_sentryTunnelRoute' in globalThis) {
-      delete (globalThis as any)._sentryTunnelRoute;
+    if ('_mytracelightTunnelRoute' in globalThis) {
+      delete (globalThis as any)._mytracelightTunnelRoute;
     }
   });
 
@@ -144,7 +144,7 @@ describe('wrapMiddlewareWithMyTraceLight', () => {
   });
 
   test('should run the middleware for requests to the tunnel route', async () => {
-    (globalThis as any)._sentryTunnelRoute = '/monitoring';
+    (globalThis as any)._mytracelightTunnelRoute = '/monitoring';
 
     const mockReturnValue = { status: 200 };
     const origFunction: EdgeRouteHandler = vi.fn(async (..._args) => mockReturnValue);

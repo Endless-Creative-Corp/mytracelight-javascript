@@ -38,7 +38,7 @@ for (const { name, prefix } of SCENARIOS) {
       expect(segment.name).toBe(`GET ${prefix}/named`);
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       const middlewareSpan = spans.find(span => getSpanOp(span) === 'middleware' && span.name === 'middlewareA');
@@ -47,8 +47,8 @@ for (const { name, prefix } of SCENARIOS) {
         expect.objectContaining({
           name: 'middlewareA',
           attributes: expect.objectContaining({
-            'sentry.op': { value: 'middleware', type: 'string' },
-            'sentry.origin': { value: 'auto.middleware.hono', type: 'string' },
+            'mytracelight.op': { value: 'middleware', type: 'string' },
+            'mytracelight.origin': { value: 'auto.middleware.hono', type: 'string' },
           }),
         }),
       );
@@ -75,12 +75,12 @@ for (const { name, prefix } of SCENARIOS) {
       expect(segment.name).toBe(`GET ${prefix}/anonymous`);
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       const anonymousSpan = spans.find(span => getSpanOp(span) === 'middleware' && span.name === '<anonymous>');
       expect(anonymousSpan).toBeDefined();
-      expect(anonymousSpan?.attributes['sentry.origin']?.value).toBe('auto.middleware.hono');
+      expect(anonymousSpan?.attributes['mytracelight.origin']?.value).toBe('auto.middleware.hono');
       expect(anonymousSpan?.status).not.toBe('error');
     });
 
@@ -101,7 +101,7 @@ for (const { name, prefix } of SCENARIOS) {
       expect(segment.name).toBe(`GET ${prefix}/declared`);
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       // Named function expression: the span name comes from the function's own name. A bundler (Bun)
@@ -112,7 +112,7 @@ for (const { name, prefix } of SCENARIOS) {
       );
 
       expect(middlewareSpan).toBeDefined();
-      expect(middlewareSpan?.attributes['sentry.origin']?.value).toBe('auto.middleware.hono');
+      expect(middlewareSpan?.attributes['mytracelight.origin']?.value).toBe('auto.middleware.hono');
       expect(middlewareSpan?.status).not.toBe('error');
     });
 
@@ -133,7 +133,7 @@ for (const { name, prefix } of SCENARIOS) {
       expect(segment.name).toBe(`GET ${prefix}/multi`);
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       const middlewareSpans = spans.sort((a, b) => (a.start_timestamp ?? 0) - (b.start_timestamp ?? 0));
@@ -188,7 +188,7 @@ for (const { name, prefix } of SCENARIOS) {
       );
 
       await fetch(`${baseURL}${prefix}/error`, {
-        headers: { 'sentry-trace': `${traceId}-${randomBytes(8).toString('hex')}-1` },
+        headers: { 'mytracelight-trace': `${traceId}-${randomBytes(8).toString('hex')}-1` },
       });
 
       const segmentSpans = await segmentPromise;
@@ -197,7 +197,7 @@ for (const { name, prefix } of SCENARIOS) {
       expect(segment.name).toBe(`GET ${prefix}/error`);
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       const failingSpan = spans.find(span => getSpanOp(span) === 'middleware' && span.status === 'error');
@@ -223,7 +223,7 @@ for (const { name, prefix } of SCENARIOS) {
       expect(segment.name).toBe(`GET ${prefix}/param/:id`);
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
       const middlewareSpan = spans.find(span => getSpanOp(span) === 'middleware' && span.name === 'middlewareA');
       expect(middlewareSpan).toBeDefined();
@@ -274,7 +274,7 @@ test.describe('.all() handler in sub-app', () => {
     expect(segment.name).toBe('GET /test-subapp-middleware/all-handler');
 
     const spans = segmentSpans.filter(
-      span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+      span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
     );
 
     // No middleware is called for this route, so there should be no spans.
@@ -323,11 +323,11 @@ test.describe('inline middleware spans (sub-app)', () => {
         const expectedDescription = EXPECTED_DESCRIPTIONS[regPath]![mwPath]!;
 
         const inlineSpan = segmentSpans
-          .filter(span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id)
+          .filter(span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id)
           .find(s => s.name === expectedDescription);
         expect(inlineSpan).toBeDefined();
         expect(getSpanOp(inlineSpan!)).toBe('middleware');
-        expect(inlineSpan?.attributes['sentry.origin']?.value).toBe('auto.middleware.hono');
+        expect(inlineSpan?.attributes['mytracelight.origin']?.value).toBe('auto.middleware.hono');
         expect(inlineSpan?.status).not.toBe('error');
       });
     }
@@ -364,19 +364,19 @@ test.describe('inline middleware spans (main app)', () => {
     )!;
     expect(segment.name).toBe(`QUERY ${fullPath}`);
     expect(getSpanOp(segment)).toBe('http.server');
-    expect(segment.attributes['sentry.segment.name.source']?.value).toBe('route');
+    expect(segment.attributes['mytracelight.segment.name.source']?.value).toBe('route');
     expect(segment.attributes['http.request.method']?.value).toBe('QUERY');
 
     const middlewareSpans = segmentSpans
-      .filter(span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id)
+      .filter(span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id)
       .filter(span => getSpanOp(span) === 'middleware');
     expect(middlewareSpans).toHaveLength(1);
     expect(middlewareSpans[0]).toEqual(
       expect.objectContaining({
         name: 'mainInlineQuery',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'middleware', type: 'string' },
-          'sentry.origin': { value: 'auto.middleware.hono', type: 'string' },
+          'mytracelight.op': { value: 'middleware', type: 'string' },
+          'mytracelight.origin': { value: 'auto.middleware.hono', type: 'string' },
         }),
       }),
     );
@@ -402,13 +402,13 @@ test.describe('inline middleware spans (main app)', () => {
       expect(segment.name).toBe(`${method} ${fullPath}`);
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
       const inlineSpan = spans.find(s => s.name === expectedMiddlewareName);
 
       expect(inlineSpan).toBeDefined();
       expect(getSpanOp(inlineSpan!)).toBe('middleware');
-      expect(inlineSpan?.attributes['sentry.origin']?.value).toBe('auto.middleware.hono');
+      expect(inlineSpan?.attributes['mytracelight.origin']?.value).toBe('auto.middleware.hono');
       expect(inlineSpan?.status).not.toBe('error');
 
       const middlewareSpans = spans.filter(s => getSpanOp(s) === 'middleware');
@@ -434,7 +434,7 @@ test.describe('inline middleware spans (main app)', () => {
     expect(segment.name).toBe(`GET ${fullPath}`);
 
     const spans = segmentSpans.filter(
-      span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+      span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
     );
     const middlewareSpans = spans.filter(s => getSpanOp(s) === 'middleware');
 
@@ -443,12 +443,12 @@ test.describe('inline middleware spans (main app)', () => {
     const [spanA, spanB] = middlewareSpans.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
     expect(spanA.name).toBe('combinedInlineMw');
     expect(getSpanOp(spanA!)).toBe('middleware');
-    expect(spanA.attributes['sentry.origin']?.value).toBe('auto.middleware.hono');
+    expect(spanA.attributes['mytracelight.origin']?.value).toBe('auto.middleware.hono');
     expect(spanA?.status).not.toBe('error');
 
     expect(spanB.name).toBe('middlewareA');
     expect(getSpanOp(spanB!)).toBe('middleware');
-    expect(spanB.attributes['sentry.origin']?.value).toBe('auto.middleware.hono');
+    expect(spanB.attributes['mytracelight.origin']?.value).toBe('auto.middleware.hono');
     expect(spanB?.status).not.toBe('error');
   });
 });

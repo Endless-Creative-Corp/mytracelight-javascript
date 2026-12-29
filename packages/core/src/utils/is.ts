@@ -92,8 +92,8 @@ export function isParameterizedString(wat: unknown): wat is ParameterizedString 
   return (
     typeof wat === 'object' &&
     wat !== null &&
-    '__sentry_template_string__' in wat &&
-    '__sentry_template_values__' in wat
+    '__mytracelight_template_string__' in wat &&
+    '__mytracelight_template_values__' in wat
   );
 }
 

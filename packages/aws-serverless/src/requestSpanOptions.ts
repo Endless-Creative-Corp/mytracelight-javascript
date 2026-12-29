@@ -24,12 +24,12 @@ import {
   FAAS_COLDSTART,
   FAAS_INVOCATION_ID,
   FAAS_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME_SOURCE,
-} from '@sentry/conventions/attributes';
-import { FUNCTION_AWS } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION_AWS } from '@mytracelight/conventions/op';
 import type { StartSpanOptions } from '@mytracelight/core';
 import { getClient, hasSpanStreamingEnabled, SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK } from '@mytracelight/core';
 import type { Context } from 'aws-lambda';
@@ -50,10 +50,10 @@ export function getRequestSpanOptions(event: unknown, context: Context, requestI
         ? functionName || SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK
         : context.functionName,
     attributes: {
-      [SENTRY_OP]: FUNCTION_AWS,
-      [SENTRY_ORIGIN]: 'auto.function.aws_serverless',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-      [SENTRY_KIND]: 'server',
+      [MYTRACELIGHT_OP]: FUNCTION_AWS,
+      [MYTRACELIGHT_ORIGIN]: 'auto.function.aws_serverless',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+      [MYTRACELIGHT_KIND]: 'server',
       [FAAS_INVOCATION_ID]: context.awsRequestId,
       [CLOUD_RESOURCE_ID]: context.invokedFunctionArn,
       [CLOUD_ACCOUNT_ID]: extractAccountId(context.invokedFunctionArn),

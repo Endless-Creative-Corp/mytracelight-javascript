@@ -48,8 +48,11 @@ export function startOtlpReceiver(): void {
   const server = createServer((req, res) => {
     void (async () => {
       if (req.method === 'POST' && req.url === '/v1/traces') {
-        const mytracelightAuthHeader = req.headers['x-sentry-auth'];
-        collectSpans(await readJsonBody(req), Array.isArray(mytracelightAuthHeader) ? mytracelightAuthHeader[0] : mytracelightAuthHeader);
+        const mytracelightAuthHeader = req.headers['x-mytracelight-auth'];
+        collectSpans(
+          await readJsonBody(req),
+          Array.isArray(mytracelightAuthHeader) ? mytracelightAuthHeader[0] : mytracelightAuthHeader,
+        );
         res.writeHead(200, { 'content-type': 'application/json' }).end('{}');
         return;
       }

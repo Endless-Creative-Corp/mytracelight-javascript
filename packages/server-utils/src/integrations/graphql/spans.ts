@@ -9,10 +9,10 @@ import {
   GRAPHQL_DOCUMENT,
   GRAPHQL_OPERATION_NAME,
   GRAPHQL_OPERATION_TYPE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GRAPHQL } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GRAPHQL } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import { getClient, hasSpanStreamingEnabled, SPAN_STATUS_ERROR, startInactiveSpan } from '@mytracelight/core';
 import type { GraphqlDocumentNode } from './types';
@@ -40,8 +40,8 @@ import type {
 
 const BASE_ATTRIBUTES = /* @__PURE__ */ (() =>
   ({
-    [SENTRY_ORIGIN]: ORIGIN,
-    [SENTRY_OP]: GRAPHQL,
+    [MYTRACELIGHT_ORIGIN]: ORIGIN,
+    [MYTRACELIGHT_OP]: GRAPHQL,
   }) as const)();
 
 export function startParseSpan(): Span {

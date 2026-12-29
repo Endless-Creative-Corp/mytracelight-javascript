@@ -13,7 +13,7 @@ vi.mock('@mytracelight/core', () => ({
   },
   getTraceServerTimingHeader: vi.fn(
     () =>
-      'sentry-trace;desc="12345678901234567890123456789012-1234567890123456-1", baggage;desc="sentry-environment=production,sentry-release=1.0.0"',
+      'mytracelight-trace;desc="12345678901234567890123456789012-1234567890123456-1", baggage;desc="mytracelight-environment=production,mytracelight-release=1.0.0"',
   ),
 }));
 
@@ -42,7 +42,7 @@ describe('serverTimingTracePropagation', () => {
 
     it('returns the Server-Timing value of the current trace', () => {
       expect(generateMyTraceLightServerTimingHeader()).toBe(
-        'sentry-trace;desc="12345678901234567890123456789012-1234567890123456-1", baggage;desc="sentry-environment=production,sentry-release=1.0.0"',
+        'mytracelight-trace;desc="12345678901234567890123456789012-1234567890123456-1", baggage;desc="mytracelight-environment=production,mytracelight-release=1.0.0"',
       );
     });
 
@@ -74,9 +74,9 @@ describe('serverTimingTracePropagation', () => {
         headers: new Headers(),
       });
 
-      const result = injectServerTimingHeaderValue(mockResponse, 'sentry-trace;desc="test"');
+      const result = injectServerTimingHeaderValue(mockResponse, 'mytracelight-trace;desc="test"');
 
-      expect(result.headers.get('Server-Timing')).toBe('sentry-trace;desc="test"');
+      expect(result.headers.get('Server-Timing')).toBe('mytracelight-trace;desc="test"');
       expect(result.status).toBe(200);
       expect(result.statusText).toBe('OK');
     });
@@ -87,26 +87,26 @@ describe('serverTimingTracePropagation', () => {
         headers: new Headers({ 'Server-Timing': 'cache;dur=100' }),
       });
 
-      const result = injectServerTimingHeaderValue(mockResponse, 'sentry-trace;desc="test"');
+      const result = injectServerTimingHeaderValue(mockResponse, 'mytracelight-trace;desc="test"');
 
-      expect(result.headers.get('Server-Timing')).toBe('cache;dur=100, sentry-trace;desc="test"');
+      expect(result.headers.get('Server-Timing')).toBe('cache;dur=100, mytracelight-trace;desc="test"');
     });
 
-    it('skips injection when sentry-trace already exists in Server-Timing header', () => {
+    it('skips injection when mytracelight-trace already exists in Server-Timing header', () => {
       const mockResponse = new Response('test body', {
         status: 200,
         headers: new Headers({
-          'Server-Timing': 'sentry-trace;desc="existing-trace", baggage;desc="existing-baggage"',
+          'Server-Timing': 'mytracelight-trace;desc="existing-trace", baggage;desc="existing-baggage"',
         }),
       });
 
       const result = injectServerTimingHeaderValue(
         mockResponse,
-        'sentry-trace;desc="new-trace", baggage;desc="new-baggage"',
+        'mytracelight-trace;desc="new-trace", baggage;desc="new-baggage"',
       );
 
       expect(result.headers.get('Server-Timing')).toBe(
-        'sentry-trace;desc="existing-trace", baggage;desc="existing-baggage"',
+        'mytracelight-trace;desc="existing-trace", baggage;desc="existing-baggage"',
       );
     });
   });

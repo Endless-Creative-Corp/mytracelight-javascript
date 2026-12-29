@@ -1,4 +1,4 @@
-import { URL_FULL, HTTP_REQUEST_METHOD, URL_DOMAIN, SERVER_ADDRESS } from '@sentry/conventions/attributes';
+import { URL_FULL, HTTP_REQUEST_METHOD, URL_DOMAIN, SERVER_ADDRESS } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest, TEST_HOST } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -39,7 +39,7 @@ mytracelightTest('names spans for relative XHR requests after the page domain', 
   );
 });
 
-mytracelightTest('should attach `sentry-trace` header to xhr requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should attach `mytracelight-trace` header to xhr requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const requests = (
@@ -54,14 +54,14 @@ mytracelightTest('should attach `sentry-trace` header to xhr requests', async ({
   const request1 = requests[0];
   const requestHeaders1 = request1.headers();
   expect(requestHeaders1).toMatchObject({
-    'sentry-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
+    'mytracelight-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
     baggage: expect.any(String),
   });
 
   const request2 = requests[1];
   const requestHeaders2 = request2.headers();
   expect(requestHeaders2).toMatchObject({
-    'sentry-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
+    'mytracelight-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
     baggage: expect.any(String),
     'x-test-header': 'existing-header',
   });
@@ -69,7 +69,7 @@ mytracelightTest('should attach `sentry-trace` header to xhr requests', async ({
   const request3 = requests[2];
   const requestHeaders3 = request3.headers();
   expect(requestHeaders3).toMatchObject({
-    'sentry-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
+    'mytracelight-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
     baggage: expect.any(String),
   });
 });

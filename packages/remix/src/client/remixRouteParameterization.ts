@@ -3,7 +3,7 @@ import type { RouteManifest } from '../config/remixRouteManifest';
 import { DEBUG_BUILD } from '../utils/debug-build';
 
 const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRemixRouteManifest: string | undefined;
+  _mytracelightRemixRouteManifest: string | undefined;
 };
 
 // Performance caches
@@ -89,13 +89,13 @@ function getCompiledRegex(regexString: string): RegExp | null {
  */
 function getManifest(): RouteManifest | null {
   if (
-    !globalWithInjectedManifest?._sentryRemixRouteManifest ||
-    typeof globalWithInjectedManifest._sentryRemixRouteManifest !== 'string'
+    !globalWithInjectedManifest?._mytracelightRemixRouteManifest ||
+    typeof globalWithInjectedManifest._mytracelightRemixRouteManifest !== 'string'
   ) {
     return null;
   }
 
-  const currentManifestString = globalWithInjectedManifest._sentryRemixRouteManifest;
+  const currentManifestString = globalWithInjectedManifest._mytracelightRemixRouteManifest;
 
   if (cachedManifest && cachedManifestString === currentManifestString) {
     return cachedManifest;

@@ -7,20 +7,20 @@ import { mytracelightSvelteKit } from '../../src/vite/mytracelightVitePlugins';
 describe('getGlobalValueInjectionCode', () => {
   it('returns code that injects values into the global object', () => {
     const injectionCode = getGlobalValueInjectionCode({
-      __sentry_sveltekit_output_dir: '.svelte-kit/output',
+      __mytracelight_sveltekit_output_dir: '.svelte-kit/output',
     });
 
     expect(injectionCode).toMatchInlineSnapshot(`
-      "globalThis["__sentry_sveltekit_output_dir"] = ".svelte-kit/output";
+      "globalThis["__mytracelight_sveltekit_output_dir"] = ".svelte-kit/output";
       "
     `);
 
     // Check that the code above is in fact valid and works as expected
     // The return value of eval here is the value of the last expression in the code
     eval(injectionCode);
-    expect(globalThis.__sentry_sveltekit_output_dir).toEqual('.svelte-kit/output');
+    expect(globalThis.__mytracelight_sveltekit_output_dir).toEqual('.svelte-kit/output');
 
-    delete globalThis.__sentry_sveltekit_output_dir;
+    delete globalThis.__mytracelight_sveltekit_output_dir;
   });
 
   it('returns empty string if no values are passed', () => {
@@ -65,7 +65,7 @@ describe('global values injection plugin', () => {
     // @ts-expect-error this hook exists and is callable
     const result = await getGlobalValuesPlugin(plugins).load(VIRTUAL_GLOBAL_VALUES_FILE);
 
-    expect(result.code).toContain('globalThis["__sentry_sveltekit_output_dir"] = "custom-build";');
+    expect(result.code).toContain('globalThis["__mytracelight_sveltekit_output_dir"] = "custom-build";');
   });
 
   it('injects into a custom server hooks file', async () => {
@@ -106,7 +106,7 @@ describe('global values injection plugin', () => {
     // @ts-expect-error this hook exists and is callable
     const result = await getGlobalValuesPlugin(plugins).load(VIRTUAL_GLOBAL_VALUES_FILE);
 
-    expect(result.code).toContain('globalThis["__sentry_sveltekit_output_dir"] = ".svelte-kit/output";');
+    expect(result.code).toContain('globalThis["__mytracelight_sveltekit_output_dir"] = ".svelte-kit/output";');
   });
 
   it('falls back to the default output directory if the config has no adapter', async () => {
@@ -115,7 +115,7 @@ describe('global values injection plugin', () => {
     // @ts-expect-error this hook exists and is callable
     const result = await getGlobalValuesPlugin(plugins).load(VIRTUAL_GLOBAL_VALUES_FILE);
 
-    expect(result.code).toContain('globalThis["__sentry_sveltekit_output_dir"]');
+    expect(result.code).toContain('globalThis["__mytracelight_sveltekit_output_dir"]');
   });
 });
 

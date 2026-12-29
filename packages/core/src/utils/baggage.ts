@@ -3,9 +3,9 @@ import type { DynamicSamplingContext } from '../types/envelope';
 import { debug } from './debug-logger';
 import { isString } from './is';
 
-export const MYTRACELIGHT_BAGGAGE_KEY_PREFIX = 'sentry-';
+export const MYTRACELIGHT_BAGGAGE_KEY_PREFIX = 'mytracelight-';
 
-export const MYTRACELIGHT_BAGGAGE_KEY_PREFIX_REGEX = /^sentry-/;
+export const MYTRACELIGHT_BAGGAGE_KEY_PREFIX_REGEX = /^mytracelight-/;
 
 /**
  * Max length of a serialized baggage string
@@ -15,7 +15,7 @@ export const MYTRACELIGHT_BAGGAGE_KEY_PREFIX_REGEX = /^sentry-/;
 export const MAX_BAGGAGE_STRING_LENGTH = 8192;
 
 /**
- * Takes a baggage header and turns it into Dynamic Sampling Context, by extracting all the "sentry-" prefixed values
+ * Takes a baggage header and turns it into Dynamic Sampling Context, by extracting all the "mytracelight-" prefixed values
  * from it.
  *
  * @param baggageHeader A very bread definition of a baggage header as it might appear in various frameworks.
@@ -31,7 +31,7 @@ export function baggageHeaderToDynamicSamplingContext(
     return undefined;
   }
 
-  // Read all "sentry-" prefixed values out of the baggage object and put it onto a dynamic sampling context object.
+  // Read all "mytracelight-" prefixed values out of the baggage object and put it onto a dynamic sampling context object.
   const dynamicSamplingContext = Object.entries(baggageObject).reduce<Record<string, string>>((acc, [key, value]) => {
     if (key.startsWith(MYTRACELIGHT_BAGGAGE_KEY_PREFIX)) {
       const nonPrefixedKey = key.slice(MYTRACELIGHT_BAGGAGE_KEY_PREFIX.length);
@@ -50,7 +50,7 @@ export function baggageHeaderToDynamicSamplingContext(
 }
 
 /**
- * Turns a Dynamic Sampling Object into a baggage header by prefixing all the keys on the object with "sentry-".
+ * Turns a Dynamic Sampling Object into a baggage header by prefixing all the keys on the object with "mytracelight-".
  *
  * @param dynamicSamplingContext The Dynamic Sampling Context to turn into a header. For convenience and compatibility
  * with the `getDynamicSamplingContext` method on the Transaction class ,this argument can also be `undefined`. If it is
@@ -66,7 +66,7 @@ export function dynamicSamplingContextToMyTraceLightBaggageHeader(
     return undefined;
   }
 
-  // Prefix all DSC keys with "sentry-" and put them into a new object
+  // Prefix all DSC keys with "mytracelight-" and put them into a new object
   const mytracelightPrefixedDSC = Object.entries(dynamicSamplingContext).reduce<Record<string, string>>(
     (acc, [dscKey, dscValue]) => {
       if (dscValue) {
@@ -169,7 +169,7 @@ export function objectToBaggageHeader(object: Record<string, string>): string | 
 
 /**
  * Merge two baggage headers into one.
- * - MyTraceLight-specific entries (keys starting with "sentry-") from the new
+ * - MyTraceLight-specific entries (keys starting with "mytracelight-") from the new
  *   baggage take precedence
  * - Non-MyTraceLight entries from existing baggage take precedence
  *
@@ -195,8 +195,8 @@ export function mergeBaggageHeaders<Existing extends string | string[] | number 
   }
 
   // 1. All non-mytracelight entries from existing are kept
-  // 2. All sentry- entries from the new baggage are retained
-  // 3. If sentry- entries present in new, ignore from old, else keep from old.
+  // 2. All mytracelight- entries from the new baggage are retained
+  // 3. If mytracelight- entries present in new, ignore from old, else keep from old.
   // 4. Non-mytracelight entries from new are only kept if not in existing.
 
   const merged: Record<string, string> = {};
@@ -214,9 +214,9 @@ export function mergeBaggageHeaders<Existing extends string | string[] | number 
     }
   }
 
-  // If new baggage contains at least one sentry- value, we remove all old
-  // sentry- values otherwise, we keep old sentry- values. If we don't remove
-  // old sentry- values, we end up with an inconsistent dynamic sampling
+  // If new baggage contains at least one mytracelight- value, we remove all old
+  // mytracelight- values otherwise, we keep old mytracelight- values. If we don't remove
+  // old mytracelight- values, we end up with an inconsistent dynamic sampling
   // context propagation.
   if (existingEntries) {
     for (const [key, value] of Object.entries(existingEntries)) {

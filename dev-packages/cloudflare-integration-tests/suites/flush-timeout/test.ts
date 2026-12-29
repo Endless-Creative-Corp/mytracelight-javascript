@@ -47,7 +47,7 @@ it.for([true, false])(
 
 // The local runtime does not settle a cached client's step drains while the run waits, so this runs with one
 // client per invocation. The transport abort itself is covered for both modes by the test above.
-it('cacheClient: false - the Workflow from #24482 aborts the pending send of a step when its flush times out', async ({
+it('cacheClient: false - the Workflow aborts the pending send of a step when its flush times out', async ({
   signal,
 }) => {
   const ingest = await startSilentIngest();

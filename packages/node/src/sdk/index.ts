@@ -299,8 +299,6 @@ function getTraceLifecycle(traceLifecycle: NodeOptions['traceLifecycle']): 'stre
 /**
  * Update scope and propagation context based on environmental variables.
  *
- * See https://github.com/getsentry/rfcs/blob/main/text/0071-continue-trace-over-process-boundaries.md
- * for more details.
  */
 function updateScopeFromEnvVariables(): void {
   if (envToBool(process.env.MYTRACELIGHT_USE_ENVIRONMENT) !== false) {

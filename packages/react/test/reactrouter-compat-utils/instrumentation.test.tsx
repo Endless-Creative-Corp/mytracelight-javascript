@@ -52,7 +52,7 @@ vi.mock('@mytracelight/core', async requireActual => {
     getActiveSpan: vi.fn(() => mockSpan),
     getClient: vi.fn(() => mockClient),
     getRootSpan: vi.fn(() => mockSpan),
-    spanToJSON: vi.fn(() => ({ attributes: { 'sentry.op': 'navigation' } })),
+    spanToJSON: vi.fn(() => ({ attributes: { 'mytracelight.op': 'navigation' } })),
   };
 });
 
@@ -118,12 +118,12 @@ describe('reactrouter-compat-utils/instrumentation', () => {
       );
 
       expect(mockUpdateName).toHaveBeenCalledWith('Test Route');
-      expect(mockSetAttribute).toHaveBeenCalledWith('sentry.segment.name.source', 'route');
-      expect(addNonEnumerableProperty).toHaveBeenCalledWith(mockSpan, '__sentry_navigation_name_set__', true);
+      expect(mockSetAttribute).toHaveBeenCalledWith('mytracelight.segment.name.source', 'route');
+      expect(addNonEnumerableProperty).toHaveBeenCalledWith(mockSpan, '__mytracelight_navigation_name_set__', true);
     });
 
     it('should not update when span already has name set', () => {
-      const spanWithNameSet = { ...mockSpan, __sentry_navigation_name_set__: true };
+      const spanWithNameSet = { ...mockSpan, __mytracelight_navigation_name_set__: true };
 
       updateNavigationSpan(
         spanWithNameSet as any,
@@ -137,7 +137,7 @@ describe('reactrouter-compat-utils/instrumentation', () => {
     });
 
     it('should not rename a span that was started for another location', () => {
-      const spanOfPreviousNavigation = { ...mockSpan, __sentry_navigation_pathname__: '/previous' };
+      const spanOfPreviousNavigation = { ...mockSpan, __mytracelight_navigation_pathname__: '/previous' };
 
       updateNavigationSpan(
         spanOfPreviousNavigation as any,
@@ -151,7 +151,7 @@ describe('reactrouter-compat-utils/instrumentation', () => {
     });
 
     it('should rename a span that was started for this location', () => {
-      const spanOfThisNavigation = { ...mockSpan, __sentry_navigation_pathname__: sampleLocation.pathname };
+      const spanOfThisNavigation = { ...mockSpan, __mytracelight_navigation_pathname__: sampleLocation.pathname };
 
       updateNavigationSpan(
         spanOfThisNavigation as any,
@@ -239,7 +239,7 @@ describe('reactrouter-compat-utils/instrumentation', () => {
       (testSpan as any).end = function patchedEndFn(...args: any[]) {
         // This simulates what happens in the actual implementation
         updateNameMock('Updated Route');
-        setAttributeMock('sentry.segment.name.source', 'route');
+        setAttributeMock('mytracelight.segment.name.source', 'route');
         return originalEnd(...args);
       };
 
@@ -247,7 +247,7 @@ describe('reactrouter-compat-utils/instrumentation', () => {
       testSpan.end(12345);
 
       expect(updateNameMock).toHaveBeenCalledWith('Updated Route');
-      expect(setAttributeMock).toHaveBeenCalledWith('sentry.segment.name.source', 'route');
+      expect(setAttributeMock).toHaveBeenCalledWith('mytracelight.segment.name.source', 'route');
       expect(mockEnd).toHaveBeenCalledWith(12345);
     });
   });
@@ -474,11 +474,11 @@ describe('updateNavigationSpan with wildcard detection', () => {
     );
 
     expect(mockUpdateName).toHaveBeenCalledWith('Test Route');
-    expect(mockSetAttribute).toHaveBeenCalledWith('sentry.segment.name.source', 'route');
+    expect(mockSetAttribute).toHaveBeenCalledWith('mytracelight.segment.name.source', 'route');
   });
 
   it('should handle forced updates', () => {
-    const testSpan = { ...mockSpan, __sentry_navigation_name_set__: true };
+    const testSpan = { ...mockSpan, __mytracelight_navigation_name_set__: true };
     updateNavigationSpan(
       testSpan,
       sampleLocation,
@@ -501,7 +501,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
     // Setup: Current span has URL source and non-parameterized name
     vi.mocked(spanToJSON).mockReturnValue({
       name: '/users/123',
-      attributes: { 'sentry.op': 'navigation', 'sentry.segment.name.source': 'url' },
+      attributes: { 'mytracelight.op': 'navigation', 'mytracelight.segment.name.source': 'url' },
     } as any);
 
     // Target: Resolves to route source with parameterized name
@@ -527,14 +527,14 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
 
     // Should upgrade from URL to route source
     expect(mockUpdateName).toHaveBeenCalledWith('/users/:id');
-    expect(mockSetAttribute).toHaveBeenCalledWith('sentry.segment.name.source', 'route');
+    expect(mockSetAttribute).toHaveBeenCalledWith('mytracelight.segment.name.source', 'route');
   });
 
   it('should not downgrade from route source to URL source', async () => {
     // Setup: Current span has route source with parameterized name (no wildcard)
     vi.mocked(spanToJSON).mockReturnValue({
       name: '/users/:id',
-      attributes: { 'sentry.op': 'navigation', 'sentry.segment.name.source': 'route' },
+      attributes: { 'mytracelight.op': 'navigation', 'mytracelight.segment.name.source': 'route' },
     } as any);
 
     // Target: Would resolve to URL source (downgrade attempt)
@@ -546,7 +546,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
       updateName: mockUpdateName,
       setAttribute: mockSetAttribute,
       end: vi.fn(),
-      __sentry_navigation_name_set__: true, // Mark as already named
+      __mytracelight_navigation_name_set__: true, // Mark as already named
     } as unknown as Span;
 
     updateNavigationSpan(
@@ -568,7 +568,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
     // Setup: Current span has route source with wildcard
     vi.mocked(spanToJSON).mockReturnValue({
       name: '/users/*',
-      attributes: { 'sentry.op': 'navigation', 'sentry.segment.name.source': 'route' },
+      attributes: { 'mytracelight.op': 'navigation', 'mytracelight.segment.name.source': 'route' },
     } as any);
 
     // Mock wildcard detection: current name has wildcard, new name doesn't
@@ -597,14 +597,14 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
 
     // Should upgrade from wildcard to specific
     expect(mockUpdateName).toHaveBeenCalledWith('/users/:id');
-    expect(mockSetAttribute).toHaveBeenCalledWith('sentry.segment.name.source', 'route');
+    expect(mockSetAttribute).toHaveBeenCalledWith('mytracelight.segment.name.source', 'route');
   });
 
   it('should not downgrade from wildcard route to URL', async () => {
     // Setup: Current span has route source with wildcard
     vi.mocked(spanToJSON).mockReturnValue({
       name: '/users/*',
-      attributes: { 'sentry.op': 'navigation', 'sentry.segment.name.source': 'route' },
+      attributes: { 'mytracelight.op': 'navigation', 'mytracelight.segment.name.source': 'route' },
     } as any);
 
     // Mock wildcard detection: current name has wildcard, new name doesn't
@@ -621,7 +621,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
       updateName: mockUpdateName,
       setAttribute: mockSetAttribute,
       end: vi.fn(),
-      __sentry_navigation_name_set__: true, // Mark span as already named/finalized
+      __mytracelight_navigation_name_set__: true, // Mark span as already named/finalized
     } as unknown as Span;
 
     updateNavigationSpan(
@@ -642,7 +642,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
     // Setup: Current span has no name (undefined)
     vi.mocked(spanToJSON).mockReturnValue({
       name: undefined,
-      attributes: { 'sentry.op': 'navigation' },
+      attributes: { 'mytracelight.op': 'navigation' },
     } as any);
 
     // Target: Resolves to route
@@ -666,14 +666,14 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
 
     // Should set initial name
     expect(mockUpdateName).toHaveBeenCalledWith('/users/:id');
-    expect(mockSetAttribute).toHaveBeenCalledWith('sentry.segment.name.source', 'route');
+    expect(mockSetAttribute).toHaveBeenCalledWith('mytracelight.segment.name.source', 'route');
   });
 
   it('should not update when same source and no improvement', async () => {
     // Setup: Current span has URL source
     vi.mocked(spanToJSON).mockReturnValue({
       name: '/users/123',
-      attributes: { 'sentry.op': 'navigation', 'sentry.segment.name.source': 'url' },
+      attributes: { 'mytracelight.op': 'navigation', 'mytracelight.segment.name.source': 'url' },
     } as any);
 
     // Target: Resolves to same URL source (no improvement)
@@ -969,7 +969,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
 
       // Mock spanToJSON to return different values for different calls
       vi.mocked(coreModule.spanToJSON).mockReturnValue({
-        attributes: { 'sentry.op': 'navigation' },
+        attributes: { 'mytracelight.op': 'navigation' },
       } as any);
 
       // Mock getActiveRootSpan to return undefined (no pageload span)
@@ -1017,8 +1017,8 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
         expect.objectContaining({
           name: '/search',
           attributes: expect.objectContaining({
-            'sentry.op': 'navigation',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.op': 'navigation',
+            'mytracelight.segment.name.source': 'route',
           }),
         }),
       );
@@ -1057,7 +1057,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
       });
 
       // Mock spanToJSON to indicate span hasn't ended yet
-      vi.mocked(spanToJSON).mockReturnValue({ attributes: { 'sentry.op': 'navigation' } } as any);
+      vi.mocked(spanToJSON).mockReturnValue({ attributes: { 'mytracelight.op': 'navigation' } } as any);
 
       // Second navigation - exact same location, should be blocked
       handleNavigation({
@@ -1106,7 +1106,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
       });
 
       // Mock spanToJSON to indicate span hasn't ended yet
-      vi.mocked(spanToJSON).mockReturnValue({ attributes: { 'sentry.op': 'navigation' } } as any);
+      vi.mocked(spanToJSON).mockReturnValue({ attributes: { 'mytracelight.op': 'navigation' } } as any);
 
       // Second navigation - same pathname, different query
       const location2: Location = {
@@ -1163,7 +1163,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
       });
 
       // Mock spanToJSON to indicate span hasn't ended yet
-      vi.mocked(spanToJSON).mockReturnValue({ attributes: { 'sentry.op': 'navigation' } } as any);
+      vi.mocked(spanToJSON).mockReturnValue({ attributes: { 'mytracelight.op': 'navigation' } } as any);
 
       // Second navigation - same pathname, different hash
       const location2: Location = {
@@ -1233,7 +1233,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
       // Mock spanToJSON to indicate span hasn't ended yet and has wildcard name
       vi.mocked(spanToJSON).mockReturnValue({
         name: '/users/*',
-        attributes: { 'sentry.op': 'navigation', 'sentry.segment.name.source': 'route' },
+        attributes: { 'mytracelight.op': 'navigation', 'mytracelight.segment.name.source': 'route' },
       } as any);
 
       // Second navigation - same location but better parameterized name available
@@ -1298,7 +1298,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
       expect(startBrowserTracingNavigationSpan).toHaveBeenCalledTimes(1);
 
       // Mock spanToJSON to indicate span hasn't ended yet
-      vi.mocked(spanToJSON).mockReturnValue({ attributes: { 'sentry.op': 'navigation' } } as any);
+      vi.mocked(spanToJSON).mockReturnValue({ attributes: { 'mytracelight.op': 'navigation' } } as any);
 
       // Second call: Full location (from router.state)
       // React Router provides location with empty string search and hash
@@ -1480,7 +1480,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
   describe('wrapPatchRoutesOnNavigation race condition fix', () => {
     it('should use captured span instead of current active span in args.patch callback', () => {
       vi.mocked(spanToJSON).mockReturnValue({
-        attributes: { 'sentry.op': 'navigation' },
+        attributes: { 'mytracelight.op': 'navigation' },
         end_timestamp: 1234567890, // Span has ended
       } as any);
 
@@ -1503,7 +1503,7 @@ describe('tryUpdateSpanNameBeforeEnd - source upgrade logic', () => {
 
     it('should not fall back to WINDOW.location.pathname after async operations', () => {
       vi.mocked(spanToJSON).mockReturnValue({
-        attributes: { 'sentry.op': 'navigation' },
+        attributes: { 'mytracelight.op': 'navigation' },
         end_timestamp: undefined, // Span hasn't ended
       } as any);
 

@@ -16,7 +16,7 @@ export interface FeatureFlagsIntegration extends Integration {
  * MyTraceLight integration for buffering feature flag evaluations manually with an API, and
  * capturing them on error events and spans.
  *
- * See the [feature flag documentation](https://develop.sentry.dev/sdk/expected-features/#feature-flags) for more information.
+ * See the feature flag documentation for more information.
  *
  * @example
  * ```

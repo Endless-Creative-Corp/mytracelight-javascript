@@ -3,10 +3,10 @@ import type { AnyExportedHandler } from '../../types';
 import { TraceFlags } from '@opentelemetry/api';
 import type { env as cloudflareEnv, WorkerEntrypoint } from 'cloudflare:workers';
 import {
-  SENTRY_LINK_TYPE,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_LINK_TYPE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   FAAS_TRIGGER,
   MESSAGING_BATCH_MESSAGE_COUNT,
   MESSAGING_DESTINATION_NAME,
@@ -14,8 +14,8 @@ import {
   MESSAGING_OPERATION_NAME,
   MESSAGING_OPERATION_TYPE,
   MESSAGING_SYSTEM,
-} from '@sentry/conventions/attributes';
-import { QUEUE_PROCESS } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { QUEUE_PROCESS } from '@mytracelight/conventions/op';
 import type { SpanLink } from '@mytracelight/core';
 import { captureException, startSpan, withIsolationScope } from '@mytracelight/core';
 import type { CloudflareOptions } from '../../client';
@@ -54,7 +54,7 @@ function extractQueueTraceLinks(batch: MessageBatch): SpanLink[] {
         traceFlags: producerContext.sampled ? TraceFlags.SAMPLED : TraceFlags.NONE,
       },
       attributes: {
-        [SENTRY_LINK_TYPE]: 'message_origin',
+        [MYTRACELIGHT_LINK_TYPE]: 'message_origin',
       },
     });
   }
@@ -89,7 +89,7 @@ function wrapQueueHandler(
         // a false parent. Keep queue.process as a root span and link every producer instead.
         links: extractQueueTraceLinks(batch),
         attributes: {
-          [SENTRY_OP]: QUEUE_PROCESS,
+          [MYTRACELIGHT_OP]: QUEUE_PROCESS,
           [FAAS_TRIGGER]: 'pubsub',
           [MESSAGING_DESTINATION_NAME]: batch.queue,
           [MESSAGING_SYSTEM]: 'cloudflare',
@@ -97,8 +97,8 @@ function wrapQueueHandler(
           [MESSAGING_OPERATION_NAME]: 'process',
           [MESSAGING_BATCH_MESSAGE_COUNT]: batch.messages.length,
           [MESSAGING_MESSAGE_RETRY_COUNT]: batch.messages.reduce((acc, message) => acc + message.attempts - 1, 0),
-          [SENTRY_ORIGIN]: 'auto.faas.cloudflare.queue',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
+          [MYTRACELIGHT_ORIGIN]: 'auto.faas.cloudflare.queue',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
         },
       },
       async () => {

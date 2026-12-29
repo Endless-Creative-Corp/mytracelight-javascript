@@ -74,7 +74,7 @@ describe('Spotlight (Cloudflare)', () => {
       'http://localhost:8969/stream',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-sentry-envelope' },
+        headers: { 'Content-Type': 'application/x-mytracelight-envelope' },
       }),
     );
   });
@@ -96,7 +96,7 @@ describe('Spotlight (Cloudflare)', () => {
       'http://mylocalhost:8888/abcd',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-sentry-envelope' },
+        headers: { 'Content-Type': 'application/x-mytracelight-envelope' },
       }),
     );
   });

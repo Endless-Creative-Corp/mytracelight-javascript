@@ -1,6 +1,10 @@
 import { spanToJSON } from '@mytracelight/browser';
-import { SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE, URL_PATH_PARAMETER_KEY_BASE } from '@sentry/conventions/attributes';
-import { NAVIGATION } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_PATH_PARAMETER_KEY_BASE,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import type { Navigator, RouteSectionProps } from '@solidjs/router';
@@ -56,12 +60,12 @@ function renderRouter(initialPath: string): { navigate: Navigator; dispose: () =
 }
 
 function findSpan(spans: Span[], op: string): ReturnType<typeof spanToJSON> | undefined {
-  const span = spans.find(s => spanToJSON(s).attributes?.[SENTRY_OP] === op);
+  const span = spans.find(s => spanToJSON(s).attributes?.[MYTRACELIGHT_OP] === op);
   return span ? spanToJSON(span) : undefined;
 }
 
 function findLastSpan(spans: Span[], op: string): ReturnType<typeof spanToJSON> | undefined {
-  const span = spans.filter(s => spanToJSON(s).attributes?.[SENTRY_OP] === op).pop();
+  const span = spans.filter(s => spanToJSON(s).attributes?.[MYTRACELIGHT_OP] === op).pop();
   return span ? spanToJSON(span) : undefined;
 }
 
@@ -100,7 +104,7 @@ describe('withMyTraceLightRouterRouting (Solid Router 2)', () => {
       expect(findLastSpan(spans, NAVIGATION)).toMatchObject({
         name: '/user/:id',
         attributes: expect.objectContaining({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [`${URL_PATH_PARAMETER_KEY_BASE}.id`]: '7',
         }),
       });

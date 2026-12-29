@@ -20,7 +20,7 @@ export default MyTraceLight.withMyTraceLight(
         const inactiveSpan = MyTraceLight.startInactiveSpan({ name: 'test-inactive-span' });
         inactiveSpan.addLink({
           context: segmentSpan.spanContext(),
-          attributes: { 'sentry.link.type': 'some_relation' },
+          attributes: { 'mytracelight.link.type': 'some_relation' },
         });
         inactiveSpan.end();
 

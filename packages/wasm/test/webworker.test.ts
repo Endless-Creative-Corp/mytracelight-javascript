@@ -6,7 +6,7 @@ import { IMAGES } from '../src/registry';
 import { restoreWasmGlobals, saveWasmGlobals } from './wasmTestHelpers';
 
 const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryWasmImages?: Array<DebugImage>;
+  _mytracelightWasmImages?: Array<DebugImage>;
 };
 
 describe('registerWebWorkerWasm()', () => {
@@ -18,7 +18,7 @@ describe('registerWebWorkerWasm()', () => {
 
   afterEach(() => {
     restoreWasmGlobals(savedGlobals);
-    delete WINDOW._sentryWasmImages;
+    delete WINDOW._mytracelightWasmImages;
     vi.restoreAllMocks();
   });
 
@@ -50,11 +50,11 @@ describe('registerWebWorkerWasm()', () => {
 describe('patchFrames() with worker images', () => {
   afterEach(() => {
     IMAGES.length = 0;
-    delete WINDOW._sentryWasmImages;
+    delete WINDOW._mytracelightWasmImages;
   });
 
   it('should find image from worker when main thread has no matching image', () => {
-    WINDOW._sentryWasmImages = [
+    WINDOW._mytracelightWasmImages = [
       {
         type: 'wasm',
         code_id: 'abc123',
@@ -83,7 +83,7 @@ describe('patchFrames() with worker images', () => {
 
   it('should apply applicationKey to frames from worker images', () => {
     // Set up worker images
-    WINDOW._sentryWasmImages = [
+    WINDOW._mytracelightWasmImages = [
       {
         type: 'wasm',
         code_id: 'abc123',
@@ -104,12 +104,12 @@ describe('patchFrames() with worker images', () => {
     patchFrames(frames, 'my-worker-app');
 
     expect(frames[0]?.module_metadata).toEqual({
-      '_sentryBundlerPluginAppKey:my-worker-app': true,
+      '_mytracelightBundlerPluginAppKey:my-worker-app': true,
     });
   });
 
   it('should return false when no matching image exists in main thread or worker', () => {
-    WINDOW._sentryWasmImages = [];
+    WINDOW._mytracelightWasmImages = [];
 
     const frames: StackFrame[] = [
       {
@@ -129,7 +129,7 @@ describe('patchFrames() with worker images', () => {
   });
 
   it('should offset addr_mode indices when existingImagesOffset is provided', () => {
-    WINDOW._sentryWasmImages = [
+    WINDOW._mytracelightWasmImages = [
       {
         type: 'wasm',
         code_id: 'abc123',
@@ -163,7 +163,7 @@ describe('patchFrames() with worker images', () => {
       moduleName: 'maze.split.wasm',
     };
     IMAGES.push(image);
-    WINDOW._sentryWasmImages = [image];
+    WINDOW._mytracelightWasmImages = [image];
 
     const frames: StackFrame[] = [
       {
@@ -181,7 +181,7 @@ describe('patchFrames() with worker images', () => {
   });
 
   it('matches wasm:// frames to a worker image by name-section module name', () => {
-    WINDOW._sentryWasmImages = [
+    WINDOW._mytracelightWasmImages = [
       {
         type: 'wasm',
         code_id: 'aabb',

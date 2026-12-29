@@ -2,21 +2,21 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
-test('Includes sentry-trace and baggage in response headers', async ({ baseURL }) => {
+test('Includes mytracelight-trace and baggage in response headers', async ({ baseURL }) => {
   const response = await fetch(`${baseURL}/test-success`);
 
-  const mytracelightTrace = response.headers.get('sentry-trace');
+  const mytracelightTrace = response.headers.get('mytracelight-trace');
   const baggage = response.headers.get('baggage');
 
   expect(mytracelightTrace).toMatch(/[a-f0-9]{32}-[a-f0-9]{16}-[01]/);
-  expect(baggage).toContain('sentry-environment=qa');
-  expect(baggage).toContain('sentry-trace_id=');
+  expect(baggage).toContain('mytracelight-environment=qa');
+  expect(baggage).toContain('mytracelight-trace_id=');
 });
 
 // Bun's native fetch does not emit undici diagnostics channels, so the
 // nativeNodeFetchIntegration cannot see these requests. `@mytracelight/bun`'s
 // `fetchIntegration` instead patches the global `fetch` (like Cloudflare), which
-// is what creates the spans and injects sentry-trace/baggage headers below.
+// is what creates the spans and injects mytracelight-trace/baggage headers below.
 
 test('Propagates trace for outgoing fetch requests', async ({ baseURL }) => {
   const id = randomUUID();
@@ -44,8 +44,8 @@ test('Propagates trace for outgoing fetch requests', async ({ baseURL }) => {
   const traceId = outboundTransaction?.contexts?.trace?.trace_id;
   expect(traceId).toEqual(expect.any(String));
 
-  // Verify sentry-trace header was propagated to the inbound request
-  const inboundHeaderMyTraceLightTrace = data.headers?.['sentry-trace'];
+  // Verify mytracelight-trace header was propagated to the inbound request
+  const inboundHeaderMyTraceLightTrace = data.headers?.['mytracelight-trace'];
   const inboundHeaderBaggage = data.headers?.['baggage'];
 
   expect(inboundHeaderMyTraceLightTrace).toMatch(new RegExp(`^${traceId}-[a-f0-9]{16}-1$`));
@@ -54,9 +54,9 @@ test('Propagates trace for outgoing fetch requests', async ({ baseURL }) => {
   const baggage = (inboundHeaderBaggage || '').split(',');
   expect(baggage).toEqual(
     expect.arrayContaining([
-      'sentry-environment=qa',
-      `sentry-trace_id=${traceId}`,
-      expect.stringMatching(/sentry-public_key=/),
+      'mytracelight-environment=qa',
+      `mytracelight-trace_id=${traceId}`,
+      expect.stringMatching(/mytracelight-public_key=/),
     ]),
   );
 
@@ -81,15 +81,15 @@ test('Propagates trace for outgoing fetch to external allowed URL', async ({ bas
   expect(traceId).toEqual(expect.any(String));
 
   expect(data.route).toBe('/external-allowed');
-  expect(data.headers?.['sentry-trace']).toMatch(/[a-f0-9]{32}-[a-f0-9]{16}-1/);
+  expect(data.headers?.['mytracelight-trace']).toMatch(/[a-f0-9]{32}-[a-f0-9]{16}-1/);
   expect(data.headers?.baggage).toBeDefined();
 
   const baggage = (data.headers.baggage || '').split(',');
   expect(baggage).toEqual(
     expect.arrayContaining([
-      'sentry-environment=qa',
-      `sentry-trace_id=${traceId}`,
-      expect.stringMatching(/sentry-public_key=/),
+      'mytracelight-environment=qa',
+      `mytracelight-trace_id=${traceId}`,
+      expect.stringMatching(/mytracelight-public_key=/),
     ]),
   );
 });
@@ -108,6 +108,6 @@ test('Does not propagate outgoing fetch requests not covered by tracePropagation
   await inboundTransactionPromise;
 
   expect(data.route).toBe('/external-disallowed');
-  expect(data.headers?.['sentry-trace']).toBeUndefined();
+  expect(data.headers?.['mytracelight-trace']).toBeUndefined();
   expect(data.headers?.baggage).toBeUndefined();
 });

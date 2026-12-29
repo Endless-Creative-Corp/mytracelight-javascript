@@ -32,10 +32,10 @@ test.describe('HTTP methods', () => {
       )!;
       expect(segment.name).toBe(`${method} ${PREFIX}`);
       expect(getSpanOp(segment)).toBe('http.server');
-      expect(segment.attributes?.['sentry.segment.name.source']?.value).toBe('route');
+      expect(segment.attributes?.['mytracelight.segment.name.source']?.value).toBe('route');
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
       const middlewareSpans = spans.filter(s => getSpanOp(s) === 'middleware');
       expect(middlewareSpans).toEqual([]);
@@ -61,10 +61,10 @@ test.describe('route registration styles', () => {
       )!;
       expect(segment.name).toBe(`GET ${PREFIX}${path}`);
       expect(getSpanOp(segment)).toBe('http.server');
-      expect(segment.attributes?.['sentry.segment.name.source']?.value).toBe('route');
+      expect(segment.attributes?.['mytracelight.segment.name.source']?.value).toBe('route');
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
       const middlewareSpans = spans.filter(s => getSpanOp(s) === 'middleware');
       expect(middlewareSpans).toEqual([]);
@@ -90,10 +90,10 @@ test.describe('route registration styles', () => {
           segment.is_segment && getSpanOp(segment) === 'http.server' && segment.name === `POST ${PREFIX}${path}`,
       )!;
       expect(segment.name).toBe(`POST ${PREFIX}${path}`);
-      expect(segment.attributes?.['sentry.segment.name.source']?.value).toBe('route');
+      expect(segment.attributes?.['mytracelight.segment.name.source']?.value).toBe('route');
 
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
       const middlewareSpans = spans.filter(s => getSpanOp(s) === 'middleware');
       expect(middlewareSpans).toEqual([]);
@@ -173,10 +173,10 @@ test('async handler sends span', async ({ baseURL }) => {
   )!;
   expect(segment.name).toBe(`GET ${PREFIX}/async`);
   expect(getSpanOp(segment)).toBe('http.server');
-  expect(segment.attributes?.['sentry.segment.name.source']?.value).toBe('route');
+  expect(segment.attributes?.['mytracelight.segment.name.source']?.value).toBe('route');
 
   const spans = segmentSpans.filter(
-    span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+    span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
   );
   const middlewareSpans = spans.filter(s => getSpanOp(s) === 'middleware');
   expect(middlewareSpans).toEqual([]);

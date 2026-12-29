@@ -15,7 +15,7 @@ Webpack builds use **loaders and templates** to wrap user code at compile time:
 
 1. **Wrapping loader** (`src/config/loaders/wrappingLoader.ts`) identifies route handlers, API routes, pages, middleware, and server components by file path patterns
 2. **Templates** (`src/config/templates/`) inject MyTraceLight instrumentation around each export — using Rollup internally to expand `export *` statements
-3. **Value injection loader** injects globals (`_sentryNextJsVersion`, route manifest, tunnel path, etc.)
+3. **Value injection loader** injects globals (`_mytracelightNextJsVersion`, route manifest, tunnel path, etc.)
 4. **MyTraceLightWebpackPlugin** handles sourcemap upload and release management
 
 Template files and what they wrap:
@@ -64,14 +64,14 @@ Routing logic: `src/config/withMyTraceLightConfig/getFinalConfigObject.ts`
 
 ## Key Directories
 
-| Path                           | Purpose                                                      |
-| ------------------------------ | ------------------------------------------------------------ |
-| `src/config/webpack.ts`        | Webpack-specific config (loaders, rules, plugins)            |
-| `src/config/turbopack/`        | Turbopack-specific config (value injection rules)            |
-| `src/config/loaders/`          | Webpack loaders (wrapping, value injection, module metadata) |
-| `src/config/templates/`        | Wrapper templates used by wrapping loader (webpack only)     |
-| `src/config/manifest/`         | Route manifest generation for transaction grouping           |
-| `src/config/withMyTraceLightConfig/` | Main `withMyTraceLightConfig` entry point and bundler routing      |
-| `src/client/`                  | Client-side SDK (browser)                                    |
-| `src/server/`                  | Server-side SDK (Node.js)                                    |
-| `src/edge/`                    | Edge runtime SDK                                             |
+| Path                                 | Purpose                                                       |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `src/config/webpack.ts`              | Webpack-specific config (loaders, rules, plugins)             |
+| `src/config/turbopack/`              | Turbopack-specific config (value injection rules)             |
+| `src/config/loaders/`                | Webpack loaders (wrapping, value injection, module metadata)  |
+| `src/config/templates/`              | Wrapper templates used by wrapping loader (webpack only)      |
+| `src/config/manifest/`               | Route manifest generation for transaction grouping            |
+| `src/config/withMyTraceLightConfig/` | Main `withMyTraceLightConfig` entry point and bundler routing |
+| `src/client/`                        | Client-side SDK (browser)                                     |
+| `src/server/`                        | Server-side SDK (Node.js)                                     |
+| `src/edge/`                          | Edge runtime SDK                                              |

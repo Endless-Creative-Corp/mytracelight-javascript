@@ -3,7 +3,7 @@ import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // Origin links for `use cache` inside rendered pages (cached components and nested cached
 // functions). Target behavior: a cache hit records a `cache.get` span carrying a
-// `sentry.link.type: 'cache_origin'` span link to the `cache.put` span of the trace that filled
+// `mytracelight.link.type: 'cache_origin'` span link to the `cache.put` span of the trace that filled
 // the entry.
 
 // Two cached sibling components are two cache entries (props are part of the key), so one request
@@ -52,7 +52,7 @@ test('links each sibling component hit to the fill of its own entry', async ({ r
         trace_id: missTx.contexts?.trace?.trace_id,
         span_id: putSpan!.span_id,
         sampled: true,
-        attributes: { 'sentry.link.type': 'cache_origin' },
+        attributes: { 'mytracelight.link.type': 'cache_origin' },
       },
     ]);
   }
@@ -108,7 +108,7 @@ test("links a nested cache hit inside another entry's refill to the original fil
       trace_id: missTx.contexts?.trace?.trace_id,
       span_id: nestedPutSpan!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 });

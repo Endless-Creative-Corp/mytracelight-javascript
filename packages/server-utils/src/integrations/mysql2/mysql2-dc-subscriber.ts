@@ -2,12 +2,12 @@ import type { TracingChannel } from 'node:diagnostics_channel';
 import {
   DB_NAMESPACE,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { SpanAttributes } from '@mytracelight/core';
 import { startInactiveSpan } from '@mytracelight/core';
 import type { TracingChannelLifeCycleOptions } from '../../tracing-channel';
@@ -112,8 +112,8 @@ function setupQueryChannel(tracingChannel: MySQL2TracingChannelFactory, channelN
       // raw user values (on the `query` channel they are inlined). Strip every
       // literal before it leaves the process; `values` is never attached.
       const attributes: SpanAttributes = {
-        [SENTRY_ORIGIN]: ORIGIN,
-        [SENTRY_OP]: DB,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB,
         [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_VALUE_MYSQL,
         ...getSqlQueryAttributes(data.query, 'mysql'),
         [DB_NAMESPACE]: data.database || undefined,
@@ -133,8 +133,8 @@ function setupConnectChannel(tracingChannel: MySQL2TracingChannelFactory, channe
       name: spanName,
       onlyIfParent: true,
       attributes: {
-        [SENTRY_ORIGIN]: ORIGIN,
-        [SENTRY_OP]: DB,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB,
         [DB_SYSTEM_NAME]: DB_SYSTEM_NAME_VALUE_MYSQL,
         [DB_NAMESPACE]: data.database || undefined,
         [SERVER_ADDRESS]: data.serverAddress,

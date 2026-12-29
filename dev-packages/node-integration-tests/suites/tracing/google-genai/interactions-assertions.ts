@@ -13,17 +13,17 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 
 const outputMessages = (text: string): string =>
   JSON.stringify([{ role: 'assistant', parts: [{ type: 'text', content: text }] }]);
 
 /** Checks the spans of `scenario-interactions.mjs`, run with recorded inputs and outputs. */
 export function expectInteractionSpans(allSpans: SerializedStreamedSpan[]): void {
-  const spans = allSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.google_genai');
+  const spans = allSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.google_genai');
   expect(spans.map(span => span.name).sort()).toEqual([
     'chat error-model',
     'chat gemini-2.5-flash',
@@ -38,7 +38,7 @@ export function expectInteractionSpans(allSpans: SerializedStreamedSpan[]): void
   const error = find('chat error-model');
 
   expect(chat.status).toBe('ok');
-  expect(chat.attributes[SENTRY_OP]?.value).toBe(GEN_AI_CHAT);
+  expect(chat.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_CHAT);
   expect(chat.attributes[GEN_AI_REQUEST_MODEL]?.value).toBe('gemini-2.5-flash');
   expect(chat.attributes[GEN_AI_REQUEST_TEMPERATURE]?.value).toBe(0.5);
   expect(chat.attributes[GEN_AI_RESPONSE_ID]?.value).toBe('interaction-1');
@@ -57,7 +57,7 @@ export function expectInteractionSpans(allSpans: SerializedStreamedSpan[]): void
   expect(chat.attributes[GEN_AI_USAGE_TOTAL_TOKENS]?.value).toBe(18);
 
   expect(agent.status).toBe('ok');
-  expect(agent.attributes[SENTRY_OP]?.value).toBe(GEN_AI_INVOKE_AGENT);
+  expect(agent.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_INVOKE_AGENT);
   expect(agent.attributes[GEN_AI_AGENT_NAME]?.value).toBe('deep-research-pro-preview-12-2025');
   expect(agent.attributes[GEN_AI_REQUEST_MODEL]).toBeUndefined();
   // A background agent call ends when it is submitted, so the span has no output or usage yet.
@@ -72,5 +72,5 @@ export function expectInteractionSpans(allSpans: SerializedStreamedSpan[]): void
   expect(stream.attributes[GEN_AI_OUTPUT_MESSAGES]?.value).toBe(outputMessages('Hello world'));
 
   expect(error.status).toBe('error');
-  expect(error.attributes[SENTRY_OP]?.value).toBe(GEN_AI_CHAT);
+  expect(error.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_CHAT);
 }

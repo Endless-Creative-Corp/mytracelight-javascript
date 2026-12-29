@@ -3,7 +3,7 @@ import {
   BROWSER_WEB_VITAL_LCP_ELEMENT_RENDER_DELAY,
   BROWSER_WEB_VITAL_LCP_RESOURCE_LOAD_DELAY,
   BROWSER_WEB_VITAL_LCP_RESOURCE_LOAD_DURATION,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { WINDOW } from '../types';
 import type { LargestContentfulPaint } from './emitSpan';
 import { getNavigationEntry } from './utils';

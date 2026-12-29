@@ -31,7 +31,7 @@ test('Instruments ioredis automatically', async ({ baseURL }) => {
       ['set', 'get'].every(operation =>
         spans.some(
           span =>
-            span.attributes['sentry.origin']?.value === 'auto.db.redis' &&
+            span.attributes['mytracelight.origin']?.value === 'auto.db.redis' &&
             span.attributes['db.operation.name']?.value === operation,
         ),
       )
@@ -50,7 +50,9 @@ test('Instruments ioredis automatically', async ({ baseURL }) => {
 
   const querySpans = spans.filter(span => {
     const operation = span.attributes['db.operation.name']?.value;
-    return span.attributes['sentry.origin']?.value === 'auto.db.redis' && (operation === 'set' || operation === 'get');
+    return (
+      span.attributes['mytracelight.origin']?.value === 'auto.db.redis' && (operation === 'set' || operation === 'get')
+    );
   });
   expect(querySpans).toHaveLength(2);
   expect(querySpans).toContainEqual(
@@ -59,8 +61,8 @@ test('Instruments ioredis automatically', async ({ baseURL }) => {
       status: 'ok',
       is_segment: false,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'db.query' },
-        'sentry.origin': { type: 'string', value: 'auto.db.redis' },
+        'mytracelight.op': { type: 'string', value: 'db.query' },
+        'mytracelight.origin': { type: 'string', value: 'auto.db.redis' },
         'db.system.name': { type: 'string', value: 'redis' },
         'db.operation.name': { type: 'string', value: 'set' },
         'db.query.text': { type: 'string', value: 'set test-key [1 other arguments]' },
@@ -75,8 +77,8 @@ test('Instruments ioredis automatically', async ({ baseURL }) => {
       status: 'ok',
       is_segment: false,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'db.query' },
-        'sentry.origin': { type: 'string', value: 'auto.db.redis' },
+        'mytracelight.op': { type: 'string', value: 'db.query' },
+        'mytracelight.origin': { type: 'string', value: 'auto.db.redis' },
         'db.system.name': { type: 'string', value: 'redis' },
         'db.operation.name': { type: 'string', value: 'get' },
         'db.query.text': { type: 'string', value: 'get test-key' },
@@ -105,14 +107,14 @@ test('Instruments mongoose automatically', async ({ baseURL }) => {
   expect(getSpanOp(rootSpan!)).toBe('http.server');
 
   const mongooseSpans = spans.filter(
-    span => span.attributes['sentry.origin']?.value === 'auto.db.mongoose.native_channel',
+    span => span.attributes['mytracelight.origin']?.value === 'auto.db.mongoose.native_channel',
   );
   expect(mongooseSpans).toHaveLength(2);
 
   const saveSpan = mongooseSpans.find(span => span.name === 'save blogposts');
   expect(saveSpan?.status).toBe('ok');
   expect(saveSpan?.is_segment).toBe(false);
-  expect(saveSpan?.attributes['sentry.op']).toEqual({ type: 'string', value: 'db' });
+  expect(saveSpan?.attributes['mytracelight.op']).toEqual({ type: 'string', value: 'db' });
   expect(saveSpan?.attributes['db.system.name']).toEqual({ type: 'string', value: 'mongodb' });
   expect(saveSpan?.attributes['db.namespace']).toEqual({ type: 'string', value: 'test' });
   expect(saveSpan?.attributes['db.collection.name']).toEqual({ type: 'string', value: 'blogposts' });
@@ -121,7 +123,7 @@ test('Instruments mongoose automatically', async ({ baseURL }) => {
   const findOneSpan = mongooseSpans.find(span => span.name === 'findOne blogposts');
   expect(findOneSpan?.status).toBe('ok');
   expect(findOneSpan?.is_segment).toBe(false);
-  expect(findOneSpan?.attributes['sentry.op']).toEqual({ type: 'string', value: 'db' });
+  expect(findOneSpan?.attributes['mytracelight.op']).toEqual({ type: 'string', value: 'db' });
   expect(findOneSpan?.attributes['db.system.name']).toEqual({ type: 'string', value: 'mongodb' });
   expect(findOneSpan?.attributes['db.namespace']).toEqual({ type: 'string', value: 'test' });
   expect(findOneSpan?.attributes['db.collection.name']).toEqual({ type: 'string', value: 'blogposts' });
@@ -136,7 +138,7 @@ test('Instruments mysql automatically', async ({ baseURL }) => {
       ['SELECT ? + ? AS solution', 'SELECT NOW()'].every(query =>
         spans.some(
           span =>
-            span.attributes['sentry.origin']?.value === 'auto.db.mysql' &&
+            span.attributes['mytracelight.origin']?.value === 'auto.db.mysql' &&
             span.attributes['db.query.text']?.value === query,
         ),
       )
@@ -150,7 +152,10 @@ test('Instruments mysql automatically', async ({ baseURL }) => {
   const spans = await spansPromise;
 
   const rootSpan = spans.find(span => span.is_segment);
-  expect(rootSpan!.attributes['sentry.sdk.name']).toEqual({ type: 'string', value: 'mytracelight.javascript.nuxt' });
+  expect(rootSpan!.attributes['mytracelight.sdk.name']).toEqual({
+    type: 'string',
+    value: 'mytracelight.javascript.nuxt',
+  });
 
   // Neither query has a FROM target, so the low-cardinality summary (and streamed
   // span name) is just the operation. The raw SQL stays on `db.query.text`.
@@ -160,8 +165,8 @@ test('Instruments mysql automatically', async ({ baseURL }) => {
       status: 'ok',
       is_segment: false,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'db' },
-        'sentry.origin': { type: 'string', value: 'auto.db.mysql' },
+        'mytracelight.op': { type: 'string', value: 'db' },
+        'mytracelight.origin': { type: 'string', value: 'auto.db.mysql' },
         'db.system.name': { type: 'string', value: 'mysql' },
         'db.query.text': { type: 'string', value: 'SELECT ? + ? AS solution' },
         'db.query.summary': { type: 'string', value: 'SELECT' },
@@ -178,8 +183,8 @@ test('Instruments mysql automatically', async ({ baseURL }) => {
       status: 'ok',
       is_segment: false,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'db' },
-        'sentry.origin': { type: 'string', value: 'auto.db.mysql' },
+        'mytracelight.op': { type: 'string', value: 'db' },
+        'mytracelight.origin': { type: 'string', value: 'auto.db.mysql' },
         'db.system.name': { type: 'string', value: 'mysql' },
         'db.query.text': { type: 'string', value: 'SELECT NOW()' },
         'db.query.summary': { type: 'string', value: 'SELECT' },

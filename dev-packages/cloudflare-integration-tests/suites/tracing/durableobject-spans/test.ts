@@ -3,7 +3,6 @@ import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/20030
 // When a Durable Object method calls MyTraceLight.startSpan multiple times, those spans
 // must appear as children of the DO segment span. The first invocation always worked;
 // the second invocation on the same DO instance previously lost its child spans
@@ -15,7 +14,7 @@ it('sends child spans on repeated Durable Object calls', async ({ signal }) => {
 
     expect(segmentSpan?.name).toBe('doWork');
     expect(getSpanOp(segmentSpan!)).toBe('rpc');
-    expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+    expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
       type: 'string',
       value: 'auto.faas.cloudflare.durable_object',
     });
@@ -36,7 +35,7 @@ it('sends child spans on repeated Durable Object calls', async ({ signal }) => {
 
     expect(segmentSpan?.name).toBe('GET /');
     expect(getSpanOp(segmentSpan!)).toBe('http.server');
-    expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+    expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
   }
 
   const runner = createRunner(__dirname).start(signal);

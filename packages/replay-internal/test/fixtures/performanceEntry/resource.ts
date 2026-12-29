@@ -1,6 +1,6 @@
 export function PerformanceEntryResource(obj?: Partial<PerformanceResourceTiming>): PerformanceResourceTiming {
   const entry = {
-    name: 'https://dev.getsentry.net:7999/_assets/mytracelight.js',
+    name: 'https://dev.example.com:7999/_assets/mytracelight.js',
     entryType: 'resource',
     startTime: 0,
     duration: 101.90000003576279,

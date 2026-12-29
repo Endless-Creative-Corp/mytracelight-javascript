@@ -21,10 +21,10 @@ import {
   GEN_AI_TOOL_CALL_RESULT,
   GEN_AI_TOOL_DEFINITIONS,
   GEN_AI_TOOL_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { DEBUG_BUILD } from '../../debug-build';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import type { GenAiSpanResult } from '../core/span-hooks';
@@ -235,7 +235,7 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
             ...getAgentNameFromMetadata(metadata),
             ...getConversationIdFromMetadata(metadata),
             ...attributes,
-            [SENTRY_OP]: GEN_AI_CHAT,
+            [MYTRACELIGHT_OP]: GEN_AI_CHAT,
           },
         }),
       );
@@ -295,7 +295,7 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
             ...getAgentNameFromMetadata(metadata),
             ...getConversationIdFromMetadata(metadata),
             ...attributes,
-            [SENTRY_OP]: GEN_AI_CHAT,
+            [MYTRACELIGHT_OP]: GEN_AI_CHAT,
           },
         }),
       );
@@ -378,7 +378,7 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
       // Skip chain spans when inside an agent context (createReactAgent).
       // The agent already creates an invoke_agent span; internal chain steps
       // (ChannelWrite, Branch, prompt, etc.) are noise.
-      if (metadata?.__sentry_langgraph__) {
+      if (metadata?.__mytracelight_langgraph__) {
         return;
       }
 
@@ -395,7 +395,7 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
       const chainName = runName || chain.name;
       const attributes: Record<string, SpanAttributeValue> = {
         ...getConversationIdFromMetadata(metadata),
-        [SENTRY_ORIGIN]: 'auto.ai.langchain',
+        [MYTRACELIGHT_ORIGIN]: 'auto.ai.langchain',
         [GEN_AI_OPERATION_NAME]: 'invoke_agent',
       };
 
@@ -420,7 +420,7 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
               : 'invoke_agent',
           attributes: {
             ...attributes,
-            [SENTRY_OP]: GEN_AI_INVOKE_AGENT,
+            [MYTRACELIGHT_OP]: GEN_AI_INVOKE_AGENT,
           },
         }),
       );
@@ -465,7 +465,7 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
     ) {
       // Skip tool spans when inside an agent context (createReactAgent).
       // Tool spans are created by wrapToolsWithSpans with richer attributes.
-      if (metadata?.__sentry_langgraph__) {
+      if (metadata?.__mytracelight_langgraph__) {
         return;
       }
 
@@ -484,7 +484,7 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
       const attributes: Record<string, SpanAttributeValue> = {
         ...getAgentNameFromMetadata(metadata),
         ...getConversationIdFromMetadata(metadata),
-        [SENTRY_ORIGIN]: LANGCHAIN_ORIGIN,
+        [MYTRACELIGHT_ORIGIN]: LANGCHAIN_ORIGIN,
         [GEN_AI_OPERATION_NAME]: 'execute_tool',
         [GEN_AI_TOOL_NAME]: toolName,
       };
@@ -498,7 +498,7 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
           name: `execute_tool ${toolName}`,
           attributes: {
             ...attributes,
-            [SENTRY_OP]: GEN_AI_EXECUTE_TOOL,
+            [MYTRACELIGHT_OP]: GEN_AI_EXECUTE_TOOL,
           },
         }),
       );

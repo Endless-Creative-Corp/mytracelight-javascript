@@ -48,7 +48,7 @@ describe('Unit | util | createPerformanceEntries', () => {
 
   it('ignores sdks own requests', function () {
     const data = {
-      name: 'https://ingest.f00.f00/api/1/envelope/?sentry_key=dsn&sentry_version=7',
+      name: 'https://ingest.f00.f00/api/1/envelope/?mytracelight_key=dsn&mytracelight_version=7',
       entryType: 'resource',
       startTime: 234462.69999998808,
       duration: 55.70000001788139,

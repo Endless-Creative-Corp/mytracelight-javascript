@@ -6,13 +6,13 @@ import {
   DB_RESPONSE_STATUS_CODE,
   DB_SYSTEM_NAME,
   ERROR_TYPE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_STATUS_MESSAGE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_STATUS_MESSAGE,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { Event, SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { supports } from '../../../utils';
@@ -43,8 +43,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
               value:
                 'CREATE TABLE "User" ("id" SERIAL NOT NULL,"createdAt" TIMESTAMP(?) NOT NULL DEFAULT CURRENT_TIMESTAMP,"email" TEXT NOT NULL,"name" TEXT,CONSTRAINT "User_pkey" PRIMARY KEY ("id"))',
             },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'CREATE TABLE "User"' },
@@ -64,8 +64,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'INSERT INTO "User" ("email", "name") VALUES ($1, ?)' },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-            [SENTRY_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "User"' },
@@ -85,8 +85,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'UPDATE' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'UPDATE "User" SET "name" = ? WHERE "email" = $1' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'UPDATE "User"' },
@@ -106,8 +106,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User" WHERE "email" = $1' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
@@ -130,8 +130,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User" WHERE "email" = $1 AND "name" = $2' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
@@ -151,8 +151,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * from generate_series(?,?) as x' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT generate_series' },
@@ -172,8 +172,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'DROP TABLE' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'DROP TABLE "User"' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'DROP TABLE "User"' },
@@ -195,12 +195,12 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_RESPONSE_STATUS_CODE]: { type: 'string', value: '42P01' },
             [ERROR_TYPE]: { type: 'string', value: 'PostgresError' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User" WHERE "email" = $1' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
-            [SENTRY_STATUS_MESSAGE]: { type: 'string', value: 'relation "User" does not exist' },
+            [MYTRACELIGHT_STATUS_MESSAGE]: { type: 'string', value: 'relation "User" does not exist' },
           }),
           name: 'SELECT "User"',
           status: 'error',
@@ -218,8 +218,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
           attributes: expect.objectContaining({
             [DB_NAMESPACE]: { type: 'string', value: 'test_db' },
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_OPERATION_NAME]: { type: 'string', value: 'DELETE' },
@@ -234,8 +234,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
           attributes: expect.objectContaining({
             [DB_NAMESPACE]: { type: 'string', value: 'test_db' },
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
@@ -308,13 +308,13 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             .start()
             .completed();
           expect({ items: receivedSpans }).toMatchObject(EXPECTED_SPANS);
-          for (const span of receivedSpans.filter(span => span.attributes[SENTRY_OP]?.value === DB)) {
+          for (const span of receivedSpans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === DB)) {
             expect(span.attributes[DB_QUERY_SUMMARY]).toEqual({ type: 'string', value: span.name });
           }
           expect(errorEvent).toMatchObject(EXPECTED_ERROR_EVENT);
 
           const segmentSpanId = receivedSpans.find(span => span.is_segment)?.span_id;
-          for (const span of receivedSpans.filter(span => span.attributes[SENTRY_OP]?.value === DB)) {
+          for (const span of receivedSpans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === DB)) {
             expect(span.parent_span_id).toBe(segmentSpanId);
           }
         });
@@ -338,8 +338,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
                 'CREATE TABLE "User" ("id" SERIAL NOT NULL,"createdAt" TIMESTAMP(?) NOT NULL DEFAULT CURRENT_TIMESTAMP,"email" TEXT NOT NULL,"name" TEXT,CONSTRAINT "User_pkey" PRIMARY KEY ("id"))',
             },
             'custom.requestHook': { type: 'string', value: 'called' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'CREATE TABLE "User"' },
@@ -361,8 +361,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'INSERT INTO "User" ("email", "name") VALUES ($1, ?)' },
             'custom.requestHook': { type: 'string', value: 'called' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "User"' },
@@ -383,8 +383,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User" WHERE "email" = $1' },
             'custom.requestHook': { type: 'string', value: 'called' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
@@ -402,8 +402,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_OPERATION_NAME]: { type: 'string', value: 'DROP TABLE' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'DROP TABLE "User"' },
             'custom.requestHook': { type: 'string', value: 'called' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'DROP TABLE "User"' },
@@ -458,8 +458,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
               value:
                 'CREATE TABLE "User" ("id" SERIAL NOT NULL,"createdAt" TIMESTAMP(?) NOT NULL DEFAULT CURRENT_TIMESTAMP,"email" TEXT NOT NULL,"name" TEXT,CONSTRAINT "User_pkey" PRIMARY KEY ("id"))',
             },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'CREATE TABLE "User"' },
@@ -474,8 +474,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'INSERT INTO "User" ("email", "name") VALUES ($1, ?)' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "User"' },
@@ -490,8 +490,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User" WHERE "email" = $1' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
@@ -506,8 +506,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'DELETE' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'DELETE FROM "User" WHERE "email" = $1' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'DELETE "User"' },
@@ -545,8 +545,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
               type: 'string',
               value: 'CREATE TABLE "User" ("id" SERIAL NOT NULL, "email" TEXT NOT NULL, PRIMARY KEY ("id"))',
             },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'CREATE TABLE "User"' },
@@ -562,8 +562,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'INSERT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'INSERT INTO "User" ("email") VALUES ($1)' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "User"' },
@@ -578,8 +578,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'SELECT' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'SELECT * FROM "User" WHERE "email" = $1' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "User"' },
@@ -594,8 +594,8 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
             [DB_SYSTEM_NAME]: { type: 'string', value: 'postgres' },
             [DB_OPERATION_NAME]: { type: 'string', value: 'DROP TABLE' },
             [DB_QUERY_TEXT]: { type: 'string', value: 'DROP TABLE "User"' },
-            [SENTRY_OP]: { type: 'string', value: DB },
-            [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
+            [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
             [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
             [SERVER_PORT]: { type: 'integer', value: 5445 },
             [DB_QUERY_SUMMARY]: { type: 'string', value: 'DROP TABLE "User"' },
@@ -635,14 +635,14 @@ describeWithDockerCompose('postgresjs v4 tracing channel', { workingDirectory: [
                 const segment = container.items.find(span => span.is_segment);
                 expect(segment?.name).toBe('Test Transaction');
 
-                const dbSpans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === DB);
+                const dbSpans = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === DB);
                 expect(dbSpans.map(span => span.attributes[DB_QUERY_TEXT]?.value)).toEqual([
                   'SELECT ? AS one',
                   'SELECT ? AS two',
                 ]);
                 for (const span of dbSpans) {
                   expect(span.parent_span_id).toBe(segment?.span_id);
-                  expect(span.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: ORIGIN });
+                  expect(span.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: ORIGIN });
                 }
               },
             })

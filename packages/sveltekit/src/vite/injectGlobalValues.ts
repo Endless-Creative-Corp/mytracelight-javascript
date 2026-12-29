@@ -5,9 +5,9 @@ import type { ResolvedKitConfig } from './kitConfig';
 import { getHooksFileName, makeEntryFileMatcher } from './svelteConfig';
 
 export type GlobalMyTraceLightValues = {
-  __sentry_sveltekit_output_dir?: string;
+  __mytracelight_sveltekit_output_dir?: string;
   /** The release `mytracelightHandle` adds to the pages it renders */
-  __sentry_sveltekit_release?: string;
+  __mytracelight_sveltekit_release?: string;
   MYTRACELIGHT_RELEASE?: { id?: string };
 };
 
@@ -18,7 +18,7 @@ export type GlobalMyTraceLightValues = {
  */
 export type GlobalWithMyTraceLightValues = InternalGlobal & GlobalMyTraceLightValues;
 
-export const VIRTUAL_GLOBAL_VALUES_FILE = '\0sentry-inject-global-values-file';
+export const VIRTUAL_GLOBAL_VALUES_FILE = '\0mytracelight-inject-global-values-file';
 
 /**
  * @returns code that injects @param globalMyTraceLightValues into the global object.
@@ -65,7 +65,7 @@ export function makeGlobalValuesInjectionPlugin(options: GlobalValuesInjectionOp
       const adapterOutputDir = await getAdapterOutputDir();
 
       const globalMyTraceLightValues: GlobalMyTraceLightValues = {
-        __sentry_sveltekit_output_dir: adapterOutputDir,
+        __mytracelight_sveltekit_output_dir: adapterOutputDir,
       };
 
       if (debug) {

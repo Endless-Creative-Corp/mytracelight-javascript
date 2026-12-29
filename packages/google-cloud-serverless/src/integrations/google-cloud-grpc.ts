@@ -1,5 +1,11 @@
-import { RPC_METHOD, RPC_SERVICE, RPC_SYSTEM_NAME, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { GRPC } from '@sentry/conventions/op';
+import {
+  RPC_METHOD,
+  RPC_SERVICE,
+  RPC_SYSTEM_NAME,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GRPC } from '@mytracelight/conventions/op';
 import type { Client, IntegrationFn } from '@mytracelight/core';
 import { defineIntegration, fill, getClient } from '@mytracelight/core';
 import { startInactiveSpan } from '@mytracelight/node';
@@ -105,8 +111,8 @@ export function fillGrpcFunction(stub: Stub, serviceIdentifier: string, methodNa
       name: `${callType} ${methodName}`,
       onlyIfParent: true,
       attributes: {
-        [SENTRY_OP]: GRPC,
-        [SENTRY_ORIGIN]: 'auto.grpc.google_cloud',
+        [MYTRACELIGHT_OP]: GRPC,
+        [MYTRACELIGHT_ORIGIN]: 'auto.grpc.google_cloud',
         [RPC_SYSTEM_NAME]: 'grpc',
         [RPC_SERVICE]: serviceIdentifier,
         [RPC_METHOD]: methodName,

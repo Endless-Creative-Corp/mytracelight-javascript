@@ -8,7 +8,7 @@ import {
   GCP_FUNCTION_CONTEXT_TIME,
   GCP_FUNCTION_CONTEXT_TIMESTAMP,
   GCP_FUNCTION_CONTEXT_TYPE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { IntegrationFn } from '@mytracelight/core';
 import { defineIntegration, getCurrentScope, safeSetSpanJSONAttributes } from '@mytracelight/core';
 

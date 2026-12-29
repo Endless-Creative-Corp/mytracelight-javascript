@@ -94,7 +94,7 @@ it('continues an incoming MyTraceLight trace instead of the Cloudflare trace', a
     .start(signal);
 
   await runner.makeRequest('get', '/', {
-    headers: { 'sentry-trace': '12345678901234567890123456789012-1234567890123456-1' },
+    headers: { 'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1' },
   });
   await runner.completed();
 

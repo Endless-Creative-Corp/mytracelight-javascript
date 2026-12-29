@@ -16,7 +16,7 @@ app.get('/done', (_request, response) => {
   response.send('ok');
 });
 
-// The tunnel posts `application/x-sentry-envelope`, which `express.json()` leaves alone.
+// The tunnel posts `application/x-mytracelight-envelope`, which `express.json()` leaves alone.
 app.use(express.json());
 
 // Middleware style

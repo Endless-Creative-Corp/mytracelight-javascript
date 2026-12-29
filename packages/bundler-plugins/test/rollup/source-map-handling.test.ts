@@ -18,7 +18,7 @@ const THIRD_DEBUG_ID = '99999999-8888-7777-6666-555555555555';
 const MAP = JSON.stringify({ version: 3, sources: ['index.ts'], mappings: 'AAAA' });
 
 function chunk(debugId: string): string {
-  return `console.log(1);\n;!function(){try{var e={},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="${debugId}",e._sentryDebugIdIdentifier="sentry-dbid-${debugId}")}catch(e){}}();`;
+  return `console.log(1);\n;!function(){try{var e={},n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="${debugId}",e._mytracelightDebugIdIdentifier="mytracelight-dbid-${debugId}")}catch(e){}}();`;
 }
 
 function bundleWith(debugId: string): OutputBundle {

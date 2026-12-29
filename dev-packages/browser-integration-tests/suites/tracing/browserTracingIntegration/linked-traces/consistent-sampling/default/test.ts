@@ -1,6 +1,10 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
-import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE, extractTraceparentData, parseBaggageHeader } from '@mytracelight/core';
+import {
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
+  extractTraceparentData,
+  parseBaggageHeader,
+} from '@mytracelight/core';
 import { mytracelightTest } from '../../../../../../utils/fixtures';
 import { shouldSkipTracingTest, waitForTracingHeadersOnUrl } from '../../../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpanEnvelope } from '../../../../../../utils/spanUtils';
@@ -67,7 +71,7 @@ mytracelightTest.describe('When `consistentTraceSampling` is `true`', () => {
           span_id: customTraceSpan.span_id,
           sampled: true,
           attributes: {
-            [SENTRY_LINK_TYPE]: {
+            [MYTRACELIGHT_LINK_TYPE]: {
               type: 'string',
               value: 'previous_trace',
             },
@@ -138,13 +142,13 @@ mytracelightTest.describe('When `consistentTraceSampling` is `true`', () => {
       });
 
       expect(parseBaggageHeader(baggage)).toEqual({
-        'sentry-environment': 'production',
-        'sentry-public_key': 'public',
-        'sentry-sample_rand': `${pageloadSampleRand}`,
-        'sentry-sample_rate': '1',
-        'sentry-sampled': 'true',
-        'sentry-trace_id': fetchTraceSpan.trace_id,
-        'sentry-transaction': 'custom root span 2',
+        'mytracelight-environment': 'production',
+        'mytracelight-public_key': 'public',
+        'mytracelight-sample_rand': `${pageloadSampleRand}`,
+        'mytracelight-sample_rate': '1',
+        'mytracelight-sampled': 'true',
+        'mytracelight-trace_id': fetchTraceSpan.trace_id,
+        'mytracelight-transaction': 'custom root span 2',
       });
     });
   });

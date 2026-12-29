@@ -12,12 +12,12 @@ import { browserTracingIntegration } from '../../src/client';
 import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME } from '@mytracelight/core';
 import {
   PAGE_SERVER_RENDERING_TYPE,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { PAGELOAD } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 
 // we have to overwrite the global mock from `vitest.setup.ts` here to reset the
 // `navigating` store for each test.
@@ -74,8 +74,10 @@ describe('browserTracingIntegration', () => {
 
   const routingSpanEndSpy = vi.spyOn(mockedRoutingSpan, 'end');
 
-  // @ts-expect-error - mockedRoutingSpan is not a complete Span, that's fine
-  const startInactiveSpanSpy = vi.spyOn(MyTraceLightSvelte, 'startInactiveSpan').mockImplementation(() => mockedRoutingSpan);
+  const startInactiveSpanSpy = vi
+    .spyOn(MyTraceLightSvelte, 'startInactiveSpan')
+    // @ts-expect-error - mockedRoutingSpan is not a complete Span, that's fine
+    .mockImplementation(() => mockedRoutingSpan);
 
   beforeEach(() => {
     createdRootSpan = undefined;
@@ -128,14 +130,14 @@ describe('browserTracingIntegration', () => {
     expect(startBrowserTracingPageLoadSpanSpy).toHaveBeenCalledWith(fakeClient, {
       name: '/',
       attributes: {
-        'sentry.op': 'pageload',
-        [SENTRY_ORIGIN]: 'auto.pageload.sveltekit',
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        'mytracelight.op': 'pageload',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.sveltekit',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
       },
     });
 
     // We emit an update to the `page` store to simulate the SvelteKit router lifecycle
-    // TODO(v11): switch to `page` from `$app/state`
+    // TODO: switch to `page` from `$app/state`
     // @ts-expect-error - page is a writable but the types say it's just readable
     // eslint-disable-next-line typescript/no-deprecated
     page.set({ route: { id: 'testRoute' } });
@@ -144,7 +146,7 @@ describe('browserTracingIntegration', () => {
     expect(createdRootSpan?.updateName).toHaveBeenCalledTimes(1);
     expect(createdRootSpan?.updateName).toHaveBeenCalledWith('testRoute');
     expect(createdRootSpan?.setAttributes).toHaveBeenCalledWith({
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       [URL_TEMPLATE]: 'testRoute',
     });
   });
@@ -176,7 +178,7 @@ describe('browserTracingIntegration', () => {
     await vi.dynamicImportSettled();
 
     // We emit an update to the `page` store to simulate the SvelteKit router lifecycle
-    // TODO(v11): switch to `page` from `$app/state`
+    // TODO: switch to `page` from `$app/state`
     // @ts-expect-error - page is a writable but the types say it's just readable
     // eslint-disable-next-line typescript/no-deprecated
     page.set({ route: { id: 'testRoute/:id' } });
@@ -200,9 +202,9 @@ describe('browserTracingIntegration', () => {
     expect(startBrowserTracingPageLoadSpanSpy).toHaveBeenCalledWith(fakeClient, {
       name: '/',
       attributes: {
-        [SENTRY_OP]: PAGELOAD,
-        [SENTRY_ORIGIN]: 'auto.pageload.sveltekit',
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_OP]: PAGELOAD,
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.sveltekit',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
         [PAGE_SERVER_RENDERING_TYPE]: 'static',
       },
     });
@@ -217,7 +219,7 @@ describe('browserTracingIntegration', () => {
     await vi.dynamicImportSettled();
 
     // We emit an update to the `navigating` store to simulate the SvelteKit navigation lifecycle
-    // TODO(v11): switch to `navigating` from `$app/state`
+    // TODO: switch to `navigating` from `$app/state`
     // @ts-expect-error - page is a writable but the types say it's just readable
     // eslint-disable-next-line typescript/no-deprecated
     navigating.set({
@@ -238,12 +240,15 @@ describe('browserTracingIntegration', () => {
     await vi.dynamicImportSettled();
 
     // We emit an update to the `navigating` store to simulate the SvelteKit navigation lifecycle
-    // TODO(v11): switch to `navigating` from `$app/state`
+    // TODO: switch to `navigating` from `$app/state`
     // @ts-expect-error - page is a writable but the types say it's just readable
     // eslint-disable-next-line typescript/no-deprecated
     navigating.set({
       from: { route: { id: '/users' }, url: { pathname: '/users' } },
-      to: { route: { id: '/users/[id]' }, url: { pathname: '/users/7762', href: 'https://mytracelight-test.io/users/7762' } },
+      to: {
+        route: { id: '/users/[id]' },
+        url: { pathname: '/users/7762', href: 'https://mytracelight-test.io/users/7762' },
+      },
       type: 'link',
     });
 
@@ -254,13 +259,13 @@ describe('browserTracingIntegration', () => {
       {
         name: '/users/[id]',
         attributes: {
-          'sentry.op': 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          'mytracelight.op': 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: '/users/[id]',
-          'sentry.sveltekit.navigation.from': '/users',
-          'sentry.sveltekit.navigation.to': '/users/[id]',
-          'sentry.sveltekit.navigation.type': 'link',
+          'mytracelight.sveltekit.navigation.from': '/users',
+          'mytracelight.sveltekit.navigation.to': '/users/[id]',
+          'mytracelight.sveltekit.navigation.type': 'link',
         },
       },
       { url: 'https://mytracelight-test.io/users/7762' },
@@ -269,17 +274,17 @@ describe('browserTracingIntegration', () => {
     expect(startInactiveSpanSpy).toHaveBeenCalledWith({
       name: 'SvelteKit Route Change',
       attributes: {
-        [SENTRY_OP]: 'router',
-        [SENTRY_ORIGIN]: 'auto.ui.sveltekit',
-        'sentry.sveltekit.navigation.from': '/users',
-        'sentry.sveltekit.navigation.to': '/users/[id]',
-        'sentry.sveltekit.navigation.type': 'link',
+        [MYTRACELIGHT_OP]: 'router',
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.sveltekit',
+        'mytracelight.sveltekit.navigation.from': '/users',
+        'mytracelight.sveltekit.navigation.to': '/users/[id]',
+        'mytracelight.sveltekit.navigation.type': 'link',
       },
       onlyIfParent: true,
     });
 
     // We emit `null` here to simulate the end of the navigation lifecycle
-    // TODO(v11): switch to `navigating` from `$app/state`
+    // TODO: switch to `navigating` from `$app/state`
     // @ts-expect-error - navigating is a writable but the types say it's just readable
     // eslint-disable-next-line typescript/no-deprecated
     navigating.set(null);
@@ -301,19 +306,22 @@ describe('browserTracingIntegration', () => {
     integration.afterAllSetup(streamingClient);
     await vi.dynamicImportSettled();
 
-    // TODO(v11): switch to `navigating` from `$app/state`
+    // TODO: switch to `navigating` from `$app/state`
     // @ts-expect-error - navigating is a writable but the types say it's just readable
     // eslint-disable-next-line typescript/no-deprecated
     navigating.set({
       from: { route: { id: '/users' }, url: { pathname: '/users' } },
-      to: { route: { id: '/users/[id]' }, url: { pathname: '/users/7762', href: 'https://mytracelight-test.io/users/7762' } },
+      to: {
+        route: { id: '/users/[id]' },
+        url: { pathname: '/users/7762', href: 'https://mytracelight-test.io/users/7762' },
+      },
       type: 'link',
     });
 
     expect(startInactiveSpanSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Router',
-        attributes: expect.objectContaining({ [SENTRY_OP]: 'router' }),
+        attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: 'router' }),
       }),
     );
   });
@@ -332,7 +340,7 @@ describe('browserTracingIntegration', () => {
     integration.afterAllSetup(streamingClient);
     await vi.dynamicImportSettled();
 
-    // TODO(v11): switch to `navigating` from `$app/state`
+    // TODO: switch to `navigating` from `$app/state`
     // @ts-expect-error - navigating is a writable but the types say it's just readable
     // eslint-disable-next-line typescript/no-deprecated
     navigating.set({
@@ -346,7 +354,7 @@ describe('browserTracingIntegration', () => {
       streamingClient,
       expect.objectContaining({
         name: 'Navigation',
-        attributes: expect.objectContaining({ [SENTRY_SEGMENT_NAME_SOURCE]: 'url' }),
+        attributes: expect.objectContaining({ [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' }),
       }),
       { url: 'https://mytracelight-test.io/users/7762' },
     );
@@ -362,7 +370,7 @@ describe('browserTracingIntegration', () => {
       await vi.dynamicImportSettled();
 
       // We emit an update to the `navigating` store to simulate the SvelteKit navigation lifecycle
-      // TODO(v11): switch to `navigating` from `$app/state`
+      // TODO: switch to `navigating` from `$app/state`
       // @ts-expect-error - navigating is a writable but the types say it's just readable
       // eslint-disable-next-line typescript/no-deprecated
       navigating.set({
@@ -381,7 +389,7 @@ describe('browserTracingIntegration', () => {
       integration.afterAllSetup(fakeClient);
       await vi.dynamicImportSettled();
 
-      // TODO(v11): switch to `navigating` from `$app/state`
+      // TODO: switch to `navigating` from `$app/state`
       // @ts-expect-error - navigating is a writable but the types say it's just readable
       // eslint-disable-next-line typescript/no-deprecated
       navigating.set({
@@ -398,12 +406,12 @@ describe('browserTracingIntegration', () => {
         {
           name: '/users/[id]',
           attributes: {
-            'sentry.op': 'navigation',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-            [SENTRY_ORIGIN]: 'auto.navigation.sveltekit',
+            'mytracelight.op': 'navigation',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+            [MYTRACELIGHT_ORIGIN]: 'auto.navigation.sveltekit',
             [URL_TEMPLATE]: '/users/[id]',
-            'sentry.sveltekit.navigation.from': '/users/[id]',
-            'sentry.sveltekit.navigation.to': '/users/[id]',
+            'mytracelight.sveltekit.navigation.from': '/users/[id]',
+            'mytracelight.sveltekit.navigation.to': '/users/[id]',
           },
         },
         { url: 'https://mytracelight-test.io/users/223412' },
@@ -412,10 +420,10 @@ describe('browserTracingIntegration', () => {
       expect(startInactiveSpanSpy).toHaveBeenCalledWith({
         name: 'SvelteKit Route Change',
         attributes: {
-          [SENTRY_OP]: 'router',
-          [SENTRY_ORIGIN]: 'auto.ui.sveltekit',
-          'sentry.sveltekit.navigation.from': '/users/[id]',
-          'sentry.sveltekit.navigation.to': '/users/[id]',
+          [MYTRACELIGHT_OP]: 'router',
+          [MYTRACELIGHT_ORIGIN]: 'auto.ui.sveltekit',
+          'mytracelight.sveltekit.navigation.from': '/users/[id]',
+          'mytracelight.sveltekit.navigation.to': '/users/[id]',
         },
         onlyIfParent: true,
       });
@@ -431,7 +439,7 @@ describe('browserTracingIntegration', () => {
 
       // window.location.pathname is "/" in tests
 
-      // TODO(v11): switch to `navigating` from `$app/state`
+      // TODO: switch to `navigating` from `$app/state`
       // @ts-expect-error - navigating is a writable but the types say it's just readable
       // eslint-disable-next-line typescript/no-deprecated
       navigating.set({

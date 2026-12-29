@@ -29,7 +29,7 @@ test('Should create a span for route handlers and correctly set span status depe
   const routehandlerSpan = await routehandlerSpanPromise;
 
   expect(routehandlerSpan.status).toBe('error');
-  expect(routehandlerSpan.attributes['sentry.status.message']?.value).toBe('invalid_argument');
+  expect(routehandlerSpan.attributes['mytracelight.status.message']?.value).toBe('invalid_argument');
   expect(getSpanOp(routehandlerSpan)).toBe('http.server');
 });
 
@@ -56,7 +56,7 @@ test('Should record exceptions and spans for faulty route handlers', async ({ re
 
   expect(routehandlerSpan.status).toBe('error');
   expect(getSpanOp(routehandlerSpan)).toBe('http.server');
-  expect(String(routehandlerSpan.attributes['sentry.origin']?.value)).toContain('auto');
+  expect(String(routehandlerSpan.attributes['mytracelight.origin']?.value)).toContain('auto');
 
   expect(routehandlerError.exception?.values?.[0].value).toBe('route-handler-error');
 
@@ -78,7 +78,7 @@ test.describe('Edge runtime', () => {
     const routehandlerSpan = await routehandlerSpanPromise;
 
     expect(routehandlerSpan.status).toBe('error');
-    expect(routehandlerSpan.attributes['sentry.status.message']?.value).toBe('unauthenticated');
+    expect(routehandlerSpan.attributes['mytracelight.status.message']?.value).toBe('unauthenticated');
     expect(getSpanOp(routehandlerSpan)).toBe('http.server');
   });
 

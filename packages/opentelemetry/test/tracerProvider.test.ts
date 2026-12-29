@@ -52,11 +52,11 @@ describe('MyTraceLightTracerProvider', () => {
 
     expect(spanToJSON(span as Span)).toEqual({
       attributes: {
-        'sentry.origin': 'manual',
-        'sentry.sample_rate': 1,
+        'mytracelight.origin': 'manual',
+        'mytracelight.sample_rate': 1,
         'db.system.name': 'postgresql',
         'db.statement': 'SELECT * FROM users',
-        'sentry.segment.name.source': 'custom',
+        'mytracelight.segment.name.source': 'custom',
       },
       name: 'SELECT users',
       parent_span_id: undefined,
@@ -149,6 +149,6 @@ describe('MyTraceLightTracerProvider', () => {
 
     expect(json.trace_id).toBe('12312012123120121231201212312012');
     expect(json.parent_span_id).toBe('1121201211212012');
-    expect(json.attributes['sentry.kind']).toBe('server');
+    expect(json.attributes['mytracelight.kind']).toBe('server');
   });
 });

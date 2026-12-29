@@ -3,7 +3,6 @@ import * as MyTraceLight from '@mytracelight/nextjs';
 /**
  * Tests generateMetadata function with cache components, this calls the propagation context to be set
  * Which will generate and set a trace id in the propagation context, which should trigger the random API error if unpatched
- * See: https://github.com/getsentry/sentry-javascript/issues/18392
  */
 export function generateMetadata() {
   return {

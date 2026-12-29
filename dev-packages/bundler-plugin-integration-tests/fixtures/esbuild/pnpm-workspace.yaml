@@ -2,5 +2,6 @@ allowBuilds:
   esbuild: true
 minimumReleaseAge: 0
 overrides:
-  '@mytracelight/bundler-plugins': 'file:../../../../packages/bundler-plugins/mytracelight-bundler-plugins-11.27.0.tgz'
-  '@mytracelight/core': 'file:../../../../packages/core/mytracelight-core-11.27.0.tgz'
+  '@mytracelight/bundler-plugins': 'file:../../../../packages/bundler-plugins/mytracelight-bundler-plugins-1.0.0.tgz'
+  '@mytracelight/conventions': 'file:../../../../packages/conventions/mytracelight-conventions-1.0.0.tgz'
+  '@mytracelight/core': 'file:../../../../packages/core/mytracelight-core-1.0.0.tgz'

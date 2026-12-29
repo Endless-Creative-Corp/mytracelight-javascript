@@ -53,10 +53,10 @@ describe('req', () => {
   });
 
   it('resolves with the response for a string URL', async () => {
-    const response = await req(`${baseUrl}/api/42/envelope/?sentry_key=abc`);
+    const response = await req(`${baseUrl}/api/42/envelope/?mytracelight_key=abc`);
 
     expect(response.statusCode).toBe(201);
-    expect(response.headers['x-request-path']).toBe('/api/42/envelope/?sentry_key=abc');
+    expect(response.headers['x-request-path']).toBe('/api/42/envelope/?mytracelight_key=abc');
   });
 
   it('resolves with the response for a URL object', async () => {

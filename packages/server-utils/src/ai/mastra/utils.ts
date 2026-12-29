@@ -35,7 +35,7 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { AGENT_SPAN_TYPES, MODEL_SPAN_TYPES, SPAN_TYPE_OPS, TOOL_SPAN_TYPES } from './constants';
 import type { MastraExportedSpan, MastraSpanType, MastraUsageStats } from './types';
 
@@ -57,7 +57,6 @@ export function getOperation(spanType: MastraSpanType): { op: string; operationN
 
 /**
  * `{operation} {identifier}` per the gen_ai name templates. Mastra's own span name is never used.
- * https://conventions.sentry.dev/names/
  */
 export function getSpanName(span: MastraExportedSpan): string {
   const operationName = getOperation(span.type)?.operationName ?? span.type;

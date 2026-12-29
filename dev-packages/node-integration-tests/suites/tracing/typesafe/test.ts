@@ -8,10 +8,10 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
@@ -30,15 +30,17 @@ describe('TypeSafe integration', () => {
         const spansPromise = runner.collectStreamedSpans(
           spans =>
             spans.some(span => span.is_segment && span.name === 'main') &&
-            spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE).length >= 4,
+            spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE).length >= 4,
         );
 
         await runner.start().completed();
 
-        const decideSpans = (await spansPromise).filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE);
+        const decideSpans = (await spansPromise).filter(
+          span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE,
+        );
         expect(decideSpans).toHaveLength(4);
         for (const span of decideSpans) {
-          expect(span.attributes[SENTRY_ORIGIN]?.value).toBe('auto.ai.typesafe');
+          expect(span.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.typesafe');
           expect(span.attributes[GEN_AI_OPERATION_NAME]?.value).toBe('decide');
           expect(span.attributes[GEN_AI_PROVIDER_NAME]?.value).toBe('typesafe');
         }
@@ -116,12 +118,14 @@ describe('TypeSafe integration', () => {
         const spansPromise = runner.collectStreamedSpans(
           spans =>
             spans.some(span => span.is_segment && span.name === 'main') &&
-            spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE).length >= 4,
+            spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE).length >= 4,
         );
 
         await runner.start().completed();
 
-        const decideSpans = (await spansPromise).filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE);
+        const decideSpans = (await spansPromise).filter(
+          span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE,
+        );
         expect(decideSpans).toHaveLength(4);
         expect(decideSpans.filter(span => span.status === 'error')).toHaveLength(2);
         for (const span of decideSpans) {
@@ -146,12 +150,14 @@ describe('TypeSafe integration', () => {
         const spansPromise = runner.collectStreamedSpans(
           spans =>
             spans.some(span => span.is_segment && span.name === 'main') &&
-            spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE).length >= 2,
+            spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE).length >= 2,
         );
 
         await runner.start().completed();
 
-        const decideSpans = (await spansPromise).filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE);
+        const decideSpans = (await spansPromise).filter(
+          span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE,
+        );
         const recordedByModel = Object.fromEntries(
           decideSpans.map(span => [
             span.attributes[GEN_AI_REQUEST_MODEL]?.value,
@@ -179,12 +185,14 @@ describe('TypeSafe integration', () => {
         const spansPromise = runner.collectStreamedSpans(
           spans =>
             spans.some(span => span.is_segment && span.name === 'main') &&
-            spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE).length >= 2,
+            spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE).length >= 2,
         );
 
         await runner.start().completed();
 
-        const decideSpans = (await spansPromise).filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE);
+        const decideSpans = (await spansPromise).filter(
+          span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE,
+        );
         const hooksByModel = Object.fromEntries(
           decideSpans.map(span => [
             span.attributes[GEN_AI_REQUEST_MODEL]?.value,

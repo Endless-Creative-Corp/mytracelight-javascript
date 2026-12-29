@@ -10,7 +10,7 @@ import type { SerializedStreamedSpan } from '@mytracelight/core';
 // deprecated `gen_ai.response.text`.
 function assertGenAiStreamingSpan(span: SerializedStreamedSpan): void {
   expect(getSpanOp(span)).toBe('gen_ai.chat');
-  expect(span.attributes['sentry.origin']?.value).toBe('auto.ai.cloudflare.workers_ai');
+  expect(span.attributes['mytracelight.origin']?.value).toBe('auto.ai.cloudflare.workers_ai');
   expect(span.attributes['gen_ai.operation.name']?.value).toBe('chat');
   expect(span.attributes['gen_ai.request.model']?.value).toBe('@cf/meta/llama-3.1-8b-instruct');
   expect(span.attributes['gen_ai.response.streaming']?.value).toBe(true);

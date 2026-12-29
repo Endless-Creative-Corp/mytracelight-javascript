@@ -25,7 +25,7 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
         delete: sourcemaps.delete,
       },
     );
-    // TODO(v12): Remove along with the flat `deleteSourcemapsAfterUpload`.
+    // TODO(v2): Remove along with the flat `deleteSourcemapsAfterUpload`.
     if (options.deleteSourcemapsAfterUpload !== undefined && !warnedAboutFlatDeleteOption) {
       warnedAboutFlatDeleteOption = true;
       consoleSandbox(() => {
@@ -83,7 +83,7 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
           sourcemaps: {
             // Only include files from the build output directory
             assets: ['./public/**'],
-            // TODO(v12): Remove along with `sourcemaps.disable`.
+            // TODO(v2): Remove along with `sourcemaps.disable`.
             // oxlint-disable-next-line typescript/no-deprecated
             disable: options.sourcemaps?.disable,
             upload: options.sourcemaps?.upload,
@@ -109,7 +109,9 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
             }
             if (message.includes('authentication credentials were not provided')) {
               // eslint-disable-next-line no-console
-              console.warn('MyTraceLight [Warn]: Cannot upload source maps due to missing MYTRACELIGHT_AUTH_TOKEN env variable.');
+              console.warn(
+                'MyTraceLight [Warn]: Cannot upload source maps due to missing MYTRACELIGHT_AUTH_TOKEN env variable.',
+              );
               return;
             }
             throw err;

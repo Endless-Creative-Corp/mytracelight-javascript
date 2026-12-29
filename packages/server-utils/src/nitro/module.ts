@@ -96,7 +96,7 @@ interface MyTraceLightNitroInstance {
 }
 
 // `Symbol.for`, so that instances from different copies of the SDK recognize each other.
-const MYTRACELIGHT_NITRO_INSTANCE = Symbol.for('sentry.nitro.instance');
+const MYTRACELIGHT_NITRO_INSTANCE = Symbol.for('mytracelight.nitro.instance');
 
 const RUNTIME_PLUGIN_ID = '#mytracelight/nitro-plugin';
 const SERVER_CONFIG_FILE_NAME = 'mytracelight.server.config';
@@ -111,7 +111,7 @@ export function createMyTraceLightNitroModule(
   options: MyTraceLightNitroOptions,
   { installedBy = 'module', createBuildPluginManager }: CreateMyTraceLightNitroModuleOptions = {},
 ): MyTraceLightNitroModule {
-  const instance: MyTraceLightNitroInstance = { id: Symbol('sentry.nitro.instance'), installedBy };
+  const instance: MyTraceLightNitroInstance = { id: Symbol('mytracelight.nitro.instance'), installedBy };
 
   return {
     name: 'mytracelight',
@@ -158,7 +158,8 @@ function getActiveInstance(nitro: NitroLike, self: MyTraceLightNitroInstance): M
 }
 
 function duplicateInstanceWarning(active: MyTraceLightNitroInstance, self: MyTraceLightNitroInstance): string {
-  const activeName = active.installedBy === 'vite' ? '`mytracelightVitePlugin`' : 'the first `mytracelightNitro()` in `modules`';
+  const activeName =
+    active.installedBy === 'vite' ? '`mytracelightVitePlugin`' : 'the first `mytracelightNitro()` in `modules`';
   const removeHint =
     active.installedBy === 'vite' && self.installedBy === 'module'
       ? ' Remove `mytracelightNitro()` from `modules` in your Nitro config.'

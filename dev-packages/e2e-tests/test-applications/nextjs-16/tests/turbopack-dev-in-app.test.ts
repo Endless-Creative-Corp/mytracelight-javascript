@@ -2,7 +2,6 @@ import test, { expect } from '@playwright/test';
 import { waitForError } from '@mytracelight-internal/test-utils';
 import { isTurbopackDevMode } from './isDevMode';
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/23176
 //
 // Under `next dev` with Turbopack, server stack frames get their `in_app` classification inverted:
 // Turbopack names vendor chunks `node_modules_<pkg>_<hash>.js` (underscores, no `node_modules/`

@@ -44,7 +44,7 @@ function makeSourceMapDeletionOptions(
   const sdkEnabledSourceMaps = (environment?: string): boolean =>
     environment === undefined && state.sdkEnabledSourceMaps;
 
-  // TODO(v12): Remove along with `sourcemaps.disable`.
+  // TODO(v2): Remove along with `sourcemaps.disable`.
   const keepSdkEnabledSourceMaps = keepWhenUploadDisabled && !!resolveSourceMapsFeatures(sourcemaps).legacyDisable;
 
   return {
@@ -193,7 +193,9 @@ export function makeAddMyTraceLightVitePluginSolidStart2(
   ];
 }
 
-function withoutReleaseInjection(options: MyTraceLightVitePluginInternalOptions): MyTraceLightVitePluginInternalOptions {
+function withoutReleaseInjection(
+  options: MyTraceLightVitePluginInternalOptions,
+): MyTraceLightVitePluginInternalOptions {
   return { ...options, release: { ...options.release, inject: false } };
 }
 
@@ -229,7 +231,7 @@ export function makeEnableSourceMapsVitePlugin(
   ];
 }
 
-/** There are 3 ways to set up source map generation (https://github.com/getsentry/sentry-javascript/issues/13993)
+/** There are 3 ways to set up source map generation
  *
  *     1. User explicitly disabled source maps
  *       - keep this setting (emit a warning that errors won't be unminified in MyTraceLight)
@@ -281,7 +283,7 @@ export function getUpdatedSourceMapSettings(
     const { injectDebugIds, upload, legacyDisable } = resolveSourceMapsFeatures(sourcemaps);
 
     // Without an upload, MyTraceLight only turns source maps on when `sourcemaps.delete: false` keeps them.
-    // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
+    // TODO(v2): Remove the `disable-upload` case along with `sourcemaps.disable`.
     if (upload || legacyDisable === 'disable-upload' || (sourcemaps?.delete === false && injectDebugIds)) {
       updatedSourceMapSetting = 'hidden';
 

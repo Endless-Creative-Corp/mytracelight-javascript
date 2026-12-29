@@ -1,10 +1,10 @@
-import { SENTRY_TIMESTAMP_SEQUENCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_TIMESTAMP_SEQUENCE } from '@mytracelight/conventions/attributes';
 
 let _sequenceNumber = 0;
 let _previousTimestampMs: number | undefined;
 
 /**
- * Returns the `sentry.timestamp.sequence` attribute entry for a serialized telemetry item.
+ * Returns the `mytracelight.timestamp.sequence` attribute entry for a serialized telemetry item.
  *
  * The sequence number starts at 0 and increments by 1 for each item captured.
  * It resets to 0 when the current item's integer millisecond timestamp differs
@@ -27,7 +27,7 @@ export function getSequenceAttribute(timestampInSeconds: number): {
   _previousTimestampMs = nowMs;
 
   return {
-    key: SENTRY_TIMESTAMP_SEQUENCE,
+    key: MYTRACELIGHT_TIMESTAMP_SEQUENCE,
     value: { value, type: 'integer' },
   };
 }

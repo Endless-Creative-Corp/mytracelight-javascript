@@ -80,7 +80,7 @@ describe('React Router client SDK', () => {
       });
 
       it('uses the release that the server put in the page', () => {
-        document.head.innerHTML = '<meta name="sentry-release" content="page-release">';
+        document.head.innerHTML = '<meta name="mytracelight-release" content="page-release">';
 
         const client = reactRouterInit({});
 
@@ -88,7 +88,7 @@ describe('React Router client SDK', () => {
       });
 
       it('prefers a release passed to init over the one in the page', () => {
-        document.head.innerHTML = '<meta name="sentry-release" content="page-release">';
+        document.head.innerHTML = '<meta name="mytracelight-release" content="page-release">';
 
         const client = reactRouterInit({ release: 'init-release' });
 

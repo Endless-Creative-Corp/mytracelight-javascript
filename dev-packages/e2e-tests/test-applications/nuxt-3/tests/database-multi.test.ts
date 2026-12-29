@@ -27,7 +27,7 @@ test.describe('multiple database instances', () => {
       'db.query.text': { type: 'string', value: 'SELECT * FROM default_table WHERE id = ?' },
       'db.system.name': { type: 'string', value: 'sqlite' },
       'db.namespace': { type: 'string', value: 'db.sqlite' },
-      'sentry.origin': { type: 'string', value: 'auto.db.nuxt' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.nuxt' },
     });
   });
 
@@ -46,7 +46,7 @@ test.describe('multiple database instances', () => {
       'db.query.text': { type: 'string', value: 'SELECT * FROM user_profiles WHERE id = ?' },
       'db.system.name': { type: 'string', value: 'sqlite' },
       'db.namespace': { type: 'string', value: 'users_db.sqlite' },
-      'sentry.origin': { type: 'string', value: 'auto.db.nuxt' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.nuxt' },
     });
   });
 
@@ -65,7 +65,7 @@ test.describe('multiple database instances', () => {
       'db.query.text': { type: 'string', value: 'SELECT * FROM events WHERE id = ?' },
       'db.system.name': { type: 'string', value: 'sqlite' },
       'db.namespace': { type: 'string', value: 'analytics_db.sqlite' },
-      'sentry.origin': { type: 'string', value: 'auto.db.nuxt' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.nuxt' },
     });
   });
 
@@ -87,21 +87,21 @@ test.describe('multiple database instances', () => {
       'db.query.text': { type: 'string', value: 'SELECT * FROM sessions WHERE id = ?' },
       'db.namespace': { type: 'string', value: 'db.sqlite' },
       'db.system.name': { type: 'string', value: 'sqlite' },
-      'sentry.origin': { type: 'string', value: 'auto.db.nuxt' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.nuxt' },
     });
     expect(accountSpan?.attributes).toMatchObject({
       'db.query.summary': { type: 'string', value: 'SELECT accounts' },
       'db.query.text': { type: 'string', value: 'SELECT * FROM accounts WHERE id = ?' },
       'db.namespace': { type: 'string', value: 'users_db.sqlite' },
       'db.system.name': { type: 'string', value: 'sqlite' },
-      'sentry.origin': { type: 'string', value: 'auto.db.nuxt' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.nuxt' },
     });
     expect(metricSpan?.attributes).toMatchObject({
       'db.query.summary': { type: 'string', value: 'SELECT metrics' },
       'db.query.text': { type: 'string', value: 'SELECT * FROM metrics WHERE id = ?' },
       'db.namespace': { type: 'string', value: 'analytics_db.sqlite' },
       'db.system.name': { type: 'string', value: 'sqlite' },
-      'sentry.origin': { type: 'string', value: 'auto.db.nuxt' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.nuxt' },
     });
 
     // All spans belong to the same trace as the request's root span
@@ -126,7 +126,7 @@ test.describe('multiple database instances', () => {
       'db.query.text': { type: 'string', value: 'INSERT INTO logs (message) VALUES (?)' },
       'db.system.name': { type: 'string', value: 'sqlite' },
       'db.namespace': { type: 'string', value: 'db.sqlite' },
-      'sentry.origin': { type: 'string', value: 'auto.db.nuxt' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.nuxt' },
     });
 
     expect(auditLogsInsertSpan).toBeDefined();
@@ -135,7 +135,7 @@ test.describe('multiple database instances', () => {
       'db.query.text': { type: 'string', value: 'INSERT INTO audit_logs (action) VALUES (?)' },
       'db.system.name': { type: 'string', value: 'sqlite' },
       'db.namespace': { type: 'string', value: 'users_db.sqlite' },
-      'sentry.origin': { type: 'string', value: 'auto.db.nuxt' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.nuxt' },
     });
   });
 

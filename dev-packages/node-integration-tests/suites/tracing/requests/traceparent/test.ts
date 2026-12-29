@@ -1,5 +1,5 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import { createTestServer } from '@mytracelight-internal/test-utils';
 import { describe, expect } from 'vitest';
 import { supports } from '../../../../utils';
@@ -14,10 +14,10 @@ describe('outgoing traceparent', () => {
 
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/v1', headers => {
-          outgoingMyTraceLightTrace = headers['sentry-trace'] as string;
+          outgoingMyTraceLightTrace = headers['mytracelight-trace'] as string;
           expect(headers['baggage']).toEqual(expect.any(String));
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
-          expect(headers['sentry-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-0');
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
+          expect(headers['mytracelight-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-0');
           expect(headers['traceparent']).toEqual(expect.stringMatching(/^00-([a-f\d]{32})-([a-f\d]{16})-01$/));
         })
         .start();
@@ -25,10 +25,12 @@ describe('outgoing traceparent', () => {
       await createRunner()
         .withEnv({ SERVER_URL })
         .expect({
-          // The propagated `sentry-trace` must reference the `http.client` span, not the surrounding segment span.
+          // The propagated `mytracelight-trace` must reference the `http.client` span, not the surrounding segment span.
           span: container => {
             const propagatedSpanId = outgoingMyTraceLightTrace?.split('-')[1];
-            const httpClientSpan = container.items.find(span => span.attributes[SENTRY_OP]?.value === HTTP_CLIENT);
+            const httpClientSpan = container.items.find(
+              span => span.attributes[MYTRACELIGHT_OP]?.value === HTTP_CLIENT,
+            );
 
             expect(httpClientSpan).toBeDefined();
             expect(propagatedSpanId).toBe(httpClientSpan?.span_id);
@@ -43,15 +45,14 @@ describe('outgoing traceparent', () => {
 
   createEsmAndCjsTests(__dirname, 'scenario-http.mjs', 'instrument.mjs', (createRunner, test) => {
     // Bun before 1.4 does not instrument outgoing `node:http` requests.
-    // See https://github.com/getsentry/sentry-javascript/issues/23881
     test.runIf(supports({ bunMin: '1.4.0' }))('outgoing http requests should get traceparent headers', async () => {
       expect.assertions(5);
 
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/v1', headers => {
           expect(headers['baggage']).toEqual(expect.any(String));
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
-          expect(headers['sentry-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-0');
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
+          expect(headers['mytracelight-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-0');
           expect(headers['traceparent']).toEqual(expect.stringMatching(/^00-([a-f\d]{32})-([a-f\d]{16})-01$/));
         })
         .start();

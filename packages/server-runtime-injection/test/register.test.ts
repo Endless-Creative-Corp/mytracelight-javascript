@@ -162,7 +162,7 @@ describe('registerDiagnosticsChannelInjection - bundled/tree-shaken detection', 
 
     expect(bundlingWarnings()).toHaveLength(1);
     expect(bundlingWarnings()[0]).toContain('mysql2');
-    expect(bundlingWarnings()[0]).toContain('docs.mytracelight.my.id');
+    expect(bundlingWarnings()[0]).toContain('app.mytracelight.my.id/docs');
     // The underlying error is surfaced so the warning is self-diagnosing.
     expect(bundlingWarnings()[0]).toContain('parse3 is not a function');
   });

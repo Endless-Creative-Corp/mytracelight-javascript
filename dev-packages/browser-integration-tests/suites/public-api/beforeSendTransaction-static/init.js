@@ -15,7 +15,7 @@ MyTraceLight.init({
       transactionEvent.transaction_info.source = 'route';
       transactionEvent.contexts.trace.data = {
         ...transactionEvent.contexts.trace.data,
-        ['sentry.segment.name.source']: 'route',
+        ['mytracelight.segment.name.source']: 'route',
       };
     }
     return transactionEvent;

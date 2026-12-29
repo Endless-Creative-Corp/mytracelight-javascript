@@ -132,7 +132,7 @@ function parseStackFrames(
   return [];
 }
 
-// Based on our own mapping pattern - https://github.com/getsentry/sentry/blob/9f08305e09866c8bd6d0c24f5b0aabdd7dd6c59c/src/sentry/lang/javascript/errormapping.py#L83-L108
+// Based on our own mapping pattern
 const reactMinifiedRegexp = /Minified React error #\d+;/i;
 
 /**
@@ -184,7 +184,6 @@ export function extractType(ex: Error & { message: { error?: Error } }): string 
   const name = ex?.name;
 
   // The name for WebAssembly.Exception Errors needs to be extracted differently.
-  // Context: https://github.com/getsentry/sentry-javascript/issues/13787
   if (!name && isWebAssemblyException(ex)) {
     // Emscripten sets array[type, message] to the "message" property on the WebAssembly.Exception object
     const hasTypeInMessage = ex.message && Array.isArray(ex.message) && ex.message.length == 2;
@@ -196,7 +195,6 @@ export function extractType(ex: Error & { message: { error?: Error } }): string 
 
 /**
  * There are cases where stacktrace.message is an Event object
- * https://github.com/getsentry/sentry-javascript/issues/1949
  * In this specific case we try to extract stacktrace.message.error.message
  */
 export function extractMessage(ex: Error & { message: { error?: Error } }): string {
@@ -363,11 +361,11 @@ function eventFromString(
   }
 
   if (isParameterizedString(message)) {
-    const { __sentry_template_string__, __sentry_template_values__ } = message;
+    const { __mytracelight_template_string__, __mytracelight_template_values__ } = message;
 
     event.logentry = {
-      message: __sentry_template_string__,
-      params: __sentry_template_values__,
+      message: __mytracelight_template_string__,
+      params: __mytracelight_template_values__,
     };
     return event;
   }

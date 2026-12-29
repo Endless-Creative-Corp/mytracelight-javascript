@@ -1,9 +1,9 @@
 import {
   HTTP_ROUTE,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   SERVER_ADDRESS,
   URL_PATH_PARAMETER_KEY_BASE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { AggregationCounts, Envelope, RequestEventData } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, spyOn, test } from 'bun:test';
@@ -30,7 +30,9 @@ describe('Bun Serve Integration', () => {
       // Spans follow the client's tracing configuration.
       tracesSampleRate: 1,
       transport: () =>
-        MyTraceLightCore.createTransport({ recordDroppedEvent: () => undefined }, () => MyTraceLightCore.resolvedSyncPromise({})),
+        MyTraceLightCore.createTransport({ recordDroppedEvent: () => undefined }, () =>
+          MyTraceLightCore.resolvedSyncPromise({}),
+        ),
       ...options,
     });
   };
@@ -223,7 +225,10 @@ describe('Bun Serve Integration', () => {
       expect(captureExceptionSpy).toHaveBeenCalledWith(error, {
         mechanism: { type: 'auto.http.bun.serve', handled: false },
       });
-      expect(setStatusSpy).toHaveBeenCalledWith({ code: MyTraceLightCore.SPAN_STATUS_ERROR, message: 'internal_error' });
+      expect(setStatusSpy).toHaveBeenCalledWith({
+        code: MyTraceLightCore.SPAN_STATUS_ERROR,
+        message: 'internal_error',
+      });
       expect(endSpanSpy).toHaveBeenCalledTimes(1);
     } finally {
       await server.stop(true);
@@ -256,10 +261,10 @@ describe('Bun Serve Integration', () => {
     expect(startSpanSpy).toHaveBeenLastCalledWith(
       {
         attributes: expect.objectContaining({
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.bun.serve',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.bun.serve',
           'http.request.method': 'GET',
-          'sentry.segment.name.source': 'url',
+          'mytracelight.segment.name.source': 'url',
           'url.query': 'id=123',
           'url.path': '/users',
           'url.full': `http://localhost:${port}/users?id=123`,
@@ -300,10 +305,10 @@ describe('Bun Serve Integration', () => {
     expect(startSpanSpy).toHaveBeenLastCalledWith(
       {
         attributes: expect.objectContaining({
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.bun.serve',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.bun.serve',
           'http.request.method': 'POST',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           'url.path': '/',
           'url.full': `http://localhost:${port}/`,
           'url.port': port,
@@ -342,7 +347,7 @@ describe('Bun Serve Integration', () => {
     expect(startSpanSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.op': 'http.server',
+          'mytracelight.op': 'http.server',
           'http.request.method': 'QUERY',
         }),
         name: 'QUERY',
@@ -357,7 +362,7 @@ describe('Bun Serve Integration', () => {
     const PARENT_SAMPLED = '1';
 
     const MYTRACELIGHT_TRACE_HEADER = `${TRACE_ID}-${PARENT_SPAN_ID}-${PARENT_SAMPLED}`;
-    const MYTRACELIGHT_BAGGAGE_HEADER = 'sentry-sample_rand=0.42,sentry-environment=production';
+    const MYTRACELIGHT_BAGGAGE_HEADER = 'mytracelight-sample_rand=0.42,mytracelight-environment=production';
 
     const server = Bun.serve({
       async fetch(_req) {
@@ -369,7 +374,7 @@ describe('Bun Serve Integration', () => {
     // Make request with trace headers
     await fetch(`http://localhost:${port}/`, {
       headers: {
-        'sentry-trace': MYTRACELIGHT_TRACE_HEADER,
+        'mytracelight-trace': MYTRACELIGHT_TRACE_HEADER,
         baggage: MYTRACELIGHT_BAGGAGE_HEADER,
       },
     });
@@ -419,10 +424,10 @@ describe('Bun Serve Integration', () => {
     expect(startSpanSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.bun.serve',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.bun.serve',
           'http.request.method': 'POST',
-          'sentry.segment.name.source': 'url',
+          'mytracelight.segment.name.source': 'url',
           'url.path': '/api/test',
           'url.full': `http://localhost:${port}/api/test`,
           'url.port': port,
@@ -438,7 +443,7 @@ describe('Bun Serve Integration', () => {
           'http.request.header.content-length': ['15'],
           'http.request.header.host': [expect.any(String)],
           'http.request.header.baggage': [expect.any(String)],
-          'http.request.header.sentry-trace': [expect.any(String)],
+          'http.request.header.mytracelight-trace': [expect.any(String)],
         }),
         name: 'POST',
       }),
@@ -496,10 +501,10 @@ describe('Bun Serve Integration', () => {
     expect(startSpanSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.bun.serve',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.bun.serve',
           'http.request.method': 'GET',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.segment.name.source': 'route',
           [HTTP_ROUTE]: '/users/:id',
           [`${URL_PATH_PARAMETER_KEY_BASE}.id`]: '123',
           'url.path': '/users/123',
@@ -530,7 +535,7 @@ describe('Bun Serve Integration', () => {
     expect(startSpanSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [HTTP_ROUTE]: '/api/health',
         }),
         name: 'GET /api/health',
@@ -560,10 +565,10 @@ describe('Bun Serve Integration', () => {
     expect(startSpanSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.bun.serve',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.bun.serve',
           'http.request.method': 'GET',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.segment.name.source': 'route',
           [HTTP_ROUTE]: '/api/*',
           'url.path': '/api/users/123',
           'url.full': `http://localhost:${port}/api/users/123`,
@@ -626,10 +631,10 @@ describe('Bun Serve Integration', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({
           attributes: expect.objectContaining({
-            'sentry.op': 'http.server',
-            'sentry.origin': 'auto.http.bun.serve',
+            'mytracelight.op': 'http.server',
+            'mytracelight.origin': 'auto.http.bun.serve',
             'http.request.method': 'GET',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.segment.name.source': 'route',
             'url.path': '/api/posts',
           }),
           name: 'GET /api/posts',
@@ -663,10 +668,10 @@ describe('Bun Serve Integration', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({
           attributes: expect.objectContaining({
-            'sentry.op': 'http.server',
-            'sentry.origin': 'auto.http.bun.serve',
+            'mytracelight.op': 'http.server',
+            'mytracelight.origin': 'auto.http.bun.serve',
             'http.request.method': 'POST',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.segment.name.source': 'route',
             'url.path': '/api/posts',
           }),
           name: 'POST /api/posts',
@@ -695,10 +700,10 @@ describe('Bun Serve Integration', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({
           attributes: expect.objectContaining({
-            'sentry.op': 'http.server',
-            'sentry.origin': 'auto.http.bun.serve',
+            'mytracelight.op': 'http.server',
+            'mytracelight.origin': 'auto.http.bun.serve',
             'http.request.method': 'PUT',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.segment.name.source': 'route',
             'url.path': '/api/posts',
           }),
           name: 'PUT /api/posts',
@@ -727,10 +732,10 @@ describe('Bun Serve Integration', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({
           attributes: expect.objectContaining({
-            'sentry.op': 'http.server',
-            'sentry.origin': 'auto.http.bun.serve',
+            'mytracelight.op': 'http.server',
+            'mytracelight.origin': 'auto.http.bun.serve',
             'http.request.method': 'DELETE',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.segment.name.source': 'route',
             'url.path': '/api/posts',
           }),
           name: 'DELETE /api/posts',
@@ -1099,7 +1104,8 @@ describe('Bun Serve Integration', () => {
       let normalizedRequest: RequestEventData | undefined;
       const server = Bun.serve({
         async fetch(req) {
-          normalizedRequest = MyTraceLightCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
+          normalizedRequest =
+            MyTraceLightCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
           return new Response(await req.text());
         },
         port,
@@ -1152,7 +1158,8 @@ describe('Bun Serve Integration', () => {
         routes: {
           '/api/posts': {
             POST: async req => {
-              normalizedRequest = MyTraceLightCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
+              normalizedRequest =
+                MyTraceLightCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
               return new Response(await req.text());
             },
           },
@@ -1385,7 +1392,8 @@ describe('Bun Serve Integration', () => {
       const server = Bun.serve({
         port,
         fetch: () => {
-          normalizedRequest = MyTraceLightCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
+          normalizedRequest =
+            MyTraceLightCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
           throw error;
         },
       });

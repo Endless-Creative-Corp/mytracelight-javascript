@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../../utils/helpers';
 
@@ -42,7 +42,7 @@ mytracelightTest(
         span_id: pageloadTraceContext?.span_id,
         sampled: true,
         attributes: {
-          [SENTRY_LINK_TYPE]: 'previous_trace',
+          [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
         },
       },
     ]);

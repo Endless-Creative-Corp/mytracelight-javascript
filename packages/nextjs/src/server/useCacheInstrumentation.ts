@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { createHash } from 'node:crypto';
 import { TraceFlags } from '@opentelemetry/api';
 import {
@@ -8,10 +9,10 @@ import {
   CACHE_TAGS,
   CACHE_TTL,
   CODE_FILE_PATH,
-  SENTRY_LINK_TYPE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT } from '@sentry/conventions/op';
+  MYTRACELIGHT_LINK_TYPE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT } from '@mytracelight/conventions/op';
 import type { Span, SpanContextData } from '@mytracelight/core';
 import {
   CACHE_OPERATION_NAMES,
@@ -37,9 +38,9 @@ import { getCacheFunctionSourceFile } from './useCacheSourceFile';
 // double-wrap guards must also live on `globalThis`.
 const NEXT_CACHE_HANDLERS_MAP = Symbol.for('@next/cache-handlers-map');
 const NEXT_PRIVATE_CACHE_HANDLER = Symbol.for('@next/cache-handlers-private');
-const MYTRACELIGHT_CACHE_INSTRUMENTED = Symbol.for('sentry.nextjs.cacheHandlersInstrumented');
-const MYTRACELIGHT_WRAPPED_HANDLERS = Symbol.for('sentry.nextjs.wrappedCacheHandlers');
-const MYTRACELIGHT_CACHE_ORIGINS = Symbol.for('sentry.nextjs.cacheOrigins');
+const MYTRACELIGHT_CACHE_INSTRUMENTED = Symbol.for('mytracelight.nextjs.cacheHandlersInstrumented');
+const MYTRACELIGHT_WRAPPED_HANDLERS = Symbol.for('mytracelight.nextjs.wrappedCacheHandlers');
+const MYTRACELIGHT_CACHE_ORIGINS = Symbol.for('mytracelight.nextjs.cacheOrigins');
 
 const INTEGRATION_NAME = 'NextjsUseCache';
 const CACHE_SPAN_ORIGIN = 'auto.cache.nextjs';
@@ -74,10 +75,10 @@ interface UseCacheEntry {
   /** `cacheTag()` tags, excluding implicit soft tags */
   tags?: unknown[];
   /**
-   * Set by MyTraceLight, not by Next.js. Holds the `sentry-trace` header of the fill's `cache.put` span.
+   * Set by MyTraceLight, not by Next.js. Holds the `mytracelight-trace` header of the fill's `cache.put` span.
    * Handlers that keep unknown entry properties carry it to hits on other instances.
    */
-  __sentryCacheOrigin?: unknown;
+  __mytracelightCacheOrigin?: unknown;
 }
 
 type GlobalWithCacheHandlers = typeof globalThis & {
@@ -126,7 +127,7 @@ function startCacheSpan<T>(
       name: client && hasSpanStreamingEnabled(client) ? op : digest,
       op,
       attributes: {
-        [SENTRY_ORIGIN]: CACHE_SPAN_ORIGIN,
+        [MYTRACELIGHT_ORIGIN]: CACHE_SPAN_ORIGIN,
         [CACHE_KEY]: [digest],
         [CACHE_OPERATION]: CACHE_OPERATION_NAMES[op],
         ...extraAttributes,
@@ -196,7 +197,7 @@ function getCacheOrigins(): LRUMap<string, CacheOrigin> {
 function linkCacheOrigin(span: Span, originKey: string, entry: unknown): void {
   const context = getPatchedCacheOrigin(entry) ?? getRememberedCacheOrigin(originKey, entry);
   if (context) {
-    span.addLink({ context, attributes: { [SENTRY_LINK_TYPE]: CACHE_ORIGIN_LINK_TYPE } });
+    span.addLink({ context, attributes: { [MYTRACELIGHT_LINK_TYPE]: CACHE_ORIGIN_LINK_TYPE } });
   }
 }
 
@@ -206,8 +207,9 @@ function linkCacheOrigin(span: Span, originKey: string, entry: unknown): void {
  * sampled traces.
  */
 function getPatchedCacheOrigin(entry: unknown): SpanContextData | undefined {
-  const { __sentryCacheOrigin } = (entry ?? {}) as UseCacheEntry;
-  const origin = typeof __sentryCacheOrigin === 'string' ? extractTraceparentData(__sentryCacheOrigin) : undefined;
+  const { __mytracelightCacheOrigin } = (entry ?? {}) as UseCacheEntry;
+  const origin =
+    typeof __mytracelightCacheOrigin === 'string' ? extractTraceparentData(__mytracelightCacheOrigin) : undefined;
   return origin?.traceId && origin.parentSpanId && origin.parentSampled
     ? { traceId: origin.traceId, spanId: origin.parentSpanId, traceFlags: TraceFlags.SAMPLED }
     : undefined;
@@ -230,7 +232,7 @@ function patchCacheOrigin(pendingEntry: Promise<unknown>, origin: string): Promi
       try {
         // Patch in place, not on a copy. Handlers can replace `entry.value` on the object they get,
         // and Next.js keeps a reference to that object.
-        (entry as UseCacheEntry).__sentryCacheOrigin = origin;
+        (entry as UseCacheEntry).__mytracelightCacheOrigin = origin;
       } catch (error) {
         // Frozen or proxied entries reject new properties. Hits then fall back to the table.
         DEBUG_BUILD && debug.warn('Failed to patch a Next.js cache fill origin', error);

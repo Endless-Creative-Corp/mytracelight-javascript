@@ -19,11 +19,11 @@ import {
   HTTP_REQUEST_METHOD,
   HTTP_RESPONSE_STATUS_CODE,
   HTTP_ROUTE,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_PATH,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { HANDLER, MIDDLEWARE } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { HANDLER, MIDDLEWARE } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import {
   isObjectLike,
@@ -186,8 +186,8 @@ function onRequest(this: any, request: any, _reply: any, hookDone: () => void): 
   }
 
   const attributes: Record<string, string> = {
-    [SENTRY_ORIGIN]: ORIGIN,
-    [SENTRY_OP]: HANDLER,
+    [MYTRACELIGHT_ORIGIN]: ORIGIN,
+    [MYTRACELIGHT_OP]: HANDLER,
     [HTTP_REQUEST_METHOD]: request.method,
     [URL_PATH]: request.url,
   };
@@ -393,8 +393,8 @@ function handlerWrapper(handler: AnyFn, hookName: string, spanAttributes: Record
         name,
         attributes: {
           ...spanAttributes,
-          [SENTRY_OP]: op,
-          [SENTRY_ORIGIN]: ORIGIN,
+          [MYTRACELIGHT_OP]: op,
+          [MYTRACELIGHT_ORIGIN]: ORIGIN,
         },
         parentSpan,
       },

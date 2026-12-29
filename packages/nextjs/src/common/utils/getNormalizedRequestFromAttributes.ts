@@ -5,7 +5,7 @@ import {
   URL_FULL,
   URL_PATH,
   URL_QUERY,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { RequestEventData, SpanAttributes } from '@mytracelight/core';
 
 /**

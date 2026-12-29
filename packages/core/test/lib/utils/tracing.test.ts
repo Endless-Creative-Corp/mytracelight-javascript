@@ -9,10 +9,10 @@ import {
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 
 const EXAMPLE_MYTRACELIGHT_TRACE = '12312012123120121231201212312012-1121201211212012-1';
-const EXAMPLE_BAGGAGE = 'sentry-release=1.2.3,sentry-foo=bar,other=baz,sentry-sample_rand=0.42';
+const EXAMPLE_BAGGAGE = 'mytracelight-release=1.2.3,mytracelight-foo=bar,other=baz,mytracelight-sample_rand=0.42';
 
 describe('propagationContextFromHeaders()', () => {
-  it('returns a completely new propagation context when no sentry-trace data is given but baggage data is given', () => {
+  it('returns a completely new propagation context when no mytracelight-trace data is given but baggage data is given', () => {
     const result = propagationContextFromHeaders(undefined, undefined);
     expect(result).toEqual({
       traceId: expect.any(String),
@@ -20,7 +20,7 @@ describe('propagationContextFromHeaders()', () => {
     });
   });
 
-  it('returns a completely new propagation context when no sentry-trace data is given', () => {
+  it('returns a completely new propagation context when no mytracelight-trace data is given', () => {
     const result = propagationContextFromHeaders(undefined, EXAMPLE_BAGGAGE);
     expect(result).toStrictEqual({
       traceId: expect.any(String),
@@ -50,7 +50,7 @@ describe('propagationContextFromHeaders()', () => {
     expect(result.dsc).toBeUndefined();
   });
 
-  it('returns the correct trace parent data when both sentry-trace and baggage are given', () => {
+  it('returns the correct trace parent data when both mytracelight-trace and baggage are given', () => {
     const result = propagationContextFromHeaders(EXAMPLE_MYTRACELIGHT_TRACE, EXAMPLE_BAGGAGE);
     expect(result).toEqual({
       traceId: '12312012123120121231201212312012',

@@ -3,12 +3,12 @@ import type { NextConfigObject } from '../../src/config/types';
 import { maybeSetClientTraceMetadataOption } from '../../src/config/withMyTraceLightConfig/getFinalConfigObjectUtils';
 
 describe('maybeSetClientTraceMetadataOption', () => {
-  it('adds baggage, sentry-trace, mytracelight-cache-origin, and mytracelight-render-start to clientTraceMetadata on supported Next.js versions', () => {
+  it('adds baggage, mytracelight-trace, mytracelight-cache-origin, and mytracelight-render-start to clientTraceMetadata on supported Next.js versions', () => {
     const config: NextConfigObject = {};
     maybeSetClientTraceMetadataOption(config, '15.0.0');
     expect(config.experimental?.clientTraceMetadata).toEqual([
       'baggage',
-      'sentry-trace',
+      'mytracelight-trace',
       'mytracelight-cache-origin',
       'mytracelight-render-start',
     ]);
@@ -19,7 +19,7 @@ describe('maybeSetClientTraceMetadataOption', () => {
     maybeSetClientTraceMetadataOption(config, '15.0.0');
     expect(config.experimental?.clientTraceMetadata).toEqual([
       'baggage',
-      'sentry-trace',
+      'mytracelight-trace',
       'mytracelight-cache-origin',
       'mytracelight-render-start',
       'my-custom-key',
@@ -32,7 +32,7 @@ describe('maybeSetClientTraceMetadataOption', () => {
     maybeSetClientTraceMetadataOption(config, '16.0.0');
     expect(config.experimental?.clientTraceMetadata).toEqual([
       'baggage',
-      'sentry-trace',
+      'mytracelight-trace',
       'mytracelight-cache-origin',
       'mytracelight-render-start',
     ]);

@@ -5,8 +5,8 @@ import { addNonEnumerableProperty } from './object';
  * carry these keys, so they cannot spoof SDK-only normalization hints.
  * We use Symbol.for to ensure that the symbols are the same across different modules/files.
  */
-const MYTRACELIGHT_SKIP_NORMALIZATION = Symbol.for('sentry.skipNormalization');
-const MYTRACELIGHT_OVERRIDE_NORMALIZATION_DEPTH = Symbol.for('sentry.overrideNormalizationDepth');
+const MYTRACELIGHT_SKIP_NORMALIZATION = Symbol.for('mytracelight.skipNormalization');
+const MYTRACELIGHT_OVERRIDE_NORMALIZATION_DEPTH = Symbol.for('mytracelight.overrideNormalizationDepth');
 
 /** Marks an object so `normalize` returns it unchanged (already-normalized SDK data). */
 export function setSkipNormalizationHint(obj: object): void {

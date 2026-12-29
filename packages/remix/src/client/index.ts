@@ -13,11 +13,7 @@ export { browserTracingIntegration } from './browserTracingIntegration';
 
 // This is a no-op function that does nothing. It's here to make sure that the
 // function signature is the same as in the server SDK.
-// See issue: https://github.com/getsentry/sentry-javascript/issues/9594
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/**
- *
- */
 export async function captureRemixServerException(err: unknown, name: string, request: Request): Promise<void> {
   DEBUG_BUILD &&
     debug.warn(

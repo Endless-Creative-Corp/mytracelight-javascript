@@ -4,7 +4,7 @@ const REQUEST_COUNT = 12;
 
 // Next.js aborts a Cache Components prerender when randomness is generated while it runs. On Cloudflare Workers the
 // SDK used to generate it inside the prerender of another request once prefetches overlapped, which turned their
-// responses into the one byte partial marker `~` (https://github.com/getsentry/sentry-javascript/issues/25245).
+// responses into the one byte partial marker `~`.
 test('overlapping runtime prefetch requests render their pages', async ({ request }) => {
   // `Next-Router-Prefetch: 2` is what the Next.js router sends for a runtime prefetch, which Next.js answers with a
   // prerender at request time.

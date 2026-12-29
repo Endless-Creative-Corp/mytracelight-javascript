@@ -59,13 +59,13 @@ describe('MCP server trace propagation via params._meta', () => {
     expect(json.links).toBeUndefined();
   });
 
-  it('prefers sentry-trace and applies the incoming baggage', () => {
+  it('prefers mytracelight-trace and applies the incoming baggage', () => {
     const span = deliver(
       createMockStdioTransport(),
       toolCall({
-        'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
+        'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
         traceparent: `00-${'a'.repeat(32)}-${'b'.repeat(16)}-01`,
-        baggage: 'sentry-trace_id=4bf92f3577b34da6a3ce929d0e0e4736,sentry-release=upstream-release',
+        baggage: 'mytracelight-trace_id=4bf92f3577b34da6a3ce929d0e0e4736,mytracelight-release=upstream-release',
       }),
     );
 
@@ -104,9 +104,12 @@ describe('MCP server trace propagation via params._meta', () => {
     expect(json.parent_span_id).toBe(httpServerSpan!.spanContext().spanId);
   });
 
-  it('continues from sentry-trace without propagateTraceparent', () => {
+  it('continues from mytracelight-trace without propagateTraceparent', () => {
     initClient({});
-    const span = deliver(createMockStdioTransport(), toolCall({ 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` }));
+    const span = deliver(
+      createMockStdioTransport(),
+      toolCall({ 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` }),
+    );
 
     const json = spanToJSON(span!);
     expect(json.trace_id).toBe(TRACE_ID);
@@ -129,11 +132,14 @@ describe('MCP server trace propagation via params._meta', () => {
     ['no _meta', undefined],
     ['an unsupported traceparent version', { traceparent: `01-${TRACE_ID}-${PARENT_SPAN_ID}-01` }],
     ['a malformed traceparent', { traceparent: '00-not-a-trace-01' }],
-    ['a malformed sentry-trace', { 'sentry-trace': 'garbage' }],
+    ['a malformed mytracelight-trace', { 'mytracelight-trace': 'garbage' }],
     ['a non-string traceparent', { traceparent: 42 }],
     [
       'baggage from another org',
-      { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`, baggage: `sentry-trace_id=${TRACE_ID},sentry-org_id=999` },
+      {
+        'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
+        baggage: `mytracelight-trace_id=${TRACE_ID},mytracelight-org_id=999`,
+      },
     ],
   ])('keeps the transport trace for %s', (_, meta) => {
     let httpServerSpan: Span | undefined;
@@ -183,9 +189,9 @@ describe('MCP server trace injection into outgoing params._meta', () => {
         params: {
           maxTokens: 10,
           _meta: {
-            'sentry-trace': `${traceId}-${spanId}-1`,
+            'mytracelight-trace': `${traceId}-${spanId}-1`,
             traceparent: `00-${traceId}-${spanId}-01`,
-            baggage: expect.stringContaining(`sentry-trace_id=${traceId}`),
+            baggage: expect.stringContaining(`mytracelight-trace_id=${traceId}`),
           },
         },
       },
@@ -215,7 +221,7 @@ describe('MCP server trace injection into outgoing params._meta', () => {
         progressToken: 1,
         progress: 50,
         _meta: expect.objectContaining({
-          'sentry-trace': `${traceId}-${spanId}-1`,
+          'mytracelight-trace': `${traceId}-${spanId}-1`,
           traceparent: `00-${traceId}-${spanId}-01`,
         }),
       },
@@ -232,7 +238,7 @@ describe('MCP server trace injection into outgoing params._meta', () => {
       jsonrpc: '2.0',
       method: 'ping',
       id: 1,
-      params: { _meta: { 'sentry-trace': expect.any(String), baggage: expect.any(String) } },
+      params: { _meta: { 'mytracelight-trace': expect.any(String), baggage: expect.any(String) } },
     });
   });
 
@@ -248,13 +254,15 @@ describe('MCP server trace injection into outgoing params._meta', () => {
       jsonrpc: '2.0',
       method: 'ping',
       id: 1,
-      params: { _meta: expect.objectContaining({ 'sentry-trace': expect.any(String) }) },
+      params: { _meta: expect.objectContaining({ 'mytracelight-trace': expect.any(String) }) },
     });
     expect(originalSend).toHaveBeenCalledWith({
       jsonrpc: '2.0',
       method: 'roots/list',
       id: 2,
-      params: { _meta: expect.objectContaining({ 'com.example/key': 'value', 'sentry-trace': expect.any(String) }) },
+      params: {
+        _meta: expect.objectContaining({ 'com.example/key': 'value', 'mytracelight-trace': expect.any(String) }),
+      },
     });
   });
 
@@ -266,7 +274,7 @@ describe('MCP server trace injection into outgoing params._meta', () => {
         jsonrpc: '2.0',
         method: 'ping',
         id: 1,
-        params: { _meta: { baggage: 'vendor=abc,sentry-release=stale' } },
+        params: { _meta: { baggage: 'vendor=abc,mytracelight-release=stale' } },
       }),
     );
 
@@ -277,7 +285,7 @@ describe('MCP server trace injection into outgoing params._meta', () => {
       params: {
         _meta: expect.objectContaining({
           // The stale MyTraceLight entry is replaced, third-party entries are kept.
-          baggage: expect.stringMatching(/^vendor=abc,(?!.*stale).*sentry-trace_id=/),
+          baggage: expect.stringMatching(/^vendor=abc,(?!.*stale).*mytracelight-trace_id=/),
         }),
       },
     });
@@ -285,7 +293,7 @@ describe('MCP server trace injection into outgoing params._meta', () => {
 
   it.each([
     ['a traceparent', { traceparent: `00-${TRACE_ID}-${PARENT_SPAN_ID}-01` }],
-    ['a sentry-trace', { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` }],
+    ['a mytracelight-trace', { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` }],
     ['a non-object _meta', 'not-an-object'],
   ])('leaves requests that already carry %s unchanged', async (_, meta) => {
     const { send, originalSend } = wrappedSend();

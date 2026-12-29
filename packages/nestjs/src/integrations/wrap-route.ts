@@ -2,11 +2,11 @@ import {
   CODE_FUNCTION_NAME,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_FULL,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, HANDLER } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, HANDLER } from '@mytracelight/conventions/op';
 import type { SpanAttributes } from '@mytracelight/core';
 import {
   getClient,
@@ -46,8 +46,8 @@ export function getAppCreationSpanOptions(
     name: 'Create Nest App',
     attributes: {
       component: NESTJS_COMPONENT,
-      [SENTRY_OP]: FUNCTION,
-      [SENTRY_ORIGIN]: HTTP_ORIGIN,
+      [MYTRACELIGHT_OP]: FUNCTION,
+      [MYTRACELIGHT_ORIGIN]: HTTP_ORIGIN,
       [AttributeNames.TYPE]: NestType.APP_CREATION,
       [AttributeNames.VERSION]: moduleVersion || undefined,
       [AttributeNames.MODULE]: moduleName || undefined,
@@ -67,8 +67,8 @@ export function wrapRouteHandler(callback: AnyFn, moduleVersion?: string): AnyFn
   const spanName = callback.name || 'anonymous nest handler';
   const attributes: SpanAttributes = {
     component: NESTJS_COMPONENT,
-    [SENTRY_OP]: HANDLER,
-    [SENTRY_ORIGIN]: HTTP_ORIGIN,
+    [MYTRACELIGHT_OP]: HANDLER,
+    [MYTRACELIGHT_ORIGIN]: HTTP_ORIGIN,
     [AttributeNames.TYPE]: NestType.REQUEST_HANDLER,
     [AttributeNames.CALLBACK]: callback.name,
     [AttributeNames.VERSION]: moduleVersion || undefined,
@@ -111,8 +111,8 @@ export function wrapRequestContextHandler(
     const httpRoute = req.route?.path || req.routeOptions?.url || req.routerPath;
     const attributes: SpanAttributes = {
       component: NESTJS_COMPONENT,
-      [SENTRY_ORIGIN]: HTTP_ORIGIN,
-      [SENTRY_OP]: FUNCTION,
+      [MYTRACELIGHT_ORIGIN]: HTTP_ORIGIN,
+      [MYTRACELIGHT_OP]: FUNCTION,
       [CODE_FUNCTION_NAME]: spanName,
       [AttributeNames.TYPE]: NestType.REQUEST_CONTEXT,
       [AttributeNames.CONTROLLER]: instanceName,

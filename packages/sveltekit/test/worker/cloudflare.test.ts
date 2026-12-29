@@ -40,7 +40,8 @@ describe('initCloudflareMyTraceLightHandle', () => {
 
     expect(MyTraceLightCloudflare.setAsyncLocalStorageAsyncContextStrategy).toHaveBeenCalledTimes(1);
     expect(
-      globalWithMyTraceLight.__MYTRACELIGHT__ && globalWithMyTraceLight.__MYTRACELIGHT__[globalWithMyTraceLight.__MYTRACELIGHT__?.version || '']?.acs,
+      globalWithMyTraceLight.__MYTRACELIGHT__ &&
+        globalWithMyTraceLight.__MYTRACELIGHT__[globalWithMyTraceLight.__MYTRACELIGHT__?.version || '']?.acs,
     ).toBeDefined();
   });
 
@@ -141,7 +142,7 @@ describe('initCloudflareMyTraceLightHandle', () => {
     await handle({ event: { ...event, locals }, resolve });
 
     // @ts-expect-error - this property exists if the handler resolved correctly.
-    expect(locals._sentrySkipRequestIsolation).toBe(true);
+    expect(locals._mytracelightSkipRequestIsolation).toBe(true);
   });
 
   // `@sveltejs/adapter-cloudflare` >= 8.0.0-next.7 passes no `platform` at all; the `workerd` entry point

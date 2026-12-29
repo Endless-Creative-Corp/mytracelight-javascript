@@ -10,8 +10,13 @@ import {
   UI_UPDATE_SPAN_NAME_FALLBACK,
   uniq,
 } from '@mytracelight/core';
-import { SENTRY_DESCRIPTION, SENTRY_OP, UI_COMPONENT_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { UI_MOUNT, UI_RENDER, UI_UNMOUNT, UI_UPDATE } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  UI_COMPONENT_NAME,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { UI_MOUNT, UI_RENDER, UI_UNMOUNT, UI_UPDATE } from '@mytracelight/conventions/op';
 import { DEFAULT_HOOKS, DEFAULT_ROOT_SPAN_TIMEOUT } from './constants';
 import { DEBUG_BUILD } from './debug-build';
 import type { Hook, Operation, TracingOptions, ViewModel, Vue } from './types';
@@ -40,12 +45,12 @@ export type Mixins = Parameters<Vue['mixin']>[0];
 
 export interface VueMyTraceLight extends ViewModel {
   readonly $root: VueMyTraceLight;
-  $_sentryComponentSpans?: {
+  $_mytracelightComponentSpans?: {
     [key: string]: Span | undefined;
   };
-  $_sentryRootComponentSpan?: Span;
-  $_sentryRootComponentSpanTimer?: ReturnType<typeof setTimeout>;
-  $_sentryRootComponentSpanActivity?: number;
+  $_mytracelightRootComponentSpan?: Span;
+  $_mytracelightRootComponentSpanTimer?: ReturnType<typeof setTimeout>;
+  $_mytracelightRootComponentSpanActivity?: number;
 }
 
 // Mappings from operation to corresponding lifecycle hook.
@@ -68,9 +73,9 @@ const HOOKS: { [key in Operation]: Hook[] } = {
  */
 function maybeEndRootComponentSpan(vm: VueMyTraceLight, timestamp: number, timeout: number): void {
   const root = vm.$root;
-  root.$_sentryRootComponentSpanActivity = timestamp;
+  root.$_mytracelightRootComponentSpanActivity = timestamp;
 
-  if (!root.$_sentryRootComponentSpanTimer) {
+  if (!root.$_mytracelightRootComponentSpanTimer) {
     scheduleRootComponentSpanEnd(root, timestamp, timeout);
   }
 }
@@ -80,19 +85,19 @@ function maybeEndRootComponentSpan(vm: VueMyTraceLight, timestamp: number, timeo
  * the deadline out by the recorded gap, so the span always ends at the last activity timestamp.
  */
 function scheduleRootComponentSpanEnd(root: VueMyTraceLight, activityWhenScheduled: number, delayMs: number): void {
-  root.$_sentryRootComponentSpanTimer = setTimeout(() => {
-    root.$_sentryRootComponentSpanTimer = undefined;
+  root.$_mytracelightRootComponentSpanTimer = setTimeout(() => {
+    root.$_mytracelightRootComponentSpanTimer = undefined;
 
-    const lastActivity = root.$_sentryRootComponentSpanActivity ?? activityWhenScheduled;
+    const lastActivity = root.$_mytracelightRootComponentSpanActivity ?? activityWhenScheduled;
     if (lastActivity > activityWhenScheduled) {
       // activity happened after this timer was scheduled: push the deadline out
       scheduleRootComponentSpanEnd(root, lastActivity, (lastActivity - activityWhenScheduled) * 1000);
       return;
     }
 
-    if (root.$_sentryRootComponentSpan) {
-      root.$_sentryRootComponentSpan.end(lastActivity);
-      root.$_sentryRootComponentSpan = undefined;
+    if (root.$_mytracelightRootComponentSpan) {
+      root.$_mytracelightRootComponentSpan.end(lastActivity);
+      root.$_mytracelightRootComponentSpan = undefined;
     }
   }, delayMs);
 }
@@ -139,15 +144,15 @@ export const createTracingMixins = (options: Partial<TracingOptions> = {}): Mixi
         // 1. Root Component span creation
         if (isRootComponent) {
           const description = 'Application Render';
-          this.$_sentryRootComponentSpan =
-            this.$_sentryRootComponentSpan ||
+          this.$_mytracelightRootComponentSpan =
+            this.$_mytracelightRootComponentSpan ||
             startInactiveSpan({
               name: hasSpanStreaming ? conventionComponentName || UI_RENDER_SPAN_NAME_FALLBACK : description,
               attributes: {
-                [SENTRY_OP]: UI_RENDER,
-                [SENTRY_ORIGIN]: 'auto.ui.vue',
+                [MYTRACELIGHT_OP]: UI_RENDER,
+                [MYTRACELIGHT_ORIGIN]: 'auto.ui.vue',
                 [UI_COMPONENT_NAME]: conventionComponentName || undefined,
-                ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+                ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
               },
               onlyIfParent: true,
             });
@@ -170,11 +175,11 @@ export const createTracingMixins = (options: Partial<TracingOptions> = {}): Mixi
           return;
         }
 
-        this.$_sentryComponentSpans = this.$_sentryComponentSpans || {};
+        this.$_mytracelightComponentSpans = this.$_mytracelightComponentSpans || {};
 
         // 3. Span lifecycle management based on the hook type
         const isBeforeHook = internalHook === internalHooks[0];
-        const activeSpan = this.$root?.$_sentryRootComponentSpan || getActiveSpan();
+        const activeSpan = this.$root?.$_mytracelightRootComponentSpan || getActiveSpan();
 
         if (isBeforeHook) {
           // Starting a new span in the "before" hook
@@ -183,22 +188,22 @@ export const createTracingMixins = (options: Partial<TracingOptions> = {}): Mixi
             // We're actually not sure if it will ever be the case that cleanup hooks were not called.
             // However, we had users report that spans didn't end, so we end the span before
             // starting a new one, just to be sure.
-            const oldSpan = this.$_sentryComponentSpans[operation];
+            const oldSpan = this.$_mytracelightComponentSpans[operation];
             if (oldSpan) {
               oldSpan.end();
             }
 
             const description = `Vue ${componentName}`;
 
-            this.$_sentryComponentSpans[operation] = startInactiveSpan({
+            this.$_mytracelightComponentSpans[operation] = startInactiveSpan({
               name: hasSpanStreaming
                 ? conventionComponentName || VUE_OPERATION_TO_SPAN_NAME_FALLBACK[operation]
                 : description,
               attributes: {
-                [SENTRY_OP]: VUE_OPERATION_TO_SPAN_OP[operation],
-                [SENTRY_ORIGIN]: 'auto.ui.vue',
+                [MYTRACELIGHT_OP]: VUE_OPERATION_TO_SPAN_OP[operation],
+                [MYTRACELIGHT_ORIGIN]: 'auto.ui.vue',
                 [UI_COMPONENT_NAME]: conventionComponentName || undefined,
-                ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+                ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
               },
               // UI spans should only be created if there is an active root span (transaction)
               onlyIfParent: true,
@@ -206,7 +211,7 @@ export const createTracingMixins = (options: Partial<TracingOptions> = {}): Mixi
           }
         } else {
           // The span should already be added via the first handler call (in the 'before' hook)
-          const span = this.$_sentryComponentSpans[operation];
+          const span = this.$_mytracelightComponentSpans[operation];
           // The before hook did not start the tracking span, so the span was not added.
           // This is probably because it happened before there is an active transaction
           if (!span) return; // Skip if no span was created in the "before" hook

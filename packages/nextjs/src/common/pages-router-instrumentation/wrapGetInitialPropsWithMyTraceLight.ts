@@ -45,14 +45,14 @@ export function wrapGetInitialPropsWithMyTraceLight(origGetInitialProps: GetInit
         } = (await tracedGetInitialProps.apply(thisArg, args)) ?? {}; // Next.js allows undefined to be returned from a getInitialPropsFunction.
 
         if (isObjectLike(initialProps)) {
-          // The Next.js serializer throws on undefined values so we need to guard for it (#12102)
+          // The Next.js serializer throws on undefined values so we need to guard for it
           if (mytracelightTrace) {
-            initialProps._sentryTraceData = mytracelightTrace;
+            initialProps._mytracelightTraceData = mytracelightTrace;
           }
 
-          // The Next.js serializer throws on undefined values so we need to guard for it (#12102)
+          // The Next.js serializer throws on undefined values so we need to guard for it
           if (baggage) {
-            initialProps._sentryBaggage = baggage;
+            initialProps._mytracelightBaggage = baggage;
           }
         }
 

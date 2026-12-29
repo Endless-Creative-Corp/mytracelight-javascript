@@ -4,10 +4,10 @@ import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_OPERATION_NAME,
   GEN_AI_PIPELINE_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE } from '@mytracelight/conventions/op';
 import {
   conversationIdIntegration,
   debug,
@@ -126,15 +126,15 @@ describe('LangChain invoke_agent span names', () => {
     const classifier = { name: undefined, id: ['langchain', 'classifiers', 'typesafe', 'TypeSafeClassifier'] };
 
     handler.handleChainStart?.(classifier, { input: 'My payouts have been failing.' }, 'run-1', undefined, undefined, {
-      __sentry_langgraph__: true,
+      __mytracelight_langgraph__: true,
       lc_agent_name: 'support_agent',
     });
     handler.handleChainEnd?.({ model: 'jev-1.13', answers: {}, usage: {} }, 'run-1');
 
     expect(startAttributes).toEqual([
       expect.objectContaining({
-        [SENTRY_OP]: GEN_AI_DECIDE,
-        [SENTRY_ORIGIN]: 'auto.ai.langchain',
+        [MYTRACELIGHT_OP]: GEN_AI_DECIDE,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ai.langchain',
         [GEN_AI_AGENT_NAME]: 'support_agent',
       }),
     ]);
@@ -184,7 +184,7 @@ describe('LangChain callback handler run tree', () => {
     // A LangGraph agent inside a traced chain: its own runs are skipped, and its agent span is active.
     handler.handleChainStart?.({}, {}, 'outer', undefined, undefined, undefined, undefined, 'outer');
     startSpan({ name: 'invoke_agent graph' }, () => {
-      handler.handleChainStart?.({}, {}, 'graph-step', 'outer', undefined, { __sentry_langgraph__: true });
+      handler.handleChainStart?.({}, {}, 'graph-step', 'outer', undefined, { __mytracelight_langgraph__: true });
       handler.handleChatModelStart?.(chatModel, [[]], 'chat', 'graph-step');
       handler.handleLLMEnd?.({ generations: [] }, 'chat');
       handler.handleChainEnd?.({}, 'graph-step');

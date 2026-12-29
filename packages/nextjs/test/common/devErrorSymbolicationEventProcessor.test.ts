@@ -4,7 +4,7 @@ import type * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import { GLOBAL_OBJ } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { devErrorSymbolicationEventProcessor } from '../../src/common/devErrorSymbolicationEventProcessor';
-import { URL_FULL } from '@sentry/conventions/attributes';
+import { URL_FULL } from '@mytracelight/conventions/attributes';
 
 vi.mock('@mytracelight/core', async () => {
   const actual = await vi.importActual<typeof MyTraceLightCore>('@mytracelight/core');
@@ -25,14 +25,14 @@ global.fetch = vi.fn();
 describe('devErrorSymbolicationEventProcessor', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    delete (GLOBAL_OBJ as any)._sentryNextJsVersion;
-    delete (GLOBAL_OBJ as any)._sentryBasePath;
+    delete (GLOBAL_OBJ as any)._mytracelightNextJsVersion;
+    delete (GLOBAL_OBJ as any)._mytracelightBasePath;
     delete process.env.PORT;
     delete process.env.__NEXT_DIST_DIR;
   });
 
   describe('Next.js version handling', () => {
-    it('should return event early when _sentryNextJsVersion is undefined', async () => {
+    it('should return event early when _mytracelightNextJsVersion is undefined', async () => {
       const mockEvent: Event = {
         exception: {
           values: [
@@ -49,7 +49,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
         originalException: new Error('test error'),
       };
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = undefined;
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = undefined;
 
       const result = await devErrorSymbolicationEventProcessor(mockEvent, mockHint);
 
@@ -57,7 +57,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
       expect(fetch).not.toHaveBeenCalled();
     });
 
-    it('should return event early when _sentryNextJsVersion is null', async () => {
+    it('should return event early when _mytracelightNextJsVersion is null', async () => {
       const mockEvent: Event = {
         exception: {
           values: [
@@ -74,7 +74,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
         originalException: new Error('test error'),
       };
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = null;
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = null;
 
       const result = await devErrorSymbolicationEventProcessor(mockEvent, mockHint);
 
@@ -82,7 +82,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
       expect(fetch).not.toHaveBeenCalled();
     });
 
-    it('should return event early when _sentryNextJsVersion is empty string', async () => {
+    it('should return event early when _mytracelightNextJsVersion is empty string', async () => {
       const mockEvent: Event = {
         exception: {
           values: [
@@ -99,7 +99,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
         originalException: new Error('test error'),
       };
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '';
 
       const result = await devErrorSymbolicationEventProcessor(mockEvent, mockHint);
 
@@ -124,7 +124,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
 
       const mockHint: EventHint = {};
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '14.1.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '14.1.0';
 
       const result = await devErrorSymbolicationEventProcessor(mockEvent, mockHint);
 
@@ -149,7 +149,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
         originalException: 'string error',
       };
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '14.1.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '14.1.0';
 
       const result = await devErrorSymbolicationEventProcessor(mockEvent, mockHint);
 
@@ -177,7 +177,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
         originalException: errorWithoutStack,
       };
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '14.1.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '14.1.0';
 
       const result = await devErrorSymbolicationEventProcessor(mockEvent, mockHint);
 
@@ -284,7 +284,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
         originalException: testError,
       };
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '14.1.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '14.1.0';
 
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
@@ -325,7 +325,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
         originalException: testError,
       };
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '14.1.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '14.1.0';
 
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
@@ -364,7 +364,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
         originalException: testError,
       };
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '15.2.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '15.2.0';
 
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
@@ -409,7 +409,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
         originalException: testError,
       };
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '15.2.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '15.2.0';
 
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
@@ -437,7 +437,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
       const testError = new Error('test error');
       testError.stack = `Error: test error\n    at onClick (${file}:15:19)`;
 
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '16.0.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '16.0.0';
 
       vi.mocked(fetch).mockResolvedValueOnce({ ok: true, status: 200, json: async () => [] } as any);
 
@@ -505,7 +505,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
     }
 
     it('applies each resolved frame to the event frame it was parsed from and leaves unresolved frames as they are', async () => {
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '16.0.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '16.0.0';
 
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
@@ -546,7 +546,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
     });
 
     it("symbolicates the original exception's frames, not those of its cause", async () => {
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '16.0.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '16.0.0';
 
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
@@ -580,7 +580,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
     });
 
     it('sends plain-path server frames as file URLs to the per-frame endpoint (Next.js < 15.2)', async () => {
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '14.1.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '14.1.0';
 
       vi.mocked(fetch).mockResolvedValueOnce({ ok: true, status: 204 } as any);
 
@@ -596,7 +596,7 @@ describe('devErrorSymbolicationEventProcessor', () => {
     });
 
     it('does not symbolicate when the event has different frames than the parsed stack', async () => {
-      (GLOBAL_OBJ as any)._sentryNextJsVersion = '16.0.0';
+      (GLOBAL_OBJ as any)._mytracelightNextJsVersion = '16.0.0';
       const event: Event = { exception: { values: [{ stacktrace: { frames: [{ filename: 'app:///inner.js' }] } }] } };
 
       const result = await devErrorSymbolicationEventProcessor(event, {

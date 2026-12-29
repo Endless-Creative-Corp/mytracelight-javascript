@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mytracelightWebpackPlugin } from '../../src/webpack/index';
 
 const RELEASE_SNIPPET = /MYTRACELIGHT_RELEASE\s*=\s*\{\s*id:\s*"1\.2\.3"\s*\}/;
-const DEBUG_ID_MARKER = /sentry-dbid-[0-9a-f-]{36}/;
+const DEBUG_ID_MARKER = /mytracelight-dbid-[0-9a-f-]{36}/;
 const INLINE_SCRIPT = /<script>(?<code>[^<]*MYTRACELIGHT_RELEASE[^<]*)<\/script>/;
 
 type TagObject = { tagName: string; attributes: Record<string, string | boolean>; innerHTML?: string };
@@ -131,7 +131,10 @@ describe('release injection', () => {
         },
         plugins: [
           ...(options.html === false ? [] : [new HtmlWebpackPlugin()]),
-          mytracelightWebpackPlugin({ telemetry: false, release: { name: release, create: false, inject: options.inject } }),
+          mytracelightWebpackPlugin({
+            telemetry: false,
+            release: { name: release, create: false, inject: options.inject },
+          }),
         ],
       });
     }

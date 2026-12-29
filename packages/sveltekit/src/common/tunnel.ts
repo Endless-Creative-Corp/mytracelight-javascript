@@ -2,7 +2,7 @@ import type { Options } from '@mytracelight/core';
 import { applyBrowserTunnelDefaults, GLOBAL_OBJ } from '@mytracelight/core';
 
 /** Set by `mytracelightSvelteKit()` to the app's `paths.base`. */
-export const TUNNEL_BASE_PATH_GLOBAL = '__sentry_sveltekit_base_path';
+export const TUNNEL_BASE_PATH_GLOBAL = '__mytracelight_sveltekit_base_path';
 
 /**
  * Returns the app's `paths.base`, once a module `mytracelightSvelteKit()` prepends it to has loaded.

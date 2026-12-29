@@ -1,9 +1,9 @@
 import {
-  SENTRY_IDLE_SPAN_FINISH_REASON,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/browser';
 import { mytracelightTest } from '../../../../../utils/fixtures';
@@ -26,11 +26,11 @@ mytracelightTest(
     const spanDurationSeconds = eventData.timestamp! - eventData.start_timestamp!;
 
     expect(traceContextData).toMatchObject({
-      [SENTRY_ORIGIN]: 'auto.pageload.browser',
+      [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-      [SENTRY_OP]: 'pageload',
-      [SENTRY_IDLE_SPAN_FINISH_REASON]: 'reportPageLoaded',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+      [MYTRACELIGHT_OP]: 'pageload',
+      [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: 'reportPageLoaded',
     });
 
     // We wait for 2.5 seconds before calling MyTraceLight.reportPageLoaded(). The span starts at navigation start,

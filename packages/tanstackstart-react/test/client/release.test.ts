@@ -15,7 +15,7 @@ describe('release from the page', () => {
   });
 
   it('takes the release the server wrote into the page', () => {
-    document.head.innerHTML = '<meta name="sentry-release" content="my-app@1.2.3+abc"/>';
+    document.head.innerHTML = '<meta name="mytracelight-release" content="my-app@1.2.3+abc"/>';
 
     const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
@@ -23,7 +23,7 @@ describe('release from the page', () => {
   });
 
   it('keeps the release passed to `init`', () => {
-    document.head.innerHTML = '<meta name="sentry-release" content="from-the-page"/>';
+    document.head.innerHTML = '<meta name="mytracelight-release" content="from-the-page"/>';
 
     const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', release: 'from-init' });
 
@@ -32,7 +32,7 @@ describe('release from the page', () => {
 
   it.each([
     { label: 'no meta tag', head: '' },
-    { label: 'an empty meta tag', head: '<meta name="sentry-release" content=""/>' },
+    { label: 'an empty meta tag', head: '<meta name="mytracelight-release" content=""/>' },
   ])('sets no release with $label', ({ head }) => {
     document.head.innerHTML = head;
 

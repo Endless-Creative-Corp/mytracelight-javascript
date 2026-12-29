@@ -31,7 +31,7 @@ describe('injectClientRelease', () => {
     const response = await handle(entry);
 
     expect(await response.text()).toBe(
-      '<html><head><title>x</title><meta name="sentry-release" content="1.0.0"/></head><body></body></html>',
+      '<html><head><title>x</title><meta name="mytracelight-release" content="1.0.0"/></head><body></body></html>',
     );
     expect(response.status).toBe(201);
     expect(response.headers.get('x-custom')).toBe('kept');
@@ -44,7 +44,9 @@ describe('injectClientRelease', () => {
     injectClientRelease(entry, 'a"b<c>&d');
     const response = await handle(entry);
 
-    expect(await response.text()).toBe('<head><meta name="sentry-release" content="a&quot;b&lt;c&gt;&amp;d"/></head>');
+    expect(await response.text()).toBe(
+      '<head><meta name="mytracelight-release" content="a&quot;b&lt;c&gt;&amp;d"/></head>',
+    );
   });
 
   it('passes the arguments through and keeps the other exports of the entry', async () => {

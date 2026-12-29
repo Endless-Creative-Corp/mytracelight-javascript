@@ -98,7 +98,7 @@ describe('MyTraceLight.VueIntegration', () => {
   });
 
   it('does not trigger warning spam when normalizing Vue VNodes with high normalizeDepth', () => {
-    // This test reproduces the issue from https://github.com/getsentry/sentry-javascript/issues/18203
+    // Regression test
     // where VNodes in console arguments would trigger recursive warning spam with captureConsoleIntegration
 
     MyTraceLight.init({

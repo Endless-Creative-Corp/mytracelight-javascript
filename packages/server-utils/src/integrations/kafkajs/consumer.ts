@@ -10,7 +10,7 @@
  *   subscriber swaps the user's `eachMessage`/`eachBatch` for these before the original runs.
  */
 
-import { MESSAGING_BATCH_MESSAGE_COUNT } from '@sentry/conventions/attributes';
+import { MESSAGING_BATCH_MESSAGE_COUNT } from '@mytracelight/conventions/attributes';
 import type { Span } from '@mytracelight/core';
 import { continueTrace, startNewTrace, startSpan, withActiveSpan } from '@mytracelight/core';
 import {
@@ -43,7 +43,7 @@ export function isWrappedConsumerCallback(fn: unknown): boolean {
 /** Wraps `eachMessage` so each processed message becomes a consumer span parented to the message's producer. */
 export function wrapEachMessage(original: EachMessageHandler): EachMessageHandler {
   const wrapped: EachMessageHandler & MaybeWrapped = function eachMessage(this: unknown, payload) {
-    const mytracelightTrace = getHeaderAsString(payload.message.headers, 'sentry-trace');
+    const mytracelightTrace = getHeaderAsString(payload.message.headers, 'mytracelight-trace');
     const baggage = getHeaderAsString(payload.message.headers, 'baggage');
 
     // Continue the producer's trace so the consumer span is parented to the message's producer.

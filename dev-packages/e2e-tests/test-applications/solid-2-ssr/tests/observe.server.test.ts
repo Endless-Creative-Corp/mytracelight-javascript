@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { CODE_FUNCTION_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { FUNCTION, HTTP_SERVER } from '@sentry/conventions/op';
+import { CODE_FUNCTION_NAME, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { FUNCTION, HTTP_SERVER } from '@mytracelight/conventions/op';
 import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('adds a span for a server function execution on observe builds', async ({ page }) => {
@@ -8,7 +8,8 @@ test('adds a span for a server function execution on observe builds', async ({ p
 
   const functionSpanPromise = waitForStreamedSpan('solid-2-ssr', span => {
     return (
-      getSpanOp(span) === FUNCTION && span.attributes?.[SENTRY_ORIGIN]?.value === 'auto.function.solid.server_function'
+      getSpanOp(span) === FUNCTION &&
+      span.attributes?.[MYTRACELIGHT_ORIGIN]?.value === 'auto.function.solid.server_function'
     );
   });
   // The server function's request span, found by its method within the trace of the function span.

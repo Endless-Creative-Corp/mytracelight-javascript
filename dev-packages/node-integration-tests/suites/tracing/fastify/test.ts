@@ -1,4 +1,4 @@
-import { URL_PATH } from '@sentry/conventions/attributes';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
 import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
@@ -65,8 +65,8 @@ describe('fastify v5 auto-instrumentation', () => {
         expect.objectContaining({
           attributes: expect.objectContaining({
             'fastify.type': { type: 'string', value: 'hook' },
-            'sentry.op': { type: 'string', value: 'middleware' },
-            'sentry.origin': { type: 'string', value: 'auto.http.fastify' },
+            'mytracelight.op': { type: 'string', value: 'middleware' },
+            'mytracelight.origin': { type: 'string', value: 'auto.http.fastify' },
           }),
         }),
       );
@@ -79,31 +79,31 @@ describe('fastify v5 auto-instrumentation', () => {
           attributes: expect.objectContaining({
             'fastify.type': { type: 'string', value: 'route-hook' },
             'hook.callback.name': { type: 'string', value: 'routePreHandler' },
-            'sentry.origin': { type: 'string', value: 'auto.http.fastify' },
+            'mytracelight.origin': { type: 'string', value: 'auto.http.fastify' },
           }),
         }),
       );
 
       // The request span and the route handler span are both named after the route.
-      const handlerSpans = container.items.filter(item => item.attributes['sentry.op']?.value === 'handler');
+      const handlerSpans = container.items.filter(item => item.attributes['mytracelight.op']?.value === 'handler');
       expect(handlerSpans).toHaveLength(2);
       for (const span of handlerSpans) {
         expect(span.name).toBe('/test-transaction');
         // The name has to stay in step with the attribute it comes from.
         expect(span.attributes['http.route']?.value).toBe('/test-transaction');
-        expect(span.attributes['sentry.origin']?.value).toBe('auto.http.fastify');
+        expect(span.attributes['mytracelight.origin']?.value).toBe('auto.http.fastify');
       }
 
       expect(container.items).toContainEqual(
         expect.objectContaining({
           name: 'test-span',
-          attributes: expect.objectContaining({ 'sentry.origin': { type: 'string', value: 'manual' } }),
+          attributes: expect.objectContaining({ 'mytracelight.origin': { type: 'string', value: 'manual' } }),
         }),
       );
       expect(container.items).toContainEqual(
         expect.objectContaining({
           name: 'child-span',
-          attributes: expect.objectContaining({ 'sentry.origin': { type: 'string', value: 'manual' } }),
+          attributes: expect.objectContaining({ 'mytracelight.origin': { type: 'string', value: 'manual' } }),
         }),
       );
     });
@@ -145,7 +145,7 @@ describe('fastify v5 auto-instrumentation', () => {
     test('propagates trace data to outgoing requests within a request handler', async () => {
       const { response } = await getScenario('/test-outgoing-fetch/123');
 
-      expect(response?.headers?.['sentry-trace']).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-1$/);
+      expect(response?.headers?.['mytracelight-trace']).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-1$/);
       expect(response?.headers?.['baggage']).toEqual(expect.any(String));
     });
   });

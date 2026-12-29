@@ -98,7 +98,7 @@ export function maybeSetUpTunnelRouteRewriteRules(
   if (tunnelRoute && incomingUserNextConfigObject.output === 'export' && !showedExportModeTunnelWarning) {
     showedExportModeTunnelWarning = true;
     getBuildLogger(userMyTraceLightOptions.silent).warn(
-      '[@mytracelight/nextjs] The MyTraceLight Next.js SDK `tunnelRoute` option will not work in combination with Next.js static exports. The `tunnelRoute` option uses server-side features that cannot be accessed in export mode. If you still want to tunnel MyTraceLight events, set up your own tunnel: https://docs.mytracelight.my.id/platforms/javascript/troubleshooting/#using-the-tunnel-option',
+      '[@mytracelight/nextjs] The MyTraceLight Next.js SDK `tunnelRoute` option will not work in combination with Next.js static exports. The `tunnelRoute` option uses server-side features that cannot be accessed in export mode. If you still want to tunnel MyTraceLight events, set up your own tunnel: https://app.mytracelight.my.id/docs/platforms/javascript',
     );
   }
 
@@ -197,7 +197,7 @@ export function maybeSetClientTraceMetadataOption(
       incomingUserNextConfigObject.experimental = incomingUserNextConfigObject.experimental || {};
       incomingUserNextConfigObject.experimental.clientTraceMetadata = [
         'baggage',
-        'sentry-trace',
+        'mytracelight-trace',
         _INTERNAL_CACHE_ORIGIN_META_TAG_NAME,
         _INTERNAL_RENDER_START_META_TAG_NAME,
         ...(incomingUserNextConfigObject.experimental?.clientTraceMetadata || []),
@@ -205,7 +205,7 @@ export function maybeSetClientTraceMetadataOption(
     }
   } else {
     getBuildLogger(silent).log(
-      "[@mytracelight/nextjs] The MyTraceLight SDK was not able to determine your Next.js version. If you are using Next.js version 15 or greater, please add `experimental.clientTraceMetadata: ['sentry-trace', 'baggage', 'mytracelight-cache-origin', 'mytracelight-render-start']` to your Next.js config to enable pageload tracing for App Router.",
+      "[@mytracelight/nextjs] The MyTraceLight SDK was not able to determine your Next.js version. If you are using Next.js version 15 or greater, please add `experimental.clientTraceMetadata: ['mytracelight-trace', 'baggage', 'mytracelight-cache-origin', 'mytracelight-render-start']` to your Next.js config to enable pageload tracing for App Router.",
     );
   }
 }
@@ -307,7 +307,7 @@ export function warnIfMissingInstrumentationFile(
   // Next.js may evaluate its config in child processes, which inherit this state from their parent.
   process.env[MISSING_INSTRUMENTATION_FILE_WARNING_SHOWN] = '1';
   getBuildLogger(userMyTraceLightOptions.silent).warn(
-    `[@mytracelight/nextjs] Could not find an instrumentation file next to your ${routerDir} directory. Next.js production builds only load it from there, so the MyTraceLight SDK will not be initialized on the server. Create ${path.join(instrumentationDir, 'instrumentation.ts')}, or move your existing instrumentation file there: https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/manual-setup/#register-server-side-sdk (you can suppress this warning by setting MYTRACELIGHT_SUPPRESS_INSTRUMENTATION_FILE_WARNING=1 as environment variable)`,
+    `[@mytracelight/nextjs] Could not find an instrumentation file next to your ${routerDir} directory. Next.js production builds only load it from there, so the MyTraceLight SDK will not be initialized on the server. Create ${path.join(instrumentationDir, 'instrumentation.ts')}, or move your existing instrumentation file there: https://app.mytracelight.my.id/docs/platforms/nextjs (you can suppress this warning by setting MYTRACELIGHT_SUPPRESS_INSTRUMENTATION_FILE_WARNING=1 as environment variable)`,
   );
 }
 
@@ -342,7 +342,10 @@ function readVercelCronsConfig(): VercelCronsConfig {
     if ((e as { code: string }).code === 'ENOENT') {
       return undefined;
     }
-    debug.error('[@mytracelight/nextjs] Failed to read vercel.json for automatic cron job monitoring instrumentation', e);
+    debug.error(
+      '[@mytracelight/nextjs] Failed to read vercel.json for automatic cron job monitoring instrumentation',
+      e,
+    );
     return undefined;
   }
 }

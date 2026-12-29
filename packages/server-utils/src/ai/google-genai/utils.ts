@@ -1,6 +1,6 @@
 import { isObjectLike, stringify } from '@mytracelight/core';
 import type { Span } from '@mytracelight/core';
-import { GEN_AI_OUTPUT_MESSAGES } from '@sentry/conventions/attributes';
+import { GEN_AI_OUTPUT_MESSAGES } from '@mytracelight/conventions/attributes';
 
 // Copied from https://googleapis.github.io/js-genai/release_docs/index.html
 export type ContentListUnion = Content | Content[] | PartListUnion;
@@ -21,7 +21,7 @@ export type Part = Record<string, unknown> & {
 export type PartListUnion = PartUnion[] | PartUnion;
 
 /**
- * A message part as described in https://develop.sentry.dev/sdk/telemetry/traces/modules/ai-agents/.
+ * A message part in the gen_ai conventions shape.
  * Parts MyTraceLight cannot type are dropped when the message is rendered, so Google's own `Part` shape
  * (`{ text }`, `{ functionCall }`, ...) has to be translated into this one.
  */

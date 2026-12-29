@@ -1,7 +1,12 @@
 import { subscribe } from '@ember/instrumentation';
 import { scheduleOnce } from '@ember/runloop';
-import { SENTRY_DESCRIPTION, SENTRY_OP, UI_COMPONENT_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { UI_MOUNT, UI_RENDER, UI_RESOLVE, UI_TASK } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  UI_COMPONENT_NAME,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { UI_MOUNT, UI_RENDER, UI_RESOLVE, UI_TASK } from '@mytracelight/conventions/op';
 import { getActiveSpan, getClient, startInactiveSpan } from '@mytracelight/browser';
 import type { Span } from '@mytracelight/core';
 import {
@@ -101,10 +106,10 @@ function _instrumentEmberRunloop(config: { minimumRunloopQueueDuration?: number 
 
           startInactiveSpan({
             attributes: {
-              [SENTRY_OP]: UI_TASK,
-              [SENTRY_ORIGIN]: 'auto.ui.ember',
+              [MYTRACELIGHT_OP]: UI_TASK,
+              [MYTRACELIGHT_ORIGIN]: 'auto.ui.ember',
               'ember.runloop.queue': queue,
-              ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+              ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
             },
             name: hasSpanStreaming ? UI_TASK_SPAN_NAME_FALLBACK : description,
             startTime: currentQueueStart,
@@ -168,8 +173,8 @@ export function _processComponentRenderAfter(
       name,
       startTime: begin.now,
       attributes: {
-        [SENTRY_OP]: op,
-        [SENTRY_ORIGIN]: 'auto.ui.ember',
+        [MYTRACELIGHT_OP]: op,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.ember',
         [UI_COMPONENT_NAME]: name,
       },
       onlyIfParent: true,
@@ -253,9 +258,9 @@ function _instrumentInitialLoad(): void {
   startInactiveSpan({
     name: hasSpanStreaming ? UI_MOUNT_SPAN_NAME_FALLBACK : description,
     attributes: {
-      [SENTRY_OP]: UI_MOUNT,
-      [SENTRY_ORIGIN]: 'auto.ui.ember',
-      ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+      [MYTRACELIGHT_OP]: UI_MOUNT,
+      [MYTRACELIGHT_ORIGIN]: 'auto.ui.ember',
+      ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
     },
     startTime,
     onlyIfParent: true,

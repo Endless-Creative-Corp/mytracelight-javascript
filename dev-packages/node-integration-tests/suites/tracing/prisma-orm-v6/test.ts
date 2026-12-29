@@ -2,11 +2,11 @@ import {
   DB_QUERY_SUMMARY,
   DB_QUERY_TEXT,
   DB_SYSTEM,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { afterAll, expect } from 'vitest';
 import { supports } from '../../../utils';
@@ -42,7 +42,7 @@ describeWithDockerCompose('Prisma ORM v6 Tests', { workingDirectory: [__dirname]
               });
 
               const dbQuerySpan = spans.find(
-                s => s.attributes[SENTRY_ORIGIN]?.value === 'auto.db.prisma' && s.attributes[DB_QUERY_TEXT],
+                s => s.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.prisma' && s.attributes[DB_QUERY_TEXT],
               );
               expect(dbQuerySpan).toBeDefined();
               const dbQueryParent = spans.find(s => s.span_id === dbQuerySpan?.parent_span_id);
@@ -54,7 +54,7 @@ describeWithDockerCompose('Prisma ORM v6 Tests', { workingDirectory: [__dirname]
                     ...span,
                     attributes: expect.objectContaining({
                       ...span.attributes,
-                      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
+                      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
                     }),
                     status: 'ok',
                   }),
@@ -96,7 +96,7 @@ describeWithDockerCompose('Prisma ORM v6 Tests', { workingDirectory: [__dirname]
 
               expectPrismaSpanToIncludeSpanWith({
                 attributes: {
-                  [SENTRY_OP]: { type: 'string', value: DB },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: DB },
                   [DB_QUERY_TEXT]: {
                     type: 'string',
                     value:
@@ -104,21 +104,21 @@ describeWithDockerCompose('Prisma ORM v6 Tests', { workingDirectory: [__dirname]
                   },
                   [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "public"."User"' },
                   [DB_SYSTEM]: { type: 'string', value: 'postgresql' },
-                  [SENTRY_KIND]: { type: 'string', value: 'client' },
+                  [MYTRACELIGHT_KIND]: { type: 'string', value: 'client' },
                 },
                 name: 'SELECT "public"."User"',
               });
 
               expectPrismaSpanToIncludeSpanWith({
                 attributes: {
-                  [SENTRY_OP]: { type: 'string', value: DB },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: DB },
                   [DB_QUERY_TEXT]: {
                     type: 'string',
                     value: 'DELETE FROM "public"."User" WHERE "public"."User"."email"::text LIKE $1',
                   },
                   [DB_QUERY_SUMMARY]: { type: 'string', value: 'DELETE "public"."User"' },
                   [DB_SYSTEM]: { type: 'string', value: 'postgresql' },
-                  [SENTRY_KIND]: { type: 'string', value: 'client' },
+                  [MYTRACELIGHT_KIND]: { type: 'string', value: 'client' },
                 },
                 name: 'DELETE "public"."User"',
               });

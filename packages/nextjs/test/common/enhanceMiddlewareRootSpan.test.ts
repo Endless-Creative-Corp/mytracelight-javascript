@@ -1,5 +1,5 @@
-import { HTTP_METHOD, HTTP_TARGET, SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
-import { MIDDLEWARE } from '@sentry/conventions/op';
+import { HTTP_METHOD, HTTP_TARGET, MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
+import { MIDDLEWARE } from '@mytracelight/conventions/op';
 import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { enhanceMiddlewareRootSpan } from '../../src/common/enhanceMiddlewareRootSpan';
@@ -21,13 +21,13 @@ function makeSpan(attributes: Record<string, unknown>, name?: string) {
     },
     getName: () => currentName,
     getOp: () => currentOp,
-    getSource: () => attributes[SENTRY_SEGMENT_NAME_SOURCE],
+    getSource: () => attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE],
   };
 }
 
 const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRouteManifest?: string;
-  _sentryBasePath?: string;
+  _mytracelightRouteManifest?: string;
+  _mytracelightBasePath?: string;
 };
 
 describe('enhanceMiddlewareRootSpan', () => {
@@ -113,7 +113,7 @@ describe('enhanceMiddlewareRootSpan', () => {
       {
         [ATTR_NEXT_SPAN_TYPE]: 'Middleware.execute',
         [ATTR_NEXT_SPAN_NAME]: 'middleware GET /foo',
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
       },
       'middleware GET /foo',
     );
@@ -176,12 +176,12 @@ describe('enhanceMiddlewareRootSpan', () => {
 
   describe('with a route manifest', () => {
     afterEach(() => {
-      globalWithInjectedValues._sentryRouteManifest = undefined;
-      globalWithInjectedValues._sentryBasePath = undefined;
+      globalWithInjectedValues._mytracelightRouteManifest = undefined;
+      globalWithInjectedValues._mytracelightBasePath = undefined;
     });
 
     function injectManifest(): void {
-      globalWithInjectedValues._sentryRouteManifest = JSON.stringify({
+      globalWithInjectedValues._mytracelightRouteManifest = JSON.stringify({
         staticRoutes: [{ path: '/' }, { path: '/pricing' }, { path: '/docs/pricing' }],
         dynamicRoutes: [
           { path: '/users/:id', regex: '^/users/([^/]+)$', paramNames: ['id'] },
@@ -249,7 +249,7 @@ describe('enhanceMiddlewareRootSpan', () => {
       ['/jane.doe', 'middleware GET', usernameManifest],
       ['/favicon.ico?v=2', 'middleware GET', usernameManifest],
     ])('names a proxy run for "%s" "%s" like Next.js resolves it', (target, expected, manifest) => {
-      globalWithInjectedValues._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedValues._mytracelightRouteManifest = JSON.stringify(manifest);
       const { span, getName } = makeSpan(
         { [ATTR_NEXT_SPAN_TYPE]: 'Middleware.execute', [ATTR_NEXT_SPAN_NAME]: 'middleware GET', [HTTP_TARGET]: target },
         'middleware GET',
@@ -281,7 +281,7 @@ describe('enhanceMiddlewareRootSpan', () => {
 
     it('matches the path of the request with the base path, but names the route without it', () => {
       injectManifest();
-      globalWithInjectedValues._sentryBasePath = '/docs';
+      globalWithInjectedValues._mytracelightBasePath = '/docs';
       const { span, getName } = makeSpan(
         {
           [ATTR_NEXT_SPAN_TYPE]: 'Middleware.execute',

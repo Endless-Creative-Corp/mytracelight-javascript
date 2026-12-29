@@ -31,9 +31,9 @@ test.describe('client-specific performance events', () => {
       expect(span.name).toBe(route);
       expect(span.trace_id).toMatch(/[a-f0-9]{32}/);
       expect(span.attributes).toMatchObject({
-        'sentry.op': { value: 'navigation', type: 'string' },
-        'sentry.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
-        'sentry.segment.name.source': { value: 'route', type: 'string' },
+        'mytracelight.op': { value: 'navigation', type: 'string' },
+        'mytracelight.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
+        'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       });
     };
 
@@ -60,10 +60,10 @@ test.describe('client-specific performance events', () => {
       expect.objectContaining({
         name,
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'ui.mount', type: 'string' },
-          'sentry.origin': { value: 'auto.ui.svelte', type: 'string' },
+          'mytracelight.op': { value: 'ui.mount', type: 'string' },
+          'mytracelight.origin': { value: 'auto.ui.svelte', type: 'string' },
           'ui.component_name': { value: name, type: 'string' },
-          'sentry.description': { value: `<${name}>`, type: 'string' },
+          'mytracelight.description': { value: `<${name}>`, type: 'string' },
         }),
       });
 

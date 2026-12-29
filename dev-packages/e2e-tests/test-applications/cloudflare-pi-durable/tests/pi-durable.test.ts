@@ -9,10 +9,10 @@ import {
   GEN_AI_TOOL_NAME,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
-} from '@sentry/conventions/attributes';
-import { DB_QUERY, GEN_AI_CHAT, GEN_AI_INVOKE_AGENT, HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB_QUERY, GEN_AI_CHAT, GEN_AI_INVOKE_AGENT, HTTP_CLIENT, HTTP_SERVER } from '@mytracelight/conventions/op';
 import { collectStreamedSpans, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { createEagerConversation, newAgentId, prompt, promptEager, submitPrompt, waitForOperation } from './utils';
 
@@ -43,7 +43,7 @@ test('traces a PiHarness prompt as invoke_agent with chat, execute_tool and prov
   const tool = spans.find(span => span.span_id === manualSpan.parent_span_id)!;
   const providerCalls = spans.filter(span => getSpanOp(span) === HTTP_CLIENT);
 
-  expect(agent.attributes[SENTRY_ORIGIN]?.value).toBe('auto.ai.pi_durable');
+  expect(agent.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.pi_durable');
   // The provider session id pi-durable keeps with the conversation.
   expect(agent.attributes[GEN_AI_CONVERSATION_ID]?.value).toMatch(UUID);
   // The request that submitted the prompt is a trace of its own: the scheduler runs the work.
@@ -52,9 +52,9 @@ test('traces a PiHarness prompt as invoke_agent with chat, execute_tool and prov
   expect(spans.filter(span => getSpanOp(span) === DB_QUERY && /\bpi_/.test(String(span.name)))).toEqual([]);
   // pi-ai sends the requests through `@anthropic-ai/sdk`, whose own integration must stay out so
   // each request is reported once.
-  expect(spans.filter(span => String(span.attributes[SENTRY_ORIGIN]?.value).startsWith('auto.ai.'))).toEqual(
+  expect(spans.filter(span => String(span.attributes[MYTRACELIGHT_ORIGIN]?.value).startsWith('auto.ai.'))).toEqual(
     spans.filter(span =>
-      ['auto.ai.pi_durable', 'auto.ai.pi_ai'].includes(String(span.attributes[SENTRY_ORIGIN]?.value)),
+      ['auto.ai.pi_durable', 'auto.ai.pi_ai'].includes(String(span.attributes[MYTRACELIGHT_ORIGIN]?.value)),
     ),
   );
 
@@ -175,7 +175,7 @@ test('traces a Durable Object that opens the Harness in its constructor', async 
   const agent = spans.find(span => span.is_segment && getSpanOp(span) === GEN_AI_INVOKE_AGENT)!;
   const chats = spans.filter(span => getSpanOp(span) === GEN_AI_CHAT);
 
-  expect(agent.attributes[SENTRY_ORIGIN]?.value).toBe('auto.ai.pi_durable');
+  expect(agent.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.pi_durable');
   expect(chats.length).toBeGreaterThan(0);
   for (const chat of chats) {
     expect(chat.parent_span_id).toBe(agent.span_id);

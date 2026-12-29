@@ -8,7 +8,7 @@ import {
   GEN_AI_RESPONSE_TEXT,
   GEN_AI_RESPONSE_TOOL_CALLS,
   GEN_AI_SYSTEM_INSTRUCTIONS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { extractSystemInstructions, getTokenUsageAttributes } from '../core/utils';
 import type { AnthropicAiResponse, ContentBlock } from './types';
 

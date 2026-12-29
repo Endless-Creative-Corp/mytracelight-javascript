@@ -3,7 +3,7 @@ export {
   MESSAGING_KAFKA_MESSAGE_KEY as ATTR_MESSAGING_KAFKA_MESSAGE_KEY,
   MESSAGING_KAFKA_MESSAGE_TOMBSTONE as ATTR_MESSAGING_KAFKA_MESSAGE_TOMBSTONE,
   MESSAGING_KAFKA_OFFSET as ATTR_MESSAGING_KAFKA_OFFSET,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 
 export const MESSAGING_OPERATION_TYPE_VALUE_PROCESS = 'process' as const;
 export const MESSAGING_OPERATION_TYPE_VALUE_RECEIVE = 'receive' as const;

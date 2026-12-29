@@ -24,9 +24,9 @@ test('Creates a navigation span in the trace of the server request it triggers',
 
   expect(serverSpan.trace_id).toBe(navigationSpan.trace_id);
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.nextjs.app_router_instrumentation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.nextjs.app_router_instrumentation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'navigation.type': { value: 'router.push', type: 'string' },
     'url.template': { value: '/navigation/:param/link', type: 'string' },
     'url.path': { value: '/navigation/42/link', type: 'string' },

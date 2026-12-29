@@ -34,9 +34,9 @@ export const loader: LoaderFunction = async ({ request }) => {
     case 'returnRedirect':
       return redirect('/?type=plain');
     case 'throwRedirectToExternal':
-      throw redirect('https://docs.mytracelight.my.id');
+      throw redirect('https://app.mytracelight.my.id/docs');
     case 'returnRedirectToExternal':
-      return redirect('https://docs.mytracelight.my.id');
+      return redirect('https://app.mytracelight.my.id/docs');
     default:
       return json({ ENV });
   }
@@ -48,7 +48,7 @@ export const meta = ({ data }: MyTraceLightMetaArgs<MetaFunction<typeof loader>>
       env: data?.ENV,
     },
     {
-      name: 'sentry-trace',
+      name: 'mytracelight-trace',
       content: data?.mytracelightTrace,
     },
     {

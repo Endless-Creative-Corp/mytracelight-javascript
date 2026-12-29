@@ -1,5 +1,5 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { RPC } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { RPC } from '@mytracelight/conventions/op';
 import { debug, startSpan } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import { AGENT_SPAN_ORIGIN, type AgentInternals, getAgentAttributes, setAgentConversationId } from './types';
@@ -34,8 +34,8 @@ export function instrumentAgentCallableRpc(obj: AgentInternals): void {
         {
           name: method,
           attributes: {
-            [SENTRY_OP]: RPC,
-            [SENTRY_ORIGIN]: AGENT_SPAN_ORIGIN,
+            [MYTRACELIGHT_OP]: RPC,
+            [MYTRACELIGHT_ORIGIN]: AGENT_SPAN_ORIGIN,
             ...getAgentAttributes(thisArg),
           },
         },

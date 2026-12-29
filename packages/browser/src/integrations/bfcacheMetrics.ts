@@ -1,16 +1,16 @@
 import {
-  SENTRY_SEGMENT_NAME,
+  MYTRACELIGHT_SEGMENT_NAME,
   BROWSER_BFCACHE_FRAME,
   BROWSER_BFCACHE_NOT_RESTORED_REASON_COUNT,
   BROWSER_BFCACHE_OUTCOME,
   BROWSER_BFCACHE_REASON,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import {
   BROWSER_BFCACHE_NAVIGATION,
   BROWSER_BFCACHE_NOT_RESTORED,
   BROWSER_BFCACHE_RELOAD_DURATION,
-} from '@sentry/conventions/metrics';
+} from '@mytracelight/conventions/metrics';
 import type { IntegrationFn, SpanAttributes } from '@mytracelight/core';
 import { debug, defineIntegration, getCurrentScope, metrics } from '@mytracelight/core';
 import { resolveCurrentRoute } from '@mytracelight/browser-utils';
@@ -90,7 +90,7 @@ export const bfcacheMetricsIntegration = defineIntegration(
             metrics.distribution(BROWSER_BFCACHE_RELOAD_DURATION, navigationEntry.duration, {
               unit: 'millisecond',
               attributes: _withOriginAttr({
-                [SENTRY_SEGMENT_NAME]: routeName,
+                [MYTRACELIGHT_SEGMENT_NAME]: routeName,
               }),
             });
           }
@@ -116,7 +116,7 @@ function _captureBFCacheNavigation(outcome: BFCacheOutcome, reasonCount: number,
       [BROWSER_BFCACHE_OUTCOME]: outcome,
       // Attribute should be present if reasons are >= 1
       [BROWSER_BFCACHE_NOT_RESTORED_REASON_COUNT]: reasonCount || undefined,
-      [SENTRY_SEGMENT_NAME]: routeName,
+      [MYTRACELIGHT_SEGMENT_NAME]: routeName,
     }),
   });
 }
@@ -129,7 +129,7 @@ function _captureBFCacheReason({ reason, frame }: CollectedReason, routeName?: s
     attributes: _withOriginAttr({
       [BROWSER_BFCACHE_REASON]: reason,
       [BROWSER_BFCACHE_FRAME]: frame,
-      [SENTRY_SEGMENT_NAME]: routeName,
+      [MYTRACELIGHT_SEGMENT_NAME]: routeName,
     }),
   });
 }
@@ -226,7 +226,7 @@ function _collectReasonsFromFrame(
  * Adds the origin attributes to a set of attributes, it mutates the original attributes.
  */
 function _withOriginAttr(attributes: SpanAttributes): SpanAttributes {
-  attributes[SENTRY_ORIGIN] = 'auto.browser.bfcache';
+  attributes[MYTRACELIGHT_ORIGIN] = 'auto.browser.bfcache';
 
   return attributes;
 }

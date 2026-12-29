@@ -43,8 +43,8 @@ mytracelightTest('should update spans for GraphQL persisted query XHR requests',
       'http.request.method': { type: 'string', value: 'POST' },
       'url.full': { type: 'string', value: 'http://mytracelight-test.io/graphql' },
       'server.address': { type: 'string', value: 'mytracelight-test.io' },
-      'sentry.op': { type: 'string', value: 'http.client' },
-      'sentry.origin': { type: 'string', value: 'auto.http.browser' },
+      'mytracelight.op': { type: 'string', value: 'http.client' },
+      'mytracelight.origin': { type: 'string', value: 'auto.http.browser' },
       'graphql.persisted_query.hash.sha256': {
         type: 'string',
         value: 'ecf4edb46db40b5132295c0291d62fb65d6759a9eedfa4d5d612dd5ec54a6b38',
@@ -54,49 +54,54 @@ mytracelightTest('should update spans for GraphQL persisted query XHR requests',
   });
 });
 
-mytracelightTest('should update breadcrumbs for GraphQL persisted query XHR requests', async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname });
+mytracelightTest(
+  'should update breadcrumbs for GraphQL persisted query XHR requests',
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname });
 
-  await page.route('**/graphql', route => {
-    return route.fulfill({
-      status: 200,
-      body: JSON.stringify({
-        data: {
-          user: {
-            id: '123',
-            name: 'Test User',
+    await page.route('**/graphql', route => {
+      return route.fulfill({
+        status: 200,
+        body: JSON.stringify({
+          data: {
+            user: {
+              id: '123',
+              name: 'Test User',
+            },
           },
+        }),
+        headers: {
+          'Content-Type': 'application/json',
         },
-      }),
-      headers: {
-        'Content-Type': 'application/json',
+      });
+    });
+
+    const rootSpanPromise = waitForStreamedSpan(page, span => span.is_segment && getSpanOp(span) === 'pageload');
+    await page.goto(url);
+    await rootSpanPromise;
+    const eventPromise = waitForErrorRequest(
+      page,
+      event => event.exception?.values?.[0]?.value === 'GraphQL breadcrumb test error',
+    );
+    await page.evaluate(() =>
+      (window as any).MyTraceLight.captureException(new Error('GraphQL breadcrumb test error')),
+    );
+    const eventData = envelopeRequestParser(await eventPromise);
+
+    expect(eventData?.breadcrumbs?.length).toBe(1);
+
+    expect(eventData.breadcrumbs![0]).toEqual({
+      timestamp: expect.any(Number),
+      category: 'xhr',
+      type: 'http',
+      data: {
+        method: 'POST',
+        status_code: 200,
+        url: 'http://mytracelight-test.io/graphql',
+        'graphql.operation': 'persisted GetUser',
+        'graphql.persisted_query.hash.sha256': 'ecf4edb46db40b5132295c0291d62fb65d6759a9eedfa4d5d612dd5ec54a6b38',
+        'graphql.persisted_query.version': 1,
       },
     });
-  });
-
-  const rootSpanPromise = waitForStreamedSpan(page, span => span.is_segment && getSpanOp(span) === 'pageload');
-  await page.goto(url);
-  await rootSpanPromise;
-  const eventPromise = waitForErrorRequest(
-    page,
-    event => event.exception?.values?.[0]?.value === 'GraphQL breadcrumb test error',
-  );
-  await page.evaluate(() => (window as any).MyTraceLight.captureException(new Error('GraphQL breadcrumb test error')));
-  const eventData = envelopeRequestParser(await eventPromise);
-
-  expect(eventData?.breadcrumbs?.length).toBe(1);
-
-  expect(eventData.breadcrumbs![0]).toEqual({
-    timestamp: expect.any(Number),
-    category: 'xhr',
-    type: 'http',
-    data: {
-      method: 'POST',
-      status_code: 200,
-      url: 'http://mytracelight-test.io/graphql',
-      'graphql.operation': 'persisted GetUser',
-      'graphql.persisted_query.hash.sha256': 'ecf4edb46db40b5132295c0291d62fb65d6759a9eedfa4d5d612dd5ec54a6b38',
-      'graphql.persisted_query.version': 1,
-    },
-  });
-});
+  },
+);

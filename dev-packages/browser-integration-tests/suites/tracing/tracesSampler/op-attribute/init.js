@@ -5,6 +5,6 @@ window.MyTraceLight = MyTraceLight;
 MyTraceLight.init({
   dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   tracesSampler: ({ attributes }) => {
-    return attributes?.['sentry.op'] === 'custom.op' ? 1 : 0;
+    return attributes?.['mytracelight.op'] === 'custom.op' ? 1 : 0;
   },
 });

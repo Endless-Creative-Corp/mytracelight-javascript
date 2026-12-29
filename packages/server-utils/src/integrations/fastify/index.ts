@@ -86,7 +86,7 @@ const _fastifyIntegration = (({
  * Adds MyTraceLight tracing instrumentation for [Fastify](https://fastify.dev/).
  * This integration supports Fastify v3.21.0-v6.
  *
- * For more information, see the [fastify documentation](https://docs.mytracelight.my.id/platforms/javascript/guides/fastify/).
+ * For more information, see the [fastify documentation](https://app.mytracelight.my.id/docs/platforms/javascript).
  *
  * @example
  * ```javascript

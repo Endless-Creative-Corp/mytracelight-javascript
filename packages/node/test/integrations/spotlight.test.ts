@@ -69,7 +69,7 @@ describe('Spotlight', () => {
     expect(httpSpy).toHaveBeenCalledWith(
       {
         headers: {
-          'Content-Type': 'application/x-sentry-envelope',
+          'Content-Type': 'application/x-mytracelight-envelope',
         },
         hostname: 'localhost',
         method: 'POST',
@@ -108,7 +108,7 @@ describe('Spotlight', () => {
     expect(httpSpy).toHaveBeenCalledWith(
       {
         headers: {
-          'Content-Type': 'application/x-sentry-envelope',
+          'Content-Type': 'application/x-mytracelight-envelope',
         },
         hostname: 'mylocalhost',
         method: 'POST',

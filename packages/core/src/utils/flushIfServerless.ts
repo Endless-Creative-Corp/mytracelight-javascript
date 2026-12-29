@@ -16,7 +16,7 @@ type MinimalCloudflareContext = {
  * Marks a request's isolation scope whose events a runtime wrapper flushes once the response is sent. A shared symbol,
  * so `flushIfServerless()` sees it without depending on the wrapper's package.
  */
-const FLUSHED_BY_RUNTIME: unique symbol = Symbol.for('sentry.flushedByRuntime');
+const FLUSHED_BY_RUNTIME: unique symbol = Symbol.for('mytracelight.flushedByRuntime');
 
 type ScopeRefsWithFlushedByRuntime = Scope['refs'] & {
   [FLUSHED_BY_RUNTIME]?: boolean;

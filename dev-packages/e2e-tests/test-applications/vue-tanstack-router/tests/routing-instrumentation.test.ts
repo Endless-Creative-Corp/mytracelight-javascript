@@ -14,9 +14,9 @@ test('sends a pageload span with a parameterized URL', async ({ page }) => {
     name: '/posts/$postId',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.vue.tanstack_router' },
-      'sentry.op': { type: 'string', value: 'pageload' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue.tanstack_router' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
       'url.path.parameter.postId': { type: 'string', value: '456' },
       'url.template': { type: 'string', value: '/posts/$postId' },
       'url.path': { type: 'string', value: '/posts/456' },
@@ -53,9 +53,9 @@ test('sends a pageload span for the root route with web vital attributes and a s
     name: '/',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'pageload' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.vue.tanstack_router' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue.tanstack_router' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/' },
       'url.path': { type: 'string', value: '/' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/) },
@@ -66,9 +66,9 @@ test('sends a pageload span for the root route with web vital attributes and a s
   });
 
   expect(lcpSpan.attributes).toMatchObject({
-    'sentry.op': { type: 'string', value: 'ui.webvital.lcp' },
-    'sentry.origin': { type: 'string', value: 'auto.ui.browser.lcp' },
-    'sentry.pageload.span_id': { type: 'string', value: pageloadSpan.span_id },
+    'mytracelight.op': { type: 'string', value: 'ui.webvital.lcp' },
+    'mytracelight.origin': { type: 'string', value: 'auto.ui.browser.lcp' },
+    'mytracelight.pageload.span_id': { type: 'string', value: pageloadSpan.span_id },
     'browser.web_vital.lcp.value': webVitalNumber,
   });
 });
@@ -93,9 +93,9 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
     name: '/posts/$postId',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.vue.tanstack_router' },
-      'sentry.op': { type: 'string', value: 'navigation' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.vue.tanstack_router' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
       'url.path.parameter.postId': { type: 'string', value: '2' },
       'url.template': { type: 'string', value: '/posts/$postId' },
       'url.path': { type: 'string', value: '/posts/2' },
@@ -119,9 +119,9 @@ test('sends a pageload span named after the resolved route when a redirect is th
     name: '/posts/$postId',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.vue.tanstack_router' },
-      'sentry.op': { type: 'string', value: 'pageload' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue.tanstack_router' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
       'url.path.parameter.postId': { type: 'string', value: '1' },
       'url.template': { type: 'string', value: '/posts/$postId' },
       'url.path': { type: 'string', value: '/posts/1' },
@@ -150,9 +150,9 @@ test('sends a navigation span when a redirect is thrown in beforeLoad', async ({
     name: '/posts/$postId',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.vue.tanstack_router' },
-      'sentry.op': { type: 'string', value: 'navigation' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.vue.tanstack_router' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
       'url.path.parameter.postId': { type: 'string', value: '1' },
       'url.template': { type: 'string', value: '/posts/$postId' },
       'url.path': { type: 'string', value: '/posts/1' },
@@ -189,9 +189,9 @@ test('sends a navigation span for a normal navigation that happens after a redir
     name: '/posts/$postId',
     is_segment: true,
     attributes: {
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.vue.tanstack_router' },
-      'sentry.op': { type: 'string', value: 'navigation' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.vue.tanstack_router' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
       'url.path.parameter.postId': { type: 'string', value: '2' },
       'url.template': { type: 'string', value: '/posts/$postId' },
       'url.path': { type: 'string', value: '/posts/2' },

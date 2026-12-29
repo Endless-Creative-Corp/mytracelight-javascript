@@ -8,7 +8,7 @@ import { getTraceData } from './traceData';
  * The browser SDK reads it off the document response to continue the trace of the server request in
  * the pageload span. Unlike the meta tags of `getTraceMetaTags`, the header reaches the browser before
  * any HTML, so the pageload never has to wait for a tag. The value holds up to two entries,
- * `sentry-trace` and `baggage`, and is empty without trace data.
+ * `mytracelight-trace` and `baggage`, and is empty without trace data.
  *
  * @example
  * ```js

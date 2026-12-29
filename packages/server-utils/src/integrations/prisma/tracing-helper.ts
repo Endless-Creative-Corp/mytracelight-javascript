@@ -23,10 +23,10 @@ import {
   DB_STATEMENT,
   DB_SYSTEM,
   DB_SYSTEM_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { getSqlQueryAttributes, getSqlSpanName, type SqlDialect, toSqlDialect } from '../../utils/sql';
 
 // Reading `process.env` can throw in runtimes that gate env access (e.g. Deno without `--allow-env`)
@@ -95,7 +95,7 @@ function buildSpanAttributes(name: string, attributes: Record<string, unknown> |
   const merged: SpanAttributes = {
     ...queryAttributes,
     ...spanAttributes,
-    [SENTRY_ORIGIN]: PRISMA_ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: PRISMA_ORIGIN,
     // Always ours, so the summary (and the streamed span name built from it) is dialect-aware and
     // consistent across Prisma versions, even if Prisma starts reporting its own.
     [DB_QUERY_SUMMARY]: queryAttributes[DB_QUERY_SUMMARY],
@@ -110,7 +110,7 @@ function buildSpanAttributes(name: string, attributes: Record<string, unknown> |
 
   // oxlint-disable-next-line typescript/no-deprecated
   if (merged[DB_SYSTEM] || merged[DB_SYSTEM_NAME]) {
-    merged[SENTRY_OP] = 'db';
+    merged[MYTRACELIGHT_OP] = 'db';
   }
 
   return merged;
@@ -183,7 +183,7 @@ function createResolvedEngineSpans(): void {
         name: buildSpanName(engineSpan.name, attributes),
         attributes: {
           ...attributes,
-          [SENTRY_KIND]: engineSpan.kind === 'client' ? 'client' : undefined,
+          [MYTRACELIGHT_KIND]: engineSpan.kind === 'client' ? 'client' : undefined,
         },
         startTime: engineSpan.start_time,
         parentSpan,
@@ -325,7 +325,7 @@ function dispatchEngineSpan(
       name: buildSpanName(engineSpan.name, attributes),
       attributes: {
         ...attributes,
-        [SENTRY_KIND]: engineSpan.kind === 'client' ? 'client' : undefined,
+        [MYTRACELIGHT_KIND]: engineSpan.kind === 'client' ? 'client' : undefined,
       },
       startTime: engineSpan.startTime,
     },

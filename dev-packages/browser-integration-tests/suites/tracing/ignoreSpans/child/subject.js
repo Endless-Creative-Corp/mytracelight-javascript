@@ -21,8 +21,8 @@ MyTraceLight.startSpan({ name: 'parent-span' }, () => {
   // both dropped
   MyTraceLight.startSpan({ name: 'name-passes-but-op-not-span-1', op: 'ignored-op' }, () => {});
   MyTraceLight.startSpan(
-    // sentry.op attribute has precedence over top op argument
-    { name: 'name-passes-but-op-not-span-2', op: 'keep', attributes: { 'sentry.op': 'ignored-op' } },
+    // mytracelight.op attribute has precedence over top op argument
+    { name: 'name-passes-but-op-not-span-2', op: 'keep', attributes: { 'mytracelight.op': 'ignored-op' } },
     () => {},
   );
 

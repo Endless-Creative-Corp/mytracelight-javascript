@@ -82,7 +82,6 @@ export function createTransport(
         response => {
           // Handle 413 Content Too Large
           // Loss of envelope content is expected so we record a send_error client report
-          // https://develop.sentry.dev/sdk/expected-features/#dealing-with-network-failures
           if (response.statusCode === 413) {
             DEBUG_BUILD &&
               debug.error(

@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { Context, Link, Span, SpanOptions, Tracer, TracerProvider } from '@opentelemetry/api';
 import { trace } from '@opentelemetry/api';
 import { isObjectLike, startInactiveSpan, startSpanManual } from '@mytracelight/core';
@@ -37,8 +37,8 @@ class MyTraceLightDenoTracer implements Tracer {
       name,
       attributes: {
         ...options?.attributes,
-        [SENTRY_ORIGIN]: 'manual',
-        'sentry.deno_tracer': true,
+        [MYTRACELIGHT_ORIGIN]: 'manual',
+        'mytracelight.deno_tracer': true,
       },
     });
   }
@@ -68,8 +68,8 @@ class MyTraceLightDenoTracer implements Tracer {
       name,
       attributes: {
         ...opts.attributes,
-        [SENTRY_ORIGIN]: 'manual',
-        'sentry.deno_tracer': true,
+        [MYTRACELIGHT_ORIGIN]: 'manual',
+        'mytracelight.deno_tracer': true,
       },
     };
 

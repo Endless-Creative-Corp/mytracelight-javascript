@@ -88,7 +88,7 @@ export const meta = ({
       env: data.ENV,
     },
     {
-      name: 'sentry-trace',
+      name: 'mytracelight-trace',
       content: data.mytracelightTrace,
     },
     {

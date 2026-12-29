@@ -83,8 +83,8 @@ describe('consoleIntegration in Lambda (patchWithDefineProperty)', () => {
     });
   });
 
-  describe('__sentry_original__ detection', () => {
-    it('accepts a function with __sentry_original__ without re-wrapping', () => {
+  describe('__mytracelight_original__ detection', () => {
+    it('accepts a function with __mytracelight_original__ without re-wrapping', () => {
       const handler = vi.fn();
       addConsoleInstrumentationHandler(handler);
 
@@ -96,7 +96,7 @@ describe('consoleIntegration in Lambda (patchWithDefineProperty)', () => {
       expect(GLOBAL_OBJ.console.log).toBe(otherWrapper);
     });
 
-    it('does not fire our handler when a __sentry_original__ wrapper is installed', () => {
+    it('does not fire our handler when a __mytracelight_original__ wrapper is installed', () => {
       const handler = vi.fn();
       addConsoleInstrumentationHandler(handler);
 
@@ -112,7 +112,7 @@ describe('consoleIntegration in Lambda (patchWithDefineProperty)', () => {
       expect(otherWrapper).toHaveBeenCalledWith('via other wrapper');
     });
 
-    it('re-wraps a plain function without __sentry_original__', () => {
+    it('re-wraps a plain function without __mytracelight_original__', () => {
       const handler = vi.fn();
       addConsoleInstrumentationHandler(handler);
 

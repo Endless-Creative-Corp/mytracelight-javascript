@@ -1,6 +1,6 @@
 import * as MyTraceLightBrowser from '@mytracelight/browser';
-import { SENTRY_OP, URL_FULL } from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, URL_FULL } from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import { GLOBAL_OBJ } from '@mytracelight/core';
 import { SDK_VERSION } from '@mytracelight/vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -111,7 +111,7 @@ describe('Nuxt Client SDK', () => {
         expect(callArgs?.environment).toBe('custom-env');
       });
 
-      it('uses SENTRY_ENVIRONMENT env var when options.environment is not provided', () => {
+      it('uses MYTRACELIGHT_ENVIRONMENT env var when options.environment is not provided', () => {
         process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
 
         init({
@@ -123,7 +123,7 @@ describe('Nuxt Client SDK', () => {
         expect(callArgs?.environment).toBe('env-from-variable');
       });
 
-      it('uses fallback environment when neither options.environment nor SENTRY_ENVIRONMENT is provided', () => {
+      it('uses fallback environment when neither options.environment nor MYTRACELIGHT_ENVIRONMENT is provided', () => {
         init({
           dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         });
@@ -134,7 +134,7 @@ describe('Nuxt Client SDK', () => {
         expect(callArgs?.environment).toBeDefined();
       });
 
-      it('prioritizes options.environment over SENTRY_ENVIRONMENT env var', () => {
+      it('prioritizes options.environment over MYTRACELIGHT_ENVIRONMENT env var', () => {
         process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
 
         init({
@@ -162,7 +162,10 @@ describe('Nuxt Client SDK', () => {
       });
 
       const startFetchSpan = (url: string): MyTraceLightBrowser.Span =>
-        MyTraceLightBrowser.startInactiveSpan({ name: 'GET', attributes: { [SENTRY_OP]: HTTP_CLIENT, [URL_FULL]: url } });
+        MyTraceLightBrowser.startInactiveSpan({
+          name: 'GET',
+          attributes: { [MYTRACELIGHT_OP]: HTTP_CLIENT, [URL_FULL]: url },
+        });
 
       it.each([
         'http://localhost:3000/_nuxt/builds/meta/b621250d-af25-415d-8df9-7e893c1af467.json',

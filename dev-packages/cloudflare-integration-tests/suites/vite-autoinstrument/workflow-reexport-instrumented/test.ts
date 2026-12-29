@@ -21,7 +21,7 @@ it('does not double-instrument an imported, already-wrapped Workflow', async ({ 
     .expect(envelope => {
       const stepSpan = getSpansFromEnvelope(envelope).find(span => span.is_segment && span.name === 'step-one');
       expect(getSpanOp(stepSpan!)).toBe('function');
-      expect(stepSpan?.attributes['sentry.origin']).toEqual({
+      expect(stepSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.workflow',
       });

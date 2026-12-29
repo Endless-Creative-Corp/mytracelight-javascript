@@ -1,4 +1,4 @@
-import { HTTP_ROUTE } from '@sentry/conventions/attributes';
+import { HTTP_ROUTE } from '@mytracelight/conventions/attributes';
 import type { ErrorContext } from 'elysia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -52,8 +52,8 @@ const mockRootSpan = {
 const mockGetActiveSpan = vi.fn();
 const mockGetRootSpan = vi.fn(() => mockRootSpan);
 const mockGetTraceData = vi.fn(() => ({
-  'sentry-trace': 'abc123-def456-1',
-  baggage: 'sentry-environment=test,sentry-trace_id=abc123',
+  'mytracelight-trace': 'abc123-def456-1',
+  baggage: 'mytracelight-environment=test,mytracelight-trace_id=abc123',
 }));
 
 vi.mock('@mytracelight/core', async importActual => {
@@ -103,14 +103,14 @@ describe('withElysia', () => {
   });
 
   describe('response trace headers', () => {
-    it('injects sentry-trace and baggage into response headers', () => {
+    it('injects mytracelight-trace and baggage into response headers', () => {
       // @ts-expect-error - mock app
       withElysia(mockApp);
       const headers: Record<string, string> = {};
       onAfterHandleHandler({ set: { headers } });
 
-      expect(headers['sentry-trace']).toBe('abc123-def456-1');
-      expect(headers['baggage']).toBe('sentry-environment=test,sentry-trace_id=abc123');
+      expect(headers['mytracelight-trace']).toBe('abc123-def456-1');
+      expect(headers['baggage']).toBe('mytracelight-environment=test,mytracelight-trace_id=abc123');
     });
 
     it('sets the matched route on the root span', () => {
@@ -125,7 +125,7 @@ describe('withElysia', () => {
       });
 
       expect(mockRootSpan.setAttributes).toHaveBeenCalledWith({
-        'sentry.segment.name.source': 'route',
+        'mytracelight.segment.name.source': 'route',
         [HTTP_ROUTE]: '/users/:id',
       });
     });
@@ -137,7 +137,7 @@ describe('withElysia', () => {
       const headers: Record<string, string> = {};
       onAfterHandleHandler({ set: { headers } });
 
-      expect(headers['sentry-trace']).toBeUndefined();
+      expect(headers['mytracelight-trace']).toBeUndefined();
       expect(headers['baggage']).toBeUndefined();
     });
   });
@@ -280,7 +280,7 @@ describe('withElysia', () => {
       });
 
       expect(startedSpans).toHaveLength(1);
-      expect(startedSpans[0]?.attributes).toMatchObject({ 'sentry.op': 'middleware' });
+      expect(startedSpans[0]?.attributes).toMatchObject({ 'mytracelight.op': 'middleware' });
       expect(startedSpans[0]?.attributes).not.toHaveProperty('http.route');
     });
 

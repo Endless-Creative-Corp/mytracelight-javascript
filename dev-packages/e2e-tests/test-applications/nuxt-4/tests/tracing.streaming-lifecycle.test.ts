@@ -22,9 +22,9 @@ test.describe('distributed tracing', () => {
 
   test('puts the parametrized route in the baggage meta tag', async ({ request }) => {
     const { baggageMetaTagContent, serverSpan } = await getBaggageMetaTagAndServerSpan(request, `/test-param/${PARAM}`);
-    expect(baggageMetaTagContent).toContain(`sentry-trace_id=${serverSpan.trace_id}`);
+    expect(baggageMetaTagContent).toContain(`mytracelight-trace_id=${serverSpan.trace_id}`);
     // URL-encoded for parametrized 'GET /test-param/s0me-param' -> `GET /test-param/:param`
-    expect(baggageMetaTagContent).toContain(`sentry-transaction=GET%20%2Ftest-param%2F%3Aparam`);
+    expect(baggageMetaTagContent).toContain(`mytracelight-transaction=GET%20%2Ftest-param%2F%3Aparam`);
   });
 
   test('capture a distributed pageload trace', async ({ page }) => {
@@ -54,11 +54,13 @@ test.describe('distributed tracing', () => {
     await expect(page.locator('meta[name="baggage"]')).toHaveCount(1);
     const baggageMetaTagContent = await page.locator('meta[name="baggage"]').getAttribute('content');
 
-    expect(baggageMetaTagContent).toContain(`sentry-trace_id=${serverSpan.trace_id}`);
-    expect(baggageMetaTagContent).toContain('sentry-sampled=true');
-    expect(baggageMetaTagContent).toContain('sentry-sample_rate=1');
+    expect(baggageMetaTagContent).toContain(`mytracelight-trace_id=${serverSpan.trace_id}`);
+    expect(baggageMetaTagContent).toContain('mytracelight-sampled=true');
+    expect(baggageMetaTagContent).toContain('mytracelight-sample_rate=1');
 
-    const mytracelightTraceMetaTagContent = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+    const mytracelightTraceMetaTagContent = await page
+      .locator('meta[name="mytracelight-trace"]')
+      .getAttribute('content');
     const [metaTraceId, metaParentSpanId, metaSampled] = mytracelightTraceMetaTagContent?.split('-') || [];
 
     expect(metaSampled).toBe('1');
@@ -69,9 +71,9 @@ test.describe('distributed tracing', () => {
       trace_id: metaTraceId,
       parent_span_id: metaParentSpanId,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'pageload' },
-        'sentry.origin': { type: 'string', value: 'auto.pageload.vue' },
-        'sentry.segment.name.source': { type: 'string', value: 'route' },
+        'mytracelight.op': { type: 'string', value: 'pageload' },
+        'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue' },
+        'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       }),
     });
 
@@ -79,9 +81,9 @@ test.describe('distributed tracing', () => {
       name: 'GET /test-param/:param()', // parametrized
       is_segment: true,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'http.server' },
-        'sentry.origin': { type: 'string', value: SERVER_ORIGIN },
-        'sentry.segment.name.source': { type: 'string', value: 'route' },
+        'mytracelight.op': { type: 'string', value: 'http.server' },
+        'mytracelight.origin': { type: 'string', value: SERVER_ORIGIN },
+        'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       }),
     });
 
@@ -134,9 +136,9 @@ test.describe('distributed tracing', () => {
         name: '/test-param/user/:userId()',
         is_segment: true,
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'pageload' },
-          'sentry.origin': { type: 'string', value: 'auto.pageload.vue' },
-          'sentry.segment.name.source': { type: 'string', value: 'route' },
+          'mytracelight.op': { type: 'string', value: 'pageload' },
+          'mytracelight.origin': { type: 'string', value: 'auto.pageload.vue' },
+          'mytracelight.segment.name.source': { type: 'string', value: 'route' },
         }),
       });
 
@@ -147,8 +149,8 @@ test.describe('distributed tracing', () => {
         parent_span_id: pageloadSpan?.span_id, // pageload span is parent
         attributes: expect.objectContaining({
           type: { type: 'string', value: 'fetch' },
-          'sentry.op': { type: 'string', value: 'http.client' },
-          'sentry.origin': { type: 'string', value: 'auto.http.browser' },
+          'mytracelight.op': { type: 'string', value: 'http.client' },
+          'mytracelight.origin': { type: 'string', value: 'auto.http.browser' },
           'http.request.method': { type: 'string', value: 'GET' },
           'url.full': { type: 'string', value: expect.stringContaining(API_PATH) },
           'url.domain': { type: 'string', value: 'localhost' },
@@ -159,9 +161,9 @@ test.describe('distributed tracing', () => {
         name: 'GET /test-param/user/:userId()', // parametrized route
         is_segment: true,
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'http.server' },
-          'sentry.origin': { type: 'string', value: SERVER_ORIGIN },
-          'sentry.segment.name.source': { type: 'string', value: 'route' },
+          'mytracelight.op': { type: 'string', value: 'http.server' },
+          'mytracelight.origin': { type: 'string', value: SERVER_ORIGIN },
+          'mytracelight.segment.name.source': { type: 'string', value: 'route' },
         }),
       });
 
@@ -170,8 +172,8 @@ test.describe('distributed tracing', () => {
         is_segment: true,
         parent_span_id: httpClientSpan?.span_id, // http.client span is parent
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'http.server' },
-          'sentry.origin': { type: 'string', value: SERVER_ORIGIN },
+          'mytracelight.op': { type: 'string', value: 'http.server' },
+          'mytracelight.origin': { type: 'string', value: SERVER_ORIGIN },
         }),
       });
 

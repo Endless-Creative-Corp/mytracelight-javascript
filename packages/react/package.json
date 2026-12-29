@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/react",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "description": "Official MyTraceLight SDK for React.js",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/react",
@@ -57,9 +57,9 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/browser": "11.27.0",
-    "@mytracelight/core": "11.27.0",
-    "@sentry/conventions": "^0.38.0"
+    "@mytracelight/browser": "1.0.0",
+    "@mytracelight/core": "1.0.0",
+    "@mytracelight/conventions": "1.0.0"
   },
   "peerDependencies": {
     "react": "17.x || 18.x || 19.x",
@@ -71,7 +71,7 @@
     }
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "1.0.0",
     "@testing-library/react": "^15.0.5",
     "@testing-library/react-hooks": "^7.0.2",
     "@types/history-4": "npm:@types/history@4.7.8",

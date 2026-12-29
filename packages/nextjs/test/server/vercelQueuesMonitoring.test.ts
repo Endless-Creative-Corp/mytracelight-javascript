@@ -87,7 +87,7 @@ describe('vercelQueuesMonitoring', () => {
       expect(span._data['messaging.message.id']).toBe('msg-123');
       expect(span._data['messaging.consumer.group.name']).toBe('default');
       expect(span._data['messaging.message.delivery_count']).toBe(3);
-      expect(span._data['sentry.queue.enriched']).toBe(true);
+      expect(span._data['mytracelight.queue.enriched']).toBe(true);
     });
 
     it('handles missing optional headers gracefully', () => {
@@ -145,7 +145,7 @@ describe('vercelQueuesMonitoring', () => {
       expect(span._data['messaging.system']).toBe('vercel.queue');
       expect(span._data['messaging.destination.name']).toBe('orders');
       expect(span._data['messaging.operation.name']).toBe('send');
-      expect(span._data['sentry.queue.enriched']).toBe(true);
+      expect(span._data['mytracelight.queue.enriched']).toBe(true);
     });
 
     it('handles URL-encoded topic names', () => {
@@ -177,11 +177,11 @@ describe('vercelQueuesMonitoring', () => {
     it('removes the enriched marker attribute', () => {
       const span = createMockSpan({
         'messaging.system': 'vercel.queue',
-        'sentry.queue.enriched': true,
+        'mytracelight.queue.enriched': true,
       });
       maybeCleanupQueueSpan(span as any);
 
-      expect(span._data['sentry.queue.enriched']).toBeUndefined();
+      expect(span._data['mytracelight.queue.enriched']).toBeUndefined();
       expect(span._data['messaging.system']).toBe('vercel.queue');
     });
 

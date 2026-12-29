@@ -4,7 +4,7 @@ export type TracePropagationTargets = (string | RegExp)[];
 
 /**
  * `PropagationContext` represents the data from an incoming trace. It should be constructed from incoming trace data,
- * usually represented by `sentry-trace` and `baggage` HTTP headers.
+ * usually represented by `mytracelight-trace` and `baggage` HTTP headers.
  *
  * There is always a propagation context present in the SDK (or rather on Scopes), holding at least a `traceId`. This is
  * to ensure that there is always a trace we can attach events onto, even if performance monitoring is disabled. If
@@ -47,7 +47,7 @@ export interface PropagationContext {
   /**
    * The frozen DSC of an incoming trace. An undefined dsc means the DSC is not frozen yet and is created by the
    * current SDK invocation. This is the case if we are the head of trace, or if we continue a trace that arrived
-   * without a DSC (a `sentry-trace` header but no `sentry-` values in `baggage`).
+   * without a DSC (a `mytracelight-trace` header but no `mytracelight-` values in `baggage`).
    *
    * The current SDK should not modify this value!
    */
@@ -59,7 +59,7 @@ export interface PropagationContext {
  * in a serialized form. Both keys are expected to be used as Http headers or Html meta tags.
  */
 export interface SerializedTraceData {
-  'sentry-trace'?: string;
+  'mytracelight-trace'?: string;
   baggage?: string;
   traceparent?: string;
 }

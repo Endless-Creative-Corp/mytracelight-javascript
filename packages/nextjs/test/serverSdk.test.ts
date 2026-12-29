@@ -24,7 +24,8 @@ vi.mock('../src/server/nextMyTraceLightPropagator', async importOriginal => ({
 }));
 
 // normally this is set as part of the build process, so mock it here
-(GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRewriteFramesDistDir: string })._sentryRewriteFramesDistDir = '.next';
+(GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRewriteFramesDistDir: string })._mytracelightRewriteFramesDistDir =
+  '.next';
 
 const nodeInit = vi.spyOn(MyTraceLightNode, 'init');
 
@@ -43,8 +44,8 @@ describe('Server init()', () => {
 
     delete process.env.VERCEL;
     delete (process as { turbopack?: boolean }).turbopack;
-    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRelease?: string })._sentryRelease;
-    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryTurbopack?: boolean })._sentryTurbopack;
+    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRelease?: string })._mytracelightRelease;
+    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightTurbopack?: boolean })._mytracelightTurbopack;
   });
 
   it('inits the Node SDK', () => {
@@ -114,21 +115,21 @@ describe('Server init()', () => {
 
   describe('managed tunnel', () => {
     const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-      _sentryBasePath?: string;
-      _sentryTunnelRoute?: string;
+      _mytracelightBasePath?: string;
+      _mytracelightTunnelRoute?: string;
     };
     const post = (path: string): Request =>
       new Request(`https://example.com${path}`, { method: 'POST', body: '{}', headers: { 'content-length': '2' } });
 
     afterEach(() => {
-      delete globalWithInjectedValues._sentryBasePath;
-      delete globalWithInjectedValues._sentryTunnelRoute;
+      delete globalWithInjectedValues._mytracelightBasePath;
+      delete globalWithInjectedValues._mytracelightTunnelRoute;
       resetTunnelDefaults();
     });
 
     it('serves the fixed path of the `tunnelRoute` without `serveTunnelIntegration`', () => {
-      globalWithInjectedValues._sentryBasePath = '/docs';
-      globalWithInjectedValues._sentryTunnelRoute = '/docs/monitoring';
+      globalWithInjectedValues._mytracelightBasePath = '/docs';
+      globalWithInjectedValues._mytracelightTunnelRoute = '/docs/monitoring';
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
 
       init({ dsn: TEST_DSN });
@@ -143,7 +144,7 @@ describe('Server init()', () => {
       ['in `vercel dev`', { VERCEL: '1', VERCEL_ENV: 'development' }, 1],
       ['on a Vercel deployment', { VERCEL: '1', VERCEL_ENV: 'production' }, 0],
     ])('installs the tunnel hooks %s only without the generated route', (_description, env, calls) => {
-      globalWithInjectedValues._sentryTunnelRoute = '/monitoring';
+      globalWithInjectedValues._mytracelightTunnelRoute = '/monitoring';
       Object.entries(env).forEach(([name, value]) => vi.stubEnv(name, value));
       const instrumentTunnelServers = vi
         .spyOn(MyTraceLightServerUtils, 'instrumentTunnelServers')
@@ -157,8 +158,8 @@ describe('Server init()', () => {
     });
 
     it("serves the path derived from the DSN under the app's `basePath` for `tunnelRoute: true`", () => {
-      globalWithInjectedValues._sentryBasePath = '/docs';
-      globalWithInjectedValues._sentryTunnelRoute = 'true';
+      globalWithInjectedValues._mytracelightBasePath = '/docs';
+      globalWithInjectedValues._mytracelightTunnelRoute = 'true';
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
 
       init({ dsn: TEST_DSN });
@@ -172,8 +173,8 @@ describe('Server init()', () => {
       ['`serveTunnelIntegration`', () => ({ tunnelRoute: undefined, integrations: [serveTunnelIntegration()] })],
     ])('ignores the Next.js request spans of the tunnel path derived from the DSN with %s', (_description, setUp) => {
       const { tunnelRoute, integrations } = setUp();
-      globalWithInjectedValues._sentryBasePath = '/docs';
-      globalWithInjectedValues._sentryTunnelRoute = tunnelRoute;
+      globalWithInjectedValues._mytracelightBasePath = '/docs';
+      globalWithInjectedValues._mytracelightTunnelRoute = tunnelRoute;
 
       init({ dsn: TEST_DSN, integrations });
 
@@ -196,7 +197,7 @@ describe('Server init()', () => {
     });
 
     it("serves the tunnel of `serveTunnelIntegration` under the app's `basePath`", () => {
-      globalWithInjectedValues._sentryBasePath = '/docs';
+      globalWithInjectedValues._mytracelightBasePath = '/docs';
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
 
       init({ dsn: TEST_DSN, integrations: [serveTunnelIntegration()] });
@@ -240,8 +241,8 @@ describe('Server init()', () => {
     expect(second).toBe(first);
   });
 
-  it('sets the `turbopack` tag when the Turbopack build injected `_sentryTurbopack`', () => {
-    (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryTurbopack?: boolean })._sentryTurbopack = true;
+  it('sets the `turbopack` tag when the Turbopack build injected `_mytracelightTurbopack`', () => {
+    (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightTurbopack?: boolean })._mytracelightTurbopack = true;
 
     init({});
 
@@ -312,7 +313,7 @@ describe('Server init()', () => {
     withIsolationScope(() => init({ release: '1.2.3' }));
 
     expect(client!.getOptions().release).toBe('1.2.3');
-    expect((GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRelease?: string })._sentryRelease).toBe('1.2.3');
+    expect((GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRelease?: string })._mytracelightRelease).toBe('1.2.3');
   });
 
   it('keeps the release of the client of `@mytracelight/cloudflare`', () => {
@@ -330,7 +331,10 @@ describe('Server init()', () => {
 
   it('adds its event processors to the global scope when the client of `@mytracelight/cloudflare` exists', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
-    MyTraceLightNode.init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', enableOpenTelemetrySetup: false });
+    MyTraceLightNode.init({
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+      enableOpenTelemetrySetup: false,
+    });
 
     withIsolationScope(() => init({}));
 
@@ -376,7 +380,7 @@ describe('Server init()', () => {
     });
 
     describe('`use cache` integration', () => {
-      const CACHE_HANDLERS_INSTRUMENTED = Symbol.for('sentry.nextjs.cacheHandlersInstrumented');
+      const CACHE_HANDLERS_INSTRUMENTED = Symbol.for('mytracelight.nextjs.cacheHandlersInstrumented');
       const DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
       function isUseCacheInstrumented(): boolean {

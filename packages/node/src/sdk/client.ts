@@ -1,4 +1,4 @@
-import { SERVER_ADDRESS } from '@sentry/conventions/attributes';
+import { SERVER_ADDRESS } from '@mytracelight/conventions/attributes';
 import * as os from 'node:os';
 import type { Tracer } from '@opentelemetry/api';
 import { trace } from '@opentelemetry/api';
@@ -55,7 +55,9 @@ export class NodeClient extends ServerRuntimeClient<NodeClientOptions> {
 
     applySdkMetadata(clientOptions, 'node');
 
-    debug.log(`Initializing MyTraceLight: process: ${process.pid}, thread: ${isMainThread ? 'main' : `worker-${threadId}`}.`);
+    debug.log(
+      `Initializing MyTraceLight: process: ${process.pid}, thread: ${isMainThread ? 'main' : `worker-${threadId}`}.`,
+    );
 
     super(clientOptions);
 

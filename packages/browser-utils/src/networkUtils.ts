@@ -3,7 +3,7 @@ import { DEBUG_BUILD } from './debug-build';
 import type { NetworkMetaWarning } from './types';
 
 // Symbol used by e.g. the Replay integration to store original body on Request objects
-export const ORIGINAL_REQ_BODY = Symbol.for('sentry__originalRequestBody');
+export const ORIGINAL_REQ_BODY = Symbol.for('mytracelight__originalRequestBody');
 
 /**
  * Serializes FormData.

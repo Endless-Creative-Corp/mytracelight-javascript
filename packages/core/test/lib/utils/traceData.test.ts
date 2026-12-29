@@ -59,7 +59,7 @@ describe('getTraceData', () => {
     const customFn = vi.fn((options?: { span?: Span }) => {
       expect(options).toEqual({ span: undefined });
       return {
-        'sentry-trace': 'abc',
+        'mytracelight-trace': 'abc',
         baggage: 'xyz',
       };
     }) as typeof getTraceData;
@@ -80,7 +80,7 @@ describe('getTraceData', () => {
       const data = getTraceData();
 
       expect(data).toEqual({
-        'sentry-trace': 'abc',
+        'mytracelight-trace': 'abc',
         baggage: 'xyz',
       });
     });
@@ -100,7 +100,7 @@ describe('getTraceData', () => {
     const customFn = vi.fn((options?: { span?: Span }) => {
       expect(options).toEqual({ span });
       return {
-        'sentry-trace': 'abc',
+        'mytracelight-trace': 'abc',
         baggage: 'xyz',
       };
     }) as typeof getTraceData;
@@ -114,7 +114,7 @@ describe('getTraceData', () => {
     const data = getTraceData({ span });
 
     expect(data).toEqual({
-      'sentry-trace': 'abc',
+      'mytracelight-trace': 'abc',
       baggage: 'xyz',
     });
   });
@@ -132,9 +132,9 @@ describe('getTraceData', () => {
       const data = getTraceData();
 
       expect(data).toEqual({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage:
-          'sentry-environment=production,sentry-public_key=123,sentry-trace_id=12345678901234567890123456789012,sentry-sampled=true',
+          'mytracelight-environment=production,mytracelight-public_key=123,mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sampled=true',
       });
     });
   });
@@ -151,16 +151,17 @@ describe('getTraceData', () => {
       const data = getTraceData();
 
       expect(data).toEqual({
-        'sentry-trace': expect.stringMatching(/^12345678901234567890123456789012-[a-f0-9]{16}$/),
-        baggage: 'sentry-environment=production,sentry-public_key=123,sentry-trace_id=12345678901234567890123456789012',
+        'mytracelight-trace': expect.stringMatching(/^12345678901234567890123456789012-[a-f0-9]{16}$/),
+        baggage:
+          'mytracelight-environment=production,mytracelight-public_key=123,mytracelight-trace_id=12345678901234567890123456789012',
       });
-      expect(data['sentry-trace']?.split('-')).toHaveLength(2);
+      expect(data['mytracelight-trace']?.split('-')).toHaveLength(2);
     });
   });
 
   it('keeps the scope trace id consistent for an onlyIfParent placeholder without a parent', () => {
     // `onlyIfParent` without a parent yields a non-recording placeholder. It must continue the
-    // scope's trace, so `sentry-trace` and `baggage` agree on the trace id instead of the
+    // scope's trace, so `mytracelight-trace` and `baggage` agree on the trace id instead of the
     // placeholder inventing a random one (which would break distributed tracing).
     setupClient({ tracesSampleRate: undefined });
 
@@ -172,8 +173,8 @@ describe('getTraceData', () => {
     startSpan({ name: 'child', onlyIfParent: true }, () => {
       const data = getTraceData();
 
-      expect(data['sentry-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}$/);
-      expect(data.baggage).toContain('sentry-trace_id=12345678901234567890123456789012');
+      expect(data['mytracelight-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}$/);
+      expect(data.baggage).toContain('mytracelight-trace_id=12345678901234567890123456789012');
     });
   });
 
@@ -198,20 +199,20 @@ describe('getTraceData', () => {
     });
 
     startSpan({ name: 'parent', onlyIfParent: true }, () => {
-      expect(getTraceData().baggage).toContain('sentry-transaction=continued-root-txn');
+      expect(getTraceData().baggage).toContain('mytracelight-transaction=continued-root-txn');
 
       startSpan({ name: 'nested' }, () => {
         const baggage = getTraceData().baggage;
-        expect(baggage).toContain('sentry-transaction=continued-root-txn');
-        expect(baggage).toContain('sentry-sample_rate=0.5');
-        expect(baggage).toContain('sentry-sampled=true');
+        expect(baggage).toContain('mytracelight-transaction=continued-root-txn');
+        expect(baggage).toContain('mytracelight-sample_rate=0.5');
+        expect(baggage).toContain('mytracelight-sampled=true');
       });
     });
   });
 
   it('does not defer DSC to the scope for an onlyIfParent placeholder in tracing mode', () => {
     // With tracing enabled, an `onlyIfParent` placeholder without a parent is a non-recording span.
-    // Its `sentry-trace` is read from the span (`-0`), so unlike a TwP placeholder its DSC must not
+    // Its `mytracelight-trace` is read from the span (`-0`), so unlike a TwP placeholder its DSC must not
     // defer to the scope's continued decision (`sampled=true`) — otherwise the two headers disagree.
     setupClient({ tracesSampleRate: 1 });
 
@@ -231,12 +232,12 @@ describe('getTraceData', () => {
     startSpan({ name: 'child', onlyIfParent: true }, () => {
       const data = getTraceData();
 
-      expect(data['sentry-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-0$/);
+      expect(data['mytracelight-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-0$/);
       // The baggage agrees with the `-0` decision instead of carrying the upstream `sampled=true`.
-      expect(data.baggage).toContain('sentry-sampled=false');
-      expect(data.baggage).not.toContain('sentry-sampled=true');
-      expect(data.baggage).not.toContain('sentry-transaction=continued-root-txn');
-      expect(data.baggage).toContain('sentry-trace_id=12345678901234567890123456789012');
+      expect(data.baggage).toContain('mytracelight-sampled=false');
+      expect(data.baggage).not.toContain('mytracelight-sampled=true');
+      expect(data.baggage).not.toContain('mytracelight-transaction=continued-root-txn');
+      expect(data.baggage).toContain('mytracelight-trace_id=12345678901234567890123456789012');
     });
   });
 
@@ -246,8 +247,8 @@ describe('getTraceData', () => {
     startSpan({ name: 'unsampled-root' }, () => {
       const data = getTraceData();
 
-      expect(data['sentry-trace']).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-0$/);
-      expect(data.baggage).toContain('sentry-sampled=false');
+      expect(data['mytracelight-trace']).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-0$/);
+      expect(data.baggage).toContain('mytracelight-sampled=false');
     });
   });
 
@@ -261,8 +262,8 @@ describe('getTraceData', () => {
       startSpan({ name: 'unsampled-child' }, () => {
         const data = getTraceData();
 
-        expect(data['sentry-trace']).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-0$/);
-        expect(data.baggage).toContain('sentry-sampled=false');
+        expect(data['mytracelight-trace']).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-0$/);
+        expect(data.baggage).toContain('mytracelight-sampled=false');
       });
     });
   });
@@ -286,9 +287,9 @@ describe('getTraceData', () => {
     startSpan({ name: 'twp-root' }, () => {
       const data = getTraceData();
 
-      // The upstream decision must survive in the sentry-trace header so it agrees with the frozen baggage.
-      expect(data['sentry-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-1$/);
-      expect(data.baggage).toContain('sentry-sampled=true');
+      // The upstream decision must survive in the mytracelight-trace header so it agrees with the frozen baggage.
+      expect(data['mytracelight-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-1$/);
+      expect(data.baggage).toContain('mytracelight-sampled=true');
     });
   });
 
@@ -305,7 +306,7 @@ describe('getTraceData', () => {
     startSpan({ name: 'twp-root' }, () => {
       const data = getTraceData();
 
-      expect(data['sentry-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-0$/);
+      expect(data['mytracelight-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-0$/);
     });
   });
 
@@ -323,7 +324,7 @@ describe('getTraceData', () => {
       startSpan({ name: 'twp-child' }, () => {
         const data = getTraceData();
 
-        expect(data['sentry-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-1$/);
+        expect(data['mytracelight-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-1$/);
       });
     });
   });
@@ -351,10 +352,10 @@ describe('getTraceData', () => {
           const data = getTraceData();
 
           // Header and baggage must agree at any depth: both reflect the continued trace.
-          expect(data['sentry-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-1$/);
-          expect(data.baggage).toContain('sentry-transaction=upstream-root');
-          expect(data.baggage).toContain('sentry-sampled=true');
-          expect(data.baggage).toContain('sentry-environment=staging');
+          expect(data['mytracelight-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-1$/);
+          expect(data.baggage).toContain('mytracelight-transaction=upstream-root');
+          expect(data.baggage).toContain('mytracelight-sampled=true');
+          expect(data.baggage).toContain('mytracelight-environment=staging');
         });
       });
     });
@@ -375,7 +376,7 @@ describe('getTraceData', () => {
         const data = getTraceData();
 
         expect(data.baggage).toBe(
-          'sentry-environment=production,sentry-public_key=123,sentry-trace_id=12345678901234567890123456789012',
+          'mytracelight-environment=production,mytracelight-public_key=123,mytracelight-trace_id=12345678901234567890123456789012',
         );
       });
     });
@@ -401,7 +402,7 @@ describe('getTraceData', () => {
       const data = getTraceData();
 
       // The local span name must not overwrite the frozen DSC of the continued trace.
-      expect(data.baggage).toContain('sentry-transaction=upstream-root');
+      expect(data.baggage).toContain('mytracelight-transaction=upstream-root');
       expect(data.baggage).not.toContain('db.query');
     });
   });
@@ -418,9 +419,9 @@ describe('getTraceData', () => {
     const data = getTraceData({ span });
 
     expect(data).toEqual({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
       baggage:
-        'sentry-environment=production,sentry-public_key=123,sentry-trace_id=12345678901234567890123456789012,sentry-sampled=true',
+        'mytracelight-environment=production,mytracelight-public_key=123,mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sampled=true',
     });
   });
 
@@ -447,9 +448,9 @@ describe('getTraceData', () => {
 
     const traceData = getTraceData({ client: customClient, scope });
 
-    expect(traceData['sentry-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}$/);
+    expect(traceData['mytracelight-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}$/);
     expect(traceData.baggage).toEqual(
-      'sentry-environment=production,sentry-public_key=567,sentry-trace_id=12345678901234567890123456789012',
+      'mytracelight-environment=production,mytracelight-public_key=567,mytracelight-trace_id=12345678901234567890123456789012',
     );
   });
 
@@ -471,9 +472,9 @@ describe('getTraceData', () => {
 
     const traceData = getTraceData();
 
-    expect(traceData['sentry-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-1$/);
+    expect(traceData['mytracelight-trace']).toMatch(/^12345678901234567890123456789012-[a-f0-9]{16}-1$/);
     expect(traceData.baggage).toEqual(
-      'sentry-environment=staging,sentry-public_key=key,sentry-trace_id=12345678901234567890123456789012,sentry-sample_rand=0.42',
+      'mytracelight-environment=staging,mytracelight-public_key=key,mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rand=0.42',
     );
   });
 
@@ -496,8 +497,9 @@ describe('getTraceData', () => {
       const data = getTraceData();
 
       expect(data).toEqual({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=test-dev,sentry-public_key=456,sentry-trace_id=12345678901234567890123456789088',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage:
+          'mytracelight-environment=test-dev,mytracelight-public_key=456,mytracelight-trace_id=12345678901234567890123456789088',
       });
     });
   });
@@ -519,8 +521,8 @@ describe('getTraceData', () => {
         set: () => traceState,
         unset: () => traceState,
         get: (key: string) => {
-          if (key === 'sentry.dsc') {
-            return 'sentry-environment=test-dev,sentry-public_key=456,sentry-trace_id=12345678901234567890123456789088';
+          if (key === 'mytracelight.dsc') {
+            return 'mytracelight-environment=test-dev,mytracelight-public_key=456,mytracelight-trace_id=12345678901234567890123456789088';
           }
           return undefined;
         },
@@ -540,8 +542,9 @@ describe('getTraceData', () => {
       const data = getTraceData();
 
       expect(data).toEqual({
-        'sentry-trace': '12345678901234567890123456789099-1234567890123499-1',
-        baggage: 'sentry-environment=test-dev,sentry-public_key=456,sentry-trace_id=12345678901234567890123456789088',
+        'mytracelight-trace': '12345678901234567890123456789099-1234567890123499-1',
+        baggage:
+          'mytracelight-environment=test-dev,mytracelight-public_key=456,mytracelight-trace_id=12345678901234567890123456789088',
       });
     });
   });
@@ -552,7 +555,7 @@ describe('getTraceData', () => {
     expect(traceData).toEqual({});
   });
 
-  it('returns an empty object if the `sentry-trace` value is invalid', () => {
+  it('returns an empty object if the `mytracelight-trace` value is invalid', () => {
     // Invalid traceID
     const traceId = '1234567890123456789012345678901+';
     const spanId = '1234567890123499';
@@ -590,9 +593,9 @@ describe('getTraceData', () => {
       const data = getTraceData({ propagateTraceparent: true });
 
       expect(data).toEqual({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage:
-          'sentry-environment=production,sentry-public_key=123,sentry-trace_id=12345678901234567890123456789012,sentry-sampled=true',
+          'mytracelight-environment=production,mytracelight-public_key=123,mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sampled=true',
         traceparent: '00-12345678901234567890123456789012-1234567890123456-01',
       });
     });
@@ -646,9 +649,9 @@ describe('getTraceData', () => {
       const data = getTraceData();
 
       expect(data).toEqual({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage:
-          'sentry-environment=production,sentry-public_key=123,sentry-trace_id=12345678901234567890123456789012,sentry-sampled=true',
+          'mytracelight-environment=production,mytracelight-public_key=123,mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sampled=true',
       });
     });
 

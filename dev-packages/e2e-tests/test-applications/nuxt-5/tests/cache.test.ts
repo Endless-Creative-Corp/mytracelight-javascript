@@ -1,5 +1,5 @@
-import { CACHE_HIT, URL_PATH } from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT } from '@sentry/conventions/op';
+import { CACHE_HIT, URL_PATH } from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT } from '@mytracelight/conventions/op';
 import { expect, test } from '@playwright/test';
 import { collectStreamedSpansUntilSegment, getSpanOp } from '@mytracelight-internal/test-utils';
 
@@ -20,12 +20,13 @@ test.describe('Cache Instrumentation', () => {
     const spans = await collectStreamedSpansUntilSegment(
       'nuxt-5',
       span => span.attributes['url.path']?.value === '/api/cache-test',
-      span => span.attributes['sentry.origin']?.value === 'auto.cache.nuxt',
+      span => span.attributes['mytracelight.origin']?.value === 'auto.cache.nuxt',
     );
     const rootSpan = spans.find(span => span.is_segment && span.attributes['url.path']?.value === '/api/cache-test');
 
     return spans.filter(
-      span => span.trace_id === rootSpan?.trace_id && span.attributes['sentry.origin']?.value === 'auto.cache.nuxt',
+      span =>
+        span.trace_id === rootSpan?.trace_id && span.attributes['mytracelight.origin']?.value === 'auto.cache.nuxt',
     );
   }
 
@@ -68,9 +69,9 @@ test.describe('Cache Instrumentation', () => {
     );
     if (cacheMissSpan) {
       expect(cacheMissSpan.attributes).toMatchObject({
-        'sentry.op': { type: 'string', value: 'cache.get' },
+        'mytracelight.op': { type: 'string', value: 'cache.get' },
         'cache.operation': { type: 'string', value: 'get' },
-        'sentry.origin': { type: 'string', value: 'auto.cache.nuxt' },
+        'mytracelight.origin': { type: 'string', value: 'auto.cache.nuxt' },
         [SEMANTIC_ATTRIBUTE_CACHE_HIT]: { type: 'boolean', value: false },
         'db.operation.name': { type: 'string', value: GET_METHOD },
         ...STORAGE_ATTRIBUTES,
@@ -86,9 +87,9 @@ test.describe('Cache Instrumentation', () => {
     );
     if (cacheHitSpan) {
       expect(cacheHitSpan.attributes).toMatchObject({
-        'sentry.op': { type: 'string', value: 'cache.get' },
+        'mytracelight.op': { type: 'string', value: 'cache.get' },
         'cache.operation': { type: 'string', value: 'get' },
-        'sentry.origin': { type: 'string', value: 'auto.cache.nuxt' },
+        'mytracelight.origin': { type: 'string', value: 'auto.cache.nuxt' },
         [SEMANTIC_ATTRIBUTE_CACHE_HIT]: { type: 'boolean', value: true },
         'db.operation.name': { type: 'string', value: GET_METHOD },
         ...STORAGE_ATTRIBUTES,
@@ -104,9 +105,9 @@ test.describe('Cache Instrumentation', () => {
     );
     if (cacheSetSpan) {
       expect(cacheSetSpan.attributes).toMatchObject({
-        'sentry.op': { type: 'string', value: 'cache.put' },
+        'mytracelight.op': { type: 'string', value: 'cache.put' },
         'cache.operation': { type: 'string', value: 'put' },
-        'sentry.origin': { type: 'string', value: 'auto.cache.nuxt' },
+        'mytracelight.origin': { type: 'string', value: 'auto.cache.nuxt' },
         'db.operation.name': { type: 'string', value: SET_METHOD },
         ...STORAGE_ATTRIBUTES,
       });
@@ -148,10 +149,10 @@ test.describe('Cache Instrumentation', () => {
     expect(allCacheSpans.length).toBeGreaterThan(0);
 
     // Get all getItem operations
-    const allGetItemSpans = allCacheSpans.filter(span => span.attributes['sentry.op']?.value === 'cache.get');
+    const allGetItemSpans = allCacheSpans.filter(span => span.attributes['mytracelight.op']?.value === 'cache.get');
 
     // Get all setItem operations
-    const allSetItemSpans = allCacheSpans.filter(span => span.attributes['sentry.op']?.value === 'cache.put');
+    const allSetItemSpans = allCacheSpans.filter(span => span.attributes['mytracelight.op']?.value === 'cache.put');
 
     // We should have both get and set operations
     expect(allGetItemSpans.length).toBeGreaterThan(0);

@@ -1,9 +1,9 @@
 import {
-  SENTRY_IDLE_SPAN_FINISH_REASON,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/browser';
 import { mytracelightTest } from '../../../../../utils/fixtures';
@@ -27,11 +27,11 @@ mytracelightTest(
     const secondsFromInitToSpanEnd = eventData.timestamp! - initTimestamp;
 
     expect(traceContextData).toMatchObject({
-      [SENTRY_ORIGIN]: 'auto.pageload.browser',
+      [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-      [SENTRY_OP]: 'pageload',
-      [SENTRY_IDLE_SPAN_FINISH_REASON]: 'finalTimeout',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+      [MYTRACELIGHT_OP]: 'pageload',
+      [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: 'finalTimeout',
     });
 
     // The final timeout of 3 seconds starts at `MyTraceLight.init()`. The span starts earlier, at the time origin.

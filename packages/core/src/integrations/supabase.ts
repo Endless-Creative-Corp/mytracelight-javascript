@@ -7,10 +7,10 @@ import {
   DB_OPERATION_NAME,
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { addBreadcrumb } from '../breadcrumbs';
 import { getClient } from '../currentScopes';
 import { DEBUG_BUILD } from '../debug-build';
@@ -290,7 +290,6 @@ function instrumentAuthOperation(operation: AuthOperationFn, isAdmin = false): A
             // operation that internally makes the respective request to the database.
             // So I think we can interpret this as a "db.query.summary"-esque span name.
             // Either way, it's definitely low-cardinality.
-            // see: https://conventions.sentry.dev/names/#db-queries
             operationName
           : // This name makes little sense semantically but preserving it for now to
             // avoid a breaking change in the transaction path. Will be removed once we remove
@@ -304,8 +303,8 @@ function instrumentAuthOperation(operation: AuthOperationFn, isAdmin = false): A
           name,
           onlyIfParent: true,
           attributes: {
-            [SENTRY_ORIGIN]: 'auto.db.supabase',
-            [SENTRY_OP]: DB,
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.supabase',
+            [MYTRACELIGHT_OP]: DB,
             [DB_SYSTEM_NAME]: 'postgresql',
             [DB_OPERATION_NAME]: operationName,
           },
@@ -471,8 +470,8 @@ function instrumentPostgRESTFilterBuilder(
           'db.sdk': getHeader(typedThis.headers, 'X-Client-Info'),
           [DB_SYSTEM_NAME]: 'postgresql',
           [DB_OPERATION_NAME]: operation,
-          [SENTRY_ORIGIN]: 'auto.db.supabase',
-          [SENTRY_OP]: DB,
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.supabase',
+          [MYTRACELIGHT_OP]: DB,
         };
 
         if (queryItems.length && shouldSendData) {

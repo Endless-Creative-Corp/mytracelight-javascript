@@ -17,17 +17,17 @@ mytracelightTest(
     ]);
 
     expect(stringTargetRequest.headers()).toMatchObject({
-      'sentry-trace': expect.any(String),
+      'mytracelight-trace': expect.any(String),
       baggage: expect.any(String),
     });
 
     expect(regexTargetRequest.headers()).toMatchObject({
-      'sentry-trace': expect.any(String),
+      'mytracelight-trace': expect.any(String),
       baggage: expect.any(String),
     });
 
     const noMatchHeaders = noMatchRequest.headers();
-    expect(noMatchHeaders['sentry-trace']).toBeUndefined();
+    expect(noMatchHeaders['mytracelight-trace']).toBeUndefined();
     expect(noMatchHeaders['baggage']).toBeUndefined();
   },
 );

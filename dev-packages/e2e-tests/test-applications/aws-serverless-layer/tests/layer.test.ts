@@ -70,10 +70,10 @@ test.describe('Lambda layer', () => {
     expect(transactionEvent.transaction).toEqual('LayerTracingCjs');
     expect(transactionEvent.contexts?.trace).toEqual({
       data: {
-        'sentry.sample_rate': 1,
-        'sentry.segment.name.source': 'component',
-        'sentry.origin': 'auto.function.aws_serverless',
-        'sentry.op': 'function.aws',
+        'mytracelight.sample_rate': 1,
+        'mytracelight.segment.name.source': 'component',
+        'mytracelight.origin': 'auto.function.aws_serverless',
+        'mytracelight.op': 'function.aws',
         'cloud.account.id': '012345678912',
         'cloud.platform': 'aws_lambda',
         'cloud.provider': 'aws',
@@ -81,7 +81,7 @@ test.describe('Lambda layer', () => {
         'cloud.resource_id': 'arn:aws:lambda:us-east-1:012345678912:function:LayerTracingCjs',
         'faas.name': 'LayerTracingCjs',
         'faas.coldstart': true,
-        'sentry.kind': 'server',
+        'mytracelight.kind': 'server',
       },
       op: 'function.aws',
       origin: 'auto.function.aws_serverless',
@@ -96,8 +96,8 @@ test.describe('Lambda layer', () => {
     expect(transactionEvent.spans).toContainEqual(
       expect.objectContaining({
         data: expect.objectContaining({
-          'sentry.op': 'http.client',
-          'sentry.origin': 'auto.http.client',
+          'mytracelight.op': 'http.client',
+          'mytracelight.origin': 'auto.http.client',
           'url.full': 'http://example.com/',
         }),
         description: 'GET http://example.com/',
@@ -109,8 +109,8 @@ test.describe('Lambda layer', () => {
     expect(transactionEvent.spans).toContainEqual(
       expect.objectContaining({
         data: expect.objectContaining({
-          'sentry.op': 'test',
-          'sentry.origin': 'manual',
+          'mytracelight.op': 'test',
+          'mytracelight.origin': 'manual',
         }),
         description: 'manual-span',
         op: 'test',
@@ -141,10 +141,10 @@ test.describe('Lambda layer', () => {
     expect(transactionEvent.transaction).toEqual('LayerTracingEsm'); // name should be the function name
     expect(transactionEvent.contexts?.trace).toEqual({
       data: {
-        'sentry.sample_rate': 1,
-        'sentry.segment.name.source': 'component',
-        'sentry.origin': 'auto.function.aws_serverless',
-        'sentry.op': 'function.aws',
+        'mytracelight.sample_rate': 1,
+        'mytracelight.segment.name.source': 'component',
+        'mytracelight.origin': 'auto.function.aws_serverless',
+        'mytracelight.op': 'function.aws',
         'cloud.account.id': '012345678912',
         'cloud.platform': 'aws_lambda',
         'cloud.provider': 'aws',
@@ -152,7 +152,7 @@ test.describe('Lambda layer', () => {
         'cloud.resource_id': 'arn:aws:lambda:us-east-1:012345678912:function:LayerTracingEsm',
         'faas.name': 'LayerTracingEsm',
         'faas.coldstart': true,
-        'sentry.kind': 'server',
+        'mytracelight.kind': 'server',
       },
       op: 'function.aws',
       origin: 'auto.function.aws_serverless',
@@ -167,8 +167,8 @@ test.describe('Lambda layer', () => {
     expect(transactionEvent.spans).toContainEqual(
       expect.objectContaining({
         data: expect.objectContaining({
-          'sentry.op': 'http.client',
-          'sentry.origin': 'auto.http.client',
+          'mytracelight.op': 'http.client',
+          'mytracelight.origin': 'auto.http.client',
           'url.full': 'http://example.com/',
         }),
         description: 'GET http://example.com/',
@@ -180,8 +180,8 @@ test.describe('Lambda layer', () => {
     expect(transactionEvent.spans).toContainEqual(
       expect.objectContaining({
         data: expect.objectContaining({
-          'sentry.op': 'test',
-          'sentry.origin': 'manual',
+          'mytracelight.op': 'test',
+          'mytracelight.origin': 'manual',
         }),
         description: 'manual-span',
         op: 'test',
@@ -267,10 +267,10 @@ test.describe('Lambda layer', () => {
     expect(transactionEvent.transaction).toEqual('LayerStreaming');
     expect(transactionEvent.contexts?.trace).toEqual({
       data: {
-        'sentry.sample_rate': 1,
-        'sentry.segment.name.source': 'component',
-        'sentry.origin': 'auto.function.aws_serverless',
-        'sentry.op': 'function.aws',
+        'mytracelight.sample_rate': 1,
+        'mytracelight.segment.name.source': 'component',
+        'mytracelight.origin': 'auto.function.aws_serverless',
+        'mytracelight.op': 'function.aws',
         'cloud.account.id': '012345678912',
         'cloud.platform': 'aws_lambda',
         'cloud.provider': 'aws',
@@ -278,7 +278,7 @@ test.describe('Lambda layer', () => {
         'cloud.resource_id': 'arn:aws:lambda:us-east-1:012345678912:function:LayerStreaming',
         'faas.name': 'LayerStreaming',
         'faas.coldstart': true,
-        'sentry.kind': 'server',
+        'mytracelight.kind': 'server',
       },
       op: 'function.aws',
       origin: 'auto.function.aws_serverless',
@@ -292,8 +292,8 @@ test.describe('Lambda layer', () => {
     expect(transactionEvent.spans).toContainEqual(
       expect.objectContaining({
         data: expect.objectContaining({
-          'sentry.op': 'test',
-          'sentry.origin': 'manual',
+          'mytracelight.op': 'test',
+          'mytracelight.origin': 'manual',
         }),
         description: 'manual-span',
         op: 'test',
@@ -321,9 +321,9 @@ test.describe('Lambda layer', () => {
         origin: 'auto.function.aws_serverless',
         status: 'ok',
         data: expect.objectContaining({
-          'sentry.op': 'function.aws',
-          'sentry.origin': 'auto.function.aws_serverless',
-          'sentry.kind': 'server',
+          'mytracelight.op': 'function.aws',
+          'mytracelight.origin': 'auto.function.aws_serverless',
+          'mytracelight.kind': 'server',
           'cloud.resource_id': 'arn:aws:lambda:us-east-1:012345678912:function:LayerCallback',
           'faas.name': 'LayerCallback',
         }),
@@ -415,8 +415,8 @@ test.describe('Lambda layer', () => {
         FunctionName: 'LayerTracingCjs',
         Payload: JSON.stringify({
           headers: {
-            'sentry-trace': `${traceId}-${parentSpanId}-1`,
-            baggage: `sentry-environment=qa,sentry-public_key=public,sentry-trace_id=${traceId}`,
+            'mytracelight-trace': `${traceId}-${parentSpanId}-1`,
+            baggage: `mytracelight-environment=qa,mytracelight-public_key=public,mytracelight-trace_id=${traceId}`,
           },
         }),
       }),

@@ -1,5 +1,5 @@
 import { SPAN_STATUS_ERROR, startSpanManual } from '@mytracelight/core';
-import { GEN_AI_RESPONSE_STREAMING } from '@sentry/conventions/attributes';
+import { GEN_AI_RESPONSE_STREAMING } from '@mytracelight/conventions/attributes';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import type { BaseChatModel, LangChainMessage } from '../langchain/types';
 import { _INTERNAL_addLangChainCallbackHandler } from '../langchain/utils';

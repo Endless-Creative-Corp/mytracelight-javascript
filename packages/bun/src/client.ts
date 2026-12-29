@@ -5,7 +5,7 @@ import * as os from 'os';
 import type { BunClientOptions } from './types';
 
 /**
- * @deprecated This client is no longer used in v9.
+ * @deprecated The SDK does not use this client.
  */
 export class BunClient extends ServerRuntimeClient<BunClientOptions> {
   /**

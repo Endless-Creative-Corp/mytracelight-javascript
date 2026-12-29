@@ -1,6 +1,6 @@
 /** Maps the AI SDK `experimental_extract` input and output to the Clairic shape of the `gen_ai.extract` schemas. */
 
-import type { ExtractAnswer, ExtractRequest, ExtractSpan } from '@sentry/conventions/attributes';
+import type { ExtractAnswer, ExtractRequest, ExtractSpan } from '@mytracelight/conventions/attributes';
 import { isObjectLike, stringify } from '@mytracelight/core';
 import { BLOB_SUBSTITUTE, mapObjectValues } from '../../ai/core/utils';
 import { asNumber } from './util';

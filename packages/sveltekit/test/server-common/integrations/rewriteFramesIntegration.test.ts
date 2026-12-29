@@ -104,7 +104,7 @@ describe('rewriteFramesIteratee', () => {
   ])(
     'removes the absolut path to the server output dir, if the output dir is available (%s)',
     (_, outputDir, frameFilename, modifiedFilename) => {
-      (globalThis as unknown as GlobalWithMyTraceLightValues).__sentry_sveltekit_output_dir = outputDir;
+      (globalThis as unknown as GlobalWithMyTraceLightValues).__mytracelight_sveltekit_output_dir = outputDir;
 
       const frame: StackFrame = {
         filename: frameFilename,
@@ -121,7 +121,7 @@ describe('rewriteFramesIteratee', () => {
         colno: 1,
       });
 
-      delete (globalThis as unknown as GlobalWithMyTraceLightValues).__sentry_sveltekit_output_dir;
+      delete (globalThis as unknown as GlobalWithMyTraceLightValues).__mytracelight_sveltekit_output_dir;
     },
   );
 });

@@ -1,5 +1,5 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import { debug, getActiveSpan, getOriginalFunction, startSpan, type WrappedFunction } from '@mytracelight/core';
 import { INTERNAL_REQUEST_ORIGIN } from './constants';
 import type { Env, Hono } from './honoTypes';
@@ -15,7 +15,7 @@ const INTERNAL_REQUEST_OP = HTTP_SERVER;
 // identical internal-request span inside the first. The Proxy owns the span; the channel subscriber
 // reads this flag and opts out. `Symbol.for` on `globalThis` keeps it shared across copies of
 // `@mytracelight/server-utils`, matching the request-handling dedup markers.
-const INTERNAL_REQUEST_SPAN_ACTIVE = Symbol.for('sentry.hono.internalRequestSpanActive');
+const INTERNAL_REQUEST_SPAN_ACTIVE = Symbol.for('mytracelight.hono.internalRequestSpanActive');
 type GuardCarrier = { [INTERNAL_REQUEST_SPAN_ACTIVE]?: boolean };
 
 /** Whether the instance `app.request` Proxy is currently opening an internal-request span. */
@@ -97,8 +97,8 @@ export function patchAppRequest<E extends Env>(app: Hono<E>): void {
           name: `${method} ${path}`,
           onlyIfParent: true,
           attributes: {
-            [SENTRY_OP]: INTERNAL_REQUEST_OP,
-            [SENTRY_ORIGIN]: INTERNAL_REQUEST_ORIGIN,
+            [MYTRACELIGHT_OP]: INTERNAL_REQUEST_OP,
+            [MYTRACELIGHT_ORIGIN]: INTERNAL_REQUEST_ORIGIN,
           },
         },
         () => {

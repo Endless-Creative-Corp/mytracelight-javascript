@@ -6,9 +6,9 @@ import {
   CLOUDFLARE_R2_REQUEST_KEY,
   CLOUDFLARE_R2_REQUEST_PART_NUMBER,
   CLOUDFLARE_R2_REQUEST_PREFIX,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import {
   OBJECT_DELETE,
   OBJECT_GET,
@@ -19,7 +19,7 @@ import {
   OBJECT_MULTIPART_UPLOAD_CREATE,
   OBJECT_PUT,
   OBJECT_UPLOAD_PART,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 import { isObjectLike, startSpan } from '@mytracelight/core';
 
 const ORIGIN = 'auto.faas.cloudflare.r2';
@@ -67,8 +67,8 @@ function createSpanOptions(bindingName: string, r2Op: R2OperationKey, key?: stri
       [CLOUDFLARE_R2_REQUEST_KEY]: requestKey,
       ...(isR2ListOptions(key) && key.prefix !== undefined && { [CLOUDFLARE_R2_REQUEST_PREFIX]: key.prefix }),
       ...(isR2ListOptions(key) && key.delimiter !== undefined && { [CLOUDFLARE_R2_REQUEST_DELIMITER]: key.delimiter }),
-      [SENTRY_OP]: op,
-      [SENTRY_ORIGIN]: ORIGIN,
+      [MYTRACELIGHT_OP]: op,
+      [MYTRACELIGHT_ORIGIN]: ORIGIN,
     },
   };
 }

@@ -9,7 +9,7 @@ export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
     dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 0,
-    ignoreSpans: [{ attributes: { 'sentry.op': 'http.client' } }],
+    ignoreSpans: [{ attributes: { 'mytracelight.op': 'http.client' } }],
     tracePropagationTargets: [env.SERVER_URL],
   }),
   {

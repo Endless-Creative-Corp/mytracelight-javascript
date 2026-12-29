@@ -23,15 +23,15 @@ function makeSpanJSON(overrides: Partial<StreamedSpanJSON> = {}): StreamedSpanJS
 const replay = new Replay();
 
 describe('Replay.processSpan', () => {
-  it('sets sentry.replay_id when replay is active', () => {
+  it('sets mytracelight.replay_id when replay is active', () => {
     vi.spyOn(replay, 'getReplayId').mockReturnValue('abc123sessionid');
     vi.spyOn(replay, 'getRecordingMode').mockReturnValue('session');
 
     const span = makeSpanJSON();
     replay.processSpan(span);
 
-    expect(span.attributes).toEqual(expect.objectContaining({ 'sentry.replay_id': 'abc123sessionid' }));
-    expect(span.attributes).not.toHaveProperty('sentry._internal.replay_is_buffering');
+    expect(span.attributes).toEqual(expect.objectContaining({ 'mytracelight.replay_id': 'abc123sessionid' }));
+    expect(span.attributes).not.toHaveProperty('mytracelight._internal.replay_is_buffering');
 
     vi.restoreAllMocks();
   });
@@ -45,34 +45,34 @@ describe('Replay.processSpan', () => {
 
     expect(span.attributes).toEqual(
       expect.objectContaining({
-        'sentry.replay_id': 'abc123sessionid',
-        'sentry._internal.replay_is_buffering': true,
+        'mytracelight.replay_id': 'abc123sessionid',
+        'mytracelight._internal.replay_is_buffering': true,
       }),
     );
 
     vi.restoreAllMocks();
   });
 
-  it('does not set sentry.replay_id when replay is not active', () => {
+  it('does not set mytracelight.replay_id when replay is not active', () => {
     vi.spyOn(replay, 'getReplayId').mockReturnValue(undefined);
 
     const span = makeSpanJSON();
     replay.processSpan(span);
 
-    expect(span.attributes).not.toHaveProperty('sentry.replay_id');
-    expect(span.attributes).not.toHaveProperty('sentry._internal.replay_is_buffering');
+    expect(span.attributes).not.toHaveProperty('mytracelight.replay_id');
+    expect(span.attributes).not.toHaveProperty('mytracelight._internal.replay_is_buffering');
 
     vi.restoreAllMocks();
   });
 
-  it('does not overwrite an existing sentry.replay_id attribute', () => {
+  it('does not overwrite an existing mytracelight.replay_id attribute', () => {
     vi.spyOn(replay, 'getReplayId').mockReturnValue('new-id');
     vi.spyOn(replay, 'getRecordingMode').mockReturnValue('session');
 
-    const span = makeSpanJSON({ attributes: { 'sentry.replay_id': 'existing-id' } });
+    const span = makeSpanJSON({ attributes: { 'mytracelight.replay_id': 'existing-id' } });
     replay.processSpan(span);
 
-    expect(span.attributes!['sentry.replay_id']).toBe('existing-id');
+    expect(span.attributes!['mytracelight.replay_id']).toBe('existing-id');
 
     vi.restoreAllMocks();
   });

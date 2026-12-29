@@ -5,7 +5,7 @@ import {
   FAAS_INVOKED_NAME as ATTR_FAAS_INVOKED_NAME,
   FAAS_INVOKED_PROVIDER as ATTR_FAAS_INVOKED_PROVIDER,
   FAAS_INVOKED_REGION as ATTR_FAAS_INVOKED_REGION,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { DEBUG_BUILD } from '../../../debug-build';
 import type { NormalizedRequest, NormalizedResponse } from '../types';
 import type { RequestMetadata, ServiceExtension } from './ServiceExtension';

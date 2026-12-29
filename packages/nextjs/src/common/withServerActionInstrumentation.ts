@@ -24,13 +24,13 @@ import {
 } from './nextNavigationErrorUtils';
 import {
   CODE_FUNCTION_NAME,
-  SENTRY_DESCRIPTION,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 
 interface Options {
   formData?: FormData;
@@ -92,7 +92,7 @@ async function withServerActionInstrumentationImplementation<A extends (...args:
     const fullHeadersObject: Record<string, string> = {};
     try {
       const awaitedHeaders: Headers = await options.headers;
-      mytracelightTraceHeader = awaitedHeaders?.get('sentry-trace') ?? undefined;
+      mytracelightTraceHeader = awaitedHeaders?.get('mytracelight-trace') ?? undefined;
       baggageHeader = awaitedHeaders?.get('baggage');
       awaitedHeaders?.forEach((value, key) => {
         fullHeadersObject[key] = value;
@@ -133,14 +133,14 @@ async function withServerActionInstrumentationImplementation<A extends (...args:
               // oxlint-disable-next-line typescript/no-deprecated
               forceTransaction: true,
               attributes: {
-                [SENTRY_KIND]: 'server',
-                [SENTRY_OP]: FUNCTION,
+                [MYTRACELIGHT_KIND]: 'server',
+                [MYTRACELIGHT_OP]: FUNCTION,
                 // Overriding span description inference in Relay, because we can't express the serverAction/ prefix
                 // as a mytracelight-conventions span name rule for `function` spans.
-                [SENTRY_DESCRIPTION]: description,
+                [MYTRACELIGHT_DESCRIPTION]: description,
                 [CODE_FUNCTION_NAME]: serverActionName,
-                [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-                [SENTRY_ORIGIN]: 'auto.function.nextjs.server_action',
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.nextjs.server_action',
               },
             },
             async span => {

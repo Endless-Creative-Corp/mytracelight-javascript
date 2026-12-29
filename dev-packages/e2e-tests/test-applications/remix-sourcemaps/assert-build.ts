@@ -16,10 +16,10 @@ const SERVER_OUTPUT = path.join(BUILD_DIR, 'server');
 const CLIENT_ASSETS_DIR = path.join(CLIENT_OUTPUT, 'assets');
 
 // Both injectors write this assignment, so counting it per file counts injections regardless of
-// which one ran. Matching only the bundler plugin's trailing `_sentryDebugIdIdentifier` would miss
+// which one ran. Matching only the bundler plugin's trailing `_mytracelightDebugIdIdentifier` would miss
 // the `mytracelight-cli` snippet, which omits it.
 const DEBUG_ID_ASSIGNMENT =
-  /_sentryDebugIds\[[^\]]+\]\s*=\s*"([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})"/gi;
+  /_mytracelightDebugIds\[[^\]]+\]\s*=\s*"([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})"/gi;
 
 assert.ok(fs.existsSync(CLIENT_ASSETS_DIR), `Expected ${CLIENT_ASSETS_DIR} to exist. Did the build run?`);
 
@@ -32,7 +32,7 @@ assert.ok(chunks.length > 0, `Expected at least one client chunk in ${CLIENT_ASS
 // No chunk carries more than one debug ID.
 //
 // Two injections per chunk is the failure mode of
-// https://github.com/getsentry/sentry-javascript/issues/22929: both snippets run at runtime,
+// Both snippets run at runtime,
 // `applyDebugIds` flattens them to a single filename, and the last one wins. For Remix that happens
 // when an app keeps `npx @mytracelight/remix --upload-sourcemaps` in its build script alongside the Vite
 // plugin, so the CLI injects a second ID over the plugin's.

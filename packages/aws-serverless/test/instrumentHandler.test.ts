@@ -1,4 +1,4 @@
-import { HTTP_RESPONSE_STATUS_CODE } from '@sentry/conventions/attributes';
+import { HTTP_RESPONSE_STATUS_CODE } from '@mytracelight/conventions/attributes';
 import type { Context, Handler } from 'aws-lambda';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { instrumentHandler } from '../src/instrumentHandler';

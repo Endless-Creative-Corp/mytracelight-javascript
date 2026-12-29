@@ -57,7 +57,7 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
           segment.name === `GET ${STOREFRONT}/product/:productId`,
       )!;
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       const middlewareSpan = spans.find(span => getSpanOp(span) === 'middleware' && span.name === 'storefrontAuth');
@@ -66,8 +66,8 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
         expect.objectContaining({
           name: 'storefrontAuth',
           attributes: expect.objectContaining({
-            'sentry.op': { value: 'middleware', type: 'string' },
-            'sentry.origin': { value: 'auto.middleware.hono', type: 'string' },
+            'mytracelight.op': { value: 'middleware', type: 'string' },
+            'mytracelight.origin': { value: 'auto.middleware.hono', type: 'string' },
           }),
         }),
       );
@@ -184,7 +184,9 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
   });
 
   test.describe('error inside internal fetch (degraded response)', () => {
-    test('reports the inner-route error to MyTraceLight even though the outer handler returns 200', async ({ baseURL }) => {
+    test('reports the inner-route error to MyTraceLight even though the outer handler returns 200', async ({
+      baseURL,
+    }) => {
       const errorPromise = waitForError(APP_NAME, event => {
         return !!event.exception?.values?.[0]?.value?.startsWith('inventory db is down');
       });
@@ -241,11 +243,11 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
       )!;
       const traceId = segment?.trace_id;
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       const internalRequestSpans = spans.filter(
-        s => s.attributes['sentry.origin']?.value === 'auto.http.hono.internal_request',
+        s => s.attributes['mytracelight.origin']?.value === 'auto.http.hono.internal_request',
       );
 
       expect(internalRequestSpans).toHaveLength(1);
@@ -253,8 +255,8 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
         expect.objectContaining({
           trace_id: traceId,
           attributes: expect.objectContaining({
-            'sentry.op': { value: 'http.server', type: 'string' },
-            'sentry.origin': { value: 'auto.http.hono.internal_request', type: 'string' },
+            'mytracelight.op': { value: 'http.server', type: 'string' },
+            'mytracelight.origin': { value: 'auto.http.hono.internal_request', type: 'string' },
           }),
         }),
       );
@@ -279,11 +281,11 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
       )!;
       const traceId = segment?.trace_id;
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       const internalRequestSpans = spans.filter(
-        s => s.attributes['sentry.origin']?.value === 'auto.http.hono.internal_request',
+        s => s.attributes['mytracelight.origin']?.value === 'auto.http.hono.internal_request',
       );
 
       expect(internalRequestSpans).toHaveLength(2);
@@ -293,8 +295,8 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
       expect(internalRequestSpans[0]?.trace_id).toBe(traceId);
       expect(internalRequestSpans[1]?.trace_id).toBe(traceId);
 
-      expect(internalRequestSpans[0].attributes['sentry.origin']?.value).toBe('auto.http.hono.internal_request');
-      expect(internalRequestSpans[1].attributes['sentry.origin']?.value).toBe('auto.http.hono.internal_request');
+      expect(internalRequestSpans[0].attributes['mytracelight.origin']?.value).toBe('auto.http.hono.internal_request');
+      expect(internalRequestSpans[1].attributes['mytracelight.origin']?.value).toBe('auto.http.hono.internal_request');
     });
 
     test('sequential chained fetches produce two ordered internal-request spans', async ({ baseURL }) => {
@@ -315,11 +317,11 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
       )!;
       const traceId = segment?.trace_id;
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       const internalRequestSpans = spans
-        .filter(s => s.attributes['sentry.origin']?.value === 'auto.http.hono.internal_request')
+        .filter(s => s.attributes['mytracelight.origin']?.value === 'auto.http.hono.internal_request')
         .sort(
           (a: { start_timestamp?: number }, b: { start_timestamp?: number }) =>
             (a.start_timestamp ?? 0) - (b.start_timestamp ?? 0),
@@ -353,11 +355,11 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
           segment.name === `GET ${STOREFRONT}/product-or-throw/:productId`,
       )!;
       const spans = segmentSpans.filter(
-        span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+        span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
       );
 
       const internalRequestSpans = spans.filter(
-        s => s.attributes['sentry.origin']?.value === 'auto.http.hono.internal_request',
+        s => s.attributes['mytracelight.origin']?.value === 'auto.http.hono.internal_request',
       );
 
       expect(internalRequestSpans).toHaveLength(1);

@@ -1,4 +1,4 @@
-import { SENTRY_STATUS_MESSAGE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_STATUS_MESSAGE } from '@mytracelight/conventions/attributes';
 import { describe, expect, it } from 'vitest';
 import { MyTraceLightSpan, setHttpStatus, spanToJSON } from '../../../src/index';
 
@@ -25,7 +25,7 @@ describe('setHttpStatus', () => {
     const { status: spanStatus, attributes } = spanToJSON(span);
 
     expect(spanStatus).toBe(status);
-    expect(attributes[SENTRY_STATUS_MESSAGE]).toBe(statusMessage);
+    expect(attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe(statusMessage);
     expect(attributes).toMatchObject({ 'http.response.status_code': code });
   });
 
@@ -37,7 +37,7 @@ describe('setHttpStatus', () => {
     const { status: spanStatus, attributes } = spanToJSON(span);
 
     expect(spanStatus).toBe('error');
-    expect(attributes[SENTRY_STATUS_MESSAGE]).toBe('internal_error');
+    expect(attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe('internal_error');
     expect(attributes).toMatchObject({ 'http.response.status_code': 600 });
   });
 });

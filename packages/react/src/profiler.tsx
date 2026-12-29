@@ -9,8 +9,13 @@ import {
   UI_UPDATE_SPAN_NAME_FALLBACK,
   withActiveSpan,
 } from '@mytracelight/core';
-import { SENTRY_DESCRIPTION, SENTRY_OP, UI_COMPONENT_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { UI_MOUNT, UI_RENDER, UI_UPDATE } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  UI_COMPONENT_NAME,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { UI_MOUNT, UI_RENDER, UI_UPDATE } from '@mytracelight/conventions/op';
 import * as React from 'react';
 import { hoistNonReactStatics } from './hoist-non-react-statics';
 
@@ -64,10 +69,10 @@ class Profiler extends React.Component<ProfilerProps> {
       name: hasSpanStreaming ? componentName || UI_MOUNT_SPAN_NAME_FALLBACK : description,
       onlyIfParent: true,
       attributes: {
-        [SENTRY_OP]: UI_MOUNT,
-        [SENTRY_ORIGIN]: 'auto.ui.react.profiler',
+        [MYTRACELIGHT_OP]: UI_MOUNT,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.react.profiler',
         [UI_COMPONENT_NAME]: componentName || undefined,
-        ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+        ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
       },
     });
   }
@@ -102,11 +107,11 @@ class Profiler extends React.Component<ProfilerProps> {
             onlyIfParent: true,
             startTime: now,
             attributes: {
-              [SENTRY_OP]: UI_UPDATE,
-              [SENTRY_ORIGIN]: 'auto.ui.react.profiler',
+              [MYTRACELIGHT_OP]: UI_UPDATE,
+              [MYTRACELIGHT_ORIGIN]: 'auto.ui.react.profiler',
               [UI_COMPONENT_NAME]: componentName || undefined,
               'ui.react.changed_props': changedProps,
-              ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+              ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
             },
           });
         });
@@ -142,10 +147,10 @@ class Profiler extends React.Component<ProfilerProps> {
           name: hasSpanStreaming ? componentName || UI_RENDER_SPAN_NAME_FALLBACK : description,
           startTime,
           attributes: {
-            [SENTRY_OP]: UI_RENDER,
-            [SENTRY_ORIGIN]: 'auto.ui.react.profiler',
+            [MYTRACELIGHT_OP]: UI_RENDER,
+            [MYTRACELIGHT_ORIGIN]: 'auto.ui.react.profiler',
             [UI_COMPONENT_NAME]: componentName || undefined,
-            ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+            ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
           },
         });
         if (renderSpan) {
@@ -229,10 +234,10 @@ function useProfiler(
       name: hasSpanStreaming ? componentName || UI_MOUNT_SPAN_NAME_FALLBACK : description,
       onlyIfParent: true,
       attributes: {
-        [SENTRY_OP]: UI_MOUNT,
-        [SENTRY_ORIGIN]: 'auto.ui.react.profiler',
+        [MYTRACELIGHT_OP]: UI_MOUNT,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.react.profiler',
         [UI_COMPONENT_NAME]: componentName || undefined,
-        ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+        ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
       },
     });
   });
@@ -257,10 +262,10 @@ function useProfiler(
           onlyIfParent: true,
           startTime,
           attributes: {
-            [SENTRY_OP]: UI_RENDER,
-            [SENTRY_ORIGIN]: 'auto.ui.react.profiler',
+            [MYTRACELIGHT_OP]: UI_RENDER,
+            [MYTRACELIGHT_ORIGIN]: 'auto.ui.react.profiler',
             [UI_COMPONENT_NAME]: componentName || undefined,
-            ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+            ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
           },
         });
         if (renderSpan) {

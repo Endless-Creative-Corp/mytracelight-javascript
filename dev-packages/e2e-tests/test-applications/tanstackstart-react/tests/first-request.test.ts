@@ -1,8 +1,8 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { getRuntime, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
-import { URL_FULL, URL_PATH } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { URL_FULL, URL_PATH } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 
 test.skip(process.env.TEST_ENV === 'development', 'Needs the production build');
 test.skip(getRuntime() === 'cloudflare', 'The Worker is no process the test can start');

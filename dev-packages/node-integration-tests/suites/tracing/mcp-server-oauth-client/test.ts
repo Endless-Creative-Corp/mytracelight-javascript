@@ -3,9 +3,9 @@ import {
   MCP_CLIENT_NAME,
   MCP_METHOD_NAME,
   MCP_REQUEST_ID,
-  SENTRY_OP,
-} from '@sentry/conventions/attributes';
-import { MCP_SERVER } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+} from '@mytracelight/conventions/attributes';
+import { MCP_SERVER } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
@@ -48,7 +48,8 @@ describe('MCP OAuth client attribution', () => {
               expectedRequests.every(([id]) =>
                 spans.some(
                   span =>
-                    span.attributes[SENTRY_OP]?.value === MCP_SERVER && span.attributes[MCP_REQUEST_ID]?.value === id,
+                    span.attributes[MYTRACELIGHT_OP]?.value === MCP_SERVER &&
+                    span.attributes[MCP_REQUEST_ID]?.value === id,
                 ),
               ),
           );
@@ -59,7 +60,7 @@ describe('MCP OAuth client attribution', () => {
           const root = spans.find(span => span.is_segment && span.name === 'oauth requests');
           expect(root?.attributes['test.responses.checked']?.value).toBe(true);
           const requests = spans.filter(
-            span => span.attributes[SENTRY_OP]?.value === MCP_SERVER && span.attributes[MCP_REQUEST_ID],
+            span => span.attributes[MYTRACELIGHT_OP]?.value === MCP_SERVER && span.attributes[MCP_REQUEST_ID],
           );
           expect(requests).toHaveLength(expectedRequests.length);
           expect(

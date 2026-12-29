@@ -12,11 +12,7 @@ import {
   isObjectLike,
   withActiveSpan,
 } from '@mytracelight/core';
-import {
-  COMMUNITY_MASTRA_MYTRACELIGHT_EXPORTER_NAME,
-  MASTRA_EXPORTER_BRAND,
-  MASTRA_INTEGRATION_NAME,
-} from '../ai/mastra/constants';
+import { MASTRA_EXPORTER_BRAND, MASTRA_INTEGRATION_NAME } from '../ai/mastra/constants';
 import { MyTraceLightMastraExporter } from '../ai/mastra';
 import type { MastraExporterOptions } from '../ai/mastra';
 import { getMyTraceLightSpanForMastraId } from '../ai/mastra/span-registry';
@@ -60,7 +56,6 @@ function mastraSpanId(span: unknown): string | undefined {
 const registered = new WeakSet<object>();
 
 // Process-wide: several Mastra instances should not reprint this.
-let warnedAboutCommunityExporter = false;
 let warnedAboutMissingObservability = false;
 
 const _mastraIntegration = ((options: MastraOptions = {}) => {
@@ -193,11 +188,6 @@ function attachExporter(instance: unknown, options: MastraOptions): void {
       return;
     }
 
-    // Community exporter already called `MyTraceLight.init()` and cannot be removed (add-only API).
-    if (exporters.some(registeredExporter => registeredExporter?.name === COMMUNITY_MASTRA_MYTRACELIGHT_EXPORTER_NAME)) {
-      warnAboutCommunityExporter();
-    }
-
     mastra.registerExporter(exporter, undefined, undefined);
     markAttached(instance);
     return;
@@ -234,25 +224,6 @@ function warnAboutMissingObservability(): void {
         'so the Mastra integration will not create spans. Install `@mastra/observability`, or pass an ' +
         '`Observability` to the `Mastra` constructor. Disable this with ' +
         '`mastraIntegration({ bootstrapObservability: false })`.',
-    );
-  });
-}
-
-/** `console.warn` rather than `debug`: the app's MyTraceLight client has been replaced. */
-function warnAboutCommunityExporter(): void {
-  if (warnedAboutCommunityExporter) {
-    return;
-  }
-  warnedAboutCommunityExporter = true;
-
-  consoleSandbox(() => {
-    console.warn(
-      '[MyTraceLight] The `@mastra/sentry` package is registered alongside the built-in Mastra integration, ' +
-        'and both are now exporting spans. Its exporter also calls `MyTraceLight.init()` itself: depending on which ' +
-        '`@mytracelight/node` version it resolves to, that either replaces the client configured in your ' +
-        '`instrument.ts` — losing your release, environment, integrations and sampling — or starts a second, ' +
-        'independent SDK whose events never reach yours. Remove `@mastra/sentry` from your Mastra `exporters`; ' +
-        'the MyTraceLight SDK instruments Mastra on its own.',
     );
   });
 }

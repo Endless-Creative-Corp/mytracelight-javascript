@@ -49,9 +49,9 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
     attributes: {
       page: { value: '/metrics', type: 'string' },
       'random.attribute': { value: 'Apples', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
 
@@ -65,9 +65,9 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
     attributes: {
       page: { value: '/metrics', type: 'string' },
       'random.attribute': { value: 'Manzanas', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
 
@@ -81,9 +81,9 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
     attributes: {
       page: { value: '/metrics', type: 'string' },
       'random.attribute': { value: 'Mele', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
 
@@ -96,9 +96,9 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
     attributes: {
       'random.attribute': { value: 'Potatoes', type: 'string' },
       endpoint: { value: '/metrics/route-handler', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
 
@@ -111,9 +111,9 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
     attributes: {
       'random.attribute': { value: 'Patatas', type: 'string' },
       endpoint: { value: '/metrics/route-handler', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
 
@@ -126,9 +126,9 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
     attributes: {
       'random.attribute': { value: 'Patate', type: 'string' },
       endpoint: { value: '/metrics/route-handler', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
   expect(serverCount.attributes?.['server.address']?.type).toBe(serverAddressType);

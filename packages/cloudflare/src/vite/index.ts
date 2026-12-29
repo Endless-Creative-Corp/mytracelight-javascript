@@ -106,8 +106,10 @@ export interface MyTraceLightCloudflareVitePluginOptions {
  * });
  * ```
  */
-export function mytracelightCloudflareVitePlugin(options: MyTraceLightCloudflareVitePluginOptions = {}): Array<{ name: string }> {
-  // TODO(v12): remove the deprecated option
+export function mytracelightCloudflareVitePlugin(
+  options: MyTraceLightCloudflareVitePluginOptions = {},
+): Array<{ name: string }> {
+  // TODO(v2): remove the deprecated option
   // oxlint-disable-next-line typescript/no-deprecated
   if (options.autoInstrument !== undefined && options.autoInstrumentation !== undefined) {
     warnOnIgnoredAutoInstrumentOption('autoInstrumentation', 'autoInstrument.worker');

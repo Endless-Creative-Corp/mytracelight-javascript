@@ -1,4 +1,4 @@
-import { MCP_CLIENT_NAME } from '@sentry/conventions/attributes';
+import { MCP_CLIENT_NAME } from '@mytracelight/conventions/attributes';
 import { getActiveSpan, isObjectLike, spanToJSON } from '@mytracelight/core';
 import type { ErrorHintFilter } from './errorHints';
 import { addErrorHints } from './errorHints';

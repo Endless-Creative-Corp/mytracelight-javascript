@@ -8,7 +8,7 @@ export default function ErrorBoundaryCapture() {
 
   if (searchParams.get('tag')) {
     MyTraceLight.setTags({
-      sentry_test: searchParams.get('tag'),
+      mytracelight_test: searchParams.get('tag'),
     });
   }
 

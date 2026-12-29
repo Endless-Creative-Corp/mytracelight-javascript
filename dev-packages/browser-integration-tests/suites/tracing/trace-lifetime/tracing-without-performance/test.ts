@@ -13,7 +13,7 @@ mytracelightTest.skip(shouldSkipTracingTest());
 const META_TAG_TRACE_ID = '12345678901234567890123456789012';
 const META_TAG_PARENT_SPAN_ID = '1234567890123456';
 const META_TAG_BAGGAGE =
-  'sentry-trace_id=12345678901234567890123456789012,sentry-public_key=public,sentry-release=1.0.0,sentry-environment=prod,sentry-sample_rand=0.42';
+  'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-public_key=public,mytracelight-release=1.0.0,mytracelight-environment=prod,mytracelight-sample_rand=0.42';
 
 mytracelightTest('error on initial page has traceId from meta tag', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -105,7 +105,7 @@ mytracelightTest('outgoing fetch requests have new traceId after navigation', as
 
   // sampling decision is deferred because TwP means we didn't sample any span
   // eslint-disable-next-line regexp/prefer-d
-  expect(headers['sentry-trace']).toMatch(new RegExp(`^${META_TAG_TRACE_ID}-[0-9a-f]{16}$`));
+  expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${META_TAG_TRACE_ID}-[0-9a-f]{16}$`));
   expect(headers['baggage']).toBe(META_TAG_BAGGAGE);
 
   await page.goto(`${url}#navigation`);
@@ -116,12 +116,12 @@ mytracelightTest('outgoing fetch requests have new traceId after navigation', as
   const headers2 = request2.headers();
 
   // sampling decision is deferred because TwP means we didn't sample any span
-  expect(headers2['sentry-trace']).toMatch(/^[\da-f]{32}-[\da-f]{16}$/);
+  expect(headers2['mytracelight-trace']).toMatch(/^[\da-f]{32}-[\da-f]{16}$/);
   expect(headers2['baggage']).not.toBe(`${META_TAG_TRACE_ID}-${META_TAG_PARENT_SPAN_ID}`);
   expect(headers2['baggage']).toMatch(
-    /sentry-environment=production,sentry-public_key=public,sentry-trace_id=[\da-f]{32}/,
+    /mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=[\da-f]{32}/,
   );
-  expect(headers2['baggage']).not.toContain(`sentry-trace_id=${META_TAG_TRACE_ID}`);
+  expect(headers2['baggage']).not.toContain(`mytracelight-trace_id=${META_TAG_TRACE_ID}`);
 });
 
 mytracelightTest('outgoing XHR requests have new traceId after navigation', async ({ getLocalTestUrl, page }) => {
@@ -144,7 +144,7 @@ mytracelightTest('outgoing XHR requests have new traceId after navigation', asyn
 
   // sampling decision is deferred because TwP means we didn't sample any span
   // eslint-disable-next-line regexp/prefer-d
-  expect(headers['sentry-trace']).toMatch(new RegExp(`^${META_TAG_TRACE_ID}-[0-9a-f]{16}$`));
+  expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${META_TAG_TRACE_ID}-[0-9a-f]{16}$`));
   expect(headers['baggage']).toBe(META_TAG_BAGGAGE);
 
   await page.goto(`${url}#navigation`);
@@ -155,10 +155,10 @@ mytracelightTest('outgoing XHR requests have new traceId after navigation', asyn
   const headers2 = request2.headers();
 
   // sampling decision is deferred because TwP means we didn't sample any span
-  expect(headers2['sentry-trace']).toMatch(/^[\da-f]{32}-[\da-f]{16}$/);
+  expect(headers2['mytracelight-trace']).toMatch(/^[\da-f]{32}-[\da-f]{16}$/);
   expect(headers2['baggage']).not.toBe(`${META_TAG_TRACE_ID}-${META_TAG_PARENT_SPAN_ID}`);
   expect(headers2['baggage']).toMatch(
-    /sentry-environment=production,sentry-public_key=public,sentry-trace_id=[\da-f]{32}/,
+    /mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=[\da-f]{32}/,
   );
-  expect(headers2['baggage']).not.toContain(`sentry-trace_id=${META_TAG_TRACE_ID}`);
+  expect(headers2['baggage']).not.toContain(`mytracelight-trace_id=${META_TAG_TRACE_ID}`);
 });

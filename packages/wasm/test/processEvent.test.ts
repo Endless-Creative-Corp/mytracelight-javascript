@@ -6,7 +6,7 @@ import { IMAGES, registerModule } from '../src/registry';
 import { wasmWithBuildIdAndModuleName, compileFixture } from './wasmModuleFixtures';
 
 const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryWasmImages?: Array<DebugImage>;
+  _mytracelightWasmImages?: Array<DebugImage>;
 };
 
 const WASM_FILENAME = 'http://localhost:8001/main.wasm:wasm-function[10]:0x1234';
@@ -18,7 +18,7 @@ function exceptionValue(): NonNullable<NonNullable<Event['exception']>['values']
 describe('processEvent()', () => {
   afterEach(() => {
     IMAGES.length = 0;
-    delete WINDOW._sentryWasmImages;
+    delete WINDOW._mytracelightWasmImages;
   });
 
   it('patches frames of all exception values, not only the first matching one', () => {
@@ -53,7 +53,7 @@ describe('processEvent()', () => {
       moduleName: 'maze.split.wasm',
     };
     IMAGES.push(image);
-    WINDOW._sentryWasmImages = [image];
+    WINDOW._mytracelightWasmImages = [image];
 
     const integration = wasmIntegration();
     const event = integration.processEvent?.(

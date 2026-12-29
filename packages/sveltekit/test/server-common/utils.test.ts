@@ -9,15 +9,15 @@ const MOCK_REQUEST_EVENT: any = {
   request: {
     headers: {
       get: (key: string) => {
-        if (key === 'sentry-trace') {
+        if (key === 'mytracelight-trace') {
           return '1234567890abcdef1234567890abcdef-1234567890abcdef-1';
         }
 
         if (key === 'baggage') {
           return (
-            'sentry-environment=production,sentry-release=1.0.0,sentry-transaction=dogpark,' +
-            'sentry-public_key=dogsarebadatkeepingsecrets,' +
-            'sentry-trace_id=1234567890abcdef1234567890abcdef,sentry-sample_rate=1'
+            'mytracelight-environment=production,mytracelight-release=1.0.0,mytracelight-transaction=dogpark,' +
+            'mytracelight-public_key=dogsarebadatkeepingsecrets,' +
+            'mytracelight-trace_id=1234567890abcdef1234567890abcdef,mytracelight-sample_rate=1'
           );
         }
 
@@ -35,12 +35,12 @@ describe('getTracePropagationData', () => {
 
     expect(mytracelightTrace).toEqual('1234567890abcdef1234567890abcdef-1234567890abcdef-1');
     expect(baggage?.split(',').sort()).toEqual([
-      'sentry-environment=production',
-      'sentry-public_key=dogsarebadatkeepingsecrets',
-      'sentry-release=1.0.0',
-      'sentry-sample_rate=1',
-      'sentry-trace_id=1234567890abcdef1234567890abcdef',
-      'sentry-transaction=dogpark',
+      'mytracelight-environment=production',
+      'mytracelight-public_key=dogsarebadatkeepingsecrets',
+      'mytracelight-release=1.0.0',
+      'mytracelight-sample_rate=1',
+      'mytracelight-trace_id=1234567890abcdef1234567890abcdef',
+      'mytracelight-transaction=dogpark',
     ]);
   });
 

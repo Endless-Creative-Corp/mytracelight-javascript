@@ -2,7 +2,7 @@ import type { Options } from '@mytracelight/core';
 import { applyBrowserTunnelDefaults, GLOBAL_OBJ } from '@mytracelight/core';
 
 /** Holds the app's `server.baseURL` on SolidStart 1 servers. Set by the server bundle and the `instrument.server` file. */
-export const TUNNEL_BASE_PATH_GLOBAL = '__sentry_solidstart_base_path';
+export const TUNNEL_BASE_PATH_GLOBAL = '__mytracelight_solidstart_base_path';
 
 declare const __MYTRACELIGHT_SOLIDSTART_TUNNEL_BASE_PATH__: string | undefined;
 

@@ -5,7 +5,7 @@ import {
   GEN_AI_OUTPUT_MESSAGES,
   GEN_AI_SYSTEM_INSTRUCTIONS,
   GEN_AI_TOOL_DEFINITIONS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { getMessagesAttributes, messagesFromParams } from '../../../ai/anthropic-ai/utils';
 import type { GenAiMessagePart } from '../../../ai/types';
 

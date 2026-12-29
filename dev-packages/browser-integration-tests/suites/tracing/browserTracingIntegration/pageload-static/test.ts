@@ -1,10 +1,10 @@
-import { PAGELOAD } from '@sentry/conventions/op';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import {
-  SENTRY_IDLE_SPAN_FINISH_REASON,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/browser';
 import type { Event } from '@mytracelight/core';
@@ -28,11 +28,11 @@ mytracelightTest('creates a pageload transaction with url as source', async ({ g
   expect(startTimestamp).toBeCloseTo(timeOrigin, 1);
 
   expect(traceContextData).toMatchObject({
-    [SENTRY_ORIGIN]: 'auto.pageload.browser',
+    [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
     [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-    [SENTRY_OP]: PAGELOAD,
-    [SENTRY_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+    [MYTRACELIGHT_OP]: PAGELOAD,
+    [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
   });
 
   expect(eventData.contexts?.trace?.op).toBe(PAGELOAD);

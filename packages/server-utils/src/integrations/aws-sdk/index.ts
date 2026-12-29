@@ -5,11 +5,11 @@ import {
   _AWS_REQUEST_ID as AWS_REQUEST_ID,
   AWS_REQUEST_EXTENDED_ID,
   CLOUD_REGION,
-  SENTRY_KIND,
+  MYTRACELIGHT_KIND,
   HTTP_RESPONSE_STATUS_CODE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { RPC } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { RPC } from '@mytracelight/conventions/op';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
 import { CHANNELS } from '../../orchestrion/channels';
 import { awsSdkModuleNames } from '../../orchestrion/config/aws-sdk';
@@ -27,12 +27,12 @@ const INTEGRATION_NAME = 'Aws' as const;
 
 // The context orchestrion's transform attaches to the channel: `arguments` is the live args of the
 // wrapped `Client.prototype.send` call (`[command, ...]`), `self` the client, `result`/`error` the
-// settled value. The `_sentry*` fields are stashed by us across the call's lifecycle.
+// settled value. The `_mytracelight*` fields are stashed by us across the call's lifecycle.
 interface AwsSendChannelContext extends OrchestrionChannelContext {
   self?: { config?: AwsClientConfig; constructor?: { name?: string } };
-  _sentryNormalizedRequest?: NormalizedRequest;
-  _sentryRequestMetadata?: RequestMetadata;
-  _sentryRegion?: { settled: boolean; promise: Promise<void> };
+  _mytracelightNormalizedRequest?: NormalizedRequest;
+  _mytracelightRequestMetadata?: RequestMetadata;
+  _mytracelightRegion?: { settled: boolean; promise: Promise<void> };
 }
 
 interface AwsClientConfig {
@@ -122,15 +122,15 @@ function instrumentAwsSdk(servicesExtensions: ServicesExtensions): void {
         name: requestMetadata.spanName ?? `${normalizedRequest.serviceName}.${normalizedRequest.commandName}`,
         op,
         attributes: {
-          [SENTRY_KIND]: 'client',
-          [SENTRY_ORIGIN]: getSpanOrigin(op),
+          [MYTRACELIGHT_KIND]: 'client',
+          [MYTRACELIGHT_ORIGIN]: getSpanOrigin(op),
           ...extractAttributesFromNormalizedRequest(normalizedRequest),
           ...requestMetadata.spanAttributes,
         },
       });
 
-      data._sentryNormalizedRequest = normalizedRequest;
-      data._sentryRequestMetadata = requestMetadata;
+      data._mytracelightNormalizedRequest = normalizedRequest;
+      data._mytracelightRequestMetadata = requestMetadata;
 
       // `region` resolves asynchronously while `send` proceeds (a channel subscriber cannot delay
       // the traced call the way the OTel middleware does). Backfill it onto the span and the
@@ -163,7 +163,7 @@ function instrumentAwsSdk(servicesExtensions: ServicesExtensions): void {
             regionHolder.settled = true;
           }),
       };
-      data._sentryRegion = regionHolder;
+      data._mytracelightRegion = regionHolder;
 
       // Inject trace-propagation headers into outgoing messages (SQS/SNS/Lambda). Runs before
       // `send` proceeds, so the mutated `commandInput` is used to build the request.
@@ -174,8 +174,8 @@ function instrumentAwsSdk(servicesExtensions: ServicesExtensions): void {
 
   const opts: TracingChannelLifeCycleOptions<AwsSendChannelContext> = {
     deferSpanEnd({ span, data, end }) {
-      const normalizedRequest = data._sentryNormalizedRequest;
-      const requestMetadata = data._sentryRequestMetadata;
+      const normalizedRequest = data._mytracelightNormalizedRequest;
+      const requestMetadata = data._mytracelightRequestMetadata;
       if (!normalizedRequest) {
         return false;
       }
@@ -223,7 +223,7 @@ function instrumentAwsSdk(servicesExtensions: ServicesExtensions): void {
       // build the endpoint), but when `send` settles first (e.g. an early failure) hold the span
       // open until the region backfill lands. The error status was already applied by the
       // helper's `error` subscriber, so a plain `end()` suffices.
-      const region = data._sentryRegion;
+      const region = data._mytracelightRegion;
       if (region && !region.settled) {
         void region.promise.then(() => end());
         return true;

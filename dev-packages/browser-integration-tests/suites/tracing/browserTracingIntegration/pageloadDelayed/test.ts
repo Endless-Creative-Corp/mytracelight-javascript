@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -26,5 +26,5 @@ mytracelightTest('should create a pageload span when initialized delayed', async
 
   expect(getSpanOp(pageloadSpan)).toBe('pageload');
   expect(spans.filter(span => !span.is_segment).length).toBeGreaterThan(0);
-  expect(pageloadSpan.attributes[SENTRY_SEGMENT_NAME_SOURCE]?.value).toEqual('url');
+  expect(pageloadSpan.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]?.value).toEqual('url');
 });

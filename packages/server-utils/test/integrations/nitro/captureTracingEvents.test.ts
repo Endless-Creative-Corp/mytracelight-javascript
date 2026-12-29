@@ -1,6 +1,6 @@
 import { tracingChannel } from 'node:diagnostics_channel';
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HANDLER, HTTP_SERVER } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { HANDLER, HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { StreamedSpanJSON } from '@mytracelight/core';
 import {
   createTransport,
@@ -67,14 +67,14 @@ describe('captureTracingEvents with `middleware: false`', () => {
     const activeSpan = await traceH3Request('middleware');
 
     expect(activeSpan?.name).toBe('GET /api/users/42');
-    expect(activeSpan?.attributes[SENTRY_OP]).toBe(HTTP_SERVER);
+    expect(activeSpan?.attributes[MYTRACELIGHT_OP]).toBe(HTTP_SERVER);
   });
 
   it('still starts a handler span for an h3 route', async () => {
     const activeSpan = await traceH3Request('route');
 
     expect(activeSpan?.name).toBe('GET /api/users/:id');
-    expect(activeSpan?.attributes[SENTRY_OP]).toBe(HANDLER);
-    expect(activeSpan?.attributes[SENTRY_ORIGIN]).toBe('auto.http.nitro.h3');
+    expect(activeSpan?.attributes[MYTRACELIGHT_OP]).toBe(HANDLER);
+    expect(activeSpan?.attributes[MYTRACELIGHT_ORIGIN]).toBe('auto.http.nitro.h3');
   });
 });

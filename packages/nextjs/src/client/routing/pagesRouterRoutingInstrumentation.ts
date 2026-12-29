@@ -10,8 +10,13 @@ import { startBrowserTracingPageLoadSpan, WINDOW } from '@mytracelight/react';
 import type { NEXT_DATA } from 'next/dist/shared/lib/utils';
 import type { ParsedUrlQuery } from 'querystring';
 import { DEBUG_BUILD } from '../../common/debug-build';
-import { SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { PAGELOAD } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import { getServerTimingEntry } from './traceMetaTags';
 
 const globalObject = WINDOW;
@@ -22,8 +27,8 @@ const globalObject = WINDOW;
 interface MyTraceLightEnhancedNextData extends NEXT_DATA {
   props: {
     pageProps?: {
-      _sentryTraceData?: string; // trace parent info, if injected by a data-fetcher
-      _sentryBaggage?: string; // baggage, if injected by a data-fetcher
+      _mytracelightTraceData?: string; // trace parent info, if injected by a data-fetcher
+      _mytracelightBaggage?: string; // baggage, if injected by a data-fetcher
       // These two values are only injected by `getStaticProps` in a very special case with the following conditions:
       // 1. The page's `getStaticPaths` method must have returned `fallback: 'blocking'`.
       // 2. The requested page must be a "miss" in terms of "Incremental Static Regeneration", meaning the requested page has not been generated before.
@@ -80,8 +85,8 @@ function extractNextDataTagInformation(): NextDataTagInfo {
   nextDataTagInfo.params = query;
 
   if (props?.pageProps) {
-    nextDataTagInfo.mytracelightTrace = props.pageProps._sentryTraceData;
-    nextDataTagInfo.baggage = props.pageProps._sentryBaggage;
+    nextDataTagInfo.mytracelightTrace = props.pageProps._mytracelightTraceData;
+    nextDataTagInfo.baggage = props.pageProps._mytracelightBaggage;
   }
 
   return nextDataTagInfo;
@@ -102,8 +107,8 @@ export function pagesRouterInstrumentPageLoad(client: Client): void {
   let name = route || (hasSpanStreamingEnabled(client) ? PAGELOAD_SPAN_NAME_FALLBACK : globalObject.location.pathname);
 
   // /_error is the fallback page for all errors. If there is a transaction name for /_error, use that instead
-  if (parsedBaggage?.['sentry-transaction'] && name === '/_error') {
-    name = parsedBaggage['sentry-transaction'];
+  if (parsedBaggage?.['mytracelight-transaction'] && name === '/_error') {
+    name = parsedBaggage['mytracelight-transaction'];
     // Strip any HTTP method from the span name
     name = name.replace(/^(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|TRACE|CONNECT)\s+/i, '');
   }
@@ -113,15 +118,15 @@ export function pagesRouterInstrumentPageLoad(client: Client): void {
     {
       name,
       attributes: {
-        [SENTRY_OP]: PAGELOAD,
-        [SENTRY_ORIGIN]: 'auto.pageload.nextjs.pages_router_instrumentation',
-        [SENTRY_SEGMENT_NAME_SOURCE]: route ? 'route' : 'url',
+        [MYTRACELIGHT_OP]: PAGELOAD,
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.nextjs.pages_router_instrumentation',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: route ? 'route' : 'url',
         [URL_TEMPLATE]: route,
         ...(params && { ...params }),
       },
     },
     // Turbopack does not wrap data fetchers, so `__NEXT_DATA__` has no trace and the header has to tell the tags apart.
-    getForeignTraceMetaTags(mytracelightTrace || getServerTimingEntry('sentry-trace')?.description) ?? {
+    getForeignTraceMetaTags(mytracelightTrace || getServerTimingEntry('mytracelight-trace')?.description) ?? {
       mytracelightTrace,
       baggage,
     },
@@ -129,7 +134,7 @@ export function pagesRouterInstrumentPageLoad(client: Client): void {
 }
 
 /**
- * Finds `sentry-trace` and `baggage` meta tags that belong to another trace than the one of the server
+ * Finds `mytracelight-trace` and `baggage` meta tags that belong to another trace than the one of the server
  * request. Next.js renders the trace of the request into the same kind of tags, so a
  * tag is only known to come from somewhere else, e.g. from a mobile SDK that wants its WebView to
  * continue the trace of the app, when its trace ID differs.
@@ -147,7 +152,7 @@ function getForeignTraceMetaTags(
       .map(tag => tag.getAttribute('content'))
       .filter((content): content is string => !!content);
 
-  for (const mytracelightTrace of metaContents('sentry-trace')) {
+  for (const mytracelightTrace of metaContents('mytracelight-trace')) {
     const traceId = extractTraceparentData(mytracelightTrace)?.traceId;
     if (!traceId || traceId === serverTraceId) {
       continue;
@@ -155,7 +160,9 @@ function getForeignTraceMetaTags(
 
     // Without a baggage of its own, the browser SDK would fall back to the first `baggage` tag of the
     // document, which can be the one of the server trace, and combine two traces.
-    const baggage = metaContents('baggage').find(value => parseBaggageHeader(value)?.['sentry-trace_id'] === traceId);
+    const baggage = metaContents('baggage').find(
+      value => parseBaggageHeader(value)?.['mytracelight-trace_id'] === traceId,
+    );
     if (baggage) {
       return { mytracelightTrace, baggage };
     }

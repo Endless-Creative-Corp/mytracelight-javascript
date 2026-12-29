@@ -17,20 +17,20 @@ import {
 import type { OrchestrionChannelContext } from '@mytracelight/server-utils';
 import { bindTracingChannelToSpan } from '@mytracelight/server-utils';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
   HTTP_ROUTE,
   ROUTER_NAVIGATION_ROUTE_ID,
-  SENTRY_DESCRIPTION,
+  MYTRACELIGHT_DESCRIPTION,
   URL_FULL,
   URL_PATH,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   HTTP_REQUEST_METHOD,
   HTTP_RESPONSE_STATUS_CODE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, HTTP_SERVER } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, HTTP_SERVER } from '@mytracelight/conventions/op';
 import { remixChannels } from '@mytracelight/server-utils/orchestrion/config';
 import type { FormDataCapture } from '../../utils/formData';
 import { applyFormDataAttributes } from '../../utils/formData';
@@ -52,7 +52,7 @@ interface RouteCallParams {
 // The in-flight form-data read, started at span start (before the action consumes the body) so it
 // overlaps the action's execution rather than starting after it settles.
 interface ActionChannelContext extends OrchestrionChannelContext {
-  _sentryFormData?: Promise<FormData>;
+  _mytracelightFormData?: Promise<FormData>;
 }
 
 // Minimal shape of a `matchServerRoutes` entry we read.
@@ -122,7 +122,7 @@ function enrichActiveSpanWithRoute(result: unknown): void {
     span.setAttribute(HTTP_ROUTE, route.path);
     const method = spanToJSON(span).attributes[HTTP_REQUEST_METHOD];
     span.updateName(typeof method === 'string' ? `${method} ${route.path}` : route.path);
-    span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
   }
   if (route?.id) {
     span.setAttribute(MATCH_ROUTE_ID, route.id);
@@ -150,10 +150,10 @@ function subscribeRequestHandler(): void {
             ? `${method} ${path}`
             : 'remix.request',
         attributes: {
-          [SENTRY_KIND]: 'server',
-          [SENTRY_ORIGIN]: ORIGIN,
-          [SENTRY_OP]: HTTP_SERVER,
-          ...(hasUrlName && { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' }),
+          [MYTRACELIGHT_KIND]: 'server',
+          [MYTRACELIGHT_ORIGIN]: ORIGIN,
+          [MYTRACELIGHT_OP]: HTTP_SERVER,
+          ...(hasUrlName && { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' }),
           [CODE_FUNCTION_NAME]: 'requestHandler',
           ...requestAttributes,
         },
@@ -194,9 +194,9 @@ function subscribeCallRouteLoader(): void {
         name: client && hasSpanStreamingEnabled(client) ? 'loader' : description,
         onlyIfParent: true,
         attributes: {
-          [SENTRY_ORIGIN]: ORIGIN,
-          [SENTRY_OP]: FUNCTION,
-          [SENTRY_DESCRIPTION]: description,
+          [MYTRACELIGHT_ORIGIN]: ORIGIN,
+          [MYTRACELIGHT_OP]: FUNCTION,
+          [MYTRACELIGHT_DESCRIPTION]: description,
           [CODE_FUNCTION_NAME]: 'loader',
           ...getRequestAttributes(params.request),
           ...getMatchAttributes(params),
@@ -223,7 +223,7 @@ function subscribeCallRouteAction(formDataCapture: FormDataCapture | undefined):
         const formData = params.request.clone().formData();
         // Attach a handler so an unconsumed rejection (e.g. the action errored) isn't unhandled.
         formData.catch(() => undefined);
-        data._sentryFormData = formData;
+        data._mytracelightFormData = formData;
       }
       const client = getClient();
       const description = `ACTION ${params.routeId}`;
@@ -233,9 +233,9 @@ function subscribeCallRouteAction(formDataCapture: FormDataCapture | undefined):
         name: client && hasSpanStreamingEnabled(client) ? 'action' : description,
         onlyIfParent: true,
         attributes: {
-          [SENTRY_ORIGIN]: ORIGIN,
-          [SENTRY_OP]: FUNCTION,
-          [SENTRY_DESCRIPTION]: description,
+          [MYTRACELIGHT_ORIGIN]: ORIGIN,
+          [MYTRACELIGHT_OP]: FUNCTION,
+          [MYTRACELIGHT_DESCRIPTION]: description,
           [CODE_FUNCTION_NAME]: 'action',
           ...getRequestAttributes(params.request),
           ...getMatchAttributes(params),
@@ -248,7 +248,7 @@ function subscribeCallRouteAction(formDataCapture: FormDataCapture | undefined):
       // attributes and end (which sets the response status via `beforeSpanEnd`). On error, or when
       // capture isn't configured, let the helper end the span normally.
       deferSpanEnd: ({ span, data, end }) => {
-        const formData = data._sentryFormData;
+        const formData = data._mytracelightFormData;
         if (!formDataCapture || !formData || 'error' in data) {
           return false;
         }

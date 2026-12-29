@@ -49,7 +49,6 @@ export type ValidatedAttributes<T> = {
 
 /**
  * Type-guard: The attribute object has the shape the official attribute object (value, type, unit).
- * https://develop.sentry.dev/sdk/telemetry/scopes/#setting-attributes
  */
 export function isAttributeObject(maybeObj: unknown): maybeObj is AttributeObject {
   return (
@@ -88,7 +87,7 @@ export function attributeValueToTypedAttributeValue(
   }
 
   // Fallback: stringify the value
-  // TODO(v11): be smarter here and use String constructor if stringify fails
+  // TODO: be smarter here and use String constructor if stringify fails
   // (this is a breaking change for already existing attribute values)
   let stringValue = '';
   try {

@@ -1,6 +1,11 @@
 import { startSpan } from '@mytracelight/browser';
-import { CODE_FUNCTION_NAME, SENTRY_DESCRIPTION, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+import {
+  CODE_FUNCTION_NAME,
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import { getClient, hasSpanStreamingEnabled } from '@mytracelight/core';
 
 import type Route from '@ember/routing/route';
@@ -43,10 +48,10 @@ export function instrumentRoutePerformance<T extends RouteConstructor>(BaseRoute
     return startSpan(
       {
         attributes: {
-          [SENTRY_ORIGIN]: 'auto.ui.ember',
-          [SENTRY_OP]: FUNCTION,
+          [MYTRACELIGHT_ORIGIN]: 'auto.ui.ember',
+          [MYTRACELIGHT_OP]: FUNCTION,
           [CODE_FUNCTION_NAME]: hookName,
-          ...(isStreaming && { [SENTRY_DESCRIPTION]: fullRouteName }),
+          ...(isStreaming && { [MYTRACELIGHT_DESCRIPTION]: fullRouteName }),
         },
         name: isStreaming ? hookName : fullRouteName,
         onlyIfParent: true,

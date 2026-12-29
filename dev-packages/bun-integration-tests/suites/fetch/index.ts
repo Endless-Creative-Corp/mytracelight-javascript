@@ -18,7 +18,7 @@ MyTraceLight.init({
   dsn: process.env.MYTRACELIGHT_DSN,
   tracesSampleRate: 1.0,
   // Only the `/allowed` path is a propagation target (matching is substring-based),
-  // so requests to `/disallowed` below must NOT receive sentry-trace/baggage headers.
+  // so requests to `/disallowed` below must NOT receive mytracelight-trace/baggage headers.
   tracePropagationTargets: [`${targetUrl}/allowed`],
 });
 

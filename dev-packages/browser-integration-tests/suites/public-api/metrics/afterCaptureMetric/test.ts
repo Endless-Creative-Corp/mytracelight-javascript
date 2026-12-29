@@ -29,9 +29,9 @@ mytracelightTest(
       attributes: {
         endpoint: '/api/test',
         modified: 'by-beforeSendMetric',
-        'sentry.release': '1.0.0',
-        'sentry.environment': 'test',
-        'sentry.sdk.name': 'mytracelight.javascript.browser',
+        'mytracelight.release': '1.0.0',
+        'mytracelight.environment': 'test',
+        'mytracelight.sdk.name': 'mytracelight.javascript.browser',
       },
     });
 
@@ -46,13 +46,13 @@ mytracelightTest(
       value: 42,
       attributes: {
         server: 'test-1',
-        'sentry.release': '1.0.0',
-        'sentry.environment': 'test',
-        'sentry.sdk.name': 'mytracelight.javascript.browser',
+        'mytracelight.release': '1.0.0',
+        'mytracelight.environment': 'test',
+        'mytracelight.sdk.name': 'mytracelight.javascript.browser',
       },
     });
 
-    expect(capturedMetrics[0].attributes['sentry.sdk.version']).toBeDefined();
-    expect(capturedMetrics[1].attributes['sentry.sdk.version']).toBeDefined();
+    expect(capturedMetrics[0].attributes['mytracelight.sdk.version']).toBeDefined();
+    expect(capturedMetrics[1].attributes['mytracelight.sdk.version']).toBeDefined();
   },
 );

@@ -9,7 +9,7 @@ import {
 const PREVIOUS_TRACE_LINK = [
   {
     attributes: {
-      'sentry.link.type': { value: 'previous_trace', type: 'string' },
+      'mytracelight.link.type': { value: 'previous_trace', type: 'string' },
     },
     sampled: true,
     span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -35,11 +35,11 @@ test('Captures a pageload span', async ({ page }) => {
     'device.memory.estimated_capacity': { value: expect.any(Number), type: expect.any(String) },
     'device.processor_count': { value: expect.any(Number), type: 'integer' },
     'network.connection.effective_type': { value: expect.any(String), type: 'string' },
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -64,11 +64,11 @@ test('Captures a navigation span', async ({ page }) => {
   expect(navigationSpan.trace_id).toMatch(/[a-f0-9]{32}/);
 
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/user/:id', type: 'string' },
     'url.path': { value: '/user/5', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/user\/5$/), type: 'string' },
@@ -98,11 +98,11 @@ test('Captures a lazy pageload span', async ({ page }) => {
   expect(pageloadSpan.status).toBe('ok');
 
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/lazy-loaded-user/:id/:innerId', type: 'string' },
     'url.path': { value: '/lazy-loaded-user/5/foo', type: 'string' },
     'url.full': {
@@ -118,7 +118,7 @@ test('Captures a lazy pageload span', async ({ page }) => {
     span =>
       span.trace_id === pageloadSpan.trace_id &&
       getSpanOp(span) === 'resource.script' &&
-      span.attributes['sentry.origin']?.value === 'auto.resource.browser.metrics',
+      span.attributes['mytracelight.origin']?.value === 'auto.resource.browser.metrics',
   );
   expect(resourceSpans.length).toBeGreaterThanOrEqual(2);
 });
@@ -140,11 +140,11 @@ test('Captures a lazy navigation span', async ({ page }) => {
   expect(navigationSpan.status).toBe('ok');
 
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/lazy-loaded-user/:id/:innerId', type: 'string' },
     'url.path': { value: '/lazy-loaded-user/5/foo', type: 'string' },
     'url.full': {
@@ -163,7 +163,7 @@ test('Captures a lazy navigation span', async ({ page }) => {
     span =>
       span.trace_id === navigationSpan.trace_id &&
       getSpanOp(span) === 'resource.script' &&
-      span.attributes['sentry.origin']?.value === 'auto.resource.browser.metrics',
+      span.attributes['mytracelight.origin']?.value === 'auto.resource.browser.metrics',
   );
   expect(resourceSpans.length).toBeGreaterThanOrEqual(2);
 });

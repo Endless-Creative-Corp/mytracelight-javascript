@@ -74,8 +74,6 @@ export function captureOptionsSetByUser<T extends Pick<CoreOptions, '_metadata' 
  *
  * Note: This function is identical to `buildMetadata` in Remix and NextJS and SvelteKit.
  * We don't extract it for bundle size reasons.
- * @see https://github.com/getsentry/sentry-javascript/pull/7404
- * @see https://github.com/getsentry/sentry-javascript/pull/4196
  *
  * If you make changes to this function consider updating the others as well.
  *

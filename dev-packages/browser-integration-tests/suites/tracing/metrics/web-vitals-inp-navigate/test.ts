@@ -1,27 +1,27 @@
-import { UI_INTERACTION_CLICK } from '@sentry/conventions/op';
+import { UI_INTERACTION_CLICK } from '@mytracelight/conventions/op';
 import {
   BROWSER_WEB_VITAL_INP_VALUE,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_ORIGIN,
-  SENTRY_OP,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_OP,
   UI_COMPONENT_NAME,
   BROWSER_WEB_VITAL_INP_TARGET,
-  SENTRY_EXCLUSIVE_TIME,
+  MYTRACELIGHT_EXCLUSIVE_TIME,
   BROWSER_WEB_VITAL_INP_INTERACTION_TYPE,
   BROWSER_WEB_VITAL_INP_INPUT_DELAY,
   BROWSER_WEB_VITAL_INP_PROCESSING_DURATION,
   BROWSER_WEB_VITAL_INP_PRESENTATION_DELAY,
   BROWSER_NAVIGATION_TYPE,
-  SENTRY_TRANSACTION,
-  SENTRY_SEGMENT_NAME,
+  MYTRACELIGHT_TRANSACTION,
+  MYTRACELIGHT_SEGMENT_NAME,
   USER_AGENT_ORIGINAL,
-  SENTRY_PAGELOAD_SPAN_ID,
-  SENTRY_TRACE_LIFECYCLE,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_ENVIRONMENT,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_PAGELOAD_SPAN_ID,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_ENVIRONMENT,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { SDK_VERSION } from '@mytracelight/core';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -87,7 +87,7 @@ mytracelightTest(
     expect(itemHeader).toEqual({
       type: 'span',
       item_count: getSpansFromEnvelope(spanEnvelope).length,
-      content_type: 'application/vnd.sentry.items.span.v2+json',
+      content_type: 'application/vnd.mytracelight.items.span.v2+json',
     });
 
     const inpValue = inpSpan.attributes[BROWSER_WEB_VITAL_INP_VALUE]?.value as number;
@@ -105,12 +105,12 @@ mytracelightTest(
       is_segment: false,
       status: 'ok',
       attributes: {
-        [SENTRY_IS_LOCALHOST]: { value: false, type: 'boolean' },
-        [SENTRY_ORIGIN]: { value: 'auto.ui.browser.inp', type: 'string' },
-        [SENTRY_OP]: { value: UI_INTERACTION_CLICK, type: 'string' },
+        [MYTRACELIGHT_IS_LOCALHOST]: { value: false, type: 'boolean' },
+        [MYTRACELIGHT_ORIGIN]: { value: 'auto.ui.browser.inp', type: 'string' },
+        [MYTRACELIGHT_OP]: { value: UI_INTERACTION_CLICK, type: 'string' },
         [UI_COMPONENT_NAME]: { value: 'NavigationLink', type: 'string' },
         [BROWSER_WEB_VITAL_INP_TARGET]: { value: 'body > nav#navigation > NavigationLink', type: 'string' },
-        [SENTRY_EXCLUSIVE_TIME]: { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
+        [MYTRACELIGHT_EXCLUSIVE_TIME]: { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
         [BROWSER_WEB_VITAL_INP_VALUE]: { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
         [BROWSER_WEB_VITAL_INP_INTERACTION_TYPE]: { value: 'click', type: 'string' },
         [BROWSER_WEB_VITAL_INP_INPUT_DELAY]: {
@@ -126,15 +126,15 @@ mytracelightTest(
           type: expect.stringMatching(/^(integer)|(double)$/),
         },
         [BROWSER_NAVIGATION_TYPE]: { value: 'navigate', type: 'string' },
-        [SENTRY_TRANSACTION]: { value: 'test-url', type: 'string' },
-        [SENTRY_SEGMENT_NAME]: { value: 'test-url', type: 'string' },
+        [MYTRACELIGHT_TRANSACTION]: { value: 'test-url', type: 'string' },
+        [MYTRACELIGHT_SEGMENT_NAME]: { value: 'test-url', type: 'string' },
         [USER_AGENT_ORIGINAL]: { value: expect.stringContaining('Chrome'), type: 'string' },
-        [SENTRY_PAGELOAD_SPAN_ID]: { value: pageloadSpanId, type: 'string' },
-        [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
-        [SENTRY_SEGMENT_ID]: { value: pageloadSpanId, type: 'string' },
-        [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.browser', type: 'string' },
-        [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
-        [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
+        [MYTRACELIGHT_PAGELOAD_SPAN_ID]: { value: pageloadSpanId, type: 'string' },
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
+        [MYTRACELIGHT_SEGMENT_ID]: { value: pageloadSpanId, type: 'string' },
+        [MYTRACELIGHT_SDK_NAME]: { value: 'mytracelight.javascript.browser', type: 'string' },
+        [MYTRACELIGHT_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
+        [MYTRACELIGHT_ENVIRONMENT]: { value: 'production', type: 'string' },
       },
     });
   },
@@ -190,7 +190,7 @@ mytracelightTest(
     expect(itemHeader).toEqual({
       type: 'span',
       item_count: getSpansFromEnvelope(spanEnvelope).length,
-      content_type: 'application/vnd.sentry.items.span.v2+json',
+      content_type: 'application/vnd.mytracelight.items.span.v2+json',
     });
 
     const inpValue = inpSpan.attributes[BROWSER_WEB_VITAL_INP_VALUE]?.value as number;
@@ -208,11 +208,11 @@ mytracelightTest(
       is_segment: false,
       status: 'ok',
       attributes: {
-        [SENTRY_IS_LOCALHOST]: { value: false, type: 'boolean' },
-        [SENTRY_ORIGIN]: { value: 'auto.ui.browser.inp', type: 'string' },
-        [SENTRY_OP]: { value: UI_INTERACTION_CLICK, type: 'string' },
+        [MYTRACELIGHT_IS_LOCALHOST]: { value: false, type: 'boolean' },
+        [MYTRACELIGHT_ORIGIN]: { value: 'auto.ui.browser.inp', type: 'string' },
+        [MYTRACELIGHT_OP]: { value: UI_INTERACTION_CLICK, type: 'string' },
         [BROWSER_WEB_VITAL_INP_TARGET]: { value: 'body > nav#navigation > NavigationLink', type: 'string' },
-        [SENTRY_EXCLUSIVE_TIME]: { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
+        [MYTRACELIGHT_EXCLUSIVE_TIME]: { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
         [BROWSER_WEB_VITAL_INP_VALUE]: { value: inpValue, type: expect.stringMatching(/^(integer)|(double)$/) },
         [BROWSER_WEB_VITAL_INP_INTERACTION_TYPE]: { value: 'click', type: 'string' },
         [BROWSER_WEB_VITAL_INP_INPUT_DELAY]: {
@@ -228,15 +228,15 @@ mytracelightTest(
           type: expect.stringMatching(/^(integer)|(double)$/),
         },
         [BROWSER_NAVIGATION_TYPE]: { value: 'navigate', type: 'string' },
-        [SENTRY_TRANSACTION]: { value: 'test-url', type: 'string' },
-        [SENTRY_SEGMENT_NAME]: { value: 'test-url', type: 'string' },
+        [MYTRACELIGHT_TRANSACTION]: { value: 'test-url', type: 'string' },
+        [MYTRACELIGHT_SEGMENT_NAME]: { value: 'test-url', type: 'string' },
         [USER_AGENT_ORIGINAL]: { value: expect.stringContaining('Chrome'), type: 'string' },
-        [SENTRY_PAGELOAD_SPAN_ID]: { value: pageloadSpanId, type: 'string' },
-        [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
-        [SENTRY_SEGMENT_ID]: { value: pageloadSpanId, type: 'string' },
-        [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.browser', type: 'string' },
-        [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
-        [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
+        [MYTRACELIGHT_PAGELOAD_SPAN_ID]: { value: pageloadSpanId, type: 'string' },
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
+        [MYTRACELIGHT_SEGMENT_ID]: { value: pageloadSpanId, type: 'string' },
+        [MYTRACELIGHT_SDK_NAME]: { value: 'mytracelight.javascript.browser', type: 'string' },
+        [MYTRACELIGHT_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
+        [MYTRACELIGHT_ENVIRONMENT]: { value: 'production', type: 'string' },
       },
     });
   },

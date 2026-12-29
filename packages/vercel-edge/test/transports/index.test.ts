@@ -5,7 +5,7 @@ import type { VercelEdgeTransportOptions } from '../../src/transports';
 import { IsolatedPromiseBuffer, makeEdgeTransport } from '../../src/transports';
 
 const DEFAULT_EDGE_TRANSPORT_OPTIONS: VercelEdgeTransportOptions = {
-  url: 'https://mytracelight.my.id/api/42/store/?sentry_key=123&sentry_version=7',
+  url: 'https://mytracelight.my.id/api/42/store/?mytracelight_key=123&mytracelight_version=7',
   recordDroppedEvent: () => undefined,
 };
 
@@ -75,7 +75,7 @@ describe('Edge Transport', () => {
     await transport.flush();
 
     expect(headers.get).toHaveBeenCalledTimes(2);
-    expect(headers.get).toHaveBeenCalledWith('X-Sentry-Rate-Limits');
+    expect(headers.get).toHaveBeenCalledWith('X-MyTraceLight-Rate-Limits');
     expect(headers.get).toHaveBeenCalledWith('Retry-After');
   });
 

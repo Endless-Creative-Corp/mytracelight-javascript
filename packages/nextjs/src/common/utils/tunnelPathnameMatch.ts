@@ -2,7 +2,7 @@ import type { ServerTunnelOptions } from '@mytracelight/core';
 import { escapeStringForRegex, GLOBAL_OBJ } from '@mytracelight/core';
 
 const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryTunnelRoute?: string;
+  _mytracelightTunnelRoute?: string;
 };
 
 /**
@@ -17,7 +17,7 @@ export const TUNNEL_ROUTE_HANDLER_PATH = '/mytracelight-tunnel';
  * external, so `env` isn't inlined there and it reads the injected global instead.
  */
 export function getInjectedTunnelRoute(): string | true | undefined {
-  const tunnelRoute = process.env._sentryTunnelRoute || globalWithInjectedValues._sentryTunnelRoute;
+  const tunnelRoute = process.env._mytracelightTunnelRoute || globalWithInjectedValues._mytracelightTunnelRoute;
   if (!tunnelRoute) {
     return undefined;
   }

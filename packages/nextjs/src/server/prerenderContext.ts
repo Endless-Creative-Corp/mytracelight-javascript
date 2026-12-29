@@ -6,14 +6,14 @@ import { isTraceHandOffSpanStart, markTraceHandOffSpan } from '../common/utils/t
 const APP_RENDER_BODY_SPAN_TYPE = 'AppRender.getBodyResult';
 const PRERENDER_ROUTE_SPAN_NAME_PREFIX = 'prerender route';
 
-const PRERENDER_CONTEXT_KEY = createContextKey('sentry.nextjs.prerender');
+const PRERENDER_CONTEXT_KEY = createContextKey('mytracelight.nextjs.prerender');
 
 // Prerender spans started with `startSpan`, which the caller activates on a context of its own.
 const prerenderSpans = new WeakSet<Span>();
 
 /**
  * Whether these are the start arguments of the span Next.js wraps a prerender in. Next.js computes the
- * `sentry-trace` and `baggage` meta tags of a document inside that span, and a prerender produces a
+ * `mytracelight-trace` and `baggage` meta tags of a document inside that span, and a prerender produces a
  * shell that is cached and served to later visitors. A render for a request, including the resume of
  * a prerendered shell, computes the tags outside of it.
  *

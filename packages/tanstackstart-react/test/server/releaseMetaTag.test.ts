@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addReleaseMetaTag } from '../../src/server/releaseMetaTag';
 
-const META_TAG = '<meta name="sentry-release" content="my-app@1.2.3"/>';
+const META_TAG = '<meta name="mytracelight-release" content="my-app@1.2.3"/>';
 
 function htmlResponse(chunks: string[], headers: Record<string, string> = {}): Response {
   const encoder = new TextEncoder();
@@ -88,7 +88,9 @@ describe('addReleaseMetaTag', () => {
   it('escapes the release for the attribute', async () => {
     const response = await render(htmlResponse(['<head></head>']), 'a"b<c>&d');
 
-    expect(await response.text()).toBe('<head><meta name="sentry-release" content="a&quot;b&lt;c&gt;&amp;d"/></head>');
+    expect(await response.text()).toBe(
+      '<head><meta name="mytracelight-release" content="a&quot;b&lt;c&gt;&amp;d"/></head>',
+    );
   });
 
   it('drops the `content-length` of the original body and keeps the status and other headers', async () => {

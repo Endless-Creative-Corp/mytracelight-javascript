@@ -7,13 +7,13 @@ import {
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { streamedAttribute as attr } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
@@ -21,9 +21,9 @@ import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose 
 const ORIGIN = 'auto.db.clickhouse';
 
 const CONNECTION_ATTRIBUTES = {
-  [SENTRY_OP]: attr(DB),
-  [SENTRY_KIND]: attr('client'),
-  [SENTRY_ORIGIN]: attr(ORIGIN),
+  [MYTRACELIGHT_OP]: attr(DB),
+  [MYTRACELIGHT_KIND]: attr('client'),
+  [MYTRACELIGHT_ORIGIN]: attr(ORIGIN),
   [DB_SYSTEM_NAME]: attr('clickhouse'),
   [DB_NAMESPACE]: attr('tests'),
   [DB_USER]: attr('test'),
@@ -69,7 +69,7 @@ function assertClickhouseSpans(container: SerializedStreamedSpanContainer): void
   const segment = container.items.find(span => span.is_segment);
   expect(segment?.name).toBe('Test Span');
 
-  const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === ORIGIN);
+  const spans = container.items.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === ORIGIN);
   for (const span of spans) {
     expect(span.parent_span_id).toBe(segment?.span_id);
     expect(span.attributes).toEqual(expect.objectContaining(CONNECTION_ATTRIBUTES));

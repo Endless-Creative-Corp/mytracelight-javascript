@@ -20,10 +20,10 @@ import { bindTracingChannelToSpan } from '../tracing-channel';
 export type PiAiOptions = GenAiCallOptions<PiAiCallInfo> & GenAiSpanHooks<PiAiCallInfo, PiAssistantMessage>;
 
 type PiAiChannelContext = OrchestrionChannelContext & {
-  _sentryRecordOutputs?: boolean;
+  _mytracelightRecordOutputs?: boolean;
   /** The message a stream's `result()` settled with. */
-  _sentryMessage?: unknown;
-  _sentryOnSpanEnd?: (result: GenAiSpanResult<PiAssistantMessage>) => void;
+  _mytracelightMessage?: unknown;
+  _mytracelightOnSpanEnd?: (result: GenAiSpanResult<PiAssistantMessage>) => void;
 };
 
 const _piAiIntegration = ((options: PiAiOptions = {}) => {
@@ -54,7 +54,7 @@ function instrumentPiAi(options: PiAiOptions): void {
     // Flue and pi-durable put their own options on the scope of the requests they send.
     const driver = getPiAiDriver();
     const { recordInputs, recordOutputs } = resolvePiAiRecordingOptions(options, call, driver);
-    data._sentryRecordOutputs = recordOutputs;
+    data._mytracelightRecordOutputs = recordOutputs;
     const span = startInactiveSpan(
       getPiAiChatSpanOptions({
         model: model ?? {},
@@ -67,7 +67,7 @@ function instrumentPiAi(options: PiAiOptions): void {
     );
     runGenAiSpanStart(options, span, call);
     driver?.onSpanStart(span);
-    data._sentryOnSpanEnd = result => {
+    data._mytracelightOnSpanEnd = result => {
       runGenAiSpanEnd(options, span, call, result);
       driver?.onSpanEnd(span, result);
     };
@@ -76,13 +76,13 @@ function instrumentPiAi(options: PiAiOptions): void {
 
   const beforeSpanEnd = (span: Span, data: PiAiChannelContext, message: unknown): void => {
     if ('error' in data) {
-      data._sentryOnSpanEnd?.({ error: data.error });
+      data._mytracelightOnSpanEnd?.({ error: data.error });
       return;
     }
     if (message && typeof message === 'object') {
-      setPiAiResponseAttributes(span, message, !!data._sentryRecordOutputs);
+      setPiAiResponseAttributes(span, message, !!data._mytracelightRecordOutputs);
     }
-    data._sentryOnSpanEnd?.({ response: message as PiAssistantMessage | undefined });
+    data._mytracelightOnSpanEnd?.({ response: message as PiAssistantMessage | undefined });
   };
 
   bindTracingChannelToSpan(streamChannel, data => startSpan(data, true), {
@@ -95,12 +95,12 @@ function instrumentPiAi(options: PiAiOptions): void {
       }
       observePiAiFirstChunk(span, events);
       settled.then(message => {
-        data._sentryMessage = message;
+        data._mytracelightMessage = message;
         end();
       }, end);
       return true;
     },
-    beforeSpanEnd: (span, data) => beforeSpanEnd(span, data, data._sentryMessage),
+    beforeSpanEnd: (span, data) => beforeSpanEnd(span, data, data._mytracelightMessage),
   });
 
   bindTracingChannelToSpan(completeChannel, data => startSpan(data, false), {

@@ -16,11 +16,11 @@ import {
   MESSAGING_OPERATION_NAME,
   MESSAGING_OPERATION_TYPE,
   MESSAGING_SYSTEM,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { QUEUE_PROCESS, QUEUE_PUBLISH, QUEUE_RECEIVE } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { QUEUE_PROCESS, QUEUE_PUBLISH, QUEUE_RECEIVE } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes, SpanLink, StartSpanOptions } from '@mytracelight/core';
 import {
   getClient,
@@ -75,7 +75,7 @@ export function getHeaderAsString(headers: KafkaMessage['headers'], key: string)
  * behavior of linking each batch-processed message to its originating producer span.
  */
 export function getLinksFromHeaders(headers: KafkaMessage['headers']): SpanLink[] | undefined {
-  const mytracelightTrace = getHeaderAsString(headers, 'sentry-trace');
+  const mytracelightTrace = getHeaderAsString(headers, 'mytracelight-trace');
   if (!mytracelightTrace) {
     return undefined;
   }
@@ -135,8 +135,8 @@ export function getConsumerSpanOptions({
     name: client && hasSpanStreamingEnabled(client) ? `${operationType} ${topic}` : `${operationName} ${topic}`,
     links,
     attributes: {
-      [SENTRY_OP]: isBatchReceive ? QUEUE_RECEIVE : QUEUE_PROCESS,
-      [SENTRY_KIND]: isBatchReceive ? 'client' : 'consumer',
+      [MYTRACELIGHT_OP]: isBatchReceive ? QUEUE_RECEIVE : QUEUE_PROCESS,
+      [MYTRACELIGHT_KIND]: isBatchReceive ? 'client' : 'consumer',
       ...attributes,
       [MESSAGING_SYSTEM]: MESSAGING_SYSTEM_VALUE_KAFKA,
       [MESSAGING_DESTINATION_NAME]: topic,
@@ -147,7 +147,7 @@ export function getConsumerSpanOptions({
       [ATTR_MESSAGING_KAFKA_OFFSET]: message?.offset as string | undefined,
       // Mirror the upstream behavior of only tagging per-message processing spans (not the batch
       // receiving span, which carries no message) with the auto origin.
-      ...(message ? { [SENTRY_ORIGIN]: CONSUMER_ORIGIN } : {}),
+      ...(message ? { [MYTRACELIGHT_ORIGIN]: CONSUMER_ORIGIN } : {}),
     },
   };
 }
@@ -157,8 +157,8 @@ export function startProducerSpan(topic: string, message: Message): Span {
   const span = startInactiveSpan({
     name: `send ${topic}`,
     attributes: {
-      [SENTRY_OP]: QUEUE_PUBLISH,
-      [SENTRY_KIND]: 'producer',
+      [MYTRACELIGHT_OP]: QUEUE_PUBLISH,
+      [MYTRACELIGHT_KIND]: 'producer',
       [MESSAGING_SYSTEM]: MESSAGING_SYSTEM_VALUE_KAFKA,
       [MESSAGING_DESTINATION_NAME]: topic,
       [ATTR_MESSAGING_KAFKA_MESSAGE_KEY]: collectMessageKey(message.key),
@@ -167,15 +167,15 @@ export function startProducerSpan(topic: string, message: Message): Span {
         message.partition !== undefined ? String(message.partition) : undefined,
       [MESSAGING_OPERATION_NAME]: 'send',
       [MESSAGING_OPERATION_TYPE]: MESSAGING_OPERATION_TYPE_VALUE_SEND,
-      [SENTRY_ORIGIN]: PRODUCER_ORIGIN,
+      [MYTRACELIGHT_ORIGIN]: PRODUCER_ORIGIN,
     },
   });
 
   // Propagate the producer span's trace to consumers via the message headers.
   message.headers = message.headers ?? {};
   const traceData = getTraceData({ span });
-  if (traceData['sentry-trace']) {
-    message.headers['sentry-trace'] = traceData['sentry-trace'];
+  if (traceData['mytracelight-trace']) {
+    message.headers['mytracelight-trace'] = traceData['mytracelight-trace'];
   }
   if (traceData.baggage) {
     message.headers['baggage'] = traceData.baggage;

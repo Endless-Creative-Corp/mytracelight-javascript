@@ -28,7 +28,7 @@ Options:
   --upload-sourcemaps  Specifies the upload sourcemaps command. Recommended for forward compatibility.
   --release            The release number
                        If not provided, a new release id will be determined by MyTraceLight CLI's \`propose-version\`.
-                       See: https://docs.mytracelight.my.id/product/releases/suspect-commits/#using-the-cli
+                       See: https://app.mytracelight.my.id/docs
   --org                The MyTraceLight organization slug
   --project            The MyTraceLight project slug
   --url                The MyTraceLight server URL

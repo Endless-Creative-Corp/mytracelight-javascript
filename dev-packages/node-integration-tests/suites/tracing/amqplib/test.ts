@@ -6,14 +6,14 @@ import {
   MESSAGING_SYSTEM,
   NETWORK_PROTOCOL_NAME,
   NETWORK_PROTOCOL_VERSION,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_FULL,
-} from '@sentry/conventions/attributes';
-import { QUEUE_PROCESS, QUEUE_PUBLISH } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { QUEUE_PROCESS, QUEUE_PUBLISH } from '@mytracelight/conventions/op';
 import { randomUUID } from 'crypto';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
@@ -35,9 +35,9 @@ const expectedProducerSpan = (routingKey: string) =>
       [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
       [SERVER_PORT]: { type: 'integer', value: 5672 },
       [URL_FULL]: { type: 'string', value: 'amqp://mytracelight:***@localhost:5672/' },
-      [SENTRY_KIND]: { type: 'string', value: 'producer' },
-      [SENTRY_OP]: { type: 'string', value: QUEUE_PUBLISH },
-      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.queue.amqplib.publisher' },
+      [MYTRACELIGHT_KIND]: { type: 'string', value: 'producer' },
+      [MYTRACELIGHT_OP]: { type: 'string', value: QUEUE_PUBLISH },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.queue.amqplib.publisher' },
     }),
     status: 'ok',
   });
@@ -50,9 +50,9 @@ const EXPECTED_MESSAGE_SPAN_CONSUMER = expect.objectContaining({
     [MESSAGING_RABBITMQ_DESTINATION_ROUTING_KEY]: { type: 'string', value: 'queue1' },
     [MESSAGING_OPERATION_NAME]: { type: 'string', value: 'process' },
     [MESSAGING_OPERATION_TYPE]: { type: 'string', value: 'process' },
-    [SENTRY_KIND]: { type: 'string', value: 'consumer' },
-    [SENTRY_OP]: { type: 'string', value: QUEUE_PROCESS },
-    [SENTRY_ORIGIN]: { type: 'string', value: 'auto.queue.amqplib.consumer' },
+    [MYTRACELIGHT_KIND]: { type: 'string', value: 'consumer' },
+    [MYTRACELIGHT_OP]: { type: 'string', value: QUEUE_PROCESS },
+    [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.queue.amqplib.consumer' },
   }),
   status: 'ok',
 });
@@ -78,7 +78,7 @@ describeWithDockerCompose('amqplib auto-instrumentation', { workingDirectory: [_
               span: container => {
                 const producer = container.items.find(span => span.is_segment && span.name === 'root span');
                 const consumer = container.items.find(
-                  t => t.attributes[SENTRY_ORIGIN]?.value === 'auto.queue.amqplib.consumer',
+                  t => t.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.queue.amqplib.consumer',
                 );
 
                 expect(producer).toBeDefined();
@@ -88,7 +88,7 @@ describeWithDockerCompose('amqplib auto-instrumentation', { workingDirectory: [_
                 expect(consumer!.name).toBe('process queue1');
 
                 const producerSpan = container.items.find(
-                  s => s.attributes[SENTRY_ORIGIN]?.value === 'auto.queue.amqplib.publisher',
+                  s => s.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.queue.amqplib.publisher',
                 );
                 expect(producerSpan?.name).toBe('send queue1');
                 expect(producerSpan).toMatchObject(expectedProducerSpan('queue1'));
@@ -113,7 +113,7 @@ describeWithDockerCompose('amqplib auto-instrumentation', { workingDirectory: [_
             .expect({
               span: container => {
                 const consumer = container.items.find(
-                  t => t.attributes[SENTRY_ORIGIN]?.value === 'auto.queue.amqplib.consumer',
+                  t => t.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.queue.amqplib.consumer',
                 );
 
                 expect(consumer).toBeDefined();
@@ -123,9 +123,9 @@ describeWithDockerCompose('amqplib auto-instrumentation', { workingDirectory: [_
                     status: 'error',
                     attributes: expect.objectContaining({
                       [MESSAGING_SYSTEM]: { type: 'string', value: 'rabbitmq' },
-                      [SENTRY_KIND]: { type: 'string', value: 'consumer' },
-                      [SENTRY_OP]: { type: 'string', value: QUEUE_PROCESS },
-                      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.queue.amqplib.consumer' },
+                      [MYTRACELIGHT_KIND]: { type: 'string', value: 'consumer' },
+                      [MYTRACELIGHT_OP]: { type: 'string', value: QUEUE_PROCESS },
+                      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.queue.amqplib.consumer' },
                     }),
                   }),
                 );
@@ -153,7 +153,7 @@ describeWithDockerCompose('amqplib auto-instrumentation', { workingDirectory: [_
                   expect(container.items.find(span => span.is_segment)?.name).toBe('root span');
 
                   const producerSpans = container.items.filter(
-                    s => s.attributes[SENTRY_ORIGIN]?.value === 'auto.queue.amqplib.publisher',
+                    s => s.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.queue.amqplib.publisher',
                   );
 
                   // The confirm channel internally calls the base publish; the instrumentation must not
@@ -180,7 +180,7 @@ describeWithDockerCompose('amqplib auto-instrumentation', { workingDirectory: [_
             .expect({
               span: container => {
                 const consumer = container.items.find(
-                  span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.queue.amqplib.consumer',
+                  span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.queue.amqplib.consumer',
                 );
 
                 expect(consumer).toBeDefined();
@@ -210,12 +210,12 @@ describeWithDockerCompose('amqplib auto-instrumentation', { workingDirectory: [_
         .expect({
           span: container => {
             const producerSpan = container.items.find(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.queue.amqplib.publisher',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.queue.amqplib.publisher',
             );
             expect(producerSpan?.name).toBe(`send ${queueName}`);
 
             const consumerSpan = container.items.find(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.queue.amqplib.consumer',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.queue.amqplib.consumer',
             );
             expect(consumerSpan?.name).toBe(`process ${queueName}`);
             expect(consumerSpan?.status).toBe('ok');

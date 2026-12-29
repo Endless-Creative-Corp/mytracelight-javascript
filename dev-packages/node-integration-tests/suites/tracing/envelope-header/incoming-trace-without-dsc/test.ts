@@ -35,11 +35,10 @@ async function startOutgoingRequestTarget(): Promise<{
 }
 
 function toMyTraceLightBaggage(dsc: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(dsc).map(([key, value]) => [`sentry-${key}`, value]));
+  return Object.fromEntries(Object.entries(dsc).map(([key, value]) => [`mytracelight-${key}`, value]));
 }
 
 // Bun before 1.4 does not instrument outgoing `node:http` requests.
-// See https://github.com/getsentry/sentry-javascript/issues/23881
 describe.runIf(supports({ bunMin: '1.4.0' }))('DSC of an incoming trace without baggage', () => {
   afterAll(() => {
     cleanupChildProcesses();
@@ -62,10 +61,12 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('DSC of an incoming trace without 
             lifecycle === 'stream' ? { span: { trace: expectedDsc } } : { transaction: { trace: expectedDsc } },
           )
           .start();
-        await runner.makeRequest('get', '/test', { headers: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` } });
+        await runner.makeRequest('get', '/test', {
+          headers: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` },
+        });
         await runner.completed();
 
-        const { 'sentry-trace': mytracelightTrace, baggage } = outgoing.getHeaders();
+        const { 'mytracelight-trace': mytracelightTrace, baggage } = outgoing.getHeaders();
         expect(mytracelightTrace).toMatch(new RegExp(`^${TRACE_ID}-[a-f0-9]{16}-1$`));
         expect(parseBaggageHeader(baggage)).toStrictEqual(toMyTraceLightBaggage(expectedDsc));
       });
@@ -83,10 +84,12 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('DSC of an incoming trace without 
           .withEnv({ SERVER_URL: outgoing.url, TRACE_LIFECYCLE: lifecycle, TRACES_SAMPLE_RATE: '1' })
           .expectHeader({ event: { trace: expectedDsc } })
           .start();
-        await runner.makeRequest('get', '/error', { headers: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-0` } });
+        await runner.makeRequest('get', '/error', {
+          headers: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-0` },
+        });
         await runner.completed();
 
-        const { 'sentry-trace': mytracelightTrace, baggage } = outgoing.getHeaders();
+        const { 'mytracelight-trace': mytracelightTrace, baggage } = outgoing.getHeaders();
         expect(mytracelightTrace).toMatch(new RegExp(`^${TRACE_ID}-[a-f0-9]{16}-0$`));
         expect(parseBaggageHeader(baggage)).toStrictEqual(toMyTraceLightBaggage(expectedDsc));
       });
@@ -105,15 +108,17 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('DSC of an incoming trace without 
           .ignore('span', 'transaction')
           .expectHeader({ event: { trace: expectedDsc } })
           .start();
-        await runner.makeRequest('get', '/error', { headers: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` } });
+        await runner.makeRequest('get', '/error', {
+          headers: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` },
+        });
         await runner.completed();
 
-        const { 'sentry-trace': mytracelightTrace, baggage } = outgoing.getHeaders();
+        const { 'mytracelight-trace': mytracelightTrace, baggage } = outgoing.getHeaders();
         const outgoingDsc = parseBaggageHeader(baggage);
-        const sampled = outgoingDsc?.['sentry-sampled'] === 'true';
+        const sampled = outgoingDsc?.['mytracelight-sampled'] === 'true';
         expect(outgoingDsc).toStrictEqual(toMyTraceLightBaggage(expectedDsc));
         expect(mytracelightTrace).toMatch(new RegExp(`^${TRACE_ID}-[a-f0-9]{16}-${sampled ? 1 : 0}$`));
-        expect(Number(outgoingDsc?.['sentry-sample_rand']) < 0.5).toBe(sampled);
+        expect(Number(outgoingDsc?.['mytracelight-sample_rand']) < 0.5).toBe(sampled);
       });
 
       test('adds the segment name to the DSC if its source is not `url`', async () => {
@@ -132,7 +137,9 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('DSC of an incoming trace without 
             lifecycle === 'stream' ? { span: { trace: expectedDsc } } : { transaction: { trace: expectedDsc } },
           )
           .start();
-        await runner.makeRequest('get', '/named', { headers: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` } });
+        await runner.makeRequest('get', '/named', {
+          headers: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}-1` },
+        });
         await runner.completed();
 
         expect(parseBaggageHeader(outgoing.getHeaders().baggage)).toStrictEqual(toMyTraceLightBaggage(expectedDsc));
@@ -154,15 +161,17 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('DSC of an incoming trace without 
           .ignore('span', 'transaction')
           .expectHeader({ event: { trace: expectedDsc } })
           .start();
-        await runner.makeRequest('get', '/error', { headers: { 'sentry-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` } });
+        await runner.makeRequest('get', '/error', {
+          headers: { 'mytracelight-trace': `${TRACE_ID}-${PARENT_SPAN_ID}` },
+        });
         await runner.completed();
 
-        const { 'sentry-trace': mytracelightTrace, baggage } = outgoing.getHeaders();
+        const { 'mytracelight-trace': mytracelightTrace, baggage } = outgoing.getHeaders();
         const outgoingDsc = parseBaggageHeader(baggage);
-        const sampled = outgoingDsc?.['sentry-sampled'] === 'true';
+        const sampled = outgoingDsc?.['mytracelight-sampled'] === 'true';
         expect(outgoingDsc).toStrictEqual(toMyTraceLightBaggage(expectedDsc));
         expect(mytracelightTrace).toMatch(new RegExp(`^${TRACE_ID}-[a-f0-9]{16}-${sampled ? 1 : 0}$`));
-        expect(Number(outgoingDsc?.['sentry-sample_rand']) < 0.5).toBe(sampled);
+        expect(Number(outgoingDsc?.['mytracelight-sample_rand']) < 0.5).toBe(sampled);
       });
     });
   });

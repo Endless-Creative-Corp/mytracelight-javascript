@@ -43,7 +43,7 @@ When `init()` replaces a client, nothing closes the old one:
 | TanStack Start server                                                     | Keeps the first client and returns it. Logs that a `--import` preload is no longer needed.                                                                            |
 | Cloudflare (default)                                                      | Keeps the first client of the isolate and returns it, unless that client is closed or closing. `cacheClient: false` makes a new client on each call, with no warning. |
 | Next.js edge                                                              | Warns, then replaces the client. Returns `void`.                                                                                                                      |
-| Next.js server and edge in a request of `withMyTraceLight` (Cloudflare)         | Creates no client, because the client of `withMyTraceLight` handles the request. Returns `undefined`.                                                                       |
+| Next.js server and edge in a request of `withMyTraceLight` (Cloudflare)   | Creates no client, because the client of `withMyTraceLight` handles the request. Returns `undefined`.                                                                 |
 
 The shared warning lives in `warnIfClientIsActive()` in
 `packages/core/src/sdk.ts`. SDKs that build their client without
@@ -56,12 +56,12 @@ returns early. The shared warning then does not show. Guards use
 for which `isClientClosed()` is true, so `client.close()` followed by
 `init()` sets up a new client there.
 
-## TODO(v12): Plan for the next major version
+## TODO(v2): Plan for the next major version
 
 1. Move the "first wins" guard into `initAndBind`, Node's `_init`, and
    Vercel Edge's `init`. Remove the guards in each wrapper.
 2. Switch browser to "first wins". For two apps on one page, point users
-   to separate clients that are not bound with `init()` (see #24883).
+   to separate clients that are not bound with `init()`.
 3. Make Next.js edge return the client.
 
 ## Tests

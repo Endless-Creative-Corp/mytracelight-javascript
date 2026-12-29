@@ -17,10 +17,10 @@ import { generateMyTraceLightTraceHeader, generateTraceparentHeader, TRACEPARENT
 
 /**
  * Extracts trace propagation data from the current span or from the client's scope (via transaction or propagation
- * context) and serializes it to `sentry-trace` and `baggage` values. These values can be used to propagate
+ * context) and serializes it to `mytracelight-trace` and `baggage` values. These values can be used to propagate
  * a trace via our tracing Http headers or Html `<meta>` tags.
  *
- * This function also applies some validation to the generated sentry-trace and baggage values to ensure that
+ * This function also applies some validation to the generated mytracelight-trace and baggage values to ensure that
  * only valid strings are returned.
  *
  * When an external propagation context is registered (e.g. via the OTLP integration) and there is no active
@@ -69,12 +69,12 @@ export function getTraceData(
 
   const isValidMyTraceLightTraceHeader = TRACEPARENT_REGEXP.test(mytracelightTrace);
   if (!isValidMyTraceLightTraceHeader) {
-    DEBUG_BUILD && debug.warn('Invalid sentry-trace data. Cannot generate trace data');
+    DEBUG_BUILD && debug.warn('Invalid mytracelight-trace data. Cannot generate trace data');
     return {};
   }
 
   const traceData: SerializedTraceData = {
-    'sentry-trace': mytracelightTrace,
+    'mytracelight-trace': mytracelightTrace,
     baggage,
   };
 
@@ -86,7 +86,7 @@ export function getTraceData(
 }
 
 /**
- * Get a sentry-trace header value for the given scope.
+ * Get a mytracelight-trace header value for the given scope.
  */
 function scopeToTraceHeader(scope: Scope): string {
   const { traceId, sampled, propagationSpanId } = scope.getPropagationContext();

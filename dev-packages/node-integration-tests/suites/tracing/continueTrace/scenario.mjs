@@ -1,7 +1,7 @@
 import * as MyTraceLight from '@mytracelight/node';
 
 // The incoming trace headers are injected per-runner via `.withEnv()`. Missing env vars become
-// `undefined`, which exercises the "no incoming sentry-trace" variant.
+// `undefined`, which exercises the "no incoming mytracelight-trace" variant.
 const mytracelightTrace = process.env.INCOMING_MYTRACELIGHT_TRACE || undefined;
 const baggage = process.env.INCOMING_BAGGAGE || undefined;
 

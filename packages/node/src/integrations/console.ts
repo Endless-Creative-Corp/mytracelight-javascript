@@ -123,7 +123,7 @@ function patchWithDefineProperty(consoleObj: Console, level: ConsoleLevel): void
           // consoleSandbox entering bypass: save delegate, let getter return sandboxBypass directly so calls skip the wrapper entirely.
           savedDelegate = delegate;
           current = sandboxBypass;
-        } else if (typeof newValue === 'function' && !(newValue as WrappedFunction).__sentry_original__) {
+        } else if (typeof newValue === 'function' && !(newValue as WrappedFunction).__mytracelight_original__) {
           delegate = newValue;
           current = wrapper;
         } else {

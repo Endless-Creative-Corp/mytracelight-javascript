@@ -5,10 +5,16 @@ import {
   FAAS_COLDSTART,
   FAAS_INVOCATION_ID,
   FAAS_MAX_MEMORY,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { Integration } from '@mytracelight/core';
-import { getCurrentScope, getIsolationScope, MyTraceLightSpan, spanToJSON, withIsolationScope } from '@mytracelight/core';
+import {
+  getCurrentScope,
+  getIsolationScope,
+  MyTraceLightSpan,
+  spanToJSON,
+  withIsolationScope,
+} from '@mytracelight/core';
 import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NodeClient } from '../../src/sdk/client';
@@ -105,7 +111,7 @@ describe('awsLambdaWebIntegration', () => {
       integration.processSegmentSpan!(spanJSON, client);
 
       expect(spanJSON.attributes).toEqual({
-        [SENTRY_ORIGIN]: 'manual',
+        [MYTRACELIGHT_ORIGIN]: 'manual',
         [CLOUD_REGION]: 'custom-region',
         [FAAS_COLDSTART]: false,
         [FAAS_INVOCATION_ID]: 'request',
@@ -137,7 +143,7 @@ describe('awsLambdaWebIntegration', () => {
     integration.processSegmentSpan!(span, client);
 
     expect(span.attributes).toEqual({
-      [SENTRY_ORIGIN]: 'manual',
+      [MYTRACELIGHT_ORIGIN]: 'manual',
       [CLOUD_REGION]: 'custom-region',
       [FAAS_MAX_MEMORY]: 2_147_483_648,
       [AWS_LAMBDA_INITIALIZATION_TYPE]: 'native-http',

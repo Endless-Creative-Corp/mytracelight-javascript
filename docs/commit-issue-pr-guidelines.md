@@ -8,9 +8,9 @@ For commit messages, we use the format:
 <type>(<scope>): <subject> (<github-id>)
 ```
 
-For example: `feat(core): Set custom transaction source for event processors (#5722)`.
+For example: `feat(core): Set custom transaction source for event processors`.
 
-See [commit message format](https://develop.sentry.dev/commit-messages/#commit-message-format) for details.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 The Github-ID can be left out until the PR is merged.
 
@@ -40,7 +40,7 @@ If you want to backport a commit to a previous major version, make sure to refle
 The name should have the backported major as a scope prefix. For example:
 
 ```
-feat(v8/core): Set custom transaction source for event processors (#5722)
+feat(core): Set custom transaction source for event processors
 ```
 
 ## Gitflow

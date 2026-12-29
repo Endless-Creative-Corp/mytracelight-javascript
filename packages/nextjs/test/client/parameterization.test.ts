@@ -4,20 +4,20 @@ import { maybeParameterizeRoute, stripBasePath } from '../../src/common/utils/pa
 import type { RouteManifest } from '../../src/config/manifest/types';
 
 const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRouteManifest: string | undefined;
-  _sentryBasePath?: string;
+  _mytracelightRouteManifest: string | undefined;
+  _mytracelightBasePath?: string;
 };
 
 describe('maybeParameterizeRoute', () => {
-  const originalManifest = globalWithInjectedManifest._sentryRouteManifest;
+  const originalManifest = globalWithInjectedManifest._mytracelightRouteManifest;
 
   afterEach(() => {
-    globalWithInjectedManifest._sentryRouteManifest = originalManifest;
+    globalWithInjectedManifest._mytracelightRouteManifest = originalManifest;
   });
 
   describe('when no manifest is available', () => {
     it('should return undefined', () => {
-      globalWithInjectedManifest._sentryRouteManifest = undefined;
+      globalWithInjectedManifest._mytracelightRouteManifest = undefined;
 
       expect(maybeParameterizeRoute('/users/123')).toBeUndefined();
       expect(maybeParameterizeRoute('/posts/456/comments')).toBeUndefined();
@@ -30,7 +30,7 @@ describe('maybeParameterizeRoute', () => {
       staticRoutes: [],
       dynamicRoutes: [{ path: '/cache/:id', regex: '^/cache/([^/]+)$', paramNames: ['id'] }],
     };
-    globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+    globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
     for (let i = 0; i <= 1000; i++) {
       maybeParameterizeRoute(`/cache/${i}`);
@@ -54,7 +54,7 @@ describe('maybeParameterizeRoute', () => {
         staticRoutes: [{ path: '/' }, { path: '/some/nested' }, { path: '/user' }, { path: '/users' }],
         dynamicRoutes: [],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/')).toBe('/');
       expect(maybeParameterizeRoute('/some/nested')).toBe('/some/nested');
@@ -90,7 +90,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/dynamic/123')).toBe('/dynamic/:id');
       expect(maybeParameterizeRoute('/dynamic/abc')).toBe('/dynamic/:id');
@@ -113,7 +113,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/')).toBe('/');
       expect(maybeParameterizeRoute('/dynamic/static')).toBe('/dynamic/static');
@@ -131,7 +131,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/catchall/123')).toBe('/catchall/:path*?');
       expect(maybeParameterizeRoute('/catchall/abc')).toBe('/catchall/:path*?');
@@ -159,7 +159,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/(auth)/login')).toBe('/(auth)/login');
       expect(maybeParameterizeRoute('/(auth)/signup')).toBe('/(auth)/signup');
@@ -187,7 +187,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/login')).toBe('/login');
       expect(maybeParameterizeRoute('/signup')).toBe('/signup');
@@ -208,7 +208,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/users/user-with-dashes/settings')).toBe('/users/:id/settings');
       expect(maybeParameterizeRoute('/users/user_with_underscores/settings')).toBe('/users/:id/settings');
@@ -231,7 +231,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/users/123')).toBe('/users/:id');
       expect(maybeParameterizeRoute('/about')).toBe('/:slug');
@@ -247,7 +247,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/users/123')).toBeUndefined();
     });
@@ -263,7 +263,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/users/123')).toBeUndefined();
     });
@@ -281,7 +281,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/unknown')).toBeUndefined();
       expect(maybeParameterizeRoute('/posts/123')).toBeUndefined();
@@ -295,7 +295,7 @@ describe('maybeParameterizeRoute', () => {
         staticRoutes: [],
         dynamicRoutes: [],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('')).toBeUndefined();
     });
@@ -305,7 +305,7 @@ describe('maybeParameterizeRoute', () => {
         staticRoutes: [{ path: '/' }],
         dynamicRoutes: [],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/')).toBe('/');
     });
@@ -321,7 +321,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/api/v1/users/123/posts/456/comments/789')).toBe(
         '/api/v1/users/:id/posts/:postId/comments/:commentId',
@@ -411,7 +411,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       if (expectedRoute === undefined) {
         expect(maybeParameterizeRoute(inputRoute)).toBeUndefined();
@@ -438,7 +438,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Single segment should match the specific route, not the catch-all
       expect(maybeParameterizeRoute('/123')).toBe('/:parameter');
@@ -466,7 +466,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Single segment should match the specific route, not the optional catch-all
       expect(maybeParameterizeRoute('/123')).toBe('/:parameter');
@@ -494,7 +494,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Static route should take precedence over the catch-alls
       expect(maybeParameterizeRoute('/static')).toBe('/static');
@@ -537,7 +537,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Static routes should resolve to themselves rather than falling through to a catch-all
       expect(maybeParameterizeRoute('/')).toBe('/');
@@ -575,7 +575,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // More specific route with static segments should win
       expect(maybeParameterizeRoute('/api/users/123')).toBe('/api/users/:id');
@@ -608,7 +608,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Single segment should match specific route
       expect(maybeParameterizeRoute('/docs/introduction')).toBe('/docs/:slug');
@@ -655,7 +655,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Most specific route should win despite order in manifest
       expect(maybeParameterizeRoute('/users/123')).toBe('/users/:id');
@@ -684,7 +684,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/fr/guides/renting/foo')).toBe('/:locale/guides/:category/:rest*');
 
@@ -710,7 +710,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // '/fr' matches '/:locale' directly, and '/:locale/:notFound*' only via the optional prefix
       expect(maybeParameterizeRoute('/fr')).toBe('/:locale');
@@ -749,7 +749,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Default locale paths (without prefix) should match parameterized routes
       expect(maybeParameterizeRoute('/foo')).toBe('/:locale/foo');
@@ -782,7 +782,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Default locale (no prefix)
       expect(maybeParameterizeRoute('/foo/123')).toBe('/:locale/foo/:id');
@@ -811,7 +811,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Direct match should win
       expect(maybeParameterizeRoute('/foo/123')).toBe('/foo/:id');
@@ -833,7 +833,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifestWithLang);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifestWithLang);
       expect(maybeParameterizeRoute('/page')).toBe('/:lang/page');
       expect(maybeParameterizeRoute('/en/page')).toBe('/:lang/page');
 
@@ -848,7 +848,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifestWithLanguage);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifestWithLanguage);
       expect(maybeParameterizeRoute('/page')).toBe('/:language/page');
       expect(maybeParameterizeRoute('/en/page')).toBe('/:language/page');
     });
@@ -865,7 +865,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Should not match without the userId segment
       expect(maybeParameterizeRoute('/profile')).toBeUndefined();
@@ -898,7 +898,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Root is a static route, so it wins over the locale-prefixed patterns
       expect(maybeParameterizeRoute('/')).toBe('/');
@@ -941,7 +941,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // More specific route should win (specificity score)
       expect(maybeParameterizeRoute('/foo/123')).toBe('/:locale/foo/:id');
@@ -961,7 +961,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Without locale prefix (default locale)
       expect(maybeParameterizeRoute('/users/123/posts/456/comments/789')).toBe(
@@ -992,7 +992,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Root path without locale prefix (default locale)
       expect(maybeParameterizeRoute('/')).toBe('/:locale');
@@ -1013,7 +1013,7 @@ describe('maybeParameterizeRoute', () => {
         staticRoutes: [{ path: '/' }, { path: '/about' }, { path: '/settings/profile' }],
         dynamicRoutes: [],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/about/')).toBe('/about');
       expect(maybeParameterizeRoute('/settings/profile/')).toBe('/settings/profile');
@@ -1037,7 +1037,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRoute('/users/123/')).toBe('/users/:id');
       expect(maybeParameterizeRoute('/users/123/posts/456/')).toBe('/users/:id/posts/:postId');
@@ -1064,7 +1064,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Static routes with trailing slash should NOT fall through to catch-all
       expect(maybeParameterizeRoute('/about/')).toBe('/about');
@@ -1095,7 +1095,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Static route with trailing slash should not match the optional catch-all
       expect(maybeParameterizeRoute('/static-page/')).toBe('/static-page');
@@ -1123,7 +1123,7 @@ describe('maybeParameterizeRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRouteManifest = JSON.stringify(manifest);
 
       // Static routes
       expect(maybeParameterizeRoute('/about')).toBe(maybeParameterizeRoute('/about/'));
@@ -1139,18 +1139,18 @@ describe('maybeParameterizeRoute', () => {
 
 describe('stripBasePath', () => {
   afterEach(() => {
-    delete globalWithInjectedManifest._sentryBasePath;
+    delete globalWithInjectedManifest._mytracelightBasePath;
   });
 
   it('strips the base path from paths under it', () => {
-    globalWithInjectedManifest._sentryBasePath = '/docs';
+    globalWithInjectedManifest._mytracelightBasePath = '/docs';
 
     expect(stripBasePath('/docs/posts/hello')).toBe('/posts/hello');
     expect(stripBasePath('/docs')).toBe('/');
   });
 
   it('leaves paths that only share a prefix with the base path alone', () => {
-    globalWithInjectedManifest._sentryBasePath = '/docs';
+    globalWithInjectedManifest._mytracelightBasePath = '/docs';
 
     expect(stripBasePath('/documentation')).toBe('/documentation');
   });

@@ -37,7 +37,7 @@ test('wraps a custom Mastra route in an http.server span with correct attributes
   expect(serverSpan.name).toBe(IS_DEV ? 'GET' : 'GET /manual-route');
 
   if (!IS_DEV) {
-    expect(attrValue(serverSpan, 'sentry.segment.name.source')).toBe('route');
+    expect(attrValue(serverSpan, 'mytracelight.segment.name.source')).toBe('route');
     expect(attrValue(serverSpan, 'http.route')).toBe('/manual-route');
   }
 });

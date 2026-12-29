@@ -1,4 +1,4 @@
-import { URL_PATH } from '@sentry/conventions/attributes';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
 import type { ServerTunnelOptions } from '@mytracelight/core';
 import { dsnToString, escapeStringForRegex, getClient, handleTunnelRequest } from '@mytracelight/core';
 import { forwardTunnelRequest, setTunnelDefaults } from '@mytracelight/core/server';

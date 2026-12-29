@@ -50,7 +50,7 @@ export function collectUntilNavigationSegment(
  * segment that ended on its own (by `idleTimeout`) has arrived, every segment started before it has arrived too.
  */
 export function endedByIdleTimeout(span: SerializedStreamedSpan): boolean {
-  return span.attributes['sentry.idle_span_finish_reason']?.value === 'idleTimeout';
+  return span.attributes['mytracelight.idle_span_finish_reason']?.value === 'idleTimeout';
 }
 
 type TestWindow = { __MYTRACELIGHT_ACTIVE_SPAN_OP__: () => unknown; __MYTRACELIGHT_STARTED_NAVIGATION_SPANS__: number };

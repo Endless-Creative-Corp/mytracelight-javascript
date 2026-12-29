@@ -11,11 +11,11 @@ import {
   CODE_FILE_PATH,
   CODE_FUNCTION_NAME,
   HTTP_REQUEST_METHOD,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 
 type ServerFnMeta = {
   name?: string;
@@ -55,12 +55,12 @@ function createMyTraceLightFunctionMiddlewareHandler(mechanismType: string) {
         // With span streaming, a `function` span is named after the function it wraps.
         name: hasSpanStreaming ? functionName : description,
         attributes: {
-          [SENTRY_ORIGIN]: 'auto.function.tanstackstart.server',
-          [SENTRY_OP]: FUNCTION,
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.tanstackstart.server',
+          [MYTRACELIGHT_OP]: FUNCTION,
           [CODE_FUNCTION_NAME]: functionName,
           [HTTP_REQUEST_METHOD]: method,
           // Relay infers a `function` span's description from `code.function.name` alone, which drops the path.
-          ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+          ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
           ...(serverFnMeta?.filename && { [CODE_FILE_PATH]: serverFnMeta.filename }),
         },
       },

@@ -20,7 +20,7 @@ MyTraceLight.init({
   tunnel: `http://localhost:3031/`, // proxy server
   tracesSampleRate: 1,
   // The static trace lifecycle variant also covers the `genAI` fallback for MCP content.
-  // TODO(v12): Drop the `genAI` branch once the fallback is removed.
+  // TODO(v2): Drop the `genAI` branch once the fallback is removed.
   dataCollection: isStaticTraceLifecycle ? { genAI: mcpContentCollection } : { mcp: mcpContentCollection },
   // Opt into the MyTraceLight OpenTelemetry tracer provider in the "(tracer provider)" e2e variant.
   // Leaving it `undefined` otherwise keeps the SDK's default (no provider).

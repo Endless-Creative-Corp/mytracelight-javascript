@@ -105,7 +105,6 @@ export default defineConfig({
           ...nodeSuitesTest,
           // The auto-instrumentation suites, with each scenario bundled by `@mytracelight/bun/plugin` before
           // it starts, as Bun apps must be built to get these spans.
-          // See https://github.com/getsentry/sentry-javascript/issues/23882
           name: 'node-suites-bun-build',
           include: AUTO_INSTRUMENTATION_SUITES,
           exclude: [...BUN_BUILD_EXCLUDE, ...(BUN_BEFORE_1_4 ? BUN_BUILD_BEFORE_1_4_EXCLUDE : [])],

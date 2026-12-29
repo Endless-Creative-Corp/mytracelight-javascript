@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
-import { HTTP_SERVER, PAGELOAD } from '@sentry/conventions/op';
+import { HTTP_SERVER, PAGELOAD } from '@mytracelight/conventions/op';
 
 test.skip(!process.env.E2E_RELEASE_NOT_INJECTED, 'Only for builds with `release.inject: false`');
 
@@ -15,8 +15,8 @@ test('sends server and pageload spans with the release', async ({ page }) => {
   await page.goto('/pageload-tracing');
 
   const [serverSpan, pageloadSpan] = await Promise.all([serverSpanPromise, pageloadSpanPromise]);
-  expect(serverSpan.attributes['sentry.release']?.value).toBe('foobar123');
-  expect(pageloadSpan.attributes['sentry.release']?.value).toBe('foobar123');
+  expect(serverSpan.attributes['mytracelight.release']?.value).toBe('foobar123');
+  expect(pageloadSpan.attributes['mytracelight.release']?.value).toBe('foobar123');
 });
 
 test('keeps the release out of the client bundles', async ({ page }) => {
@@ -30,7 +30,7 @@ test('keeps the release out of the client bundles', async ({ page }) => {
   const documentResponse = await page.goto('/pageload-tracing');
   await page.waitForLoadState('networkidle');
 
-  expect(await documentResponse?.headerValue('server-timing')).toContain('sentry-release;desc="foobar123"');
+  expect(await documentResponse?.headerValue('server-timing')).toContain('mytracelight-release;desc="foobar123"');
   expect(scriptBodies.length).toBeGreaterThan(0);
   expect((await Promise.all(scriptBodies)).filter(body => body.includes('foobar123'))).toEqual([]);
 });

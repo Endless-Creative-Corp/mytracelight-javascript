@@ -5,7 +5,7 @@ import {
   NETWORK_PEER_PORT,
   NETWORK_TRANSPORT,
   NETWORK_TYPE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { SDK_VERSION } from '@mytracelight/core';
 import { Hono } from 'hono';

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/unbound-method */
-import { FUNCTION, WEBSOCKET } from '@sentry/conventions/op';
+import { FUNCTION, WEBSOCKET } from '@mytracelight/conventions/op';
 import { captureException, debug } from '@mytracelight/core';
 import type { DurableObject } from 'cloudflare:workers';
 import type { CloudflareOptions } from '../client';
@@ -40,7 +40,6 @@ export function instrumentDurableObjectHandlers<E, T extends DurableObject<E>>(
   context: InstrumentedDurableObjectContext,
 ): void {
   // Bind each built-in handler to this instance before wrapping.
-  // See https://github.com/getsentry/sentry-javascript/issues/22328
   if (obj.fetch && typeof obj.fetch === 'function') {
     setInstanceHandler(
       obj,

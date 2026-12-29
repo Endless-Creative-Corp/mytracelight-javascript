@@ -5,7 +5,11 @@ import {
   warnOnIgnoredAutoInstrumentOption,
 } from '@mytracelight/bundler-plugins/core';
 import { mytracelightVitePlugin } from '@mytracelight/bundler-plugins/vite';
-import { resolveSourceMapsFeatures, warnOnConflictingSourceMapOptions, warnOnRemovedBuildOptions } from '@mytracelight/core';
+import {
+  resolveSourceMapsFeatures,
+  warnOnConflictingSourceMapOptions,
+  warnOnRemovedBuildOptions,
+} from '@mytracelight/core';
 import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/vite';
 import type { AstroConfig, AstroIntegration } from 'astro';
 import * as fs from 'fs';
@@ -45,7 +49,7 @@ export const mytracelightAstro = (options: MyTraceLightOptions = {}): AstroInteg
           clientInitPath,
           serverInitPath,
           autoInstrument,
-          // TODO(v12): remove this option
+          // TODO(v2): remove this option
           // oxlint-disable-next-line typescript/no-deprecated
           autoInstrumentation,
           sourcemaps,
@@ -65,8 +69,10 @@ export const mytracelightAstro = (options: MyTraceLightOptions = {}): AstroInteg
           errorHandler,
         } = options;
 
-        warnOnRemovedBuildOptions(options, ['unstable_sentryVitePluginOptions', 'sourceMapsUploadOptions'], message =>
-          logger.warn(message),
+        warnOnRemovedBuildOptions(
+          options,
+          ['unstable_mytracelightVitePluginOptions', 'sourceMapsUploadOptions'],
+          message => logger.warn(message),
         );
         // The MyTraceLight plugin is not added with `sourcemaps.disable: true`.
         warnOnConflictingSourceMapOptions(sourcemaps, message => logger.warn(message));
@@ -84,7 +90,7 @@ export const mytracelightAstro = (options: MyTraceLightOptions = {}): AstroInteg
         };
 
         const sourceMapsNeeded = sdkEnabled.client || sdkEnabled.server;
-        // TODO(v12): Add the MyTraceLight plugin with `sourcemaps.disable: true` too, like with the options that replace it.
+        // TODO(v2): Add the MyTraceLight plugin with `sourcemaps.disable: true` too, like with the options that replace it.
         const shouldUploadSourcemaps = sourceMapsNeeded && resolveSourceMapsFeatures(sourcemaps).legacyDisable !== true;
 
         // The plugin would inject the release into the client's startup chunks, which changes their hashes on every
@@ -279,7 +285,6 @@ export const mytracelightAstro = (options: MyTraceLightOptions = {}): AstroInteg
                   // Only matters in dev: `@astrojs/cloudflare` sets `ssr.noExternal: true` for production builds.
                   // Its dev server runs SSR in Node without the `workerd` condition, so `@mytracelight/astro` still
                   // resolves to the Node SDK there. `@mytracelight/node` stays listed in case a project has two copies.
-                  // Ref: https://github.com/getsentry/sentry-javascript/issues/10121
                   noExternal: ['@mytracelight/astro', '@mytracelight/node'],
                 },
               },
@@ -300,7 +305,9 @@ export const mytracelightAstro = (options: MyTraceLightOptions = {}): AstroInteg
           addMiddleware({
             order: 'pre',
             entrypoint:
-              serverInitSnippet && !isCloudflareWorkers ? MYTRACELIGHT_MIDDLEWARE_MODULE : '@mytracelight/astro/middleware',
+              serverInitSnippet && !isCloudflareWorkers
+                ? MYTRACELIGHT_MIDDLEWARE_MODULE
+                : '@mytracelight/astro/middleware',
           });
         }
       },

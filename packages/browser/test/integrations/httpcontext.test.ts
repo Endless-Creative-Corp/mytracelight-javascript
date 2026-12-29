@@ -1,4 +1,4 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { describe, expect, it, vi } from 'vitest';
 import { httpContextIntegration } from '../../src/exports';
 import type { Event, StreamedSpanJSON } from '@mytracelight/core';
@@ -30,7 +30,7 @@ describe('httpContextIntegration', () => {
     const span: Partial<StreamedSpanJSON> = {
       is_segment: true,
       attributes: {
-        [SENTRY_OP]: 'http.client',
+        [MYTRACELIGHT_OP]: 'http.client',
       },
     };
 
@@ -40,10 +40,10 @@ describe('httpContextIntegration', () => {
 
     expect(span.attributes).not.toHaveProperty('url.full');
     expect(span.attributes).toEqual({
-      [SENTRY_OP]: 'http.client',
+      [MYTRACELIGHT_OP]: 'http.client',
       'http.request.header.referer': ['https://example.com'],
       'user_agent.original': USER_AGENT,
-      'sentry.is_localhost': false,
+      'mytracelight.is_localhost': false,
     });
   });
 
@@ -53,7 +53,7 @@ describe('httpContextIntegration', () => {
     const span: Partial<StreamedSpanJSON> = {
       is_segment: true,
       attributes: {
-        [SENTRY_OP]: 'pageload',
+        [MYTRACELIGHT_OP]: 'pageload',
       },
     };
 
@@ -62,10 +62,10 @@ describe('httpContextIntegration', () => {
     integration.processSpan!(span as StreamedSpanJSON, browserClient);
 
     expect(span.attributes).toEqual({
-      [SENTRY_OP]: 'pageload',
+      [MYTRACELIGHT_OP]: 'pageload',
       'http.request.header.referer': ['https://example.com'],
       'user_agent.original': USER_AGENT,
-      'sentry.is_localhost': false,
+      'mytracelight.is_localhost': false,
       'url.full': 'https://example.com',
     });
   });
@@ -75,16 +75,16 @@ describe('httpContextIntegration', () => {
 
     const span: Partial<StreamedSpanJSON> = {
       attributes: {
-        [SENTRY_OP]: 'ui.click',
+        [MYTRACELIGHT_OP]: 'ui.click',
       },
     };
 
     integration.processSpan!(span as StreamedSpanJSON, new BrowserClient(getDefaultBrowserClientOptions()));
 
     expect(span.attributes).toEqual({
-      [SENTRY_OP]: 'ui.click',
+      [MYTRACELIGHT_OP]: 'ui.click',
       'user_agent.original': USER_AGENT,
-      'sentry.is_localhost': false,
+      'mytracelight.is_localhost': false,
     });
   });
 
@@ -188,7 +188,7 @@ describe('httpContextIntegration', () => {
       const client = new BrowserClient(getDefaultBrowserClientOptions());
       const span: Partial<StreamedSpanJSON> = {
         is_segment: true,
-        attributes: { [SENTRY_OP]: 'pageload' },
+        attributes: { [MYTRACELIGHT_OP]: 'pageload' },
       };
 
       document.referrer = 'https://example.com/?jwt=baz&page=1';
@@ -230,14 +230,14 @@ describe('httpContextIntegration', () => {
       );
       const span: Partial<StreamedSpanJSON> = {
         is_segment: true,
-        attributes: { [SENTRY_OP]: 'pageload' },
+        attributes: { [MYTRACELIGHT_OP]: 'pageload' },
       };
 
       httpContextIntegration().processSpan!(span as StreamedSpanJSON, client);
 
       expect(span.attributes).toEqual({
-        [SENTRY_OP]: 'pageload',
-        'sentry.is_localhost': false,
+        [MYTRACELIGHT_OP]: 'pageload',
+        'mytracelight.is_localhost': false,
         'url.full': 'https://example.com',
       });
     });
@@ -248,22 +248,22 @@ describe('httpContextIntegration', () => {
       );
       const span: Partial<StreamedSpanJSON> = {
         is_segment: true,
-        attributes: { [SENTRY_OP]: 'pageload' },
+        attributes: { [MYTRACELIGHT_OP]: 'pageload' },
       };
 
       httpContextIntegration().processSpan!(span as StreamedSpanJSON, client);
 
       expect(span.attributes).toEqual({
-        [SENTRY_OP]: 'pageload',
+        [MYTRACELIGHT_OP]: 'pageload',
         'url.full': 'https://example.com',
         'http.request.header.referer': ['[Filtered]'],
         'user_agent.original': USER_AGENT,
-        'sentry.is_localhost': false,
+        'mytracelight.is_localhost': false,
       });
     });
   });
 
-  describe('sentry.is_localhost', () => {
+  describe('mytracelight.is_localhost', () => {
     function processSpanWithLocation(location: Partial<Location>): StreamedSpanJSON['attributes'] {
       const original = globalThis.location;
       globalThis.location = location as Location;
@@ -289,7 +289,7 @@ describe('httpContextIntegration', () => {
       // `location.hostname` keeps the brackets for IPv6 hosts.
       { protocol: 'http:', hostname: '[::1]' },
     ])('is true for $protocol//$hostname', location => {
-      expect(processSpanWithLocation(location)).toMatchObject({ 'sentry.is_localhost': true });
+      expect(processSpanWithLocation(location)).toMatchObject({ 'mytracelight.is_localhost': true });
     });
 
     it.each([
@@ -299,7 +299,7 @@ describe('httpContextIntegration', () => {
       { protocol: 'https:', hostname: '127.0.0.2' },
       { protocol: 'http:', hostname: '[::2]' },
     ])('is false for $protocol//$hostname', location => {
-      expect(processSpanWithLocation(location)).toMatchObject({ 'sentry.is_localhost': false });
+      expect(processSpanWithLocation(location)).toMatchObject({ 'mytracelight.is_localhost': false });
     });
   });
 });

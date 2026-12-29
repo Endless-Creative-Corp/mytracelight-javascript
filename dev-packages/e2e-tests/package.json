@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight-internal/e2e-tests",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "license": "MIT",
   "private": true,
   "scripts": {

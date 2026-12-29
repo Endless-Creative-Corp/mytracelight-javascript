@@ -42,7 +42,7 @@ describe('patchHttpModuleClient', () => {
     expect(httpModule.ClientRequest.prototype._storeHeader).not.toBe(originalStoreHeader);
   });
 
-  it('preserves the original function via __sentry_original__', () => {
+  it('preserves the original function via __mytracelight_original__', () => {
     const httpModule = makeMockHttpModule();
     const originalStoreHeader = httpModule.ClientRequest.prototype._storeHeader;
 

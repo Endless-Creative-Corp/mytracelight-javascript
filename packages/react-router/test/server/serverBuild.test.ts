@@ -98,7 +98,7 @@ describe('serverBuild', () => {
     it('should register a global callback that calls setServerBuild', () => {
       registerServerBuildGlobal();
 
-      const callback = (GLOBAL_OBJ as any).__sentrySetServerBuild;
+      const callback = (GLOBAL_OBJ as any).__mytracelightSetServerBuild;
       expect(typeof callback).toBe('function');
 
       const build = { routes: { 'test-route': { module: { middleware: [{ name: 'testMiddleware' }] } } } };

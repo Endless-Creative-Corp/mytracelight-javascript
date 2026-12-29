@@ -24,10 +24,10 @@ export function clearDebugIdCache(): void {
 
 /**
  * Returns a map of filenames to debug identifiers.
- * Supports both proprietary _sentryDebugIds and native _debugIds (e.g., from Vercel) formats.
+ * Supports both proprietary _mytracelightDebugIds and native _debugIds (e.g., from Vercel) formats.
  */
 export function getFilenameToDebugIdMap(stackParser: StackParser): Record<string, string> {
-  const mytracelightDebugIdMap = GLOBAL_OBJ._sentryDebugIds;
+  const mytracelightDebugIdMap = GLOBAL_OBJ._mytracelightDebugIds;
   const nativeDebugIdMap = GLOBAL_OBJ._debugIds;
 
   if (!mytracelightDebugIdMap && !nativeDebugIdMap) {
@@ -90,7 +90,7 @@ export function getFilenameToDebugIdMap(stackParser: StackParser): Record<string
     processDebugIds(mytracelightDebugIdKeys, mytracelightDebugIdMap);
   }
 
-  // Native _debugIds will override _sentryDebugIds if same file
+  // Native _debugIds will override _mytracelightDebugIds if same file
   if (nativeDebugIdMap) {
     processDebugIds(nativeDebugIdKeys, nativeDebugIdMap);
   }

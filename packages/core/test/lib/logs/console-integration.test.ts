@@ -68,7 +68,7 @@ describe('consoleLoggingIntegration', () => {
       expect(call.message).toBe('{"userId":100,"action":"login"} User logged in');
       expect(call.attributes).toEqual(
         expect.objectContaining({
-          'sentry.origin': 'auto.log.console',
+          'mytracelight.origin': 'auto.log.console',
           userId: 100,
           action: 'login',
         }),
@@ -82,14 +82,14 @@ describe('consoleLoggingIntegration', () => {
       expect(call.message).toBe('{"event":"click","count":2}');
       expect(call.attributes).toEqual(
         expect.objectContaining({
-          'sentry.origin': 'auto.log.console',
+          'mytracelight.origin': 'auto.log.console',
           event: 'click',
           count: 2,
         }),
       );
     });
 
-    it('adds remaining args after second string as sentry.message.parameter.*', () => {
+    it('adds remaining args after second string as mytracelight.message.parameter.*', () => {
       triggerConsole('info', { userId: 123 }, 'User action', 'req-abc', 1234567890);
 
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
@@ -97,12 +97,12 @@ describe('consoleLoggingIntegration', () => {
       expect(call.attributes).toEqual(
         expect.objectContaining({
           userId: 123,
-          'sentry.origin': 'auto.log.console',
-          'sentry.message.parameter.0': 'req-abc',
-          'sentry.message.parameter.1': 1234567890,
+          'mytracelight.origin': 'auto.log.console',
+          'mytracelight.message.parameter.0': 'req-abc',
+          'mytracelight.message.parameter.1': 1234567890,
         }),
       );
-      expect(call.attributes).not.toHaveProperty('sentry.message.template');
+      expect(call.attributes).not.toHaveProperty('mytracelight.message.template');
     });
 
     it('treats all args after the object as parameters when second arg is not a string', () => {
@@ -113,9 +113,9 @@ describe('consoleLoggingIntegration', () => {
       expect(call.attributes).toEqual(
         expect.objectContaining({
           userId: 123,
-          'sentry.origin': 'auto.log.console',
-          'sentry.message.parameter.0': 42,
-          'sentry.message.parameter.1': { extra: 'data' },
+          'mytracelight.origin': 'auto.log.console',
+          'mytracelight.message.parameter.0': 42,
+          'mytracelight.message.parameter.1': { extra: 'data' },
         }),
       );
     });
@@ -127,10 +127,10 @@ describe('consoleLoggingIntegration', () => {
       expect(call.message).toBe('{} Empty object log');
       expect(call.attributes).toEqual(
         expect.objectContaining({
-          'sentry.origin': 'auto.log.console',
+          'mytracelight.origin': 'auto.log.console',
         }),
       );
-      expect(call.attributes).not.toHaveProperty('sentry.message.template');
+      expect(call.attributes).not.toHaveProperty('mytracelight.message.template');
     });
 
     it('normalizes deeply nested object attributes according to normalizeDepth', () => {
@@ -162,8 +162,8 @@ describe('consoleLoggingIntegration', () => {
       expect(call.attributes).toEqual(
         expect.objectContaining({
           simpleKey: 'value',
-          'sentry.message.parameter.0': 12345,
-          'sentry.message.parameter.1': {
+          'mytracelight.message.parameter.0': 12345,
+          'mytracelight.message.parameter.1': {
             another: 'object',
             level1: { level2: { level3: '[Object]' } },
           },
@@ -171,12 +171,12 @@ describe('consoleLoggingIntegration', () => {
       );
     });
 
-    it('does not add sentry.message.template in object-first mode', () => {
+    it('does not add mytracelight.message.template in object-first mode', () => {
       triggerConsole('info', { key: 'val' }, 'message string', 'extra');
 
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
       expect(call.message).toBe('{"key":"val"} message string extra');
-      expect(call.attributes).not.toHaveProperty('sentry.message.template');
+      expect(call.attributes).not.toHaveProperty('mytracelight.message.template');
     });
 
     it('extracts object with a "message" key as attributes', () => {
@@ -202,11 +202,11 @@ describe('consoleLoggingIntegration', () => {
       expect(call.message).toBe('Hello world 123 {"key":"value"}');
       expect(call.attributes).toEqual(
         expect.objectContaining({
-          'sentry.origin': 'auto.log.console',
-          'sentry.message.template': 'Hello {} {} {}',
-          'sentry.message.parameter.0': 'world',
-          'sentry.message.parameter.1': 123,
-          'sentry.message.parameter.2': { key: 'value' },
+          'mytracelight.origin': 'auto.log.console',
+          'mytracelight.message.template': 'Hello {} {} {}',
+          'mytracelight.message.parameter.0': 'world',
+          'mytracelight.message.parameter.1': 123,
+          'mytracelight.message.parameter.2': { key: 'value' },
         }),
       );
     });
@@ -224,8 +224,8 @@ describe('consoleLoggingIntegration', () => {
 
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
       expect(call.message).toBe('Solo message');
-      expect(call.attributes).not.toHaveProperty('sentry.message.template');
-      expect(call.attributes).not.toHaveProperty('sentry.message.parameter.0');
+      expect(call.attributes).not.toHaveProperty('mytracelight.message.template');
+      expect(call.attributes).not.toHaveProperty('mytracelight.message.parameter.0');
     });
 
     it('does not add template when first arg contains console substitution patterns', () => {
@@ -233,8 +233,8 @@ describe('consoleLoggingIntegration', () => {
 
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
       expect(call.message).toBe('Value: %d, another: %s 42 hello');
-      expect(call.attributes).not.toHaveProperty('sentry.message.template');
-      expect(call.attributes).not.toHaveProperty('sentry.message.parameter.0');
+      expect(call.attributes).not.toHaveProperty('mytracelight.message.template');
+      expect(call.attributes).not.toHaveProperty('mytracelight.message.parameter.0');
     });
 
     it('does not treat arrays as objects for attribute extraction', () => {
@@ -253,7 +253,7 @@ describe('consoleLoggingIntegration', () => {
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
       expect(call.message).toBe('42 is the answer');
       expect(call.attributes).toEqual({
-        'sentry.origin': 'auto.log.console',
+        'mytracelight.origin': 'auto.log.console',
       });
     });
 
@@ -276,7 +276,7 @@ describe('consoleLoggingIntegration', () => {
       triggerConsole('error', 'Error occurred:', err);
 
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
-      expect(call.attributes?.['sentry.message.parameter.0']).toMatchObject({
+      expect(call.attributes?.['mytracelight.message.parameter.0']).toMatchObject({
         message: 'connection refused',
         name: 'Error',
       });
@@ -292,7 +292,7 @@ describe('consoleLoggingIntegration', () => {
       expect(call.message).toBe('Deep {"level1":{"level2":{"level3":"[Object]"}},"simpleKey":"simple value"}');
       expect(call.attributes).toEqual(
         expect.objectContaining({
-          'sentry.message.parameter.0': {
+          'mytracelight.message.parameter.0': {
             level1: { level2: { level3: '[Object]' } },
             simpleKey: 'simple value',
           },
@@ -344,7 +344,7 @@ describe('consoleLoggingIntegration', () => {
       triggerConsole('info', null, 'after null');
 
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
-      expect(call.attributes).not.toHaveProperty('sentry.message.parameter.0');
+      expect(call.attributes).not.toHaveProperty('mytracelight.message.parameter.0');
       expect(call.message).toContain('null');
     });
 
@@ -458,8 +458,8 @@ describe('consoleLoggingIntegration', () => {
       expect(call.message).toBe('Message {"self":"[Circular ~]"}');
       expect(call.attributes).toEqual(
         expect.objectContaining({
-          'sentry.message.template': 'Message {}',
-          'sentry.message.parameter.0': { self: '[Circular ~]' },
+          'mytracelight.message.template': 'Message {}',
+          'mytracelight.message.parameter.0': { self: '[Circular ~]' },
         }),
       );
     });
@@ -469,15 +469,15 @@ describe('consoleLoggingIntegration', () => {
       triggerConsole('info', 'Time:', date);
 
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
-      expect(call.attributes?.['sentry.message.parameter.0']).toBe('2023-01-01T00:00:00.000Z');
+      expect(call.attributes?.['mytracelight.message.parameter.0']).toBe('2023-01-01T00:00:00.000Z');
     });
 
-    it('preserves sentry.origin from object attributes when object is first arg', () => {
-      triggerConsole('info', { 'sentry.origin': 'custom.origin', key: 'val' }, 'msg');
+    it('preserves mytracelight.origin from object attributes when object is first arg', () => {
+      triggerConsole('info', { 'mytracelight.origin': 'custom.origin', key: 'val' }, 'msg');
 
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
-      expect(call.message).toBe('{"sentry.origin":"custom.origin","key":"val"} msg');
-      expect(call.attributes?.['sentry.origin']).toBe('custom.origin');
+      expect(call.message).toBe('{"mytracelight.origin":"custom.origin","key":"val"} msg');
+      expect(call.attributes?.['mytracelight.origin']).toBe('custom.origin');
     });
 
     it('captures empty message when called with no arguments', () => {

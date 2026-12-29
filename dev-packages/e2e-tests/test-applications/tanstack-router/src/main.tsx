@@ -87,7 +87,7 @@ const redirectRoute = createRoute({
   },
 });
 
-// Dynamic enough to absorb basepath segments if they ever leak into route matching (see #23253).
+// Dynamic enough to absorb basepath segments if they ever leak into route matching.
 const catchAllRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$a/$b/$c',

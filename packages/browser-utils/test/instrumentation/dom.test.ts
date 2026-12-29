@@ -8,7 +8,7 @@ import { WINDOW } from '../../src/types';
 // @ts-expect-error - idk
 WINDOW.XMLHttpRequest = undefined;
 
-type InstrumentedDocument = Document & { __sentry_instrumentation_handlers__?: Record<string, any> };
+type InstrumentedDocument = Document & { __mytracelight_instrumentation_handlers__?: Record<string, any> };
 
 describe('instrumentDOM', () => {
   const { addEventListener: nativeAdd, removeEventListener: nativeRemove } = EventTarget.prototype;
@@ -17,7 +17,7 @@ describe('instrumentDOM', () => {
   afterEach(() => {
     EventTarget.prototype.addEventListener = nativeAdd;
     EventTarget.prototype.removeEventListener = nativeRemove;
-    delete (document as InstrumentedDocument).__sentry_instrumentation_handlers__;
+    delete (document as InstrumentedDocument).__mytracelight_instrumentation_handlers__;
   });
 
   /** Runs `instrumentDOM` and returns a function counting the click listeners actually attached to `document`. */
@@ -120,7 +120,7 @@ describe('instrumentDOM', () => {
     }
     document.dispatchEvent(new MouseEvent('click'));
 
-    const clickHandlers = (document as InstrumentedDocument).__sentry_instrumentation_handlers__?.click;
+    const clickHandlers = (document as InstrumentedDocument).__mytracelight_instrumentation_handlers__?.click;
     expect(clickHandlers.listenerCount).toBe(0);
     expect(clickHandlers.handler).toBeDefined();
   });

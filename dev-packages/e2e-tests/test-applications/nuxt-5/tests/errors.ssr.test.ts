@@ -1,4 +1,4 @@
-import { HTTP_RESPONSE_STATUS_CODE, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
+import { HTTP_RESPONSE_STATUS_CODE, MYTRACELIGHT_ORIGIN, URL_PATH } from '@mytracelight/conventions/attributes';
 import { expect, test } from '@playwright/test';
 import {
   collectStreamedSpansUntilSegment,
@@ -98,7 +98,7 @@ test.describe('page that fails during SSR', () => {
     const spans = await spansPromise;
     const rootSpan = spans.find(span => span.is_segment);
     const renderSpans = spans
-      .filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.function.nuxt.render')
+      .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.function.nuxt.render')
       .map(span => ({
         name: span.name,
         status: span.status,

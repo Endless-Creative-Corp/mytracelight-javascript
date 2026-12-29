@@ -36,7 +36,6 @@ export function makeFetchTransport(
       //   If the sum of contentLength and inflightKeepaliveBytes is greater than 64 kibibytes, then return a network error.
       //   We will therefore only activate the flag when we're below that limit.
       // There is also a limit of requests that can be open at the same time, so we also limit this to 15
-      // See https://github.com/getsentry/sentry-javascript/pull/7553 for details
       keepalive: pendingBodySize <= 60_000 && pendingCount < 15,
       ...options.fetchOptions,
     };
@@ -48,7 +47,7 @@ export function makeFetchTransport(
       return {
         statusCode: response.status,
         headers: {
-          'x-sentry-rate-limits': response.headers.get('X-Sentry-Rate-Limits'),
+          'x-mytracelight-rate-limits': response.headers.get('X-MyTraceLight-Rate-Limits'),
           'retry-after': response.headers.get('Retry-After'),
         },
       };

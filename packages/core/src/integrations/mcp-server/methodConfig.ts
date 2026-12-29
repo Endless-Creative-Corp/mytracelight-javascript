@@ -9,7 +9,7 @@ import {
   MCP_REQUEST_ARGUMENT_URI,
   MCP_RESOURCE_URI,
   MCP_TOOL_NAME,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { isObjectLike } from '../../utils/is';
 import type { MethodConfig } from './types';
 

@@ -14,15 +14,17 @@ describe('getTraceMetaTags', () => {
 
     const response = await runner.makeRequest<{ response: string }>('get', '/test', {
       headers: {
-        'sentry-trace': `${traceId}-${parentSpanId}-1`,
-        baggage: 'sentry-environment=production,sentry-sample_rand=0.42',
+        'mytracelight-trace': `${traceId}-${parentSpanId}-1`,
+        baggage: 'mytracelight-environment=production,mytracelight-sample_rand=0.42',
       },
     });
 
     const html = response?.response;
 
-    expect(html).toMatch(/<meta name="sentry-trace" content="cd7ee7a6fe3ebe7ab9c3271559bc203c-[a-z\d]{16}-1"\/>/);
-    expect(html).toContain('<meta name="baggage" content="sentry-environment=production,sentry-sample_rand=0.42"/>');
+    expect(html).toMatch(/<meta name="mytracelight-trace" content="cd7ee7a6fe3ebe7ab9c3271559bc203c-[a-z\d]{16}-1"\/>/);
+    expect(html).toContain(
+      '<meta name="baggage" content="mytracelight-environment=production,mytracelight-sample_rand=0.42"/>',
+    );
   });
 
   test('injects <meta> tags with new trace if no incoming headers', async () => {
@@ -32,11 +34,11 @@ describe('getTraceMetaTags', () => {
 
     const html = response?.response;
 
-    const traceId = html?.match(/<meta name="sentry-trace" content="([a-z\d]{32})-[a-z\d]{16}-1"\/>/)?.[1];
+    const traceId = html?.match(/<meta name="mytracelight-trace" content="([a-z\d]{32})-[a-z\d]{16}-1"\/>/)?.[1];
     expect(traceId).not.toBeUndefined();
 
     expect(html).toContain('<meta name="baggage"');
-    expect(html).toContain(`sentry-trace_id=${traceId}`);
+    expect(html).toContain(`mytracelight-trace_id=${traceId}`);
   });
 
   test('injects <meta> tags with negative sampling decision if tracesSampleRate is 0', async () => {
@@ -46,12 +48,12 @@ describe('getTraceMetaTags', () => {
 
     const html = response?.response;
 
-    const traceId = html?.match(/<meta name="sentry-trace" content="([a-z\d]{32})-[a-z\d]{16}-0"\/>/)?.[1];
+    const traceId = html?.match(/<meta name="mytracelight-trace" content="([a-z\d]{32})-[a-z\d]{16}-0"\/>/)?.[1];
     expect(traceId).not.toBeUndefined();
 
     expect(html).toContain('<meta name="baggage"');
-    expect(html).toContain(`sentry-trace_id=${traceId}`);
-    expect(html).toContain('sentry-sampled=false');
+    expect(html).toContain(`mytracelight-trace_id=${traceId}`);
+    expect(html).toContain('mytracelight-sampled=false');
   });
 
   test("doesn't inject mytracelight tracing <meta> tags if SDK is disabled", async () => {
@@ -62,14 +64,14 @@ describe('getTraceMetaTags', () => {
 
     const response = await runner.makeRequest<{ response: string }>('get', '/test', {
       headers: {
-        'sentry-trace': `${traceId}-${parentSpanId}-1`,
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': `${traceId}-${parentSpanId}-1`,
+        baggage: 'mytracelight-environment=production',
       },
     });
 
     const html = response?.response;
 
-    expect(html).not.toContain('"sentry-trace"');
+    expect(html).not.toContain('"mytracelight-trace"');
     expect(html).not.toContain('"baggage"');
   });
 });

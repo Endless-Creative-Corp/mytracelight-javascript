@@ -1,4 +1,4 @@
-import { HTTP_REQUEST_RESPONSE_END, SENTRY_OP } from '@sentry/conventions/attributes';
+import { HTTP_REQUEST_RESPONSE_END, MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import type { Span } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { getClient, getMainCarrier, MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
@@ -74,7 +74,7 @@ describe('addResourceSpans', () => {
         start_timestamp: (pageloadOriginMs + sleepDurationMs + resourceStartTime) / 1000,
         end_timestamp: (pageloadOriginMs + sleepDurationMs + resourceStartTime + 100) / 1000,
         attributes: expect.objectContaining({
-          [SENTRY_OP]: 'resource.script',
+          [MYTRACELIGHT_OP]: 'resource.script',
           [HTTP_REQUEST_RESPONSE_END]: (pageloadOriginMs + sleepDurationMs + resourceStartTime + 100) / 1000,
         }),
       }),

@@ -1,14 +1,14 @@
 import { captureException, getAbsoluteUrl } from '@mytracelight/browser';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   ROUTER_NAVIGATION_ROUTE_ID,
   PARAMS_KEY_BASE,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_PATH_PARAMETER_KEY_BASE,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { NAVIGATION } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes, StartSpanOptions, TransactionSource } from '@mytracelight/core';
 import {
   getActiveSpan,
@@ -121,20 +121,20 @@ export function instrumentVueRouter(
     // Update the existing page load span with parametrized route information
     if (options.instrumentPageLoad && activePageLoadSpan) {
       const existingAttributes = spanToJSON(activePageLoadSpan).attributes;
-      if (existingAttributes[SENTRY_SEGMENT_NAME_SOURCE] !== 'custom') {
+      if (existingAttributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] !== 'custom') {
         // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
         const client = getClient();
         const isUnparameterizedStreamedPageload =
           transactionSource === 'url' && !!client && hasSpanStreamingEnabled(client);
         activePageLoadSpan.updateName(isUnparameterizedStreamedPageload ? PAGELOAD_SPAN_NAME_FALLBACK : spanName);
-        activePageLoadSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, transactionSource);
+        activePageLoadSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, transactionSource);
       }
 
       // Set router attributes on the existing pageload transaction
       // This will override the origin, and add params & query attributes
       activePageLoadSpan.setAttributes({
         ...attributes,
-        [SENTRY_ORIGIN]: 'auto.pageload.vue',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.vue',
       });
 
       hasHandledFirstPageLoad = true;
@@ -152,9 +152,9 @@ export function instrumentVueRouter(
           name: isUnparameterizedStreamedNavigation ? NAVIGATION_SPAN_NAME_FALLBACK : spanName,
           attributes: {
             ...attributes,
-            [SENTRY_OP]: NAVIGATION,
-            [SENTRY_ORIGIN]: 'auto.navigation.vue',
-            [SENTRY_SEGMENT_NAME_SOURCE]: transactionSource,
+            [MYTRACELIGHT_OP]: NAVIGATION,
+            [MYTRACELIGHT_ORIGIN]: 'auto.navigation.vue',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: transactionSource,
           },
         },
         getAbsoluteUrl(to.fullPath ?? to.path),
@@ -183,7 +183,7 @@ function getActivePageLoadSpan(): Span | undefined {
     return undefined;
   }
 
-  const op = spanToJSON(rootSpan).attributes[SENTRY_OP];
+  const op = spanToJSON(rootSpan).attributes[MYTRACELIGHT_OP];
 
   return op === 'pageload' ? rootSpan : undefined;
 }

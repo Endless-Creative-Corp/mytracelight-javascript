@@ -138,9 +138,9 @@ describe('fill()', () => {
     fill(source, name, replacement);
 
     // Shouldn't show up in iteration
-    expect(Object.keys(replacement)).not.toContain('__sentry_original__');
+    expect(Object.keys(replacement)).not.toContain('__mytracelight_original__');
     // But should be accessible directly
-    expect(source.foo.__sentry_original__).toBe(source.foo);
+    expect(source.foo.__mytracelight_original__).toBe(source.foo);
   });
 
   test('should preserve functions prototype if one exists', () => {
@@ -439,7 +439,7 @@ describe('markFunctionWrapped', () => {
     const wrappedFunc = vi.fn();
     markFunctionWrapped(wrappedFunc, originalFunc);
 
-    expect((wrappedFunc as WrappedFunction).__sentry_original__).toBe(originalFunc);
+    expect((wrappedFunc as WrappedFunction).__mytracelight_original__).toBe(originalFunc);
 
     wrappedFunc();
 
@@ -453,7 +453,7 @@ describe('markFunctionWrapped', () => {
     markFunctionWrapped(wrappedFunc, originalFunc);
 
     // cannot wrap because it is frozen, but we do not error!
-    expect((wrappedFunc as WrappedFunction).__sentry_original__).toBe(undefined);
+    expect((wrappedFunc as WrappedFunction).__mytracelight_original__).toBe(undefined);
 
     wrappedFunc();
 
@@ -467,7 +467,7 @@ describe('markFunctionWrapped', () => {
     markFunctionWrapped(wrappedFunc, originalFunc);
 
     // Skips adding the property, but also doesn't error
-    expect((wrappedFunc as WrappedFunction).__sentry_original__).toBe(undefined);
+    expect((wrappedFunc as WrappedFunction).__mytracelight_original__).toBe(undefined);
 
     wrappedFunc();
 
@@ -496,9 +496,9 @@ describe('wrapMethod', () => {
     // does not change enumerability
     expect(Object.keys(obj)).toStrictEqual(['enumerable']);
     expect(obj.notEnumerable).toBe(wrappedNotEnumerable);
-    expect((obj.notEnumerable as WrappedFunction).__sentry_original__).toBe(originalNotEnumerable);
+    expect((obj.notEnumerable as WrappedFunction).__mytracelight_original__).toBe(originalNotEnumerable);
     expect(obj.enumerable).toBe(wrappedEnumerable);
-    expect((obj.enumerable as WrappedFunction).__sentry_original__).toBe(originalEnumerable);
+    expect((obj.enumerable as WrappedFunction).__mytracelight_original__).toBe(originalEnumerable);
   });
 
   it('throws if misused', () => {

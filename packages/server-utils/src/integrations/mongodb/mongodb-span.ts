@@ -4,14 +4,14 @@ import {
   DB_OPERATION_NAME,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   DB_CONNECTION_STRING,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import { getActiveSpan, getClient, hasSpanStreamingEnabled, isObjectLike, startInactiveSpan } from '@mytracelight/core';
 
@@ -112,7 +112,7 @@ export function getSpanAttributes(
   origin: string,
 ): SpanAttributes {
   const attributes: SpanAttributes = {
-    [SENTRY_ORIGIN]: origin,
+    [MYTRACELIGHT_ORIGIN]: origin,
     [DB_SYSTEM_NAME]: DB_SYSTEM_VALUE_MONGODB,
     [DB_NAMESPACE]: dbName,
     [DB_COLLECTION_NAME]: dbCollection,
@@ -231,8 +231,8 @@ export function startMongoSpan(attributes: SpanAttributes): Span {
     name,
     onlyIfParent: true,
     attributes: {
-      [SENTRY_OP]: DB,
-      [SENTRY_KIND]: 'client',
+      [MYTRACELIGHT_OP]: DB,
+      [MYTRACELIGHT_KIND]: 'client',
       ...attributes,
     },
   });

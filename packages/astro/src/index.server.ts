@@ -3,7 +3,7 @@
 // Vite puts these exports into a `default` property (MyTraceLight.default) rather than
 // on the top - level namespace.
 
-import { mytracelightAstro as _sentryAstro } from './integration';
+import { mytracelightAstro as _mytracelightAstro } from './integration';
 import { handleRequest } from './server/middleware';
 
 // Hence, we export everything from the Node SDK explicitly:
@@ -229,7 +229,7 @@ export { init } from './server/sdk';
  * @deprecated Import the integration from `@mytracelight/astro/integration` instead.
  * This export will be removed in the next major version.
  */
-const mytracelightAstro = _sentryAstro;
+const mytracelightAstro = _mytracelightAstro;
 
 // oxlint-disable-next-line typescript/no-deprecated
 export default mytracelightAstro;

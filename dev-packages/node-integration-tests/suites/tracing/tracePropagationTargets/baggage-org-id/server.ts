@@ -1,7 +1,7 @@
 import * as MyTraceLight from '@mytracelight/node';
 import { loggingTransport, startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 
-export type TestAPIResponse = { test_data: { host: string; 'sentry-trace': string; baggage: string } };
+export type TestAPIResponse = { test_data: { host: string; 'mytracelight-trace': string; baggage: string } };
 
 MyTraceLight.init({
   dsn: 'https://public@o0000987.ingest.mytracelight.my.id/1337',

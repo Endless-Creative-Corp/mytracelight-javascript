@@ -178,7 +178,7 @@ describe('AwsLambdaExtension.startMyTraceLightTunnel', () => {
     await sendEnvelope();
 
     await expect(received).resolves.toEqual({
-      url: expect.stringMatching(/^\/api\/1\/envelope\/\?sentry_version=7&sentry_key=public/),
+      url: expect.stringMatching(/^\/api\/1\/envelope\/\?mytracelight_version=7&mytracelight_key=public/),
       body: expect.stringContaining('"type":"event"'),
     });
     expect(connects).toEqual([]);

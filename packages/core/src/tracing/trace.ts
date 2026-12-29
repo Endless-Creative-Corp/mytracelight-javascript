@@ -6,7 +6,7 @@ import { getMainCarrier } from '../carrier';
 import { getClient, getCurrentScope, getIsolationScope, withScope } from '../currentScopes';
 import { DEBUG_BUILD } from '../debug-build';
 import type { Scope } from '../scope';
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE, MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '../semanticAttributes';
 import type { ClientOptions } from '../types/options';
 import type { MyTraceLightSpanArguments, Span, SpanTimeInput } from '../types/span';
@@ -176,8 +176,8 @@ export function startInactiveSpan(options: StartSpanOptions): Span {
 }
 
 /**
- * Continue a trace from `sentry-trace` and `baggage` values.
- * These values can be obtained from incoming request headers, or in the browser from `<meta name="sentry-trace">`
+ * Continue a trace from `mytracelight-trace` and `baggage` values.
+ * These values can be obtained from incoming request headers, or in the browser from `<meta name="mytracelight-trace">`
  * and `<meta name="baggage">` HTML tags.
  *
  * Spans started with `startSpan`, `startSpanManual` and `startInactiveSpan`, within the callback will automatically
@@ -310,7 +310,7 @@ function startMissingRequiredParentSpan(scope: Scope, client: Client | undefined
   return span;
 }
 
-const IGNORED_SPAN_PARENT_FIELD = '_sentryIgnoredSpanParent';
+const IGNORED_SPAN_PARENT_FIELD = '_mytracelightIgnoredSpanParent';
 
 type IgnoredChildSpan = Span & { [IGNORED_SPAN_PARENT_FIELD]?: Span };
 
@@ -446,11 +446,11 @@ function parseMyTraceLightSpanArguments(options: StartSpanOptions): MyTraceLight
     ...options,
   };
 
-  // Fold `op` into the attributes up front so samplers see `sentry.op`; the `MyTraceLightSpan`
-  // constructor only adds it after the sampling decision. An explicit `sentry.op` attribute wins.
+  // Fold `op` into the attributes up front so samplers see `mytracelight.op`; the `MyTraceLightSpan`
+  // constructor only adds it after the sampling decision. An explicit `mytracelight.op` attribute wins.
   if (options.op) {
     initialCtx.attributes = {
-      [SENTRY_OP]: options.op,
+      [MYTRACELIGHT_OP]: options.op,
       ...options.attributes,
     };
   }
@@ -515,7 +515,7 @@ function _startRootSpan(
   const rootSpan = new MyTraceLightSpan({
     ...spanArguments,
     attributes: {
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]:
         sampleRate !== undefined && localSampleRateWasApplied ? sampleRate : undefined,
       ...finalAttributes,
@@ -527,7 +527,7 @@ function _startRootSpan(
     DEBUG_BUILD && debug.log('[Tracing] Discarding root span because its trace was not chosen to be sampled.');
     const outcomeReason = dropReason || 'sample_rate';
     // A standalone span is sent on its own and never becomes a transaction.
-    // TODO(v12): Drop the `isStandalone` check once the static trace lifecycle is gone.
+    // TODO(v2): Drop the `isStandalone` check once the static trace lifecycle is gone.
     if (!hasSpanStreamingEnabled(client) && !spanArguments.isStandalone) {
       client.recordDroppedEvent(outcomeReason, 'transaction');
     }
@@ -646,7 +646,7 @@ function _shouldIgnoreStreamedSpan(client: Client | undefined, spanArguments: My
   return shouldIgnoreSpan(
     {
       description: spanArguments.name || '',
-      op: spanArguments.attributes?.[SENTRY_OP] || spanArguments.op,
+      op: spanArguments.attributes?.[MYTRACELIGHT_OP] || spanArguments.op,
       attributes: spanArguments.attributes,
     },
     ignoreSpans,

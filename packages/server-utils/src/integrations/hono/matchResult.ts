@@ -3,14 +3,14 @@ import type { Context, HonoRoute, MatchedHandler } from './honoTypes';
 import { mytracelightOriginalTraps } from './mytracelightOriginalTraps';
 
 // `routeIndex` of the route handler that started last. `Symbol.for` shares it between SDK copies.
-const ROUTE_HANDLER_INDEX = Symbol.for('sentry.hono.routeHandlerIndex');
+const ROUTE_HANDLER_INDEX = Symbol.for('mytracelight.hono.routeHandlerIndex');
 
 // Marks the index wrapper. The router reuses the match result for each request to a route, so without
 // it the wrappers pile up. A span wrapper does not count: a route handler from `app.use()` has one and
 // still needs this wrapper.
-const RECORDS_ROUTE_HANDLER_INDEX = Symbol.for('sentry.hono.recordsRouteHandlerIndex');
+const RECORDS_ROUTE_HANDLER_INDEX = Symbol.for('mytracelight.hono.recordsRouteHandlerIndex');
 
-const ON_ROUTE_HANDLER_START = Symbol.for('sentry.hono.onRouteHandlerStart');
+const ON_ROUTE_HANDLER_START = Symbol.for('mytracelight.hono.onRouteHandlerStart');
 
 function isMatchedHandler(entry: unknown): entry is MatchedHandler {
   const pair: unknown = Array.isArray(entry) ? entry[0] : undefined;

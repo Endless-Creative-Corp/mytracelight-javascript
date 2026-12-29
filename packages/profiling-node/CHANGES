@@ -201,7 +201,7 @@ the migration are now tracked in the root CHANGELOG.md.
 
 ### Various fixes & improvements
 
-- ref(tracing): drop @sentry/tracing (#153) by @JonasBa
+- ref(tracing): drop @mytracelight/tracing (#153) by @JonasBa
 - fix(esm): fix esm compile error (1c4a3cc6) by @JonasBa
 - deps(tracing): remove tracing dependency (#152) by @JonasBa
 - feat(scripts): introduce a cleanup script (#151) by @JonasBa

@@ -30,7 +30,7 @@ export function setShouldHandleError(filter: ShouldHandleError | undefined): voi
  * Report an error unless it is an aborted request or filtered out.
  *
  * A router failure can arrive twice, from the middleware and again from `onError`. `captureException`
- * marks the object `__sentry_captured__` and drops the second report; only a thrown primitive cannot
+ * marks the object `__mytracelight_captured__` and drops the second report; only a thrown primitive cannot
  * be marked and may be reported twice.
  */
 export function captureRequestError(error: unknown, request: Request | undefined, mechanism: string): boolean {

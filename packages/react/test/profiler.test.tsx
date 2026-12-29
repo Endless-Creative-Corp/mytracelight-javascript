@@ -78,8 +78,8 @@ describe('withProfiler', () => {
         name: `<${UNKNOWN_COMPONENT}>`,
         onlyIfParent: true,
         attributes: {
-          'sentry.op': 'ui.mount',
-          'sentry.origin': 'auto.ui.react.profiler',
+          'mytracelight.op': 'ui.mount',
+          'mytracelight.origin': 'auto.ui.react.profiler',
         },
       });
     });
@@ -99,8 +99,8 @@ describe('withProfiler', () => {
         onlyIfParent: true,
         startTime: undefined,
         attributes: {
-          'sentry.op': 'ui.render',
-          'sentry.origin': 'auto.ui.react.profiler',
+          'mytracelight.op': 'ui.render',
+          'mytracelight.origin': 'auto.ui.react.profiler',
         },
       });
       expect(mockFinish).toHaveBeenCalledTimes(2);
@@ -130,8 +130,8 @@ describe('withProfiler', () => {
       expect(mockStartInactiveSpan).toHaveBeenCalledTimes(2);
       expect(mockStartInactiveSpan).toHaveBeenLastCalledWith({
         attributes: {
-          'sentry.op': 'ui.update',
-          'sentry.origin': 'auto.ui.react.profiler',
+          'mytracelight.op': 'ui.update',
+          'mytracelight.origin': 'auto.ui.react.profiler',
           'ui.react.changed_props': ['num'],
         },
         name: `<${UNKNOWN_COMPONENT}>`,
@@ -144,8 +144,8 @@ describe('withProfiler', () => {
       expect(mockStartInactiveSpan).toHaveBeenCalledTimes(3);
       expect(mockStartInactiveSpan).toHaveBeenLastCalledWith({
         attributes: {
-          'sentry.op': 'ui.update',
-          'sentry.origin': 'auto.ui.react.profiler',
+          'mytracelight.op': 'ui.update',
+          'mytracelight.origin': 'auto.ui.react.profiler',
           'ui.react.changed_props': ['num'],
         },
         name: `<${UNKNOWN_COMPONENT}>`,
@@ -189,9 +189,9 @@ describe('useProfiler()', () => {
         name: '<Example>',
         onlyIfParent: true,
         attributes: {
-          'sentry.op': 'ui.mount',
+          'mytracelight.op': 'ui.mount',
           'ui.component_name': 'Example',
-          'sentry.origin': 'auto.ui.react.profiler',
+          'mytracelight.origin': 'auto.ui.react.profiler',
         },
       });
     });
@@ -216,8 +216,8 @@ describe('useProfiler()', () => {
           name: '<Example>',
           onlyIfParent: true,
           attributes: {
-            'sentry.op': 'ui.render',
-            'sentry.origin': 'auto.ui.react.profiler',
+            'mytracelight.op': 'ui.render',
+            'mytracelight.origin': 'auto.ui.react.profiler',
             'ui.component_name': 'Example',
           },
         }),
@@ -238,10 +238,10 @@ describe('span streaming', () => {
       name: 'Example',
       onlyIfParent: true,
       attributes: {
-        'sentry.op': 'ui.mount',
+        'mytracelight.op': 'ui.mount',
         'ui.component_name': 'Example',
-        'sentry.origin': 'auto.ui.react.profiler',
-        'sentry.description': '<Example>',
+        'mytracelight.origin': 'auto.ui.react.profiler',
+        'mytracelight.description': '<Example>',
       },
     });
   });
@@ -255,9 +255,9 @@ describe('span streaming', () => {
       name: UI_MOUNT_SPAN_NAME_FALLBACK,
       onlyIfParent: true,
       attributes: {
-        'sentry.op': 'ui.mount',
-        'sentry.origin': 'auto.ui.react.profiler',
-        'sentry.description': `<${UNKNOWN_COMPONENT}>`,
+        'mytracelight.op': 'ui.mount',
+        'mytracelight.origin': 'auto.ui.react.profiler',
+        'mytracelight.description': `<${UNKNOWN_COMPONENT}>`,
       },
     });
   });

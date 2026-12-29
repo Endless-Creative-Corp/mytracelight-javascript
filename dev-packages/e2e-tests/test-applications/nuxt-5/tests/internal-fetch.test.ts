@@ -23,7 +23,7 @@ test('does not instrument the internal `$fetch` of a server-rendered page as its
   );
 
   expect(pageServerSpans).toHaveLength(1);
-  expect(pageServerSpans[0]?.attributes['sentry.sdk.name']).toEqual({
+  expect(pageServerSpans[0]?.attributes['mytracelight.sdk.name']).toEqual({
     type: 'string',
     value: 'mytracelight.javascript.nuxt',
   });

@@ -29,10 +29,10 @@ export function setUpBuildTimeVariables(
   const buildTimeVariables: Record<string, string> = {
     // Make sure that if we have a windows path, the backslashes are interpreted as such (rather than as escape
     // characters)
-    _sentryRewriteFramesDistDir: userNextConfig.distDir?.replace(/\\/g, '\\\\') || '.next',
+    _mytracelightRewriteFramesDistDir: userNextConfig.distDir?.replace(/\\/g, '\\\\') || '.next',
     // Get the path part of `assetPrefix`, minus any trailing slash. (We use a placeholder for the origin if
     // `assetPrefix` doesn't include one. Since we only care about the path, it doesn't matter what it is.)
-    _sentryRewriteFramesAssetPrefixPath: assetPrefix
+    _mytracelightRewriteFramesAssetPrefixPath: assetPrefix
       ? new URL(assetPrefix, 'http://dogs.are.great').pathname.replace(/\/$/, '')
       : '',
     ...getTunnelRouteInjectedValues(userNextConfig, userMyTraceLightOptions),
@@ -47,16 +47,16 @@ export function setUpBuildTimeVariables(
   }
 
   if (basePath) {
-    buildTimeVariables._sentryBasePath = basePath;
+    buildTimeVariables._mytracelightBasePath = basePath;
   }
 
   // Next redirects a POST to the tunnel path without the slash, so the browser posts to the one with it.
   if (userNextConfig.trailingSlash) {
-    buildTimeVariables._sentryTrailingSlash = 'true';
+    buildTimeVariables._mytracelightTrailingSlash = 'true';
   }
 
   if (userNextConfig.assetPrefix) {
-    buildTimeVariables._sentryAssetPrefix = userNextConfig.assetPrefix;
+    buildTimeVariables._mytracelightAssetPrefix = userNextConfig.assetPrefix;
   }
 
   if (userMyTraceLightOptions._experimental?.thirdPartyOriginStackFrames) {
@@ -65,26 +65,26 @@ export function setUpBuildTimeVariables(
 
   // `env` is inlined into the client bundles too. The server SDK also reads the injected global.
   if (releaseName && shouldInjectReleaseIntoClient(userNextConfig, userMyTraceLightOptions)) {
-    buildTimeVariables._sentryRelease = releaseName;
+    buildTimeVariables._mytracelightRelease = releaseName;
   }
 
   // The client only waits for a late trace meta tag when a document can resume a prerendered shell.
   if (userNextConfig.cacheComponents) {
-    buildTimeVariables._sentryCacheComponents = 'true';
+    buildTimeVariables._mytracelightCacheComponents = 'true';
   }
 
   if (userMyTraceLightOptions.deterministicPrerenders) {
-    buildTimeVariables._sentryDeterministicPrerenders = 'true';
+    buildTimeVariables._mytracelightDeterministicPrerenders = 'true';
   }
 
   // See `getDefaultIntegrations` in `client/index.ts`.
   if (isTracingExcludedAtBuildTime(userNextConfig, userMyTraceLightOptions)) {
-    buildTimeVariables._sentryTracing = 'false';
+    buildTimeVariables._mytracelightTracing = 'false';
   }
 
   // See `client/routing/nextRoutingInstrumentation.ts`.
   if (hasOnlyAppRouterPages(projectDir)) {
-    buildTimeVariables._sentryHasPagesRouter = 'false';
+    buildTimeVariables._mytracelightHasPagesRouter = 'false';
   }
 
   if (typeof userNextConfig.env === 'object') {

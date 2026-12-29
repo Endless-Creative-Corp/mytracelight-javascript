@@ -9,21 +9,21 @@ import {
   ERROR_TYPE,
   NETWORK_PEER_ADDRESS,
   NETWORK_PEER_PORT,
-  SENTRY_ENVIRONMENT,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_RELEASE,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_STATUS_MESSAGE,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_STATUS_MESSAGE,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, type CACHE_REMOVE, DB_QUERY } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, type CACHE_REMOVE, DB_QUERY } from '@mytracelight/conventions/op';
 import { afterAll, expect } from 'vitest';
 import { EXPECTED_SDK_NAME } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
@@ -87,20 +87,20 @@ describeWithDockerCompose(
         attributes: {
           ...streamAttributes({
             [DB_SYSTEM_NAME]: 'redis',
-            [SENTRY_ENVIRONMENT]: 'production',
-            [SENTRY_OP]: op,
-            [SENTRY_ORIGIN]: ORIGIN,
-            [SENTRY_RELEASE]: '1.0',
-            [SENTRY_SDK_NAME]: EXPECTED_SDK_NAME,
-            [SENTRY_SEGMENT_NAME]: SEGMENT_NAME,
+            [MYTRACELIGHT_ENVIRONMENT]: 'production',
+            [MYTRACELIGHT_OP]: op,
+            [MYTRACELIGHT_ORIGIN]: ORIGIN,
+            [MYTRACELIGHT_RELEASE]: '1.0',
+            [MYTRACELIGHT_SDK_NAME]: EXPECTED_SDK_NAME,
+            [MYTRACELIGHT_SEGMENT_NAME]: SEGMENT_NAME,
             [SERVER_ADDRESS]: HOST,
             [SERVER_PORT]: PORT,
-            [SENTRY_TRACE_LIFECYCLE]: 'stream',
+            [MYTRACELIGHT_TRACE_LIFECYCLE]: 'stream',
             ...attributes,
           }),
-          [SENTRY_SDK_VERSION]: { type: 'string', value: expect.any(String) },
-          [SENTRY_SEGMENT_ID]: { type: 'string', value: expect.stringMatching(/^[\da-f]{16}$/) },
-          [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: false },
+          [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: expect.any(String) },
+          [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: expect.stringMatching(/^[\da-f]{16}$/) },
+          [MYTRACELIGHT_IS_LOCALHOST]: { type: 'boolean', value: false },
         },
         end_timestamp: expect.any(Number),
         is_segment: false,
@@ -134,7 +134,7 @@ describeWithDockerCompose(
               ]);
 
               const spans = container.items.filter(
-                item => !item.is_segment && item.attributes[SENTRY_SEGMENT_NAME]?.value === SEGMENT_NAME,
+                item => !item.is_segment && item.attributes[MYTRACELIGHT_SEGMENT_NAME]?.value === SEGMENT_NAME,
               );
 
               expect(spans).toEqual([
@@ -193,7 +193,7 @@ describeWithDockerCompose(
                     [DB_QUERY_TEXT]: 'GET dc-cache:list-key',
                     [CACHE_KEY]: ['dc-cache:list-key'],
                     [ERROR_TYPE]: 'Error',
-                    [SENTRY_STATUS_MESSAGE]: 'WRONGTYPE Operation against a key holding the wrong kind of value',
+                    [MYTRACELIGHT_STATUS_MESSAGE]: 'WRONGTYPE Operation against a key holding the wrong kind of value',
                   }) as Record<string, unknown>),
                   status: 'error',
                 },

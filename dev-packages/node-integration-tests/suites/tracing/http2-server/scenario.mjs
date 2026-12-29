@@ -28,12 +28,12 @@ server.listen(0, async () => {
 
   await request(client, {
     ':path': '/users/42?q=1',
-    'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
-    baggage: 'sentry-release=2.1.0,sentry-environment=myEnv',
+    'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
+    baggage: 'mytracelight-release=2.1.0,mytracelight-environment=myEnv',
   });
   await request(client, {
     ':path': '/error',
-    'sentry-trace': '45645645645645645645645645645645-4564564564564564-1',
+    'mytracelight-trace': '45645645645645645645645645645645-4564564564564564-1',
   });
 
   client.close();

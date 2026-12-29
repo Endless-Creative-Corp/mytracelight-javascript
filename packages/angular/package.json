@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/angular",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "description": "Official MyTraceLight SDK for Angular",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/angular",
@@ -21,9 +21,9 @@
     "rxjs": "^6.5.5 || ^7.x"
   },
   "dependencies": {
-    "@mytracelight/browser": "11.27.0",
-    "@mytracelight/core": "11.27.0",
-    "@sentry/conventions": "^0.38.0",
+    "@mytracelight/browser": "1.0.0",
+    "@mytracelight/core": "1.0.0",
+    "@mytracelight/conventions": "1.0.0",
     "tslib": "^2.4.1"
   },
   "devDependencies": {

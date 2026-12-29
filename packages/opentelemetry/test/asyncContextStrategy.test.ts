@@ -485,7 +485,7 @@ describe('asyncContextStrategy', () => {
         });
       }));
 
-    // A trace-id-only `sentry-trace` header yields a propagation context with
+    // A trace-id-only `mytracelight-trace` header yields a propagation context with
     // a `dsc` but no `parentSpanId`, because the span id is optional in the
     // header. Such a trace is still being continued, so its trace id must
     // survive the fork.

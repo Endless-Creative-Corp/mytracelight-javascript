@@ -6,7 +6,7 @@ import Router from 'next/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pagesRouterInstrumentPageLoad } from '../../src/client/routing/pagesRouterRoutingInstrumentation';
 import { pagesRouterInstrumentNavigation } from '../../src/client/routing/pagesRouterNavigationInstrumentation';
-import { URL_TEMPLATE } from '@sentry/conventions/attributes';
+import { URL_TEMPLATE } from '@mytracelight/conventions/attributes';
 
 const globalObject = WINDOW as typeof WINDOW & {
   __BUILD_MANIFEST?: {
@@ -117,17 +117,18 @@ describe('pagesRouterInstrumentPageLoad', () => {
       { user: 'chargome', id: '1337', q: '42' },
       {
         pageProps: {
-          _sentryTraceData: 'c82b8554881b4d28ad977de04a4fb40a-a755953cd3394d5f-1',
-          _sentryBaggage: 'other=vendor,foo=bar,third=party,last=item,sentry-release=2.1.0,sentry-environment=myEnv',
+          _mytracelightTraceData: 'c82b8554881b4d28ad977de04a4fb40a-a755953cd3394d5f-1',
+          _mytracelightBaggage:
+            'other=vendor,foo=bar,third=party,last=item,mytracelight-release=2.1.0,mytracelight-environment=myEnv',
         },
       },
       true,
       {
         name: '/[user]/posts/[id]',
         attributes: {
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.nextjs.pages_router_instrumentation',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.nextjs.pages_router_instrumentation',
+          'mytracelight.segment.name.source': 'route',
           [URL_TEMPLATE]: '/[user]/posts/[id]',
           user: 'chargome',
           id: '1337',
@@ -141,17 +142,18 @@ describe('pagesRouterInstrumentPageLoad', () => {
       {},
       {
         pageProps: {
-          _sentryTraceData: 'c82b8554881b4d28ad977de04a4fb40a-a755953cd3394d5f-1',
-          _sentryBaggage: 'other=vendor,foo=bar,third=party,last=item,sentry-release=2.1.0,sentry-environment=myEnv',
+          _mytracelightTraceData: 'c82b8554881b4d28ad977de04a4fb40a-a755953cd3394d5f-1',
+          _mytracelightBaggage:
+            'other=vendor,foo=bar,third=party,last=item,mytracelight-release=2.1.0,mytracelight-environment=myEnv',
         },
       },
       true,
       {
         name: '/some-page',
         attributes: {
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.nextjs.pages_router_instrumentation',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.nextjs.pages_router_instrumentation',
+          'mytracelight.segment.name.source': 'route',
           [URL_TEMPLATE]: '/some-page',
         },
       },
@@ -165,9 +167,9 @@ describe('pagesRouterInstrumentPageLoad', () => {
       {
         name: '/',
         attributes: {
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.nextjs.pages_router_instrumentation',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.nextjs.pages_router_instrumentation',
+          'mytracelight.segment.name.source': 'route',
           [URL_TEMPLATE]: '/',
         },
       },
@@ -181,9 +183,9 @@ describe('pagesRouterInstrumentPageLoad', () => {
       {
         name: '/lforst/posts/1337',
         attributes: {
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.nextjs.pages_router_instrumentation',
-          'sentry.segment.name.source': 'url',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.nextjs.pages_router_instrumentation',
+          'mytracelight.segment.name.source': 'url',
         },
       },
     ],
@@ -200,8 +202,8 @@ describe('pagesRouterInstrumentPageLoad', () => {
 
       pagesRouterInstrumentPageLoad(client);
 
-      const mytracelightTrace = (props as any).pageProps?._sentryTraceData;
-      const baggage = (props as any).pageProps?._sentryBaggage;
+      const mytracelightTrace = (props as any).pageProps?._mytracelightTraceData;
+      const baggage = (props as any).pageProps?._mytracelightBaggage;
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit).toHaveBeenCalledWith(
@@ -220,21 +222,21 @@ describe('pagesRouterInstrumentPageLoad', () => {
     const FOREIGN_TRACE_ID = '12345678901234567890123456789012';
     const nextDataTrace = {
       mytracelightTrace: `${SERVER_TRACE_ID}-a755953cd3394d5f-1`,
-      baggage: `sentry-trace_id=${SERVER_TRACE_ID},sentry-release=2.1.0,sentry-environment=myEnv`,
+      baggage: `mytracelight-trace_id=${SERVER_TRACE_ID},mytracelight-release=2.1.0,mytracelight-environment=myEnv`,
     };
     // Next.js renders these for the request, with the span that was active while the document rendered.
-    const serverMetaTags = `<meta name="sentry-trace" content="${SERVER_TRACE_ID}-b855953cd3394d5f-1"><meta name="baggage" content="sentry-trace_id=${SERVER_TRACE_ID},sentry-release=2.1.0">`;
+    const serverMetaTags = `<meta name="mytracelight-trace" content="${SERVER_TRACE_ID}-b855953cd3394d5f-1"><meta name="baggage" content="mytracelight-trace_id=${SERVER_TRACE_ID},mytracelight-release=2.1.0">`;
     const foreignTrace = {
       mytracelightTrace: `${FOREIGN_TRACE_ID}-1234567890123456-1`,
-      baggage: `sentry-trace_id=${FOREIGN_TRACE_ID},sentry-release=mobile`,
+      baggage: `mytracelight-trace_id=${FOREIGN_TRACE_ID},mytracelight-release=mobile`,
     };
-    const foreignMetaTags = `<meta name="sentry-trace" content="${foreignTrace.mytracelightTrace}"><meta name="baggage" content="${foreignTrace.baggage}">`;
+    const foreignMetaTags = `<meta name="mytracelight-trace" content="${foreignTrace.mytracelightTrace}"><meta name="baggage" content="${foreignTrace.baggage}">`;
 
     function instrumentPageLoad(
       head: string,
       pageProps: Record<string, unknown> = {
-        _sentryTraceData: nextDataTrace.mytracelightTrace,
-        _sentryBaggage: nextDataTrace.baggage,
+        _mytracelightTraceData: nextDataTrace.mytracelightTrace,
+        _mytracelightBaggage: nextDataTrace.baggage,
       },
       route = '/some-page',
     ): ReturnType<typeof vi.fn> {
@@ -261,12 +263,12 @@ describe('pagesRouterInstrumentPageLoad', () => {
 
     it.each([
       ['the meta tags of the server', serverMetaTags],
-      ['an empty `sentry-trace` meta tag', '<meta name="sentry-trace" content="">'],
-      ['a `sentry-trace` meta tag without content', '<meta name="sentry-trace">'],
-      ['an invalid `sentry-trace` meta tag', '<meta name="sentry-trace" content="not-a-trace">'],
+      ['an empty `mytracelight-trace` meta tag', '<meta name="mytracelight-trace" content="">'],
+      ['a `mytracelight-trace` meta tag without content', '<meta name="mytracelight-trace">'],
+      ['an invalid `mytracelight-trace` meta tag', '<meta name="mytracelight-trace" content="not-a-trace">'],
       [
-        'a `sentry-trace` meta tag of another trace without its baggage',
-        `${serverMetaTags}<meta name="sentry-trace" content="${foreignTrace.mytracelightTrace}">`,
+        'a `mytracelight-trace` meta tag of another trace without its baggage',
+        `${serverMetaTags}<meta name="mytracelight-trace" content="${foreignTrace.mytracelightTrace}">`,
       ],
       ['only a `baggage` meta tag of another trace', `<meta name="baggage" content="${foreignTrace.baggage}">`],
       ['unrelated meta tags', '<meta name="viewport" content="width=device-width">'],
@@ -282,7 +284,7 @@ describe('pagesRouterInstrumentPageLoad', () => {
       function setServerTimingTrace(mytracelightTrace: string): void {
         vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
           {
-            serverTiming: [{ name: 'sentry-trace', description: mytracelightTrace, duration: 0 }],
+            serverTiming: [{ name: 'mytracelight-trace', description: mytracelightTrace, duration: 0 }],
           } as unknown as PerformanceEntry,
         ]);
       }
@@ -315,7 +317,10 @@ describe('pagesRouterInstrumentPageLoad', () => {
     it('still names an `/_error` pageload after the `__NEXT_DATA__` baggage', () => {
       const emit = instrumentPageLoad(
         foreignMetaTags,
-        { _sentryTraceData: nextDataTrace.mytracelightTrace, _sentryBaggage: 'sentry-transaction=GET /users/[id]' },
+        {
+          _mytracelightTraceData: nextDataTrace.mytracelightTrace,
+          _mytracelightBaggage: 'mytracelight-transaction=GET /users/[id]',
+        },
         '/_error',
       );
 
@@ -444,9 +449,9 @@ describe('pagesRouterInstrumentNavigation', () => {
       const expectedStartSpanOptions = {
         name: expectedTransactionName,
         attributes: {
-          'sentry.op': 'navigation',
-          'sentry.origin': 'auto.navigation.nextjs.pages_router_instrumentation',
-          'sentry.segment.name.source': expectedTransactionSource,
+          'mytracelight.op': 'navigation',
+          'mytracelight.origin': 'auto.navigation.nextjs.pages_router_instrumentation',
+          'mytracelight.segment.name.source': expectedTransactionSource,
           ...(expectedTransactionSource === 'route' ? { [URL_TEMPLATE]: expectedTransactionName } : {}),
         },
       };

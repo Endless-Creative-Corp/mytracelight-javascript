@@ -30,7 +30,7 @@ vi.mock('../../src/debug-build', () => ({
 // Mock helpers
 vi.mock('../../src/helpers', () => ({
   WINDOW: {
-    _sentryDebugIds: undefined,
+    _mytracelightDebugIds: undefined,
   },
   ignoreNextOnErrorMatching: vi.fn(),
 }));
@@ -49,13 +49,13 @@ describe('webWorkerIntegration', () => {
   let mockWorker: {
     addEventListener: ReturnType<typeof vi.fn>;
     postMessage: ReturnType<typeof vi.fn>;
-    _sentryDebugIds?: Record<string, string>;
+    _mytracelightDebugIds?: Record<string, string>;
   };
 
   let mockWorker2: {
     addEventListener: ReturnType<typeof vi.fn>;
     postMessage: ReturnType<typeof vi.fn>;
-    _sentryDebugIds?: Record<string, string>;
+    _mytracelightDebugIds?: Record<string, string>;
   };
 
   let mockEvent: {
@@ -67,7 +67,7 @@ describe('webWorkerIntegration', () => {
     vi.clearAllMocks();
 
     // Reset WINDOW mock
-    (helpers.WINDOW as any)._sentryDebugIds = undefined;
+    (helpers.WINDOW as any)._mytracelightDebugIds = undefined;
 
     // Setup mock worker
     mockWorker = {
@@ -141,10 +141,10 @@ describe('webWorkerIntegration', () => {
         expect(mockDebugLog).not.toHaveBeenCalled();
       });
 
-      it('ignores plain objects without _sentryMessage flag', () => {
+      it('ignores plain objects without _mytracelightMessage flag', () => {
         mockEvent.data = {
           someData: 'value',
-          _sentry: {},
+          _mytracelight: {},
         };
 
         messageHandler(mockEvent);
@@ -155,8 +155,8 @@ describe('webWorkerIntegration', () => {
 
       it('processes valid MyTraceLight messages', () => {
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryDebugIds: { 'file1.js': 'debug-id-1' },
+          _mytracelightMessage: true,
+          _mytracelightDebugIds: { 'file1.js': 'debug-id-1' },
         };
 
         messageHandler(mockEvent);
@@ -166,11 +166,11 @@ describe('webWorkerIntegration', () => {
       });
 
       it('merges debug IDs with worker precedence for new IDs', () => {
-        (helpers.WINDOW as any)._sentryDebugIds = undefined;
+        (helpers.WINDOW as any)._mytracelightDebugIds = undefined;
 
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryDebugIds: {
+          _mytracelightMessage: true,
+          _mytracelightDebugIds: {
             'worker-file1.js': 'worker-debug-1',
             'worker-file2.js': 'worker-debug-2',
           },
@@ -178,21 +178,21 @@ describe('webWorkerIntegration', () => {
 
         messageHandler(mockEvent);
 
-        expect((helpers.WINDOW as any)._sentryDebugIds).toEqual({
+        expect((helpers.WINDOW as any)._mytracelightDebugIds).toEqual({
           'worker-file1.js': 'worker-debug-1',
           'worker-file2.js': 'worker-debug-2',
         });
       });
 
       it('gives main thread precedence over worker for conflicting debug IDs', () => {
-        (helpers.WINDOW as any)._sentryDebugIds = {
+        (helpers.WINDOW as any)._mytracelightDebugIds = {
           'shared-file.js': 'main-debug-id',
           'main-only.js': 'main-debug-2',
         };
 
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryDebugIds: {
+          _mytracelightMessage: true,
+          _mytracelightDebugIds: {
             'shared-file.js': 'worker-debug-id', // Should be overridden
             'worker-only.js': 'worker-debug-3', // Should be kept
           },
@@ -200,7 +200,7 @@ describe('webWorkerIntegration', () => {
 
         messageHandler(mockEvent);
 
-        expect((helpers.WINDOW as any)._sentryDebugIds).toEqual({
+        expect((helpers.WINDOW as any)._mytracelightDebugIds).toEqual({
           'shared-file.js': 'main-debug-id', // Main thread wins
           'main-only.js': 'main-debug-2', // Main thread preserved
           'worker-only.js': 'worker-debug-3', // Worker added
@@ -208,81 +208,84 @@ describe('webWorkerIntegration', () => {
       });
 
       it('handles empty debug IDs from worker', () => {
-        (helpers.WINDOW as any)._sentryDebugIds = { 'main.js': 'main-debug' };
+        (helpers.WINDOW as any)._mytracelightDebugIds = { 'main.js': 'main-debug' };
 
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryDebugIds: {},
+          _mytracelightMessage: true,
+          _mytracelightDebugIds: {},
         };
 
         messageHandler(mockEvent);
 
-        expect((helpers.WINDOW as any)._sentryDebugIds).toEqual({
+        expect((helpers.WINDOW as any)._mytracelightDebugIds).toEqual({
           'main.js': 'main-debug',
         });
       });
 
       it('processes module metadata from worker', () => {
-        (helpers.WINDOW as any)._sentryModuleMetadata = undefined;
+        (helpers.WINDOW as any)._mytracelightModuleMetadata = undefined;
         const moduleMetadata = {
-          'Error\n    at worker-file1.js:1:1': { '_sentryBundlerPluginAppKey:my-app': true },
-          'Error\n    at worker-file2.js:2:2': { '_sentryBundlerPluginAppKey:my-app': true },
+          'Error\n    at worker-file1.js:1:1': { '_mytracelightBundlerPluginAppKey:my-app': true },
+          'Error\n    at worker-file2.js:2:2': { '_mytracelightBundlerPluginAppKey:my-app': true },
         };
 
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryModuleMetadata: moduleMetadata,
+          _mytracelightMessage: true,
+          _mytracelightModuleMetadata: moduleMetadata,
         };
 
         messageHandler(mockEvent);
 
         expect(mockEvent.stopImmediatePropagation).toHaveBeenCalled();
-        expect(mockDebugLog).toHaveBeenCalledWith('MyTraceLight module metadata web worker message received', mockEvent.data);
-        expect((helpers.WINDOW as any)._sentryModuleMetadata).toEqual(moduleMetadata);
+        expect(mockDebugLog).toHaveBeenCalledWith(
+          'MyTraceLight module metadata web worker message received',
+          mockEvent.data,
+        );
+        expect((helpers.WINDOW as any)._mytracelightModuleMetadata).toEqual(moduleMetadata);
       });
 
       it('handles message with both debug IDs and module metadata', () => {
-        (helpers.WINDOW as any)._sentryModuleMetadata = undefined;
+        (helpers.WINDOW as any)._mytracelightModuleMetadata = undefined;
         const moduleMetadata = {
-          'Error\n    at worker-file.js:1:1': { '_sentryBundlerPluginAppKey:my-app': true },
+          'Error\n    at worker-file.js:1:1': { '_mytracelightBundlerPluginAppKey:my-app': true },
         };
 
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryDebugIds: { 'worker-file.js': 'debug-id-1' },
-          _sentryModuleMetadata: moduleMetadata,
+          _mytracelightMessage: true,
+          _mytracelightDebugIds: { 'worker-file.js': 'debug-id-1' },
+          _mytracelightModuleMetadata: moduleMetadata,
         };
 
         messageHandler(mockEvent);
 
         expect(mockEvent.stopImmediatePropagation).toHaveBeenCalled();
-        expect((helpers.WINDOW as any)._sentryModuleMetadata).toEqual(moduleMetadata);
-        expect((helpers.WINDOW as any)._sentryDebugIds).toEqual({
+        expect((helpers.WINDOW as any)._mytracelightModuleMetadata).toEqual(moduleMetadata);
+        expect((helpers.WINDOW as any)._mytracelightDebugIds).toEqual({
           'worker-file.js': 'debug-id-1',
         });
       });
 
       it('accepts message with only module metadata', () => {
-        (helpers.WINDOW as any)._sentryModuleMetadata = undefined;
+        (helpers.WINDOW as any)._mytracelightModuleMetadata = undefined;
         const moduleMetadata = {
-          'Error\n    at worker-file.js:1:1': { '_sentryBundlerPluginAppKey:my-app': true },
+          'Error\n    at worker-file.js:1:1': { '_mytracelightBundlerPluginAppKey:my-app': true },
         };
 
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryModuleMetadata: moduleMetadata,
+          _mytracelightMessage: true,
+          _mytracelightModuleMetadata: moduleMetadata,
         };
 
         messageHandler(mockEvent);
 
         expect(mockEvent.stopImmediatePropagation).toHaveBeenCalled();
-        expect((helpers.WINDOW as any)._sentryModuleMetadata).toEqual(moduleMetadata);
+        expect((helpers.WINDOW as any)._mytracelightModuleMetadata).toEqual(moduleMetadata);
       });
 
       it('ignores invalid module metadata', () => {
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryModuleMetadata: 'not-an-object',
+          _mytracelightMessage: true,
+          _mytracelightModuleMetadata: 'not-an-object',
         };
 
         messageHandler(mockEvent);
@@ -291,7 +294,7 @@ describe('webWorkerIntegration', () => {
       });
 
       it('processes WASM images from worker', () => {
-        (helpers.WINDOW as any)._sentryWasmImages = undefined;
+        (helpers.WINDOW as any)._mytracelightWasmImages = undefined;
         const wasmImages = [
           {
             type: 'wasm',
@@ -303,19 +306,22 @@ describe('webWorkerIntegration', () => {
         ];
 
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryWasmImages: wasmImages,
+          _mytracelightMessage: true,
+          _mytracelightWasmImages: wasmImages,
         };
 
         messageHandler(mockEvent);
 
         expect(mockEvent.stopImmediatePropagation).toHaveBeenCalled();
-        expect(mockDebugLog).toHaveBeenCalledWith('MyTraceLight WASM images web worker message received', mockEvent.data);
-        expect((helpers.WINDOW as any)._sentryWasmImages).toEqual(wasmImages);
+        expect(mockDebugLog).toHaveBeenCalledWith(
+          'MyTraceLight WASM images web worker message received',
+          mockEvent.data,
+        );
+        expect((helpers.WINDOW as any)._mytracelightWasmImages).toEqual(wasmImages);
       });
 
       it('deduplicates WASM images by code_file URL', () => {
-        (helpers.WINDOW as any)._sentryWasmImages = [
+        (helpers.WINDOW as any)._mytracelightWasmImages = [
           {
             type: 'wasm',
             code_id: 'abc123',
@@ -326,8 +332,8 @@ describe('webWorkerIntegration', () => {
         ];
 
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryWasmImages: [
+          _mytracelightMessage: true,
+          _mytracelightWasmImages: [
             {
               type: 'wasm',
               code_id: 'abc123',
@@ -347,7 +353,7 @@ describe('webWorkerIntegration', () => {
 
         messageHandler(mockEvent);
 
-        expect((helpers.WINDOW as any)._sentryWasmImages).toEqual([
+        expect((helpers.WINDOW as any)._mytracelightWasmImages).toEqual([
           {
             type: 'wasm',
             code_id: 'abc123',
@@ -367,8 +373,8 @@ describe('webWorkerIntegration', () => {
 
       it('ignores invalid WASM images (not an array)', () => {
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryWasmImages: 'not-an-array',
+          _mytracelightMessage: true,
+          _mytracelightWasmImages: 'not-an-array',
         };
 
         messageHandler(mockEvent);
@@ -378,8 +384,8 @@ describe('webWorkerIntegration', () => {
 
       it('ignores WASM images with invalid array elements (null, undefined, missing code_file)', () => {
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryWasmImages: [null, undefined, { type: 'wasm' }, { code_file: 123 }],
+          _mytracelightMessage: true,
+          _mytracelightWasmImages: [null, undefined, { type: 'wasm' }, { code_file: 123 }],
         };
 
         messageHandler(mockEvent);
@@ -388,25 +394,28 @@ describe('webWorkerIntegration', () => {
       });
 
       it('gives main thread precedence over worker for conflicting module metadata', () => {
-        (helpers.WINDOW as any)._sentryModuleMetadata = {
-          'Error\n    at shared-file.js:1:1': { '_sentryBundlerPluginAppKey:main-app': true, source: 'main' },
-          'Error\n    at main-only.js:1:1': { '_sentryBundlerPluginAppKey:main-app': true },
+        (helpers.WINDOW as any)._mytracelightModuleMetadata = {
+          'Error\n    at shared-file.js:1:1': { '_mytracelightBundlerPluginAppKey:main-app': true, source: 'main' },
+          'Error\n    at main-only.js:1:1': { '_mytracelightBundlerPluginAppKey:main-app': true },
         };
 
         mockEvent.data = {
-          _sentryMessage: true,
-          _sentryModuleMetadata: {
-            'Error\n    at shared-file.js:1:1': { '_sentryBundlerPluginAppKey:worker-app': true, source: 'worker' },
-            'Error\n    at worker-only.js:1:1': { '_sentryBundlerPluginAppKey:worker-app': true },
+          _mytracelightMessage: true,
+          _mytracelightModuleMetadata: {
+            'Error\n    at shared-file.js:1:1': {
+              '_mytracelightBundlerPluginAppKey:worker-app': true,
+              source: 'worker',
+            },
+            'Error\n    at worker-only.js:1:1': { '_mytracelightBundlerPluginAppKey:worker-app': true },
           },
         };
 
         messageHandler(mockEvent);
 
-        expect((helpers.WINDOW as any)._sentryModuleMetadata).toEqual({
-          'Error\n    at shared-file.js:1:1': { '_sentryBundlerPluginAppKey:main-app': true, source: 'main' }, // Main thread wins
-          'Error\n    at main-only.js:1:1': { '_sentryBundlerPluginAppKey:main-app': true }, // Main thread preserved
-          'Error\n    at worker-only.js:1:1': { '_sentryBundlerPluginAppKey:worker-app': true }, // Worker added
+        expect((helpers.WINDOW as any)._mytracelightModuleMetadata).toEqual({
+          'Error\n    at shared-file.js:1:1': { '_mytracelightBundlerPluginAppKey:main-app': true, source: 'main' }, // Main thread wins
+          'Error\n    at main-only.js:1:1': { '_mytracelightBundlerPluginAppKey:main-app': true }, // Main thread preserved
+          'Error\n    at worker-only.js:1:1': { '_mytracelightBundlerPluginAppKey:worker-app': true }, // Worker added
         });
       });
     });
@@ -417,8 +426,8 @@ describe('registerWebWorker', () => {
   let mockWorkerSelf: {
     postMessage: ReturnType<typeof vi.fn>;
     addEventListener: ReturnType<typeof vi.fn>;
-    _sentryDebugIds?: Record<string, string>;
-    _sentryModuleMetadata?: Record<string, any>;
+    _mytracelightDebugIds?: Record<string, string>;
+    _mytracelightModuleMetadata?: Record<string, any>;
     location?: { href?: string };
   };
 
@@ -438,19 +447,19 @@ describe('registerWebWorker', () => {
     Error.stackTraceLimit = originalStackTraceLimit;
   });
 
-  it('posts message with _sentryMessage flag', () => {
+  it('posts message with _mytracelightMessage flag', () => {
     registerWebWorker({ self: mockWorkerSelf as any });
 
     expect(mockWorkerSelf.postMessage).toHaveBeenCalledTimes(1);
     expect(mockWorkerSelf.postMessage).toHaveBeenCalledWith({
-      _sentryMessage: true,
-      _sentryDebugIds: undefined,
-      _sentryModuleMetadata: undefined,
+      _mytracelightMessage: true,
+      _mytracelightDebugIds: undefined,
+      _mytracelightModuleMetadata: undefined,
     });
   });
 
   it('includes debug IDs when available', () => {
-    mockWorkerSelf._sentryDebugIds = {
+    mockWorkerSelf._mytracelightDebugIds = {
       'worker-file1.js': 'debug-id-1',
       'worker-file2.js': 'debug-id-2',
     };
@@ -459,75 +468,75 @@ describe('registerWebWorker', () => {
 
     expect(mockWorkerSelf.postMessage).toHaveBeenCalledTimes(1);
     expect(mockWorkerSelf.postMessage).toHaveBeenCalledWith({
-      _sentryMessage: true,
-      _sentryDebugIds: {
+      _mytracelightMessage: true,
+      _mytracelightDebugIds: {
         'worker-file1.js': 'debug-id-1',
         'worker-file2.js': 'debug-id-2',
       },
-      _sentryModuleMetadata: undefined,
+      _mytracelightModuleMetadata: undefined,
     });
   });
 
   it('handles undefined debug IDs', () => {
-    mockWorkerSelf._sentryDebugIds = undefined;
+    mockWorkerSelf._mytracelightDebugIds = undefined;
 
     registerWebWorker({ self: mockWorkerSelf as any });
 
     expect(mockWorkerSelf.postMessage).toHaveBeenCalledTimes(1);
     expect(mockWorkerSelf.postMessage).toHaveBeenCalledWith({
-      _sentryMessage: true,
-      _sentryDebugIds: undefined,
-      _sentryModuleMetadata: undefined,
+      _mytracelightMessage: true,
+      _mytracelightDebugIds: undefined,
+      _mytracelightModuleMetadata: undefined,
     });
   });
 
   it('includes raw module metadata when available', () => {
     const rawMetadata = {
-      'Error\n    at worker-file1.js:1:1': { '_sentryBundlerPluginAppKey:my-app': true },
-      'Error\n    at worker-file2.js:1:1': { '_sentryBundlerPluginAppKey:my-app': true },
+      'Error\n    at worker-file1.js:1:1': { '_mytracelightBundlerPluginAppKey:my-app': true },
+      'Error\n    at worker-file2.js:1:1': { '_mytracelightBundlerPluginAppKey:my-app': true },
     };
 
-    mockWorkerSelf._sentryModuleMetadata = rawMetadata;
+    mockWorkerSelf._mytracelightModuleMetadata = rawMetadata;
 
     registerWebWorker({ self: mockWorkerSelf as any });
 
     expect(mockWorkerSelf.postMessage).toHaveBeenCalledWith({
-      _sentryMessage: true,
-      _sentryDebugIds: undefined,
-      _sentryModuleMetadata: rawMetadata,
+      _mytracelightMessage: true,
+      _mytracelightDebugIds: undefined,
+      _mytracelightModuleMetadata: rawMetadata,
     });
   });
 
   it('sends undefined module metadata when not available', () => {
-    mockWorkerSelf._sentryModuleMetadata = undefined;
+    mockWorkerSelf._mytracelightModuleMetadata = undefined;
 
     registerWebWorker({ self: mockWorkerSelf as any });
 
     expect(mockWorkerSelf.postMessage).toHaveBeenCalledWith({
-      _sentryMessage: true,
-      _sentryDebugIds: undefined,
-      _sentryModuleMetadata: undefined,
+      _mytracelightMessage: true,
+      _mytracelightDebugIds: undefined,
+      _mytracelightModuleMetadata: undefined,
     });
   });
 
   it('includes both debug IDs and module metadata when both available', () => {
     const rawMetadata = {
-      'Error\n    at worker-file.js:1:1': { '_sentryBundlerPluginAppKey:my-app': true },
+      'Error\n    at worker-file.js:1:1': { '_mytracelightBundlerPluginAppKey:my-app': true },
     };
 
-    mockWorkerSelf._sentryDebugIds = {
+    mockWorkerSelf._mytracelightDebugIds = {
       'worker-file.js': 'debug-id-1',
     };
-    mockWorkerSelf._sentryModuleMetadata = rawMetadata;
+    mockWorkerSelf._mytracelightModuleMetadata = rawMetadata;
 
     registerWebWorker({ self: mockWorkerSelf as any });
 
     expect(mockWorkerSelf.postMessage).toHaveBeenCalledWith({
-      _sentryMessage: true,
-      _sentryDebugIds: {
+      _mytracelightMessage: true,
+      _mytracelightDebugIds: {
         'worker-file.js': 'debug-id-1',
       },
-      _sentryModuleMetadata: rawMetadata,
+      _mytracelightModuleMetadata: rawMetadata,
     });
   });
 
@@ -558,8 +567,8 @@ describe('registerWebWorker', () => {
       });
 
       expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-        _sentryMessage: true,
-        _sentryWorkerError: {
+        _mytracelightMessage: true,
+        _mytracelightWorkerError: {
           reason: error,
           filename: 'http://localhost/worker.js',
           kind: 'error',
@@ -580,8 +589,8 @@ describe('registerWebWorker', () => {
       trigger('error', { error });
 
       expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-        _sentryMessage: true,
-        _sentryWorkerError: expect.objectContaining({ reason: error, name: 'RuntimeError' }),
+        _mytracelightMessage: true,
+        _mytracelightWorkerError: expect.objectContaining({ reason: error, name: 'RuntimeError' }),
       });
     });
 
@@ -591,8 +600,8 @@ describe('registerWebWorker', () => {
       trigger('error', { error: null, message: 'Uncaught Error: boom', lineno: 3, colno: 7 });
 
       expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-        _sentryMessage: true,
-        _sentryWorkerError: expect.objectContaining({
+        _mytracelightMessage: true,
+        _mytracelightWorkerError: expect.objectContaining({
           reason: 'Uncaught Error: boom',
           kind: 'error',
           name: undefined,
@@ -609,8 +618,8 @@ describe('registerWebWorker', () => {
       trigger('unhandledrejection', { reason });
 
       expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-        _sentryMessage: true,
-        _sentryWorkerError: {
+        _mytracelightMessage: true,
+        _mytracelightWorkerError: {
           reason,
           filename: undefined,
           kind: 'unhandledrejection',
@@ -628,8 +637,8 @@ describe('registerWebWorker', () => {
       trigger('unhandledrejection', { reason });
 
       expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-        _sentryMessage: true,
-        _sentryWorkerError: expect.objectContaining({ reason, fetchStack: 'stored stack' }),
+        _mytracelightMessage: true,
+        _mytracelightWorkerError: expect.objectContaining({ reason, fetchStack: 'stored stack' }),
       });
     });
 
@@ -641,8 +650,8 @@ describe('registerWebWorker', () => {
       trigger('unhandledrejection', { reason });
 
       expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-        _sentryMessage: true,
-        _sentryWorkerError: expect.objectContaining({ reason, fetchUrlHost: 'example.com' }),
+        _mytracelightMessage: true,
+        _mytracelightWorkerError: expect.objectContaining({ reason, fetchUrlHost: 'example.com' }),
       });
     });
 
@@ -662,8 +671,8 @@ describe('registerWebWorker', () => {
         // retry no longer carries the function that blocked the first one.
         expect(mockWorkerSelf.postMessage).toHaveBeenCalledTimes(3);
         expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-          _sentryMessage: true,
-          _sentryWorkerError: expect.objectContaining({
+          _mytracelightMessage: true,
+          _mytracelightWorkerError: expect.objectContaining({
             reason: { message: 'boom', stack: error.stack },
             plainError: true,
             name: 'Error',
@@ -675,7 +684,7 @@ describe('registerWebWorker', () => {
       it('sends only plain data when the browser cannot clone errors at all', () => {
         registerWebWorker({ self: mockWorkerSelf as any });
         mockWorkerSelf.postMessage.mockImplementation(message => {
-          if (isError(message._sentryWorkerError?.reason)) {
+          if (isError(message._mytracelightWorkerError?.reason)) {
             throw new DOMException('could not be cloned', 'DataCloneError');
           }
         });
@@ -684,8 +693,8 @@ describe('registerWebWorker', () => {
         trigger('error', { error });
 
         expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-          _sentryMessage: true,
-          _sentryWorkerError: expect.objectContaining({
+          _mytracelightMessage: true,
+          _mytracelightWorkerError: expect.objectContaining({
             reason: { message: 'boom', stack: error.stack },
             plainError: true,
           }),
@@ -700,8 +709,8 @@ describe('registerWebWorker', () => {
         trigger('error', { error: exception });
 
         expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-          _sentryMessage: true,
-          _sentryWorkerError: expect.objectContaining({
+          _mytracelightMessage: true,
+          _mytracelightWorkerError: expect.objectContaining({
             reason: { message: 'wasm exception', stack: exception.stack },
             plainError: true,
             name: 'WebAssembly.Exception',
@@ -715,8 +724,8 @@ describe('registerWebWorker', () => {
         trigger('unhandledrejection', { reason: { retry: () => {} } });
 
         expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
-          _sentryMessage: true,
-          _sentryWorkerError: expect.objectContaining({
+          _mytracelightMessage: true,
+          _mytracelightWorkerError: expect.objectContaining({
             reason: { retry: '[Function: retry]' },
             plainError: false,
             kind: 'unhandledrejection',
@@ -740,7 +749,7 @@ describe('registerWebWorker and webWorkerIntegration', () => {
   beforeEach(() => {});
 
   it('work together (with multiple workers)', () => {
-    (helpers.WINDOW as any)._sentryDebugIds = {
+    (helpers.WINDOW as any)._mytracelightDebugIds = {
       'Error at \n /main-file1.js': 'main-debug-1',
       'Error at \n /main-file2.js': 'main-debug-2',
       'Error at \n /shared-file.js': 'main-debug-id',
@@ -752,7 +761,7 @@ describe('registerWebWorker and webWorkerIntegration', () => {
 
     // Setup mock worker
     const mockWorker = {
-      _sentryDebugIds: {
+      _mytracelightDebugIds: {
         'Error at \n /worker-file1.js': 'worker-debug-1',
         'Error at \n /worker-file2.js': 'worker-debug-2',
         'Error at \n /shared-file.js': 'worker-debug-id',
@@ -765,7 +774,7 @@ describe('registerWebWorker and webWorkerIntegration', () => {
     };
 
     const mockWorker2 = {
-      _sentryDebugIds: {
+      _mytracelightDebugIds: {
         'Error at \n /worker-2-file1.js': 'worker-2-debug-1',
         'Error at \n /worker-2-file2.js': 'worker-2-debug-2',
       },
@@ -778,7 +787,7 @@ describe('registerWebWorker and webWorkerIntegration', () => {
     };
 
     const mockWorker3 = {
-      _sentryDebugIds: {
+      _mytracelightDebugIds: {
         'Error at \n /worker-3-file1.js': 'worker-3-debug-1',
         'Error at \n /worker-3-file2.js': 'worker-3-debug-2',
       },
@@ -799,12 +808,12 @@ describe('registerWebWorker and webWorkerIntegration', () => {
     expect(mockWorker2.addEventListener).toHaveBeenCalledWith('message', expect.any(Function));
 
     expect(mockWorker.postMessage).toHaveBeenCalledWith({
-      _sentryMessage: true,
-      _sentryDebugIds: mockWorker._sentryDebugIds,
-      _sentryModuleMetadata: undefined,
+      _mytracelightMessage: true,
+      _mytracelightDebugIds: mockWorker._mytracelightDebugIds,
+      _mytracelightModuleMetadata: undefined,
     });
 
-    expect((helpers.WINDOW as any)._sentryDebugIds).toEqual({
+    expect((helpers.WINDOW as any)._mytracelightDebugIds).toEqual({
       'Error at \n /main-file1.js': 'main-debug-1',
       'Error at \n /main-file2.js': 'main-debug-2',
       'Error at \n /shared-file.js': 'main-debug-id',
@@ -820,12 +829,12 @@ describe('registerWebWorker and webWorkerIntegration', () => {
     expect(mockWorker3.addEventListener).toHaveBeenCalledWith('message', expect.any(Function));
 
     expect(mockWorker3.postMessage).toHaveBeenCalledWith({
-      _sentryMessage: true,
-      _sentryDebugIds: mockWorker3._sentryDebugIds,
-      _sentryModuleMetadata: undefined,
+      _mytracelightMessage: true,
+      _mytracelightDebugIds: mockWorker3._mytracelightDebugIds,
+      _mytracelightModuleMetadata: undefined,
     });
 
-    expect((helpers.WINDOW as any)._sentryDebugIds).toEqual({
+    expect((helpers.WINDOW as any)._mytracelightDebugIds).toEqual({
       'Error at \n /main-file1.js': 'main-debug-1',
       'Error at \n /main-file2.js': 'main-debug-2',
       'Error at \n /shared-file.js': 'main-debug-id',
@@ -865,13 +874,13 @@ describe('forwarded worker errors', () => {
       mockWorker.addEventListener,
       'message',
     )({
-      data: { _sentryMessage: true, ...data },
+      data: { _mytracelightMessage: true, ...data },
       stopImmediatePropagation: vi.fn(),
     });
   }
 
   function forward(workerError: Record<string, unknown>): void {
-    receive({ _sentryWorkerError: workerError });
+    receive({ _mytracelightWorkerError: workerError });
   }
 
   function expectCapturedException(exception: Record<string, unknown>): void {

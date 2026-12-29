@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { Client } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import type { NumericRange, RequestEvent } from '@sveltejs/kit';
@@ -34,9 +34,9 @@ describe('wrapServerRouteWithMyTraceLight', () => {
       expect(startSpanSpy).toHaveBeenCalledWith(
         {
           attributes: {
-            [SENTRY_OP]: 'function',
+            [MYTRACELIGHT_OP]: 'function',
             'code.function.name': 'GET',
-            [SENTRY_ORIGIN]: 'auto.function.sveltekit',
+            [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
             'http.request.method': 'GET',
             'http.route': '/api/users/:id',
           },
@@ -57,9 +57,9 @@ describe('wrapServerRouteWithMyTraceLight', () => {
       expect(startSpanSpy).toHaveBeenCalledWith(
         {
           attributes: {
-            [SENTRY_OP]: 'function',
+            [MYTRACELIGHT_OP]: 'function',
             'code.function.name': 'GET',
-            [SENTRY_ORIGIN]: 'auto.function.sveltekit',
+            [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
             'http.request.method': 'GET',
           },
           name: 'GET Server Route',
@@ -90,12 +90,12 @@ describe('wrapServerRouteWithMyTraceLight', () => {
         expect(startSpanSpy).toHaveBeenCalledWith(
           {
             attributes: {
-              [SENTRY_OP]: 'function',
+              [MYTRACELIGHT_OP]: 'function',
               'code.function.name': 'GET',
-              [SENTRY_ORIGIN]: 'auto.function.sveltekit',
+              [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
               'http.request.method': 'GET',
               'http.route': '/api/users/:id',
-              'sentry.description': 'GET /api/users/:id',
+              'mytracelight.description': 'GET /api/users/:id',
             },
             name: 'GET',
             onlyIfParent: true,
@@ -112,11 +112,11 @@ describe('wrapServerRouteWithMyTraceLight', () => {
         expect(startSpanSpy).toHaveBeenCalledWith(
           {
             attributes: {
-              [SENTRY_OP]: 'function',
+              [MYTRACELIGHT_OP]: 'function',
               'code.function.name': 'GET',
-              [SENTRY_ORIGIN]: 'auto.function.sveltekit',
+              [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
               'http.request.method': 'GET',
-              'sentry.description': 'GET Server Route',
+              'mytracelight.description': 'GET Server Route',
             },
             name: 'GET',
             onlyIfParent: true,

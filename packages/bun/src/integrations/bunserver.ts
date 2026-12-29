@@ -1,7 +1,7 @@
 import type { Client, Integration, IntegrationFn, MaxRequestBodySize, Span, SpanAttributes } from '@mytracelight/core';
 import { debug, defineIntegration, getClient, withIsolationScope } from '@mytracelight/core';
 import type { AssertTrue, CheckServerRequestOptions, ServerRequestOptions } from '@mytracelight/core/server';
-import { URL_PATH_PARAMETER_KEY_BASE } from '@sentry/conventions/attributes';
+import { URL_PATH_PARAMETER_KEY_BASE } from '@mytracelight/conventions/attributes';
 import { wrapServerRequestHandler } from '@mytracelight/server-utils/request-handler';
 import type { Server, ServeOptions } from 'bun';
 
@@ -63,7 +63,7 @@ export type BunServerIntegrationOptions = {
   onSpanEnd?: (span: Span, request: Request, response: Response) => void;
 
   /**
-   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for
+   * Whether the integration should create [Sessions](https://app.mytracelight.my.id/docs) for
    * incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
    *
    * For a streamed response, the session ends when the stream finishes.

@@ -29,7 +29,7 @@ import { invokeOrchestrionInstrumentation } from '../orchestrion/instrumentation
 const INTEGRATION_NAME = LANGCHAIN_INTEGRATION_NAME;
 
 type EmbeddingsChannelContext = OrchestrionChannelContext & {
-  _sentryOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
+  _mytracelightOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
 };
 
 // LangChain drives the underlying AI provider SDKs itself, so while it's active those providers must
@@ -129,7 +129,7 @@ function instrumentEmbeddings(options: LangChainOptions): void {
       data => createEmbeddingsSpan(data, options),
       {
         beforeSpanEnd: (_span, data) =>
-          data._sentryOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result }),
+          data._mytracelightOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result }),
       },
     );
   }
@@ -143,7 +143,7 @@ function createEmbeddingsSpan(data: EmbeddingsChannelContext, options: LangChain
   const call: LangChainEmbeddingsCallInfo = { operation: 'embeddings', input: (data.arguments ?? [])[0] };
   const span = startInactiveSpan(_INTERNAL_getLangChainEmbeddingsSpanOptions(data.self, call, options));
   runGenAiSpanStart(options, span, call);
-  data._sentryOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
+  data._mytracelightOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
 
   return span;
 }

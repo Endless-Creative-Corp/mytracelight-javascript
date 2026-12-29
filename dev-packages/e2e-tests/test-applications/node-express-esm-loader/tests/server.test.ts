@@ -57,16 +57,16 @@ test('Should record a span for route with parameters', async ({ request }) => {
       'network.peer.address': { value: expect.any(String), type: 'string' },
       'network.peer.port': { value: expect.any(Number), type: 'integer' },
       'network.transport': { value: 'tcp', type: 'string' },
-      'sentry.kind': { value: 'server', type: 'string' },
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.http_server', type: 'string' },
-      'sentry.sample_rate': { value: 1, type: 'integer' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.kind': { value: 'server', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.http_server', type: 'string' },
+      'mytracelight.sample_rate': { value: 1, type: 'integer' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     }),
   );
 
   const spans = segmentEventSpans.filter(
-    span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+    span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
   );
   expect(spans.filter(span => span.name === 'query')).toEqual([
     expect.objectContaining({
@@ -80,8 +80,8 @@ test('Should record a span for route with parameters', async ({ request }) => {
       attributes: expect.objectContaining({
         'express.name': { value: 'query', type: 'string' },
         'express.type': { value: 'middleware', type: 'string' },
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'middleware', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'middleware', type: 'string' },
       }),
     }),
   ]);
@@ -98,8 +98,8 @@ test('Should record a span for route with parameters', async ({ request }) => {
       attributes: expect.objectContaining({
         'express.name': { value: 'expressInit', type: 'string' },
         'express.type': { value: 'middleware', type: 'string' },
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'middleware', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'middleware', type: 'string' },
       }),
     }),
   ]);
@@ -117,8 +117,8 @@ test('Should record a span for route with parameters', async ({ request }) => {
         'express.name': { value: '/test-transaction/:param', type: 'string' },
         'express.type': { value: 'request_handler', type: 'string' },
         'http.route': { value: '/test-transaction/:param', type: 'string' },
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'handler', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'handler', type: 'string' },
       }),
     }),
   ]);
@@ -143,7 +143,7 @@ test('Instruments MySQL via Orchestrion', async ({ baseURL }) => {
   expect(segmentEvent.attributes?.['http.response.status_code']?.value).toEqual(200);
 
   const spans = segmentEventSpans.filter(
-    span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+    span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
   );
   const dbSpans = spans.filter(span => getSpanOp(span) === 'db');
   expect(dbSpans).toHaveLength(2);
@@ -152,16 +152,16 @@ test('Instruments MySQL via Orchestrion', async ({ baseURL }) => {
       expect.objectContaining({
         name: 'SELECT',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'db', type: 'string' },
-          'sentry.origin': { value: 'auto.db.mysql', type: 'string' },
+          'mytracelight.op': { value: 'db', type: 'string' },
+          'mytracelight.origin': { value: 'auto.db.mysql', type: 'string' },
           'db.query.text': { value: 'SELECT ? + ? AS solution', type: 'string' },
         }),
       }),
       expect.objectContaining({
         name: 'SELECT',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'db', type: 'string' },
-          'sentry.origin': { value: 'auto.db.mysql', type: 'string' },
+          'mytracelight.op': { value: 'db', type: 'string' },
+          'mytracelight.origin': { value: 'auto.db.mysql', type: 'string' },
           'db.query.text': { value: 'SELECT NOW()', type: 'string' },
         }),
       }),

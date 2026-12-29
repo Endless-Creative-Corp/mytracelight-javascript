@@ -28,9 +28,9 @@ test('Sends a pageload span', async ({ page, baseURL }) => {
   expect(span.trace_id).toEqual(expect.stringMatching(/[a-f0-9]{32}/));
   expect(span.status).toBe('ok');
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.nextjs.app_router_instrumentation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'react.version': { value: expect.any(String), type: 'string' },

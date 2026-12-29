@@ -14,9 +14,9 @@ test('sends a pageload span with a parameterized URL', async ({ page }) => {
     name: '/home/',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'pageload' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.angular' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.angular' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/home/' },
       'url.path': { type: 'string', value: '/home' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/home$/) },
@@ -44,9 +44,9 @@ test('sends a navigation span with a parameterized URL', async ({ page }) => {
     name: '/users/:id/',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'navigation' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.angular' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.angular' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/users/:id/' },
       'url.path': { type: 'string', value: '/users/123' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/123$/) },
@@ -76,9 +76,9 @@ test('sends a navigation span even if the pageload span is still active', async 
     name: '/home/',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'pageload' },
-      'sentry.origin': { type: 'string', value: 'auto.pageload.angular' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'pageload' },
+      'mytracelight.origin': { type: 'string', value: 'auto.pageload.angular' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/home/' },
       'url.path': { type: 'string', value: '/home' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/home$/) },
@@ -89,9 +89,9 @@ test('sends a navigation span even if the pageload span is still active', async 
     name: '/users/:id/',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'navigation' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.angular' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.angular' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/users/:id/' },
       'url.path': { type: 'string', value: '/users/123' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/123$/) },
@@ -137,9 +137,9 @@ test('groups redirects within one navigation root span', async ({ page }) => {
     name: '/users/:id/',
     is_segment: true,
     attributes: {
-      'sentry.op': { type: 'string', value: 'navigation' },
-      'sentry.origin': { type: 'string', value: 'auto.navigation.angular' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.op': { type: 'string', value: 'navigation' },
+      'mytracelight.origin': { type: 'string', value: 'auto.navigation.angular' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
       'url.template': { type: 'string', value: '/users/:id/' },
       'url.path': { type: 'string', value: '/users/456' },
       'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/456$/) },
@@ -185,9 +185,9 @@ test.describe('finish routing span', () => {
       name: 'Navigation',
       is_segment: true,
       attributes: {
-        'sentry.op': { type: 'string', value: 'navigation' },
-        'sentry.origin': { type: 'string', value: 'auto.navigation.angular' },
-        'sentry.segment.name.source': { type: 'string', value: 'url' },
+        'mytracelight.op': { type: 'string', value: 'navigation' },
+        'mytracelight.origin': { type: 'string', value: 'auto.navigation.angular' },
+        'mytracelight.segment.name.source': { type: 'string', value: 'url' },
         'url.path': { type: 'string', value: '/cancel' },
         'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/cancel$/) },
         // url.template is not set because the navigation was cancelled before Angular fully resolved the route
@@ -230,9 +230,9 @@ test.describe('finish routing span', () => {
       name: 'Navigation',
       is_segment: true,
       attributes: {
-        'sentry.op': { type: 'string', value: 'navigation' },
-        'sentry.origin': { type: 'string', value: 'auto.navigation.angular' },
-        'sentry.segment.name.source': { type: 'string', value: 'url' },
+        'mytracelight.op': { type: 'string', value: 'navigation' },
+        'mytracelight.origin': { type: 'string', value: 'auto.navigation.angular' },
+        'mytracelight.segment.name.source': { type: 'string', value: 'url' },
         'url.path': { type: 'string', value: '/non-existent' },
         'url.full': { type: 'string', value: expect.stringMatching(/^https?:\/\/localhost:\d+\/non-existent$/) },
         // url.template is not set because the navigation failed before Angular fully resolved the route
@@ -258,7 +258,8 @@ test.describe('TraceDirective', () => {
             getSpanOp(span) === 'navigation' &&
             span.attributes['url.path']?.value === '/component-tracking',
         ) &&
-        spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.ui.angular.trace_directive').length >= 2
+        spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.ui.angular.trace_directive')
+          .length >= 2
       );
     });
 
@@ -268,7 +269,7 @@ test.describe('TraceDirective', () => {
     const [_, spans] = await Promise.all([page.locator('#componentTracking').click(), spansPromise]);
 
     const traceDirectiveSpans = spans.filter(
-      span => span.attributes['sentry.origin']?.value === 'auto.ui.angular.trace_directive',
+      span => span.attributes['mytracelight.origin']?.value === 'auto.ui.angular.trace_directive',
     );
 
     expect(traceDirectiveSpans).toHaveLength(2);
@@ -277,19 +278,19 @@ test.describe('TraceDirective', () => {
         expect.objectContaining({
           name: 'sample-component', // custom component name passed to trace directive
           attributes: expect.objectContaining({
-            'sentry.op': { type: 'string', value: 'ui.mount' },
-            'sentry.origin': { type: 'string', value: 'auto.ui.angular.trace_directive' },
+            'mytracelight.op': { type: 'string', value: 'ui.mount' },
+            'mytracelight.origin': { type: 'string', value: 'auto.ui.angular.trace_directive' },
             'ui.component_name': { type: 'string', value: 'sample-component' },
-            'sentry.description': { type: 'string', value: '<sample-component>' },
+            'mytracelight.description': { type: 'string', value: '<sample-component>' },
           }),
         }),
         expect.objectContaining({
           name: 'app-sample-component', // fallback element tag name
           attributes: expect.objectContaining({
-            'sentry.op': { type: 'string', value: 'ui.mount' },
-            'sentry.origin': { type: 'string', value: 'auto.ui.angular.trace_directive' },
+            'mytracelight.op': { type: 'string', value: 'ui.mount' },
+            'mytracelight.origin': { type: 'string', value: 'auto.ui.angular.trace_directive' },
             'ui.component_name': { type: 'string', value: 'app-sample-component' },
-            'sentry.description': { type: 'string', value: '<app-sample-component>' },
+            'mytracelight.description': { type: 'string', value: '<app-sample-component>' },
           }),
         }),
       ]),
@@ -306,7 +307,8 @@ test.describe('TraceClass Decorator', () => {
             span.is_segment &&
             getSpanOp(span) === 'navigation' &&
             span.attributes['url.path']?.value === '/component-tracking',
-        ) && spans.some(span => span.attributes['sentry.origin']?.value === 'auto.ui.angular.trace_class_decorator')
+        ) &&
+        spans.some(span => span.attributes['mytracelight.origin']?.value === 'auto.ui.angular.trace_class_decorator')
       );
     });
 
@@ -316,7 +318,7 @@ test.describe('TraceClass Decorator', () => {
     const [_, spans] = await Promise.all([page.locator('#componentTracking').click(), spansPromise]);
 
     const classDecoratorSpan = spans.find(
-      span => span.attributes['sentry.origin']?.value === 'auto.ui.angular.trace_class_decorator',
+      span => span.attributes['mytracelight.origin']?.value === 'auto.ui.angular.trace_class_decorator',
     );
 
     expect(classDecoratorSpan).toBeDefined();
@@ -324,10 +326,10 @@ test.describe('TraceClass Decorator', () => {
       expect.objectContaining({
         name: 'ComponentTrackingComponent',
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'ui.mount' },
-          'sentry.origin': { type: 'string', value: 'auto.ui.angular.trace_class_decorator' },
+          'mytracelight.op': { type: 'string', value: 'ui.mount' },
+          'mytracelight.origin': { type: 'string', value: 'auto.ui.angular.trace_class_decorator' },
           'ui.component_name': { type: 'string', value: 'ComponentTrackingComponent' },
-          'sentry.description': { type: 'string', value: '<ComponentTrackingComponent>' },
+          'mytracelight.description': { type: 'string', value: '<ComponentTrackingComponent>' },
         }),
       }),
     );
@@ -364,10 +366,10 @@ test.describe('TraceMethod Decorator', () => {
       expect.objectContaining({
         name: 'ngOnInit',
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'function' },
-          'sentry.origin': { type: 'string', value: 'auto.ui.angular.trace_method_decorator' },
+          'mytracelight.op': { type: 'string', value: 'function' },
+          'mytracelight.origin': { type: 'string', value: 'auto.ui.angular.trace_method_decorator' },
           'code.function.name': { type: 'string', value: 'ngOnInit' },
-          'sentry.description': { type: 'string', value: '<ngOnInit>' },
+          'mytracelight.description': { type: 'string', value: '<ngOnInit>' },
         }),
       }),
     );
@@ -402,9 +404,9 @@ test.describe('TraceMethod Decorator', () => {
       expect.objectContaining({
         name: 'Function execution',
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'function' },
-          'sentry.origin': { type: 'string', value: 'auto.ui.angular.trace_method_decorator' },
-          'sentry.description': { type: 'string', value: '<unnamed>' },
+          'mytracelight.op': { type: 'string', value: 'function' },
+          'mytracelight.origin': { type: 'string', value: 'auto.ui.angular.trace_method_decorator' },
+          'mytracelight.description': { type: 'string', value: '<unnamed>' },
           'code.function.name': { type: 'string', value: 'ngAfterViewInit' },
         }),
       }),

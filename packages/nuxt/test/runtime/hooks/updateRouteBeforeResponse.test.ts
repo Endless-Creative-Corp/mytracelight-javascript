@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE, MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { getActiveSpan, MyTraceLightSpan } from '@mytracelight/core';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { updateRouteBeforeResponse } from '../../../src/runtime/hooks/updateRouteBeforeResponse';
@@ -15,7 +15,7 @@ vi.mock(import('@mytracelight/core'), async importOriginal => {
 describe('updateRouteBeforeResponse', () => {
   const mockRootSpan = new MyTraceLightSpan({
     attributes: {
-      [SENTRY_OP]: 'http.server',
+      [MYTRACELIGHT_OP]: 'http.server',
     },
   });
   mockRootSpan.updateName = vi.fn();
@@ -40,7 +40,7 @@ describe('updateRouteBeforeResponse', () => {
       },
     } as never);
 
-    expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
     expect(mockRootSpan.setAttribute).toHaveBeenCalledWith('http.route', '/users/:id');
     expect(mockRootSpan.setAttribute).toHaveBeenCalledWith('params.id', '123');
     expect(mockRootSpan.setAttribute).toHaveBeenCalledWith('url.path.parameter.id', '123');
@@ -62,7 +62,7 @@ describe('updateRouteBeforeResponse', () => {
       },
     } as never);
 
-    expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
     expect(mockRootSpan.setAttribute).toHaveBeenCalledWith('http.route', '/users/:id');
     expect(mockRootSpan.setAttribute).toHaveBeenCalledWith('params.id', '123');
     expect(mockRootSpan.setAttribute).toHaveBeenCalledWith('url.path.parameter.id', '123');

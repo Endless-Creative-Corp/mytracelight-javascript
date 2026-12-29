@@ -73,7 +73,7 @@ export function transactionSink(): {
 }
 
 export function getSpanOp(span: SerializedStreamedSpan): string | undefined {
-  const attribute = span.attributes['sentry.op'];
+  const attribute = span.attributes['mytracelight.op'];
   return attribute?.type === 'string' ? attribute.value : undefined;
 }
 

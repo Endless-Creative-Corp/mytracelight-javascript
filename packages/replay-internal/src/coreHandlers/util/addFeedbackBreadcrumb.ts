@@ -24,7 +24,7 @@ export function addFeedbackBreadcrumb(replay: ReplayContainer, event: FeedbackEv
         payload: {
           timestamp: event.timestamp,
           type: 'default',
-          category: 'sentry.feedback',
+          category: 'mytracelight.feedback',
           data: {
             feedbackId: event.event_id,
           },

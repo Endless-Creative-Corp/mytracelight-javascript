@@ -2,8 +2,8 @@
 import {
   HTTP_REQUEST_METHOD,
   HTTP_RESPONSE_BODY_SIZE,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_DOMAIN,
@@ -12,9 +12,9 @@ import {
   URL_PATH,
   URL_QUERY,
   URL_SCHEME,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import type { Client } from './client';
 import { getClient } from './currentScopes';
 import { setHttpStatus, SPAN_STATUS_ERROR, spanIsIgnored } from './tracing';
@@ -179,9 +179,9 @@ export function _callOnRequestSpanEnd(
 }
 
 /**
- * Builds merged fetch headers that include `sentry-trace` and `baggage` (and optionally `traceparent`)
+ * Builds merged fetch headers that include `mytracelight-trace` and `baggage` (and optionally `traceparent`)
  * for the given request and init, without mutating the original request or options.
- * Returns `undefined` when there is no `sentry-trace` value to attach.
+ * Returns `undefined` when there is no `mytracelight-trace` value to attach.
  *
  * @internal Exported for cross-package instrumentation (for example Cloudflare Workers fetcher bindings)
  * and unit tests
@@ -205,7 +205,7 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
   propagateTraceparent?: boolean,
 ): PolymorphicRequestHeaders | undefined {
   const traceHeaders = getTraceData({ span, propagateTraceparent });
-  const mytracelightTrace = traceHeaders['sentry-trace'];
+  const mytracelightTrace = traceHeaders['mytracelight-trace'];
   const baggage = traceHeaders.baggage;
   const traceparent = traceHeaders.traceparent;
 
@@ -218,7 +218,7 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
 
   if (!originalHeaders) {
     return {
-      'sentry-trace': mytracelightTrace,
+      'mytracelight-trace': mytracelightTrace,
       ...(baggage && { baggage }),
       ...(traceparent && { traceparent }),
     };
@@ -226,8 +226,8 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
     const newHeaders = new Headers(originalHeaders);
 
     // We don't want to override manually added mytracelight headers
-    if (!newHeaders.get('sentry-trace')) {
-      newHeaders.set('sentry-trace', mytracelightTrace);
+    if (!newHeaders.get('mytracelight-trace')) {
+      newHeaders.set('mytracelight-trace', mytracelightTrace);
     }
 
     if (propagateTraceparent && traceparent && !newHeaders.get('traceparent')) {
@@ -248,8 +248,8 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
   } else if (isHeadersInitTupleArray(originalHeaders)) {
     const newHeaders = [...originalHeaders];
 
-    if (!newHeaders.find(header => header[0] === 'sentry-trace')) {
-      newHeaders.push(['sentry-trace', mytracelightTrace]);
+    if (!newHeaders.find(header => header[0] === 'mytracelight-trace')) {
+      newHeaders.push(['mytracelight-trace', mytracelightTrace]);
     }
 
     if (propagateTraceparent && traceparent && !newHeaders.find(header => header[0] === 'traceparent')) {
@@ -258,7 +258,9 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
 
     const prevBaggageHeaderWithMyTraceLightValues = originalHeaders.find(
       header =>
-        header[0] === 'baggage' && typeof header[1] === 'string' && baggageHeaderHasMyTraceLightBaggageValues(header[1]),
+        header[0] === 'baggage' &&
+        typeof header[1] === 'string' &&
+        baggageHeaderHasMyTraceLightBaggageValues(header[1]),
     );
 
     if (baggage && !prevBaggageHeaderWithMyTraceLightValues) {
@@ -269,7 +271,8 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
 
     return newHeaders;
   } else {
-    const existingMyTraceLightTraceHeader = 'sentry-trace' in originalHeaders ? originalHeaders['sentry-trace'] : undefined;
+    const existingMyTraceLightTraceHeader =
+      'mytracelight-trace' in originalHeaders ? originalHeaders['mytracelight-trace'] : undefined;
     const existingTraceparentHeader = 'traceparent' in originalHeaders ? originalHeaders.traceparent : undefined;
     const existingBaggageHeader = 'baggage' in originalHeaders ? originalHeaders.baggage : undefined;
 
@@ -290,11 +293,11 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
     }
 
     const newHeaders: {
-      'sentry-trace': string;
+      'mytracelight-trace': string;
       baggage?: string;
       traceparent?: string;
     } = Object.assign({}, originalHeaders, {
-      'sentry-trace': (existingMyTraceLightTraceHeader as string | undefined) ?? mytracelightTrace,
+      'mytracelight-trace': (existingMyTraceLightTraceHeader as string | undefined) ?? mytracelightTrace,
       ...(newBaggageHeaders.length > 0 && { baggage: newBaggageHeaders.join(',') }),
     });
 
@@ -393,9 +396,9 @@ function getFetchSpanAttributes(
     type: 'fetch',
     // oxlint-disable-next-line typescript/no-deprecated
     [HTTP_REQUEST_METHOD]: method,
-    [SENTRY_ORIGIN]: spanOrigin,
-    [SENTRY_OP]: HTTP_CLIENT,
-    [SENTRY_KIND]: 'client',
+    [MYTRACELIGHT_ORIGIN]: spanOrigin,
+    [MYTRACELIGHT_OP]: HTTP_CLIENT,
+    [MYTRACELIGHT_KIND]: 'client',
     [URL_DOMAIN]: domain,
   };
   if (parsedUrl) {

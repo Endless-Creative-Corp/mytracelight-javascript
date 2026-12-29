@@ -6,8 +6,8 @@ import {
   FAAS_COLDSTART,
   FAAS_INVOCATION_ID,
   FAAS_MAX_MEMORY,
-  SENTRY_OP,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+} from '@mytracelight/conventions/attributes';
 import { expect, vi } from 'vitest';
 import { createEsmAndCjsTests } from '../../../utils/runner';
 
@@ -95,7 +95,7 @@ createEsmAndCjsTests(__dirname, 'scenario.mjs', 'instrument.mjs', (createRunner,
       expect(items.find(item => item.is_segment)).toMatchObject({
         name: 'GET /:request',
         attributes: {
-          [SENTRY_OP]: { type: 'string', value: 'http.server' },
+          [MYTRACELIGHT_OP]: { type: 'string', value: 'http.server' },
           [CLOUD_PLATFORM]: { type: 'string', value: 'aws_lambda' },
           [CLOUD_REGION]: { type: 'string', value: 'us-east-1' },
           [FAAS_MAX_MEMORY]: { type: 'integer', value: 2_147_483_648 },

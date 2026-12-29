@@ -8,13 +8,13 @@ import {
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { Client, Scope, Span } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import {
@@ -134,15 +134,15 @@ describe('neonIntegration', () => {
         expect.objectContaining({
           name: 'SELECT * FROM "User"',
           attributes: expect.objectContaining({
-            [SENTRY_OP]: DB,
-            [SENTRY_KIND]: 'client',
+            [MYTRACELIGHT_OP]: DB,
+            [MYTRACELIGHT_KIND]: 'client',
             [DB_SYSTEM_NAME]: 'postgresql',
             [DB_NAMESPACE]: 'neondb',
             [DB_USER]: 'tim',
             [SERVER_ADDRESS]: 'ep-x.aws.neon.tech',
             [SERVER_PORT]: 5432,
             [DB_QUERY_TEXT]: 'SELECT * FROM "User"',
-            [SENTRY_ORIGIN]: 'auto.db.neon',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.neon',
           }),
         }),
       );
@@ -177,12 +177,12 @@ describe('neonIntegration', () => {
         expect.objectContaining({
           name: 'SELECT "User"',
           attributes: expect.objectContaining({
-            [SENTRY_OP]: DB,
-            [SENTRY_KIND]: 'client',
+            [MYTRACELIGHT_OP]: DB,
+            [MYTRACELIGHT_KIND]: 'client',
             [DB_SYSTEM_NAME]: 'postgresql',
             [DB_QUERY_TEXT]: 'SELECT * FROM "User" WHERE id = $1',
             [DB_QUERY_SUMMARY]: 'SELECT "User"',
-            [SENTRY_ORIGIN]: 'auto.db.neon',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.neon',
             [DB_OPERATION_BATCH_SIZE]: undefined,
           }),
         }),
@@ -227,7 +227,7 @@ describe('neonIntegration', () => {
             [DB_QUERY_TEXT]: 'INSERT INTO "User" ("name") VALUES ($1); SELECT * FROM "User"',
             [DB_QUERY_SUMMARY]: 'INSERT "User"; SELECT "User"',
             [DB_OPERATION_BATCH_SIZE]: 2,
-            [SENTRY_ORIGIN]: 'auto.db.neon',
+            [MYTRACELIGHT_ORIGIN]: 'auto.db.neon',
           }),
         }),
       );

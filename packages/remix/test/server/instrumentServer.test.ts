@@ -3,10 +3,10 @@ import {
   CODE_FUNCTION_NAME,
   HTTP_ROUTE,
   ROUTER_NAVIGATION_ROUTE_ID,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import * as MyTraceLightCoreServer from '@mytracelight/core/server';
@@ -29,7 +29,7 @@ describe('instrumentServer', () => {
     instrumentServer();
 
     expect(pkg.createRequestHandler).toBe(wrapped);
-    expect((pkg.createRequestHandler as WrappedFunction).__sentry_original__).toBe(createRequestHandler);
+    expect((pkg.createRequestHandler as WrappedFunction).__mytracelight_original__).toBe(createRequestHandler);
   });
 });
 
@@ -103,9 +103,9 @@ describe('instrumentBuild', () => {
         expect.objectContaining({
           name: expectedName,
           attributes: expect.objectContaining({
-            [SENTRY_OP]: FUNCTION,
+            [MYTRACELIGHT_OP]: FUNCTION,
             // The description keeps the name the span had before it went low cardinality.
-            [SENTRY_DESCRIPTION]: 'GET /users/:id',
+            [MYTRACELIGHT_DESCRIPTION]: 'GET /users/:id',
             [CODE_FUNCTION_NAME]: 'documentRequest',
           }),
         }),
@@ -152,9 +152,9 @@ describe('instrumentBuild', () => {
         expect.objectContaining({
           name: expectedName,
           attributes: expect.objectContaining({
-            [SENTRY_OP]: FUNCTION,
+            [MYTRACELIGHT_OP]: FUNCTION,
             // The description keeps the name the span had before it went low cardinality.
-            [SENTRY_DESCRIPTION]: 'routes/users.$id',
+            [MYTRACELIGHT_DESCRIPTION]: 'routes/users.$id',
             [CODE_FUNCTION_NAME]: 'loader',
             // The route id left the span name, so it has to stay reachable as an attribute.
             [ROUTER_NAVIGATION_ROUTE_ID]: 'routes/users.$id',

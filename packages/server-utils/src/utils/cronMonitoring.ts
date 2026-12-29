@@ -15,7 +15,7 @@ export type AnyFn = (this: unknown, ...args: unknown[]) => unknown;
 
 // Set by `MyTraceLight.cron.instrumentCron`, `instrumentNodeCron`, `instrumentNodeSchedule` and `wrapScheduledJob`, which already
 // send check-ins.
-const MONITORED = Symbol.for('sentry.cron.monitored');
+const MONITORED = Symbol.for('mytracelight.cron.monitored');
 
 /**
  * Calls `onJob` with the arguments of each call on a scheduler's job-creation channel, so it can wrap the job.

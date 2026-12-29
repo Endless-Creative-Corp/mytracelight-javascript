@@ -68,6 +68,7 @@
     "packages/browser-utils",
     "packages/bundler-plugins",
     "packages/bun",
+    "packages/conventions",
     "packages/core",
     "packages/cloudflare",
     "packages/deno",

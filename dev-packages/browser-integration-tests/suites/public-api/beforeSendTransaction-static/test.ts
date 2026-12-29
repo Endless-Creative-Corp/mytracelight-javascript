@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 
 import type { Event } from '@mytracelight/core';
@@ -25,6 +25,6 @@ mytracelightTest(
     expect(eventData.transaction_info?.source).toBe('custom');
 
     // This stays the same but it has no effect on Relay.
-    expect(eventData.contexts?.trace?.data?.[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+    expect(eventData.contexts?.trace?.data?.[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
   },
 );

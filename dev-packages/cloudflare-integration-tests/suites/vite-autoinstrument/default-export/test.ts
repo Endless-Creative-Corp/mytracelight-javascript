@@ -15,7 +15,7 @@ it('auto-instruments a plain default-export handler', async ({ signal }) => {
       expect(segmentSpan?.name).toBe('GET');
       expect(segmentSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/hello' });
       expect(getSpanOp(segmentSpan!)).toBe('http.server');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
     })
     .start(signal);
 

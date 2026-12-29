@@ -11,7 +11,7 @@ test('should create consistent parameterized span for default locale without pre
   const span = await spanPromise;
 
   expect(span.name).toBe('/:locale/i18n-test');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('should create consistent parameterized span for non-default locale with prefix', async ({ page }) => {
@@ -24,7 +24,7 @@ test('should create consistent parameterized span for non-default locale with pr
   const span = await spanPromise;
 
   expect(span.name).toBe('/:locale/i18n-test');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('should parameterize locale root page correctly for default locale without prefix', async ({ page }) => {
@@ -37,7 +37,7 @@ test('should parameterize locale root page correctly for default locale without 
   const span = await spanPromise;
 
   expect(span.name).toBe('/:locale');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('should parameterize locale root page correctly for non-default locale with prefix', async ({ page }) => {
@@ -50,5 +50,5 @@ test('should parameterize locale root page correctly for non-default locale with
   const span = await spanPromise;
 
   expect(span.name).toBe('/:locale');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });

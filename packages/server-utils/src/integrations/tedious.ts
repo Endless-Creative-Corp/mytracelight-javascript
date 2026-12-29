@@ -1,4 +1,4 @@
-// The `@sentry/conventions` db/net attribute keys are deprecated (superseded by newer semconv), but we
+// The `@mytracelight/conventions` db/net attribute keys are deprecated (superseded by newer semconv), but we
 // emit them deliberately to preserve parity with what `@opentelemetry/instrumentation-tedious` produced.
 /* oxlint-disable typescript/no-deprecated */
 
@@ -20,13 +20,13 @@ import {
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
 import { CHANNELS } from '../orchestrion/channels';
 import { tediousModuleNames } from '../orchestrion/config/tedious';
@@ -38,14 +38,14 @@ import { getSqlQueryAttributes } from '../utils/sql';
 const INTEGRATION_NAME = 'Tedious' as const;
 const ORIGIN = 'auto.db.tedious';
 
-// OTel db/net semantic-convention values/keys not exported by `@sentry/conventions`, inlined to match
+// OTel db/net semantic-convention values/keys not exported by `@mytracelight/conventions`, inlined to match
 // what `@opentelemetry/instrumentation-tedious` emitted.
 const DB_SYSTEM_VALUE_MSSQL = 'mssql';
 const ATTR_DB_SQL_TABLE = 'db.sql.table';
 
 // Tracks the connection's active database (updated on `databaseChange`), read into `db.namespace` when a query
 // runs. Mirrors the `CURRENT_DATABASE` symbol the vendored OTel instrumentation stashed on the connection.
-const currentDatabaseSymbol = Symbol('sentry.orchestrion.tedious.current-database');
+const currentDatabaseSymbol = Symbol('mytracelight.orchestrion.tedious.current-database');
 
 type UnknownFunction = (...args: unknown[]) => unknown;
 
@@ -145,9 +145,9 @@ function subscribeQuery(channelName: string, operation: string): void {
     }
 
     const attributes: SpanAttributes = {
-      [SENTRY_OP]: DB,
-      [SENTRY_KIND]: 'client',
-      [SENTRY_ORIGIN]: ORIGIN,
+      [MYTRACELIGHT_OP]: DB,
+      [MYTRACELIGHT_KIND]: 'client',
+      [MYTRACELIGHT_ORIGIN]: ORIGIN,
       [DB_SYSTEM_NAME]: DB_SYSTEM_VALUE_MSSQL,
       [DB_NAMESPACE]: databaseName,
       // `>=4` uses the `authentication` object; older versions expose `userName` directly.

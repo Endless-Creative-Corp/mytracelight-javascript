@@ -25,17 +25,17 @@ import {
   updateNavigationSpanUrlFromLocation,
 } from './utils';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
   URL_FULL,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   HTTP_ROUTE,
   NAVIGATION_TYPE,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, MIDDLEWARE, NAVIGATION } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, MIDDLEWARE, NAVIGATION } from '@mytracelight/conventions/op';
 
 const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ & Window;
 
@@ -45,10 +45,10 @@ let currentNumericNavigationSpan: Span | undefined;
 // Per-request middleware counters, keyed by Request
 const middlewareCountersMap = new WeakMap<object, Record<string, number>>();
 
-const MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG = '__sentryReactRouterClientInstrumentationUsed';
+const MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG = '__mytracelightReactRouterClientInstrumentationUsed';
 // Intentionally never reset - once set, instrumentation API handles all navigations for the session.
-const MYTRACELIGHT_NAVIGATE_HOOK_INVOKED_FLAG = '__sentryReactRouterNavigateHookInvoked';
-const MYTRACELIGHT_POPSTATE_LISTENER_ADDED_FLAG = '__sentryReactRouterPopstateListenerAdded';
+const MYTRACELIGHT_NAVIGATE_HOOK_INVOKED_FLAG = '__mytracelightReactRouterNavigateHookInvoked';
+const MYTRACELIGHT_POPSTATE_LISTENER_ADDED_FLAG = '__mytracelightReactRouterPopstateListenerAdded';
 
 type GlobalObjWithFlags = typeof GLOBAL_OBJ & {
   [MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG]?: boolean;
@@ -119,9 +119,9 @@ export function createMyTraceLightClientInstrumentation(
               // the URL. The route hooks parameterize the span once they resolve.
               name: hasSpanStreamingEnabled(client) ? NAVIGATION_SPAN_NAME_FALLBACK : pathname,
               attributes: {
-                [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-                [SENTRY_OP]: NAVIGATION,
-                [SENTRY_ORIGIN]: 'auto.navigation.react_router.instrumentation_api',
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+                [MYTRACELIGHT_OP]: NAVIGATION,
+                [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react_router.instrumentation_api',
                 // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
                 [NAVIGATION_TYPE]: 'browser.popstate',
               },
@@ -165,9 +165,9 @@ export function createMyTraceLightClientInstrumentation(
                   // to the URL. The route is resolved once the navigation settles.
                   name: hasSpanStreamingEnabled(client) ? NAVIGATION_SPAN_NAME_FALLBACK : currentPathname,
                   attributes: {
-                    [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-                    [SENTRY_OP]: NAVIGATION,
-                    [SENTRY_ORIGIN]: 'auto.navigation.react_router.instrumentation_api',
+                    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+                    [MYTRACELIGHT_OP]: NAVIGATION,
+                    [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react_router.instrumentation_api',
                     // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
                     [NAVIGATION_TYPE]: navigationType,
                   },
@@ -213,9 +213,9 @@ export function createMyTraceLightClientInstrumentation(
                 // the URL. The route hooks parameterize the span once they resolve.
                 name: hasSpanStreamingEnabled(client) ? NAVIGATION_SPAN_NAME_FALLBACK : toPath,
                 attributes: {
-                  [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-                  [SENTRY_OP]: NAVIGATION,
-                  [SENTRY_ORIGIN]: 'auto.navigation.react_router.instrumentation_api',
+                  [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+                  [MYTRACELIGHT_OP]: NAVIGATION,
+                  [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react_router.instrumentation_api',
                   // oxlint-disable-next-line typescript/no-deprecated -- Preserve the existing attribute name.
                   [NAVIGATION_TYPE]: 'router.navigate',
                 },
@@ -247,11 +247,11 @@ export function createMyTraceLightClientInstrumentation(
               // fetcher key identifies a single fetcher instance and would be high cardinality.
               name: hasSpanStreaming ? 'fetcher' : description,
               attributes: {
-                [SENTRY_OP]: FUNCTION,
+                [MYTRACELIGHT_OP]: FUNCTION,
                 [CODE_FUNCTION_NAME]: 'fetcher',
-                [SENTRY_ORIGIN]: 'auto.function.react_router.instrumentation_api',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.react_router.instrumentation_api',
                 // Relay infers a `function` span's description from `code.function.name` alone, which drops the key.
-                ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+                ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
               },
             },
             async span => {
@@ -289,11 +289,11 @@ export function createMyTraceLightClientInstrumentation(
               // `routePattern` falls back to the raw request path for routes without a pattern.
               name: hasSpanStreaming ? 'clientLoader' : routePattern,
               attributes: {
-                [SENTRY_OP]: FUNCTION,
+                [MYTRACELIGHT_OP]: FUNCTION,
                 [CODE_FUNCTION_NAME]: 'clientLoader',
-                [SENTRY_ORIGIN]: 'auto.function.react_router.instrumentation_api',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.react_router.instrumentation_api',
                 // Relay infers a `function` span's description from `code.function.name` alone, which drops the route.
-                ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: routePattern }),
+                ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: routePattern }),
               },
             },
             async span => {
@@ -323,11 +323,11 @@ export function createMyTraceLightClientInstrumentation(
               // `routePattern` falls back to the raw request path for routes without a pattern.
               name: hasSpanStreaming ? 'clientAction' : routePattern,
               attributes: {
-                [SENTRY_OP]: FUNCTION,
+                [MYTRACELIGHT_OP]: FUNCTION,
                 [CODE_FUNCTION_NAME]: 'clientAction',
-                [SENTRY_ORIGIN]: 'auto.function.react_router.instrumentation_api',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.react_router.instrumentation_api',
                 // Relay infers a `function` span's description from `code.function.name` alone, which drops the route.
-                ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: routePattern }),
+                ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: routePattern }),
               },
             },
             async span => {
@@ -359,9 +359,9 @@ export function createMyTraceLightClientInstrumentation(
             {
               name: `middleware ${routeId}`,
               attributes: {
-                [SENTRY_OP]: MIDDLEWARE,
+                [MYTRACELIGHT_OP]: MIDDLEWARE,
                 [CODE_FUNCTION_NAME]: 'clientMiddleware',
-                [SENTRY_ORIGIN]: 'auto.function.react_router.instrumentation_api',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.react_router.instrumentation_api',
                 'react_router.route.id': routeId,
                 [HTTP_ROUTE]: routePattern,
                 'react_router.middleware.index': middlewareIndex,
@@ -384,9 +384,9 @@ export function createMyTraceLightClientInstrumentation(
             {
               name: 'Lazy Route Load',
               attributes: {
-                [SENTRY_OP]: FUNCTION,
+                [MYTRACELIGHT_OP]: FUNCTION,
                 [CODE_FUNCTION_NAME]: 'lazy',
-                [SENTRY_ORIGIN]: 'auto.function.react_router.instrumentation_api',
+                [MYTRACELIGHT_ORIGIN]: 'auto.function.react_router.instrumentation_api',
               },
             },
             async span => {
@@ -419,13 +419,13 @@ function updateRootSpanRoute(routeName: string, hasPattern: boolean): void {
   }
 
   const { attributes } = spanToJSON(rootSpan);
-  const op = attributes[SENTRY_OP];
+  const op = attributes[MYTRACELIGHT_OP];
   if (op !== 'navigation' && op !== 'pageload') {
     return;
   }
 
   updateSpanName(rootSpan, routeName);
-  rootSpan.setAttributes({ [SENTRY_SEGMENT_NAME_SOURCE]: 'route', [URL_TEMPLATE]: routeName });
+  rootSpan.setAttributes({ [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route', [URL_TEMPLATE]: routeName });
 }
 
 /**

@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import { afterAll, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../../utils/runner';
 
@@ -19,7 +19,7 @@ test('updates the span name and source when calling `updateSpanName`', async () 
             start_timestamp: expect.any(Number),
             end_timestamp: expect.any(Number),
             attributes: {
-              [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
             },
           },
         ],

@@ -1,9 +1,9 @@
 import {
   HTTP_ROUTE,
-  SENTRY_KIND,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_PATH_PARAMETER_KEY_BASE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Event } from '@mytracelight/core';
 import { getIsolationScope, Scope, setCurrentClient, withIsolationScope } from '@mytracelight/core';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -230,7 +230,7 @@ describe('wrapServerRequestHandler', () => {
     expect(transactions[0]?.contexts?.trace?.data).toEqual(
       expect.objectContaining({
         [HTTP_ROUTE]: '/users/:id',
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         [`${URL_PATH_PARAMETER_KEY_BASE}.id`]: '42',
       }),
     );
@@ -243,7 +243,7 @@ describe('wrapServerRequestHandler', () => {
     expect(await response.text()).toBe('ok');
     await vi.waitFor(() => expect(transactions).toHaveLength(1));
 
-    expect(transactions[0]?.contexts?.trace?.data?.[SENTRY_KIND]).toBe('server');
+    expect(transactions[0]?.contexts?.trace?.data?.[MYTRACELIGHT_KIND]).toBe('server');
   });
 
   it('keeps every Set-Cookie header of the response', async () => {

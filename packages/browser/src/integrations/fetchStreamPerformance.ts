@@ -1,5 +1,11 @@
-import { HTTP_REQUEST_METHOD, SENTRY_OP, URL_DOMAIN, URL_FULL, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HTTP_CLIENT_STREAM } from '@sentry/conventions/op';
+import {
+  HTTP_REQUEST_METHOD,
+  MYTRACELIGHT_OP,
+  URL_DOMAIN,
+  URL_FULL,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT_STREAM } from '@mytracelight/conventions/op';
 import type { IntegrationFn, Span } from '@mytracelight/core';
 import {
   addFetchEndInstrumentationHandler,
@@ -91,8 +97,8 @@ export const fetchStreamPerformanceIntegration = defineIntegration(() => {
               [URL_DOMAIN]: domain,
               [HTTP_REQUEST_METHOD]: method,
               type: 'fetch',
-              [SENTRY_OP]: HTTP_CLIENT_STREAM,
-              [SENTRY_ORIGIN]: 'auto.http.browser.stream',
+              [MYTRACELIGHT_OP]: HTTP_CLIENT_STREAM,
+              [MYTRACELIGHT_ORIGIN]: 'auto.http.browser.stream',
             },
           });
 

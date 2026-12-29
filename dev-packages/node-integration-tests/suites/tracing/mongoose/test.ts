@@ -3,11 +3,11 @@ import {
   DB_NAMESPACE,
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_TRACE_LIFECYCLE,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { MongoMemoryServer } from 'mongodb-memory-server-global';
 import { afterAll, beforeAll, describe, expect } from 'vitest';
 import { createMongoMemoryServer } from '../../../utils/mongoMemoryServer';
@@ -41,9 +41,9 @@ describe('Mongoose experimental Test', () => {
         [DB_NAMESPACE]: { type: 'string', value: 'test' },
         [DB_OPERATION_NAME]: { type: 'string', value: operation },
         [DB_SYSTEM_NAME]: { type: 'string', value: 'mongodb' },
-        [SENTRY_OP]: { type: 'string', value: DB },
-        [SENTRY_ORIGIN]: { type: 'string', value: origin },
-        [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: origin },
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
       }),
     });
 
@@ -71,13 +71,14 @@ describe('Mongoose experimental Test', () => {
           span: container => {
             const spans = container.items;
             const mongooseSave = spans.find(
-              span => span.name === 'save blogposts' && span.attributes[SENTRY_ORIGIN]?.value === origin,
+              span => span.name === 'save blogposts' && span.attributes[MYTRACELIGHT_ORIGIN]?.value === origin,
             );
             expect(mongooseSave).toBeDefined();
             // the underlying mongodb driver span must be parented to the mongoose span
             const driverChild = spans.find(
               span =>
-                span.parent_span_id === mongooseSave?.span_id && span.attributes[SENTRY_ORIGIN]?.value === driverOrigin,
+                span.parent_span_id === mongooseSave?.span_id &&
+                span.attributes[MYTRACELIGHT_ORIGIN]?.value === driverOrigin,
             );
             expect(driverChild).toBeDefined();
           },
@@ -98,7 +99,7 @@ describe('Mongoose experimental Test', () => {
             const findExec = spans.find(
               span =>
                 span.name === 'findOne blogposts' &&
-                span.attributes[SENTRY_ORIGIN]?.value === origin &&
+                span.attributes[MYTRACELIGHT_ORIGIN]?.value === origin &&
                 span.parent_span_id === builder?.span_id,
             );
             expect(findExec).toBeDefined();

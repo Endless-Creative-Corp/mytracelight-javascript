@@ -8,7 +8,7 @@ import type { MyTraceLightOptions } from './types';
  */
 export type UserSourceMapSetting = 'enabled' | 'disabled' | 'unset' | undefined;
 
-/** There are 3 ways to set up source map generation (https://github.com/getsentry/sentry-javascript/issues/13993)
+/** There are 3 ways to set up source map generation
  *
  *     1. User explicitly disabled source maps
  *       - keep this setting (emit a warning that errors won't be unminified in MyTraceLight)
@@ -80,7 +80,7 @@ export function _getUpdatedSourceMapSettings(
     const { injectDebugIds, upload, legacyDisable } = resolveSourceMapsFeatures(sourcemaps);
 
     // Astro fixes the setting of the client build before the bundler plugin can turn source maps on.
-    // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
+    // TODO(v2): Remove the `disable-upload` case along with `sourcemaps.disable`.
     if (
       (upload && hasSourceMapUploadCredentials(mytracelightOptions)) ||
       legacyDisable === 'disable-upload' ||

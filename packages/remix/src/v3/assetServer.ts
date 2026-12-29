@@ -41,7 +41,7 @@ interface AssetServer {
 }
 
 interface CreateAssetServerContext extends OrchestrionChannelContext {
-  _sentryHideSourceMaps?: boolean;
+  _mytracelightHideSourceMaps?: boolean;
 }
 
 // The asset server appends it after minification, so it is always the last line.
@@ -79,7 +79,7 @@ export function instrumentAssetServer(): void {
       try {
         const context = data as CreateAssetServerContext;
         const options = context.arguments[0] as AssetServerOptions | undefined;
-        context._sentryHideSourceMaps = options?.sourceMaps === undefined;
+        context._mytracelightHideSourceMaps = options?.sourceMaps === undefined;
         context.arguments[0] = withDebugIdOptions(options);
       } catch {
         // Ignored on purpose.
@@ -87,9 +87,9 @@ export function instrumentAssetServer(): void {
     },
     end(data) {
       try {
-        const { result, _sentryHideSourceMaps } = data as CreateAssetServerContext;
+        const { result, _mytracelightHideSourceMaps } = data as CreateAssetServerContext;
         if (result) {
-          stampServedAssets(result as AssetServer, { hideSourceMaps: Boolean(_sentryHideSourceMaps) });
+          stampServedAssets(result as AssetServer, { hideSourceMaps: Boolean(_mytracelightHideSourceMaps) });
         }
       } catch {
         // Ignored on purpose.
@@ -181,7 +181,7 @@ function withDebugIdOptions(options: AssetServerOptions | undefined): AssetServe
  * maps by default, and the upload must still get them.
  * @internal
  */
-export const UNSTAMPED_FETCH: unique symbol = Symbol.for('sentry.remix.unstampedFetch');
+export const UNSTAMPED_FETCH: unique symbol = Symbol.for('mytracelight.remix.unstampedFetch');
 
 function stampServedAssets(server: AssetServer, { hideSourceMaps }: { hideSourceMaps: boolean }): void {
   const fetchAsset = server.fetch;

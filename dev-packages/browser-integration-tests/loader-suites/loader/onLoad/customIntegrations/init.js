@@ -12,5 +12,5 @@ MyTraceLight.onLoad(function () {
     integrations: [new CustomIntegration()],
   });
 
-  window.__sentryLoaded = true;
+  window.__mytracelightLoaded = true;
 });

@@ -211,7 +211,7 @@ function wrapReader(
  *
  * Same idea as `monitorStream` in `@mytracelight/deno`, with two deliberate differences: chunks are pulled
  * on demand rather than drained in a `start` loop, so backpressure still reaches the source, and
- * `cancel` is forwarded (the hole #24054 fixed there) so the source stops producing when the
+ * `cancel` is forwarded so the source stops producing when the
  * consumer disconnects.
  */
 function instrumentedSource(readable: ReadableStreamLike): ReadableStream<unknown> {

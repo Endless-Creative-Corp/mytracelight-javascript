@@ -8,7 +8,7 @@ test('sends the release from the prerendered page with client events', async ({ 
 
   // `/` is the page SPA mode prerenders.
   await page.goto('/');
-  await expect(page.locator('meta[name="sentry-release"]')).toHaveAttribute('content', 'test-release');
+  await expect(page.locator('meta[name="mytracelight-release"]')).toHaveAttribute('content', 'test-release');
   await page.getByRole('link', { name: 'Client error' }).click();
   await page.locator('#errorBtn').click();
   const error = await errorPromise;

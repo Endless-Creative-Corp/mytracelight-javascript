@@ -1,60 +1,66 @@
 import { expect } from '@playwright/test';
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../../utils/helpers';
 
 mytracelightTest.skip(shouldSkipTracingTest());
 
-mytracelightTest('manually started custom traces are linked correctly in the chain', async ({ getLocalTestUrl, page }) => {
-  const url = await getLocalTestUrl({ testDir: __dirname });
+mytracelightTest(
+  'manually started custom traces are linked correctly in the chain',
+  async ({ getLocalTestUrl, page }) => {
+    const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const pageloadTraceContext = await mytracelightTest.step('Initial pageload', async () => {
-    const pageloadRequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'pageload');
-    await page.goto(url);
-    const pageloadRequest = envelopeRequestParser(await pageloadRequestPromise);
-    return pageloadRequest.contexts?.trace;
-  });
+    const pageloadTraceContext = await mytracelightTest.step('Initial pageload', async () => {
+      const pageloadRequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'pageload');
+      await page.goto(url);
+      const pageloadRequest = envelopeRequestParser(await pageloadRequestPromise);
+      return pageloadRequest.contexts?.trace;
+    });
 
-  const customTrace1Context = await mytracelightTest.step('Custom trace', async () => {
-    const customTrace1RequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'custom');
-    await page.locator('#btn1').click();
-    const customTrace1Event = envelopeRequestParser(await customTrace1RequestPromise);
+    const customTrace1Context = await mytracelightTest.step('Custom trace', async () => {
+      const customTrace1RequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'custom');
+      await page.locator('#btn1').click();
+      const customTrace1Event = envelopeRequestParser(await customTrace1RequestPromise);
 
-    const customTraceCtx = customTrace1Event.contexts?.trace;
+      const customTraceCtx = customTrace1Event.contexts?.trace;
 
-    expect(customTraceCtx?.trace_id).not.toEqual(pageloadTraceContext?.trace_id);
-    expect(customTraceCtx?.links).toEqual([
-      {
-        trace_id: pageloadTraceContext?.trace_id,
-        span_id: pageloadTraceContext?.span_id,
-        sampled: true,
-        attributes: {
-          [SENTRY_LINK_TYPE]: 'previous_trace',
+      expect(customTraceCtx?.trace_id).not.toEqual(pageloadTraceContext?.trace_id);
+      expect(customTraceCtx?.links).toEqual([
+        {
+          trace_id: pageloadTraceContext?.trace_id,
+          span_id: pageloadTraceContext?.span_id,
+          sampled: true,
+          attributes: {
+            [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
+          },
         },
-      },
-    ]);
+      ]);
 
-    return customTraceCtx;
-  });
+      return customTraceCtx;
+    });
 
-  await mytracelightTest.step('Navigation', async () => {
-    const navigation1RequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'navigation');
-    await page.goto(`${url}#foo`);
-    const navigationEvent = envelopeRequestParser(await navigation1RequestPromise);
-    const navTraceContext = navigationEvent.contexts?.trace;
+    await mytracelightTest.step('Navigation', async () => {
+      const navigation1RequestPromise = waitForTransactionRequest(
+        page,
+        evt => evt.contexts?.trace?.op === 'navigation',
+      );
+      await page.goto(`${url}#foo`);
+      const navigationEvent = envelopeRequestParser(await navigation1RequestPromise);
+      const navTraceContext = navigationEvent.contexts?.trace;
 
-    expect(navTraceContext?.trace_id).not.toEqual(customTrace1Context?.trace_id);
-    expect(navTraceContext?.trace_id).not.toEqual(pageloadTraceContext?.trace_id);
+      expect(navTraceContext?.trace_id).not.toEqual(customTrace1Context?.trace_id);
+      expect(navTraceContext?.trace_id).not.toEqual(pageloadTraceContext?.trace_id);
 
-    expect(navTraceContext?.links).toEqual([
-      {
-        trace_id: customTrace1Context?.trace_id,
-        span_id: customTrace1Context?.span_id,
-        sampled: true,
-        attributes: {
-          [SENTRY_LINK_TYPE]: 'previous_trace',
+      expect(navTraceContext?.links).toEqual([
+        {
+          trace_id: customTrace1Context?.trace_id,
+          span_id: customTrace1Context?.span_id,
+          sampled: true,
+          attributes: {
+            [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
+          },
         },
-      },
-    ]);
-  });
-});
+      ]);
+    });
+  },
+);

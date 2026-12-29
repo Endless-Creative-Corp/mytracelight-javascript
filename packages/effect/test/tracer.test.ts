@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { describe, expect, it } from '@effect/vitest';
 import * as mytracelightCore from '@mytracelight/core';
 import * as mytracelightCoreBrowser from '@mytracelight/core/browser';
@@ -239,10 +239,10 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
     Effect.gen(function* () {
       const attributes = yield* attributesFor('my-operation');
 
-      expect(attributes?.[SENTRY_ORIGIN]).toBeUndefined();
-      expect(attributes?.[SENTRY_OP]).toBeUndefined();
-      expect(attributes).not.toHaveProperty(SENTRY_ORIGIN);
-      expect(attributes).not.toHaveProperty(SENTRY_OP);
+      expect(attributes?.[MYTRACELIGHT_ORIGIN]).toBeUndefined();
+      expect(attributes?.[MYTRACELIGHT_OP]).toBeUndefined();
+      expect(attributes).not.toHaveProperty(MYTRACELIGHT_ORIGIN);
+      expect(attributes).not.toHaveProperty(MYTRACELIGHT_OP);
     }),
   );
 
@@ -250,8 +250,8 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
     Effect.gen(function* () {
       const attributes = yield* attributesFor('http.server GET /api/users');
 
-      expect(attributes?.[SENTRY_ORIGIN]).toBe('auto.http.effect');
-      expect(attributes?.[SENTRY_OP]).toBe('http.server');
+      expect(attributes?.[MYTRACELIGHT_ORIGIN]).toBe('auto.http.effect');
+      expect(attributes?.[MYTRACELIGHT_OP]).toBe('http.server');
     }),
   );
 
@@ -259,8 +259,8 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
     Effect.gen(function* () {
       const attributes = yield* attributesFor('http.client GET https://api.example.com');
 
-      expect(attributes?.[SENTRY_ORIGIN]).toBe('auto.http.effect');
-      expect(attributes?.[SENTRY_OP]).toBe('http.client');
+      expect(attributes?.[MYTRACELIGHT_ORIGIN]).toBe('auto.http.effect');
+      expect(attributes?.[MYTRACELIGHT_OP]).toBe('http.client');
     }),
   );
 
@@ -268,8 +268,8 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
     Effect.gen(function* () {
       const attributes = yield* attributesFor('GET', 'server');
 
-      expect(attributes?.[SENTRY_ORIGIN]).toBe('auto.http.effect');
-      expect(attributes?.[SENTRY_OP]).toBe('http.server');
+      expect(attributes?.[MYTRACELIGHT_ORIGIN]).toBe('auto.http.effect');
+      expect(attributes?.[MYTRACELIGHT_OP]).toBe('http.server');
     }),
   );
 
@@ -277,8 +277,8 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
     Effect.gen(function* () {
       const attributes = yield* attributesFor('POST', 'client');
 
-      expect(attributes?.[SENTRY_ORIGIN]).toBe('auto.http.effect');
-      expect(attributes?.[SENTRY_OP]).toBe('http.client');
+      expect(attributes?.[MYTRACELIGHT_ORIGIN]).toBe('auto.http.effect');
+      expect(attributes?.[MYTRACELIGHT_OP]).toBe('http.client');
     }),
   );
 
@@ -286,8 +286,8 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
     Effect.gen(function* () {
       const attributes = yield* attributesFor('GET');
 
-      expect(attributes).not.toHaveProperty(SENTRY_ORIGIN);
-      expect(attributes).not.toHaveProperty(SENTRY_OP);
+      expect(attributes).not.toHaveProperty(MYTRACELIGHT_ORIGIN);
+      expect(attributes).not.toHaveProperty(MYTRACELIGHT_OP);
     }),
   );
 
@@ -306,7 +306,8 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       const client = new ServerRuntimeClient({
         dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         integrations: [],
-        transport: () => mytracelightCore.createTransport({ recordDroppedEvent: () => undefined }, () => Promise.resolve({})),
+        transport: () =>
+          mytracelightCore.createTransport({ recordDroppedEvent: () => undefined }, () => Promise.resolve({})),
         stackParser: () => [],
         tracesSampleRate: 1,
         traceLifecycle: 'static',

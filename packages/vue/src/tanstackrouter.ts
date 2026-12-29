@@ -7,15 +7,15 @@ import {
 } from '@mytracelight/browser';
 import {
   PARAMS_KEY_BASE,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_FULL,
   URL_PATH,
   URL_PATH_PARAMETER_KEY_BASE,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION, PAGELOAD } from '@mytracelight/conventions/op';
 import type { Integration } from '@mytracelight/core';
 import {
   hasSpanStreamingEnabled,
@@ -81,7 +81,7 @@ export function tanstackRouterBrowserTracingIntegration<R extends AnyRouter>(
         fallbackName: string,
       ): void => {
         span.updateName(match ? match.routeId : fallbackName);
-        span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, match ? 'route' : 'url');
+        span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, match ? 'route' : 'url');
         span.setAttributes({
           [URL_TEMPLATE]: match?.routeId,
           ...locationToSpanUrlAttributes(router, toLocation),
@@ -104,9 +104,9 @@ export function tanstackRouterBrowserTracingIntegration<R extends AnyRouter>(
               ? PAGELOAD_SPAN_NAME_FALLBACK
               : initialWindowLocation.pathname,
           attributes: {
-            [SENTRY_OP]: PAGELOAD,
-            [SENTRY_ORIGIN]: 'auto.pageload.vue.tanstack_router',
-            [SENTRY_SEGMENT_NAME_SOURCE]: routeMatch ? 'route' : 'url',
+            [MYTRACELIGHT_OP]: PAGELOAD,
+            [MYTRACELIGHT_ORIGIN]: 'auto.pageload.vue.tanstack_router',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: routeMatch ? 'route' : 'url',
             [URL_TEMPLATE]: routeMatch?.routeId,
             ...routeMatchToParamSpanAttributes(routeMatch),
           },
@@ -164,9 +164,9 @@ export function tanstackRouterBrowserTracingIntegration<R extends AnyRouter>(
             {
               name: routeMatch ? routeMatch.routeId : fallbackName,
               attributes: {
-                [SENTRY_OP]: NAVIGATION,
-                [SENTRY_ORIGIN]: 'auto.navigation.vue.tanstack_router',
-                [SENTRY_SEGMENT_NAME_SOURCE]: routeMatch ? 'route' : 'url',
+                [MYTRACELIGHT_OP]: NAVIGATION,
+                [MYTRACELIGHT_ORIGIN]: 'auto.navigation.vue.tanstack_router',
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: routeMatch ? 'route' : 'url',
                 [URL_TEMPLATE]: routeMatch?.routeId,
                 ...routeMatchToParamSpanAttributes(routeMatch),
               },

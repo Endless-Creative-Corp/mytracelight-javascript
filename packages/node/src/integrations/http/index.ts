@@ -1,6 +1,6 @@
 import type { ClientRequest, RequestOptions } from 'node:http';
 import type { Span } from '@mytracelight/core';
-import { URL_FULL } from '@sentry/conventions/attributes';
+import { URL_FULL } from '@mytracelight/conventions/attributes';
 import {
   defineIntegration,
   getClient,
@@ -43,7 +43,7 @@ interface HttpOptions extends HttpServerIntegrationOptions, HttpServerSpansInteg
   spans?: boolean;
 
   /**
-   * Whether to inject trace propagation headers (sentry-trace, baggage, traceparent) into outgoing HTTP requests.
+   * Whether to inject trace propagation headers (mytracelight-trace, baggage, traceparent) into outgoing HTTP requests.
    *
    * When set to `false`, MyTraceLight will not inject any trace propagation headers, but will still create breadcrumbs
    * (if `breadcrumbs` is enabled). This is useful when you run your own OpenTelemetry `HttpInstrumentation` and

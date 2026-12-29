@@ -18,16 +18,16 @@ test('Sends a transaction for a request to app router with URL', async ({ page }
 
   expect(transactionEvent.contexts?.trace).toEqual({
     data: expect.objectContaining({
-      'sentry.op': 'http.server',
-      'sentry.origin': 'auto',
-      'sentry.sample_rate': 1,
-      'sentry.segment.name.source': 'route',
+      'mytracelight.op': 'http.server',
+      'mytracelight.origin': 'auto',
+      'mytracelight.sample_rate': 1,
+      'mytracelight.segment.name.source': 'route',
       'http.method': 'GET',
       'http.response.status_code': 200,
       'http.route': '/parameterized/[one]/beep/[two]',
       'http.status_code': 200,
       'http.target': '/parameterized/1337/beep/42',
-      'sentry.kind': 'server',
+      'mytracelight.kind': 'server',
       'next.route': '/parameterized/[one]/beep/[two]',
     }),
     op: 'http.server',

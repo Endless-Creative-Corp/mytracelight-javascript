@@ -13,9 +13,6 @@ import type { SdkInfo } from './sdkinfo';
 import type { SerializedSession, SessionAggregates } from './session';
 import type { SerializedStreamedSpanContainer } from './span';
 
-// Based on: https://develop.sentry.dev/sdk/envelopes/
-
-// Based on https://github.com/getsentry/relay/blob/b23b8d3b2360a54aaa4d19ecae0231201f31df5e/relay-sampling/src/lib.rs#L685-L707
 export type DynamicSamplingContext = {
   trace_id: string;
   public_key: DsnComponents['publicKey'];
@@ -29,8 +26,6 @@ export type DynamicSamplingContext = {
   org_id?: string;
 };
 
-// https://github.com/getsentry/relay/blob/311b237cd4471042352fa45e7a0824b8995f216f/relay-server/src/envelope.rs#L154
-// https://develop.sentry.dev/sdk/envelopes/#data-model
 export type EnvelopeItemType =
   | 'client_report'
   | 'user_report'
@@ -97,10 +92,10 @@ type SpanContainerItemHeaders = {
    */
   item_count: number;
   /**
-   * The content type of the span items. This must be `application/vnd.sentry.items.span.v2+json`.
+   * The content type of the span items. This must be `application/vnd.mytracelight.items.span.v2+json`.
    * (the presence of this field also distinguishes the span item from the v1 span item)
    */
-  content_type: 'application/vnd.sentry.items.span.v2+json';
+  content_type: 'application/vnd.mytracelight.items.span.v2+json';
 };
 type LogContainerItemHeaders = {
   type: 'log';
@@ -109,16 +104,16 @@ type LogContainerItemHeaders = {
    */
   item_count: number;
   /**
-   * The content type of the log items. This must be `application/vnd.sentry.items.log+json`.
+   * The content type of the log items. This must be `application/vnd.mytracelight.items.log+json`.
    */
-  content_type: 'application/vnd.sentry.items.log+json';
+  content_type: 'application/vnd.mytracelight.items.log+json';
 };
 type MetricContainerItemHeaders = {
   type: 'trace_metric';
   item_count: number;
-  content_type: 'application/vnd.sentry.items.trace-metric+json';
+  content_type: 'application/vnd.mytracelight.items.trace-metric+json';
 };
-type RawSecurityHeaders = { type: 'raw_security'; sentry_release?: string; sentry_environment?: string };
+type RawSecurityHeaders = { type: 'raw_security'; mytracelight_release?: string; mytracelight_environment?: string };
 
 export type EventItem = BaseEnvelopeItem<EventItemHeaders, Event>;
 export type AttachmentItem = BaseEnvelopeItem<AttachmentItemHeaders, string | Uint8Array>;

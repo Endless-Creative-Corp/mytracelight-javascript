@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import {
   browserPerformanceTimeOrigin,
   getActiveSpan,
@@ -66,7 +66,7 @@ describe('bfcache restore, then the first history navigation of the document', (
     WINDOW.dispatchEvent(event);
 
     expect(spanToJSON(getActiveSpan()!).attributes).toEqual(
-      expect.objectContaining({ [SENTRY_ORIGIN]: 'auto.navigation.browser.bfcache' }),
+      expect.objectContaining({ [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser.bfcache' }),
     );
 
     // Past the redirect threshold, so the navigation is judged on the pageload guard alone rather
@@ -75,7 +75,7 @@ describe('bfcache restore, then the first history navigation of the document', (
     WINDOW.history.pushState({}, '', '/after-restore');
 
     expect(spanToJSON(getActiveSpan()!).attributes).toEqual(
-      expect.objectContaining({ [SENTRY_ORIGIN]: 'auto.navigation.browser' }),
+      expect.objectContaining({ [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser' }),
     );
   });
 });

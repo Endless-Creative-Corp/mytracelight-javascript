@@ -15,7 +15,7 @@ export function DialogHeader({ options }: Props): VNode {
         <a
           class="brand-link"
           target="_blank"
-          href="https://mytracelight.my.id/welcome/"
+          href="https://mytracelight.my.id/"
           title="Powered by MyTraceLight"
           rel="noopener noreferrer"
         >

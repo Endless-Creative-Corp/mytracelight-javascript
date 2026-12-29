@@ -27,7 +27,7 @@ describe('internal wrap()', () => {
 
     const c = wrap(() => 42);
     expect(c()).toBe(42);
-    expect(c.__sentry_original__).toBeInstanceOf(Function);
+    expect(c.__mytracelight_original__).toBeInstanceOf(Function);
   });
 
   it('passes an error created in its catch block, so the third-party error filter can find the wrapper frame', () => {
@@ -66,7 +66,7 @@ describe('internal wrap()', () => {
 
   it('bail out with the original if accessing custom props go bad', () => {
     const fn = (() => 1337) as WrappedFunction;
-    Object.defineProperty(fn, '__sentry_wrapped__', {
+    Object.defineProperty(fn, '__mytracelight_wrapped__', {
       get(): void {
         throw new Error('boom');
       },
@@ -95,15 +95,15 @@ describe('internal wrap()', () => {
 
     const wrapped = wrap(fn);
 
-    expect(fn).toHaveProperty('__sentry_wrapped__');
-    expect(fn.__sentry_wrapped__).toBe(wrapped);
+    expect(fn).toHaveProperty('__mytracelight_wrapped__');
+    expect(fn.__mytracelight_wrapped__).toBe(wrapped);
 
-    expect(wrapped).toHaveProperty('__sentry_original__');
-    expect(wrapped.__sentry_original__).toBe(fn);
+    expect(wrapped).toHaveProperty('__mytracelight_original__');
+    expect(wrapped.__mytracelight_original__).toBe(fn);
   });
 
-  it('ignores __sentry_wrapped__ inherited from Function.prototype', () => {
-    // Wrapping Function.prototype puts __sentry_wrapped__ on it, which every
+  it('ignores __mytracelight_wrapped__ inherited from Function.prototype', () => {
+    // Wrapping Function.prototype puts __mytracelight_wrapped__ on it, which every
     // function then inherits. wrap() must only trust own wrapper metadata.
     const prototypeWrapper = wrap(Function.prototype as () => unknown);
     try {
@@ -114,7 +114,7 @@ describe('internal wrap()', () => {
       wrapped();
       expect(fresh).toHaveBeenCalledTimes(1);
     } finally {
-      delete (Function.prototype as unknown as { __sentry_wrapped__?: unknown }).__sentry_wrapped__;
+      delete (Function.prototype as unknown as { __mytracelight_wrapped__?: unknown }).__mytracelight_wrapped__;
     }
   });
 
@@ -153,8 +153,8 @@ describe('internal wrap()', () => {
     const wrapped = wrap(fn);
     wrapped(fnArgA, fnArgB);
 
-    expect(fnArgA).toHaveProperty('__sentry_wrapped__');
-    expect(fnArgB).toHaveProperty('__sentry_wrapped__');
+    expect(fnArgA).toHaveProperty('__mytracelight_wrapped__');
+    expect(fnArgB).toHaveProperty('__mytracelight_wrapped__');
   });
 
   it('calls the original function', () => {
@@ -207,21 +207,21 @@ describe('internal wrap()', () => {
     const wrapped = wrap(fn);
 
     // Shouldn't show up in iteration
-    expect(Object.keys(fn)).toEqual(expect.not.arrayContaining(['__sentry_original__']));
-    expect(Object.keys(fn)).toEqual(expect.not.arrayContaining(['__sentry_wrapped__']));
-    expect(Object.keys(wrapped)).toEqual(expect.not.arrayContaining(['__sentry_original__']));
-    expect(Object.keys(wrapped)).toEqual(expect.not.arrayContaining(['__sentry_wrapped__']));
+    expect(Object.keys(fn)).toEqual(expect.not.arrayContaining(['__mytracelight_original__']));
+    expect(Object.keys(fn)).toEqual(expect.not.arrayContaining(['__mytracelight_wrapped__']));
+    expect(Object.keys(wrapped)).toEqual(expect.not.arrayContaining(['__mytracelight_original__']));
+    expect(Object.keys(wrapped)).toEqual(expect.not.arrayContaining(['__mytracelight_wrapped__']));
     // But should be accessible directly
-    expect(wrapped.__sentry_original__).toBe(fn);
-    expect((fn as WrappedFunction).__sentry_wrapped__).toBe(wrapped);
+    expect(wrapped.__mytracelight_original__).toBe(fn);
+    expect((fn as WrappedFunction).__mytracelight_wrapped__).toBe(wrapped);
   });
 
-  it('should only return __sentry_wrapped__ when it is a function', () => {
+  it('should only return __mytracelight_wrapped__ when it is a function', () => {
     const fn = (() => 1337) as WrappedFunction;
 
     wrap(fn);
-    expect(fn).toHaveProperty('__sentry_wrapped__');
-    fn.__sentry_wrapped__ = 'something that is not a function' as any;
+    expect(fn).toHaveProperty('__mytracelight_wrapped__');
+    fn.__mytracelight_wrapped__ = 'something that is not a function' as any;
 
     const wrapped = wrap(fn);
 

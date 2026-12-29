@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Span } from '@mytracelight/core';
 import { SPAN_STATUS_ERROR } from '@mytracelight/core';
-import { GEN_AI_RESPONSE_STREAMING, GEN_AI_USAGE_INPUT_TOKENS } from '@sentry/conventions/attributes';
+import { GEN_AI_RESPONSE_STREAMING, GEN_AI_USAGE_INPUT_TOKENS } from '@mytracelight/conventions/attributes';
 import { EventEmitter } from 'node:events';
 import { instrumentAsyncIterableStream, instrumentMessageStream } from '../../../../src/ai/anthropic-ai/streaming';
 import { instrumentStream as instrumentGoogleGenAIStream } from '../../../../src/ai/google-genai/streaming';

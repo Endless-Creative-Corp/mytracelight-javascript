@@ -1,4 +1,4 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 
 import { mytracelightTest } from '../../../../../utils/fixtures';
@@ -34,7 +34,7 @@ mytracelightTest("navigation spans link back to previous trace's root span", asy
       span_id: pageloadSpan.span_id,
       sampled: true,
       attributes: {
-        [SENTRY_LINK_TYPE]: {
+        [MYTRACELIGHT_LINK_TYPE]: {
           type: 'string',
           value: 'previous_trace',
         },
@@ -42,7 +42,7 @@ mytracelightTest("navigation spans link back to previous trace's root span", asy
     },
   ]);
 
-  expect(navigation1Span.attributes['sentry.previous_trace']).toEqual({
+  expect(navigation1Span.attributes['mytracelight.previous_trace']).toEqual({
     type: 'string',
     value: `${pageloadTraceId}-${pageloadSpan.span_id}-1`,
   });
@@ -53,7 +53,7 @@ mytracelightTest("navigation spans link back to previous trace's root span", asy
       span_id: navigation1Span.span_id,
       sampled: true,
       attributes: {
-        [SENTRY_LINK_TYPE]: {
+        [MYTRACELIGHT_LINK_TYPE]: {
           type: 'string',
           value: 'previous_trace',
         },
@@ -61,7 +61,7 @@ mytracelightTest("navigation spans link back to previous trace's root span", asy
     },
   ]);
 
-  expect(navigation2Span.attributes['sentry.previous_trace']).toEqual({
+  expect(navigation2Span.attributes['mytracelight.previous_trace']).toEqual({
     type: 'string',
     value: `${navigation1TraceId}-${navigation1Span.span_id}-1`,
   });

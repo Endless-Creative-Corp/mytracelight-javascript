@@ -10,9 +10,9 @@ import {
   GEN_AI_TOOL_NAME,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { collectStreamedSpans, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { IS_EVE_0X, runAgentTurn } from './utils';
 
@@ -56,7 +56,7 @@ test('captures Vercel AI agent spans (invoke_agent, generate_content, execute_to
   const generateContent = traceSpans.find(span => getSpanOp(span) === 'gen_ai.generate_content');
   const executeTool = traceSpans.find(span => getSpanOp(span) === 'gen_ai.execute_tool');
 
-  expect(invokeAgent?.attributes?.['sentry.origin']?.value).toBe('auto.ai.vercelai');
+  expect(invokeAgent?.attributes?.['mytracelight.origin']?.value).toBe('auto.ai.vercelai');
   expect(invokeAgent?.attributes?.['gen_ai.operation.name']?.value).toBe('invoke_agent');
   expect(invokeAgent?.attributes?.['gen_ai.request.model']?.value).toBe('openai/gpt-4o-mini');
   expect(invokeAgent?.attributes?.['gen_ai.provider.name']?.value).toBe('openrouter');
@@ -99,10 +99,10 @@ test('captures Vercel AI agent spans (invoke_agent, generate_content, execute_to
       // no parametrization available, so the server span name is just the method
       name: 'POST',
       attributes: {
-        'sentry.origin': { value: 'auto.http.http_server', type: 'string' },
-        'sentry.op': { value: 'http.server', type: 'string' },
-        'sentry.segment.name.source': { value: 'url', type: 'string' },
-        'sentry.kind': { value: 'server', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.http_server', type: 'string' },
+        'mytracelight.op': { value: 'http.server', type: 'string' },
+        'mytracelight.segment.name.source': { value: 'url', type: 'string' },
+        'mytracelight.kind': { value: 'server', type: 'string' },
         'url.path': { value: expect.stringMatching(EVE_AGENT_PATH), type: 'string' },
         'http.request.method': { value: 'POST', type: 'string' },
       },
@@ -204,7 +204,7 @@ test('captures a gen_ai.decide span for a Jev call inside an eve tool', async ({
 
   expect(decide?.name).toBe('decide typesafe-ai/jev');
   expect(decide?.status).toBe('ok');
-  expect(decide?.attributes?.[SENTRY_ORIGIN]?.value).toBe('auto.ai.vercelai');
+  expect(decide?.attributes?.[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.vercelai');
   expect(decide?.attributes?.[GEN_AI_OPERATION_NAME]?.value).toBe('decide');
   expect(decide?.attributes?.[GEN_AI_REQUEST_MODEL]?.value).toBe('typesafe-ai/jev');
   expect(decide?.attributes?.[GEN_AI_USAGE_INPUT_TOKENS]?.value).toBe(275);

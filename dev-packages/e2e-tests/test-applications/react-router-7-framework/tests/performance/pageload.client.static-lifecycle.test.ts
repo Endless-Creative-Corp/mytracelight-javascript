@@ -18,9 +18,9 @@ test.describe('client - pageload performance', () => {
           span_id: expect.any(String),
           trace_id: expect.any(String),
           data: {
-            'sentry.origin': 'auto.pageload.react_router',
-            'sentry.op': 'pageload',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.origin': 'auto.pageload.react_router',
+            'mytracelight.op': 'pageload',
+            'mytracelight.segment.name.source': 'route',
             'url.template': '/performance',
             // react-router-serve 301-redirects the bare index route to a trailing slash
             'url.path': '/performance/',
@@ -75,9 +75,9 @@ test.describe('client - pageload performance', () => {
           span_id: expect.any(String),
           trace_id: expect.any(String),
           data: {
-            'sentry.origin': 'auto.pageload.react_router',
-            'sentry.op': 'pageload',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.origin': 'auto.pageload.react_router',
+            'mytracelight.op': 'pageload',
+            'mytracelight.segment.name.source': 'route',
             'url.template': '/performance/with/:param',
             'url.path': '/performance/with/mytracelight',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/performance\/with\/mytracelight$/),
@@ -131,9 +131,9 @@ test.describe('client - pageload performance', () => {
           span_id: expect.any(String),
           trace_id: expect.any(String),
           data: {
-            'sentry.origin': 'auto.pageload.react_router',
-            'sentry.op': 'pageload',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.origin': 'auto.pageload.react_router',
+            'mytracelight.op': 'pageload',
+            'mytracelight.segment.name.source': 'route',
             'url.template': '/performance/static',
             // react-router-serve 301-redirects prerendered routes to a trailing slash
             'url.path': '/performance/static/',

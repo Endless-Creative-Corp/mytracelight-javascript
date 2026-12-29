@@ -22,6 +22,6 @@ const client = MyTraceLight.getClient();
 MyTraceLight.startBrowserTracingPageLoadSpan(client, {
   name: 'test-route',
   attributes: {
-    ['sentry.segment.name.source']: 'route',
+    ['mytracelight.segment.name.source']: 'route',
   },
 });

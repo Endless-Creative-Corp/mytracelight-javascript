@@ -6,8 +6,7 @@ import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helper
 // something, somewhere, (likely a browser extension) effectively casts PromiseRejectionEvents
 // to CustomEvents, moving the `promise` and `reason` attributes of the PRE into
 // the CustomEvent's `detail` attribute, since they're not part of CustomEvent's spec
-// see https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent and
-// https://github.com/getsentry/sentry-javascript/issues/2380
+// see https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent
 mytracelightTest(
   'should capture PromiseRejectionEvent cast to CustomEvent with type unhandledrejection',
   async ({ getLocalTestUrl, page }) => {

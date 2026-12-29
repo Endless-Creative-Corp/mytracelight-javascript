@@ -9,7 +9,7 @@ interface Env {
 class EchoHeadersDurableObjectBase extends DurableObject<Env> {
   async fetch(incoming: Request): Promise<Response> {
     return Response.json({
-      mytracelightTrace: incoming.headers.get('sentry-trace'),
+      mytracelightTrace: incoming.headers.get('mytracelight-trace'),
       baggage: incoming.headers.get('baggage'),
       authorization: incoming.headers.get('authorization'),
       xFromInit: incoming.headers.get('x-from-init'),
@@ -76,11 +76,11 @@ export default withMyTraceLight(
             },
           },
         );
-      } else if (url.pathname === '/with-preset-sentry-baggage') {
+      } else if (url.pathname === '/with-preset-mytracelight-baggage') {
         subResponse = await stub.fetch(
           new Request(doUrl, {
             headers: {
-              baggage: 'sentry-environment=preset,acme=vendor',
+              baggage: 'mytracelight-environment=preset,acme=vendor',
             },
           }),
         );

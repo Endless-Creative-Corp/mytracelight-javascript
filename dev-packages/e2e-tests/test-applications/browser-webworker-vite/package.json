@@ -19,6 +19,6 @@
   },
   "dependencies": {
     "@mytracelight/browser": "file:../../packed/mytracelight-browser-packed.tgz",
-    "@mytracelight/vite-plugin": "^5.4.1"
+    "@mytracelight/vite-plugin": "file:../../packed/mytracelight-vite-plugin-packed.tgz"
   }
 }

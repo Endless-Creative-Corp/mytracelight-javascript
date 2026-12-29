@@ -19,12 +19,12 @@ import { resetGlobals } from '../testutils';
 
 describe('applyDebugIds', () => {
   afterEach(() => {
-    GLOBAL_OBJ._sentryDebugIds = undefined;
+    GLOBAL_OBJ._mytracelightDebugIds = undefined;
     GLOBAL_OBJ._debugIds = undefined;
   });
 
   it("should put debug IDs into an event's stack frames", () => {
-    GLOBAL_OBJ._sentryDebugIds = {
+    GLOBAL_OBJ._mytracelightDebugIds = {
       'filename1.js\nfilename1.js': 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaa',
       'filename2.js\nfilename2.js': 'bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbb',
       'filename4.js\nfilename4.js': 'cccccccc-cccc-4ccc-cccc-cccccccccc',
@@ -79,7 +79,7 @@ describe('applyDebugIds', () => {
   });
 
   it('handles multiple exception values where not all events have valid stack traces', () => {
-    GLOBAL_OBJ._sentryDebugIds = {
+    GLOBAL_OBJ._mytracelightDebugIds = {
       'filename1.js\nfilename1.js': 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaa',
       'filename2.js\nfilename2.js': 'bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbb',
     };
@@ -164,8 +164,8 @@ describe('applyDebugIds', () => {
     );
   });
 
-  it('should merge both _sentryDebugIds and _debugIds when both exist', () => {
-    GLOBAL_OBJ._sentryDebugIds = {
+  it('should merge both _mytracelightDebugIds and _debugIds when both exist', () => {
+    GLOBAL_OBJ._mytracelightDebugIds = {
       'filename1.js\nfilename1.js': 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaa',
       'filename2.js\nfilename2.js': 'bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbb',
     };
@@ -218,8 +218,8 @@ describe('applyDebugIds', () => {
     });
   });
 
-  it('should prioritize _debugIds over _sentryDebugIds for the same file', () => {
-    GLOBAL_OBJ._sentryDebugIds = {
+  it('should prioritize _debugIds over _mytracelightDebugIds for the same file', () => {
+    GLOBAL_OBJ._mytracelightDebugIds = {
       'filename1.js\nfilename1.js': 'old-debug-id-aaaa-aaaa-aaaa-aaaaaaaaaa',
     };
 

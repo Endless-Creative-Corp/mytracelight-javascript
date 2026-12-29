@@ -19,7 +19,7 @@ import { defaultStackParser } from '../../src/stack-parsers';
 // `errorStack` is the stack of the thrown error.
 // `catchSiteStack` is the stack of the error that `mytracelightWrapped` creates in its `catch` block.
 
-const APP_METADATA = { '_sentryBundlerPluginAppKey:my-app': true };
+const APP_METADATA = { '_mytracelightBundlerPluginAppKey:my-app': true };
 const client = { getOptions: () => ({ stackParser: defaultStackParser }) } as unknown as Client;
 
 describe('thirdPartyErrorFilterIntegration with ignoreMyTraceLightInternalFrames', () => {

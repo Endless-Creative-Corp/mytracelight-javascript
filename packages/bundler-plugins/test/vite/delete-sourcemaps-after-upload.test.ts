@@ -85,7 +85,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (vite)', () => {
     expect(uploadedNames.filter(name => name.endsWith('.js'))).toHaveLength(chunks.length);
 
     for (const chunk of chunks) {
-      const debugId = chunk.match(/sentry-dbid-([0-9a-f-]{36})/)?.[1];
+      const debugId = chunk.match(/mytracelight-dbid-([0-9a-f-]{36})/)?.[1];
       expect(debugId).toBeDefined();
       const mapName = uploadedNames.find(name => name.startsWith(`${debugId}-`) && name.endsWith('.map'));
       expect(mapName).toBeDefined();
@@ -448,7 +448,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (vite)', () => {
     const maps = listFiles(outDir).filter(file => file.endsWith('.map'));
     expect(maps).toHaveLength(2);
     for (const chunk of chunks) {
-      const debugId = chunk.match(/sentry-dbid-([0-9a-f-]{36})/)?.[1];
+      const debugId = chunk.match(/mytracelight-dbid-([0-9a-f-]{36})/)?.[1];
       expect(debugId).toBeDefined();
       const map = maps
         .map(file => JSON.parse(fs.readFileSync(path.join(outDir, file), 'utf8')))

@@ -18,9 +18,9 @@ test('sends a pageload root span with a parameterized URL', async ({ page }) => 
     contexts: {
       trace: {
         data: {
-          'sentry.segment.name.source': 'route',
-          'sentry.origin': 'auto.pageload.vue',
-          'sentry.op': 'pageload',
+          'mytracelight.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.pageload.vue',
+          'mytracelight.op': 'pageload',
           'params.param': '1234',
           'url.template': '/test-param/:param()',
           'url.path': '/test-param/1234',
@@ -53,9 +53,9 @@ test('sends a navigation root span with a parameterized URL', async ({ page }) =
     contexts: {
       trace: {
         data: {
-          'sentry.segment.name.source': 'route',
-          'sentry.origin': 'auto.navigation.vue',
-          'sentry.op': 'navigation',
+          'mytracelight.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.navigation.vue',
+          'mytracelight.op': 'navigation',
           'params.param': '1234',
           'url.template': '/test-param/:param()',
           'url.path': '/test-param/1234',
@@ -83,7 +83,7 @@ test('sends component tracking spans when `trackComponents` is enabled', async (
   const errorButtonSpan = rootSpan.spans.find((span: Span) => span.description === 'Vue <ErrorButton>');
 
   const expected = {
-    data: { 'sentry.origin': 'auto.ui.vue', 'sentry.op': 'ui.mount', 'ui.component_name': 'ErrorButton' },
+    data: { 'mytracelight.origin': 'auto.ui.vue', 'mytracelight.op': 'ui.mount', 'ui.component_name': 'ErrorButton' },
     description: 'Vue <ErrorButton>',
     op: 'ui.mount',
     parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),

@@ -16,7 +16,7 @@ type ResolveIdHandler = Extract<NonNullable<Plugin['resolveId']>, (...args: neve
 // Key of a property on the plugin object. Its value is an object that is unique to each `mytracelightOrchestrionPlugin()`
 // call. An SDK that wraps the plugin with an object spread (`@mytracelight/remix`) copies the property, so `configResolved`
 // can find the first instance in a build also through a wrapper.
-const INSTANCE_KEY = '__sentryOrchestrionInstance';
+const INSTANCE_KEY = '__mytracelightOrchestrionInstance';
 
 type OrchestrionInstance = { transformOptimizedDeps: boolean };
 

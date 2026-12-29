@@ -66,7 +66,7 @@ describe('diagnoseSdkConnectivity', () => {
     expect(result).toBe('mytracelight-unreachable');
     expect(mockClient.getDsn).toHaveBeenCalled();
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://example.com/api/123/envelope/?sentry_version=7&sentry_key=test',
+      'https://example.com/api/123/envelope/?mytracelight_version=7&mytracelight_key=test',
       {
         body: '{}',
         method: 'POST',
@@ -104,7 +104,7 @@ describe('diagnoseSdkConnectivity', () => {
     expect(result).toBeUndefined();
     expect(mockClient.getDsn).toHaveBeenCalled();
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://example.com/api/123/envelope/?sentry_version=7&sentry_key=test',
+      'https://example.com/api/123/envelope/?mytracelight_version=7&mytracelight_key=test',
       {
         body: '{}',
         method: 'POST',
@@ -142,7 +142,7 @@ describe('diagnoseSdkConnectivity', () => {
     await diagnoseSdkConnectivity();
 
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://example.com/api/123/envelope/?sentry_version=7&sentry_key=test',
+      'https://example.com/api/123/envelope/?mytracelight_version=7&mytracelight_key=test',
       expect.objectContaining({
         body: '{}',
         method: 'POST',
@@ -220,7 +220,7 @@ describe('diagnoseSdkConnectivity', () => {
 
     expect(result).toBeUndefined();
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://example.com/api/123/envelope/?sentry_version=7&sentry_key=test',
+      'https://example.com/api/123/envelope/?mytracelight_version=7&mytracelight_key=test',
       expect.objectContaining({
         body: '{}',
         method: 'POST',

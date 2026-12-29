@@ -16,7 +16,8 @@ import { TRANSACTION_ATTR_SHOULD_DROP_TRANSACTION } from '../src/common/span-att
 import { init } from '../src/edge';
 
 // normally this is set as part of the build process, so mock it here
-(GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRewriteFramesDistDir: string })._sentryRewriteFramesDistDir = '.next';
+(GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRewriteFramesDistDir: string })._mytracelightRewriteFramesDistDir =
+  '.next';
 
 const vercelEdgeInit = vi.spyOn(MyTraceLightVercelEdge, 'init');
 
@@ -40,7 +41,7 @@ describe('Edge init()', () => {
 
     delete (process as { turbopack?: boolean }).turbopack;
 
-    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRelease?: string })._sentryRelease;
+    delete (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRelease?: string })._mytracelightRelease;
   });
 
   it('inits the Vercel Edge SDK', () => {
@@ -88,7 +89,7 @@ describe('Edge init()', () => {
 
     withIsolationScope(() => init({ release: '1.2.3' }));
 
-    expect((GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRelease?: string })._sentryRelease).toBe('1.2.3');
+    expect((GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRelease?: string })._mytracelightRelease).toBe('1.2.3');
   });
 
   it('sets the `turbopack` tag on Cloudflare Workers in a request of `withMyTraceLight` from `@mytracelight/cloudflare`', () => {
@@ -103,21 +104,21 @@ describe('Edge init()', () => {
 
   describe('managed tunnel', () => {
     const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-      _sentryBasePath?: string;
-      _sentryTunnelRoute?: string;
+      _mytracelightBasePath?: string;
+      _mytracelightTunnelRoute?: string;
     };
     const post = (path: string): Request =>
       new Request(`https://example.com${path}`, { method: 'POST', body: '{}', headers: { 'content-length': '2' } });
 
     afterEach(() => {
-      delete globalWithInjectedValues._sentryBasePath;
-      delete globalWithInjectedValues._sentryTunnelRoute;
+      delete globalWithInjectedValues._mytracelightBasePath;
+      delete globalWithInjectedValues._mytracelightTunnelRoute;
       resetTunnelDefaults();
     });
 
     it('serves the fixed path of the `tunnelRoute` without `serveTunnelIntegration`', () => {
-      globalWithInjectedValues._sentryBasePath = '/docs';
-      globalWithInjectedValues._sentryTunnelRoute = '/docs/monitoring';
+      globalWithInjectedValues._mytracelightBasePath = '/docs';
+      globalWithInjectedValues._mytracelightTunnelRoute = '/docs/monitoring';
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
 
       init({ dsn: TEST_DSN });
@@ -128,8 +129,8 @@ describe('Edge init()', () => {
     });
 
     it("serves the path derived from the DSN under the app's `basePath` for `tunnelRoute: true`", () => {
-      globalWithInjectedValues._sentryBasePath = '/docs';
-      globalWithInjectedValues._sentryTunnelRoute = 'true';
+      globalWithInjectedValues._mytracelightBasePath = '/docs';
+      globalWithInjectedValues._mytracelightTunnelRoute = 'true';
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
 
       init({ dsn: TEST_DSN });
@@ -143,8 +144,8 @@ describe('Edge init()', () => {
       ['`serveTunnelIntegration`', () => ({ tunnelRoute: undefined, integrations: [serveTunnelIntegration()] })],
     ])('ignores the Next.js request spans of the tunnel path derived from the DSN with %s', (_description, setUp) => {
       const { tunnelRoute, integrations } = setUp();
-      globalWithInjectedValues._sentryBasePath = '/docs';
-      globalWithInjectedValues._sentryTunnelRoute = tunnelRoute;
+      globalWithInjectedValues._mytracelightBasePath = '/docs';
+      globalWithInjectedValues._mytracelightTunnelRoute = tunnelRoute;
 
       init({ dsn: TEST_DSN, integrations });
 
@@ -167,7 +168,7 @@ describe('Edge init()', () => {
     });
 
     it("serves the tunnel of `serveTunnelIntegration` under the app's `basePath`", () => {
-      globalWithInjectedValues._sentryBasePath = '/docs';
+      globalWithInjectedValues._mytracelightBasePath = '/docs';
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
 
       init({ dsn: TEST_DSN, integrations: [serveTunnelIntegration()] });

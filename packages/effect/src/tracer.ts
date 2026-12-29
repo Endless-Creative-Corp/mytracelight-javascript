@@ -1,6 +1,6 @@
 /* oxlint-disable max-lines */
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT, HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Span, StartSpanOptions } from '@mytracelight/core';
 import {
   _INTERNAL_safeMathRandom,
@@ -116,7 +116,7 @@ class MyTraceLightSpanWrapper implements MyTraceLightSpanLike {
   public status: EffectTracer.SpanStatus;
   public readonly mytracelightSpan: Span;
   public readonly annotations: Context.Context<never>;
-  private readonly _sentryStartTime: number;
+  private readonly _mytracelightStartTime: number;
 
   public constructor(
     public readonly name: string,
@@ -135,7 +135,7 @@ class MyTraceLightSpanWrapper implements MyTraceLightSpanLike {
     this.links = [...links];
     this.mytracelightSpan = existingSpan;
     this.annotations = context;
-    this._sentryStartTime = mytracelightStartTime;
+    this._mytracelightStartTime = mytracelightStartTime;
 
     const spanContext = this.mytracelightSpan.spanContext();
     this.spanId = spanContext.spanId;
@@ -187,7 +187,11 @@ class MyTraceLightSpanWrapper implements MyTraceLightSpanLike {
       return;
     }
 
-    this.mytracelightSpan.addEvent(name, attributes as Parameters<Span['addEvent']>[1], this._toMyTraceLightTime(startTime));
+    this.mytracelightSpan.addEvent(
+      name,
+      attributes as Parameters<Span['addEvent']>[1],
+      this._toMyTraceLightTime(startTime),
+    );
   }
 
   /**
@@ -203,7 +207,7 @@ class MyTraceLightSpanWrapper implements MyTraceLightSpanLike {
       return undefined;
     }
 
-    return this._sentryStartTime + Number(effectTime - this.status.startTime) / 1e9;
+    return this._mytracelightStartTime + Number(effectTime - this.status.startTime) / 1e9;
   }
 }
 
@@ -380,8 +384,8 @@ function createMyTraceLightSpan(
       startTime: mytracelightStartTime,
       // Setting these to `undefined` would strip the core defaults instead of leaving them in place.
       attributes: {
-        ...(op && { [SENTRY_OP]: op }),
-        ...(origin && { [SENTRY_ORIGIN]: origin }),
+        ...(op && { [MYTRACELIGHT_OP]: op }),
+        ...(origin && { [MYTRACELIGHT_ORIGIN]: origin }),
       },
     },
     parent,
@@ -406,7 +410,16 @@ const makeMyTraceLightTracerV3 = (
       startTime: bigint,
       kind: EffectTracer.SpanKind,
     ) {
-      return createMyTraceLightSpan(startInactiveSpan, newTraceForRootSpans, name, parent, context, links, startTime, kind);
+      return createMyTraceLightSpan(
+        startInactiveSpan,
+        newTraceForRootSpans,
+        name,
+        parent,
+        context,
+        links,
+        startTime,
+        kind,
+      );
     },
     context(execution: () => unknown, fiber: FiberLike) {
       return withFiberContext(fiber, execution);

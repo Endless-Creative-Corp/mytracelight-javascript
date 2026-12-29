@@ -41,7 +41,7 @@ import {
   getLocationHref,
   isBotUserAgent,
 } from '@mytracelight/browser-utils';
-import { BROWSER_NAVIGATION_TYPE } from '@sentry/conventions/attributes';
+import { BROWSER_NAVIGATION_TYPE } from '@mytracelight/conventions/attributes';
 import { DEBUG_BUILD } from '../debug-build';
 import { filterCollectedUrl } from '@mytracelight/core';
 import { getHttpRequestData, WINDOW } from '../helpers';
@@ -53,14 +53,14 @@ import { linkedTracesIntegration } from '../integrations/linkedTraces';
 import { fetchTracingIntegration } from '../integrations/fetchTracing';
 import { xhrTracingIntegration } from '../integrations/xhrTracing';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
   URL_FULL,
   URL_PATH,
-  SENTRY_ORIGIN,
-  SENTRY_IDLE_SPAN_FINISH_REASON,
-} from '@sentry/conventions/attributes';
-import { NAVIGATION, NAVIGATION_REDIRECT, PAGELOAD } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION, NAVIGATION_REDIRECT, PAGELOAD } from '@mytracelight/conventions/op';
 
 export const BROWSER_TRACING_INTEGRATION_ID = 'BrowserTracing';
 
@@ -472,7 +472,7 @@ function _browserTracingIntegration(
     // If `finalStartSpanOptions.name` is different than `startSpanOptions.name`
     // it is because `beforeStartSpan` set a custom name. Therefore we set the source to 'custom'.
     if (initialSpanName !== finalStartSpanOptions.name) {
-      attributes[SENTRY_SEGMENT_NAME_SOURCE] = 'custom';
+      attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] = 'custom';
     }
 
     finalStartSpanOptions.attributes = attributes;
@@ -544,10 +544,10 @@ function _browserTracingIntegration(
         if (activeSpan && !spanToJSON(activeSpan).end_timestamp) {
           DEBUG_BUILD &&
             debug.log(
-              `[Tracing] Finishing current active span with op: ${spanToJSON(activeSpan).attributes[SENTRY_OP]}`,
+              `[Tracing] Finishing current active span with op: ${spanToJSON(activeSpan).attributes[MYTRACELIGHT_OP]}`,
             );
           // If there's an open active span, we need to finish it before creating an new one.
-          activeSpan.setAttribute(SENTRY_IDLE_SPAN_FINISH_REASON, 'cancelled');
+          activeSpan.setAttribute(MYTRACELIGHT_IDLE_SPAN_FINISH_REASON, 'cancelled');
           activeSpan.end();
         }
       }
@@ -642,7 +642,9 @@ function _browserTracingIntegration(
         maybeEndActiveSpan();
 
         const mytracelightTrace =
-          traceOptions.mytracelightTrace || getMetaContent('sentry-trace') || getServerTiming('sentry-trace');
+          traceOptions.mytracelightTrace ||
+          getMetaContent('mytracelight-trace') ||
+          getServerTiming('mytracelight-trace');
         const baggage = traceOptions.baggage || getMetaContent('baggage') || getServerTiming('baggage');
 
         const propagationContext = propagationContextFromHeaders(mytracelightTrace, baggage);
@@ -671,7 +673,7 @@ function _browserTracingIntegration(
 
       client.on('endPageloadSpan', () => {
         if (enableReportPageLoaded && _pageloadSpan) {
-          _pageloadSpan.setAttribute(SENTRY_IDLE_SPAN_FINISH_REASON, 'reportPageLoaded');
+          _pageloadSpan.setAttribute(MYTRACELIGHT_IDLE_SPAN_FINISH_REASON, 'reportPageLoaded');
           _pageloadSpan.end();
         }
       });
@@ -686,7 +688,7 @@ function _browserTracingIntegration(
       WINDOW.addEventListener?.('pagehide', () => {
         const activeSpan = getActiveIdleSpan(client);
         if (activeSpan && !spanToJSON(activeSpan).end_timestamp) {
-          activeSpan.setAttribute(SENTRY_IDLE_SPAN_FINISH_REASON, 'documentHidden');
+          activeSpan.setAttribute(MYTRACELIGHT_IDLE_SPAN_FINISH_REASON, 'documentHidden');
           activeSpan.end();
         }
         void client.flush();
@@ -716,8 +718,8 @@ function _browserTracingIntegration(
             // information available here.
             name: hasSpanStreamingEnabled(client) ? PAGELOAD_SPAN_NAME_FALLBACK : WINDOW.location.pathname,
             attributes: {
-              [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-              [SENTRY_ORIGIN]: 'auto.pageload.browser',
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+              [MYTRACELIGHT_ORIGIN]: 'auto.pageload.browser',
             },
           });
         }
@@ -753,8 +755,8 @@ function _browserTracingIntegration(
                   ? NAVIGATION_SPAN_NAME_FALLBACK
                   : parsed?.pathname || WINDOW.location.pathname,
                 attributes: {
-                  [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-                  [SENTRY_ORIGIN]: 'auto.navigation.browser',
+                  [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+                  [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser',
                 },
               },
               { url: to, isRedirect: navigationIsRedirect },
@@ -784,15 +786,15 @@ function _browserTracingIntegration(
                 // `PerformanceNavigationTiming` entry still describes the original document load and
                 // would date the span to before the page was frozen.
                 //
-                // TODO(routing): resolve the parameterized route via the route provider (#23551) and set
+                // TODO(routing): resolve the parameterized route via the route provider and set
                 // the source from it. No router event fires on a restore, so in a framework app this is
                 // the only navigation span still named from a raw pathname.
                 name: hasSpanStreamingEnabled(client)
                   ? NAVIGATION_SPAN_NAME_FALLBACK
                   : WINDOW.location?.pathname || '/',
                 attributes: {
-                  [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-                  [SENTRY_ORIGIN]: 'auto.navigation.browser.bfcache',
+                  [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+                  [MYTRACELIGHT_ORIGIN]: 'auto.navigation.browser.bfcache',
                   // A bfcache restore is near-instant, so these spans would otherwise drag
                   // navigation duration percentiles down with no way to tell them apart.
                   [BROWSER_NAVIGATION_TYPE]: 'back-forward-cache',
@@ -908,7 +910,7 @@ export function getServerTiming(name: string): string | undefined {
 }
 
 // We store the active idle span on the client object, so we can access it from exported functions
-const ACTIVE_IDLE_SPAN_PROPERTY = '_sentry_idleSpan';
+const ACTIVE_IDLE_SPAN_PROPERTY = '_mytracelight_idleSpan';
 function getActiveIdleSpan(client: Client): Span | undefined {
   return (client as { [ACTIVE_IDLE_SPAN_PROPERTY]?: Span })[ACTIVE_IDLE_SPAN_PROPERTY];
 }

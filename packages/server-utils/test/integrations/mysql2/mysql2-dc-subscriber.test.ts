@@ -1,4 +1,4 @@
-import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
+import { DB_RESPONSE_RETURNED_ROWS } from '@mytracelight/conventions/attributes';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { tracingChannel } from 'node:diagnostics_channel';
 import type { Scope, Span } from '@mytracelight/core';
@@ -200,8 +200,8 @@ describe('subscribeMysql2DiagnosticChannels', () => {
       expect(span).toBeDefined();
       const json = spanToJSON(span!);
       expect(json.name).toBe('SELECT solution FROM maths');
-      expect(json.attributes['sentry.op']).toBe('db');
-      expect(json.attributes['sentry.origin']).toBe('auto.db.mysql2.native_channel');
+      expect(json.attributes['mytracelight.op']).toBe('db');
+      expect(json.attributes['mytracelight.origin']).toBe('auto.db.mysql2.native_channel');
       expect(json.attributes['db.system.name']).toBe('mysql');
       expect(json.attributes['db.operation.name']).toBe('SELECT');
       // reported regardless of trace lifecycle, even though only span streaming names the span after it
@@ -374,8 +374,8 @@ describe('subscribeMysql2DiagnosticChannels', () => {
 
       const json = spanToJSON(span!);
       expect(json.name).toBe('mysql2.connect');
-      expect(json.attributes['sentry.op']).toBe('db');
-      expect(json.attributes['sentry.origin']).toBe('auto.db.mysql2.native_channel');
+      expect(json.attributes['mytracelight.op']).toBe('db');
+      expect(json.attributes['mytracelight.origin']).toBe('auto.db.mysql2.native_channel');
       expect(json.attributes['db.system.name']).toBe('mysql');
       expect(json.attributes['db.namespace']).toBe('test');
       expect(json.attributes['server.address']).toBe('127.0.0.1');

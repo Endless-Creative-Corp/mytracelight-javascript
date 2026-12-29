@@ -19,7 +19,7 @@ interface ServerBuildLike {
 }
 
 /** @internal */
-export const GLOBAL_KEY = '__sentrySetServerBuild';
+export const GLOBAL_KEY = '__mytracelightSetServerBuild';
 
 type GlobalObjWithBuildCapture = typeof GLOBAL_OBJ & {
   [GLOBAL_KEY]?: (build: ServerBuildLike) => void;

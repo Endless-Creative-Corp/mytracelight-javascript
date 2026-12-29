@@ -20,9 +20,12 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const repoRoot = join(__dirname, '..', '..');
 const bundlerPluginsDir = join(repoRoot, 'packages', 'bundler-plugins');
 
+const conventionsDir = join(repoRoot, 'packages', 'conventions');
 const coreDir = join(repoRoot, 'packages', 'core');
 console.log('Building @mytracelight/core and its workspace dependencies...');
 execSync('pnpm run build:dev:filter @mytracelight/core', { cwd: repoRoot, stdio: 'inherit' });
+console.log('Packing @mytracelight/conventions...');
+execSync('pnpm run build:tarball', { cwd: conventionsDir, stdio: 'inherit' });
 console.log('Packing @mytracelight/core...');
 execSync('pnpm run build:tarball', { cwd: coreDir, stdio: 'inherit' });
 

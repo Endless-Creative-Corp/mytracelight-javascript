@@ -34,11 +34,11 @@ test('Should propagate traces from server to client in pages router', async ({ p
 
   await test.step('release was successfully injected on the serverside', () => {
     // Release as defined in next.config.js
-    expect(serverSpan.attributes['sentry.release']?.value).toBe('foobar123');
+    expect(serverSpan.attributes['mytracelight.release']?.value).toBe('foobar123');
   });
 
   await test.step('release was successfully injected on the clientside', () => {
     // Release as defined in next.config.js
-    expect(pageloadSpan.attributes['sentry.release']?.value).toBe('foobar123');
+    expect(pageloadSpan.attributes['mytracelight.release']?.value).toBe('foobar123');
   });
 });

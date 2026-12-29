@@ -15,7 +15,10 @@ vi.mock('../../src/config/addInstrumentation', () => ({
 
 // Mirror the real plugin's contract: `buildTimeInstrumentation: false` yields the inert variant.
 const orchestrionRollupMock = vi.fn((options?: { buildTimeInstrumentation?: boolean }) => ({
-  name: options?.buildTimeInstrumentation === false ? 'mytracelight-orchestrion-disabled' : 'mytracelight-orchestrion-plugin',
+  name:
+    options?.buildTimeInstrumentation === false
+      ? 'mytracelight-orchestrion-disabled'
+      : 'mytracelight-orchestrion-plugin',
 }));
 const commonJSInteropOptionsMock = {
   requireReturnsDefault: vi.fn(),
@@ -61,7 +64,9 @@ describe('withMyTraceLight()', () => {
   };
   const rollupConfig = { plugins: [] };
 
-  function callMyTraceLightNitroModule(config: ReturnType<typeof withMyTraceLight>): { hookFn: (...args: unknown[]) => unknown } {
+  function callMyTraceLightNitroModule(config: ReturnType<typeof withMyTraceLight>): {
+    hookFn: (...args: unknown[]) => unknown;
+  } {
     const modules = (config?.server as { modules?: unknown[] })?.modules || [];
     const mytracelightModule = modules[modules.length - 1] as (nitro: Nitro) => void;
     let hookFn: (...args: unknown[]) => unknown = () => {};
@@ -105,7 +110,7 @@ describe('withMyTraceLight()', () => {
     );
     expect(plugins).toContainEqual({
       name: 'mytracelight-solidstart-release',
-      banner: 'globalThis.__sentry_solidstart_release = "my-release";',
+      banner: 'globalThis.__mytracelight_solidstart_release = "my-release";',
     });
   });
 
@@ -250,7 +255,10 @@ describe('withMyTraceLight()', () => {
       const plugins: Array<{ name: string }> = [];
       await hookFn(nitroOptions, { plugins });
       expect(orchestrionRollupMock).toHaveBeenCalledWith({ buildTimeInstrumentation: undefined });
-      expect(plugins.map(plugin => plugin.name)).toEqual(['mytracelight-orchestrion-plugin', 'mytracelight-commonjs-interop']);
+      expect(plugins.map(plugin => plugin.name)).toEqual([
+        'mytracelight-orchestrion-plugin',
+        'mytracelight-commonjs-interop',
+      ]);
     });
 
     it('force-inlines the instrumented modules into server.externals by default', () => {

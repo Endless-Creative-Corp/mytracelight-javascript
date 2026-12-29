@@ -21,11 +21,11 @@ test('Sends streamed spans for an API route from module', async ({ baseURL }) =>
     is_segment: true,
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.origin': { type: 'string', value: 'auto.http.http_server' },
-      'sentry.op': { type: 'string', value: 'http.server' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.sample_rate': { type: 'integer', value: 1 },
-      'sentry.kind': { type: 'string', value: 'server' },
+      'mytracelight.origin': { type: 'string', value: 'auto.http.http_server' },
+      'mytracelight.op': { type: 'string', value: 'http.server' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.sample_rate': { type: 'integer', value: 1 },
+      'mytracelight.kind': { type: 'string', value: 'server' },
       'http.request.method': { type: 'string', value: 'GET' },
       'http.route': { type: 'string', value: '/example-module/transaction' },
       'http.response.status_code': { type: 'integer', value: 200 },
@@ -44,8 +44,8 @@ test('Sends streamed spans for an API route from module', async ({ baseURL }) =>
     status: 'ok',
     parent_span_id: segmentSpan.span_id,
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'handler' },
-      'sentry.origin': { type: 'string', value: 'auto.http.express' },
+      'mytracelight.op': { type: 'string', value: 'handler' },
+      'mytracelight.origin': { type: 'string', value: 'auto.http.express' },
       'express.name': { type: 'string', value: '/example-module/transaction' },
       'express.type': { type: 'string', value: 'request_handler' },
       'http.route': { type: 'string', value: '/example-module/transaction' },
@@ -58,8 +58,8 @@ test('Sends streamed spans for an API route from module', async ({ baseURL }) =>
     is_segment: false,
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'handler' },
-      'sentry.origin': { type: 'string', value: 'auto.http.nestjs' },
+      'mytracelight.op': { type: 'string', value: 'handler' },
+      'mytracelight.origin': { type: 'string', value: 'auto.http.nestjs' },
       component: { type: 'string', value: '@nestjs/core' },
       'nestjs.type': { type: 'string', value: 'handler' },
       'nestjs.callback': { type: 'string', value: 'testTransaction' },
@@ -71,14 +71,14 @@ test('Sends streamed spans for an API route from module', async ({ baseURL }) =>
   expect(testSpan).toMatchObject({
     is_segment: false,
     status: 'ok',
-    attributes: expect.objectContaining({ 'sentry.origin': { type: 'string', value: 'manual' } }),
+    attributes: expect.objectContaining({ 'mytracelight.origin': { type: 'string', value: 'manual' } }),
   });
 
   expect(findSpan(spans, 'child-span')).toMatchObject({
     is_segment: false,
     status: 'ok',
     parent_span_id: testSpan!.span_id,
-    attributes: expect.objectContaining({ 'sentry.origin': { type: 'string', value: 'manual' } }),
+    attributes: expect.objectContaining({ 'mytracelight.origin': { type: 'string', value: 'manual' } }),
   });
 
   for (const span of spans) {
@@ -100,8 +100,8 @@ test('API route trace includes exception filter span for global filter in module
     is_segment: false,
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'middleware' },
-      'sentry.origin': { type: 'string', value: 'auto.middleware.nestjs.exception_filter' },
+      'mytracelight.op': { type: 'string', value: 'middleware' },
+      'mytracelight.origin': { type: 'string', value: 'auto.middleware.nestjs.exception_filter' },
     }),
   });
 });
@@ -123,8 +123,8 @@ test('API route trace includes exception filter span for local filter in module 
     is_segment: false,
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'middleware' },
-      'sentry.origin': { type: 'string', value: 'auto.middleware.nestjs.exception_filter' },
+      'mytracelight.op': { type: 'string', value: 'middleware' },
+      'mytracelight.origin': { type: 'string', value: 'auto.middleware.nestjs.exception_filter' },
     }),
   });
 });
@@ -146,8 +146,8 @@ test('API route trace includes exception filter span for global filter in module
     is_segment: false,
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'middleware' },
-      'sentry.origin': { type: 'string', value: 'auto.middleware.nestjs.exception_filter' },
+      'mytracelight.op': { type: 'string', value: 'middleware' },
+      'mytracelight.origin': { type: 'string', value: 'auto.middleware.nestjs.exception_filter' },
     }),
   });
 });

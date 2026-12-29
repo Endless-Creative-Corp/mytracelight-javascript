@@ -8,14 +8,14 @@ const nodeStackParser = createStackParser(nodeStackLineParser());
 describe('getDebugImagesForResources', () => {
   beforeEach(() => {
     // Clear any existing debug ID maps
-    delete (globalThis as any)._sentryDebugIds;
+    delete (globalThis as any)._mytracelightDebugIds;
     delete (globalThis as any)._debugIds;
     clearDebugIdCache();
   });
 
   it('should return debug images for resources without file:// prefix', () => {
     // Setup debug IDs
-    (globalThis as any)._sentryDebugIds = {
+    (globalThis as any)._mytracelightDebugIds = {
       'at mockFunction (/var/task/index.js:1:1)': 'debug-id-123',
     };
 
@@ -32,7 +32,7 @@ describe('getDebugImagesForResources', () => {
 
   it('should return debug images for resources with file:// prefix', () => {
     // Setup debug IDs - the stack parser strips file:// when parsing
-    (globalThis as any)._sentryDebugIds = {
+    (globalThis as any)._mytracelightDebugIds = {
       'at mockFunction (/var/task/index.js:1:1)': 'debug-id-123',
     };
 
@@ -49,7 +49,7 @@ describe('getDebugImagesForResources', () => {
   });
 
   it('should handle mixed resources with and without file:// prefix', () => {
-    (globalThis as any)._sentryDebugIds = {
+    (globalThis as any)._mytracelightDebugIds = {
       'at mockFunction (/var/task/index.js:1:1)': 'debug-id-123',
       'at anotherFunction (/var/task/utils.js:10:5)': 'debug-id-456',
     };
@@ -71,7 +71,7 @@ describe('getDebugImagesForResources', () => {
   });
 
   it('should return empty array when no debug IDs match', () => {
-    (globalThis as any)._sentryDebugIds = {
+    (globalThis as any)._mytracelightDebugIds = {
       'at mockFunction (/var/task/index.js:1:1)': 'debug-id-123',
     };
 
@@ -89,7 +89,7 @@ describe('getDebugImagesForResources', () => {
   });
 
   it('should handle empty resource paths array', () => {
-    (globalThis as any)._sentryDebugIds = {
+    (globalThis as any)._mytracelightDebugIds = {
       'at mockFunction (/var/task/index.js:1:1)': 'debug-id-123',
     };
 
@@ -101,7 +101,7 @@ describe('getDebugImagesForResources', () => {
 
   it('should handle Windows paths with file:// prefix', () => {
     // Stack parser normalizes Windows paths: file:///C:/foo.js -> C:/foo.js
-    (globalThis as any)._sentryDebugIds = {
+    (globalThis as any)._mytracelightDebugIds = {
       'at mockFunction (C:/Users/dev/project/index.js:1:1)': 'debug-id-win-123',
     };
 
@@ -118,7 +118,7 @@ describe('getDebugImagesForResources', () => {
   });
 
   it('should handle Windows paths without file:// prefix', () => {
-    (globalThis as any)._sentryDebugIds = {
+    (globalThis as any)._mytracelightDebugIds = {
       'at mockFunction (C:/Users/dev/project/index.js:1:1)': 'debug-id-win-123',
     };
 
@@ -136,7 +136,7 @@ describe('getDebugImagesForResources', () => {
 
 describe('getFilenameToDebugIdMap', () => {
   beforeEach(() => {
-    delete (globalThis as any)._sentryDebugIds;
+    delete (globalThis as any)._mytracelightDebugIds;
     delete (globalThis as any)._debugIds;
     clearDebugIdCache();
   });
@@ -146,8 +146,8 @@ describe('getFilenameToDebugIdMap', () => {
     expect(map).toEqual({});
   });
 
-  it('should build map from _sentryDebugIds', () => {
-    (globalThis as any)._sentryDebugIds = {
+  it('should build map from _mytracelightDebugIds', () => {
+    (globalThis as any)._mytracelightDebugIds = {
       'at mockFunction (/var/task/index.js:1:1)': 'debug-id-123',
       'at anotherFunction (/var/task/utils.js:10:5)': 'debug-id-456',
     };
@@ -172,8 +172,8 @@ describe('getFilenameToDebugIdMap', () => {
     });
   });
 
-  it('should prioritize native _debugIds over _sentryDebugIds', () => {
-    (globalThis as any)._sentryDebugIds = {
+  it('should prioritize native _debugIds over _mytracelightDebugIds', () => {
+    (globalThis as any)._mytracelightDebugIds = {
       'at mockFunction (/var/task/index.js:1:1)': 'mytracelight-debug-id',
     };
     (globalThis as any)._debugIds = {

@@ -8,15 +8,15 @@ import {
 } from '@mytracelight/browser';
 import {
   PARAMS_KEY_BASE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_FULL,
   URL_PATH,
   URL_PATH_PARAMETER_KEY_BASE,
   URL_TEMPLATE,
-} from '@sentry/conventions/attributes';
-import { NAVIGATION } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION } from '@mytracelight/conventions/op';
 import type { Integration } from '@mytracelight/core';
 import {
   defineIntegration,
@@ -70,9 +70,9 @@ function handleNavigation(location: string, isHistoryTraversal: boolean): void {
       // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
       name: hasSpanStreamingEnabled(client) ? NAVIGATION_SPAN_NAME_FALLBACK : location,
       attributes: {
-        [SENTRY_OP]: NAVIGATION,
-        [SENTRY_ORIGIN]: `auto.navigation.${framework}.solidrouter`,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+        [MYTRACELIGHT_OP]: NAVIGATION,
+        [MYTRACELIGHT_ORIGIN]: `auto.navigation.${framework}.solidrouter`,
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
       },
     },
     isHistoryTraversal ? undefined : { url: getAbsoluteUrl(location) },
@@ -130,7 +130,7 @@ export function createRouterSpanUpdater(): {
         const parametrizedRoute = lastMatch.route.pattern || name;
         rootSpan.updateName(parametrizedRoute);
         rootSpan.setAttributes({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: parametrizedRoute,
           ...urlAttributes,
         });
@@ -146,10 +146,10 @@ export function createRouterSpanUpdater(): {
         const { attributes, name: spanName } = spanToJSON(rootSpan);
         // With span streaming, a history traversal span is already named `Navigation` (there is no
         // target URL upfront), so only the static lifecycle still has the delta to replace here.
-        if (attributes[SENTRY_OP] === NAVIGATION && spanName === historyTraversalSpanName) {
+        if (attributes[MYTRACELIGHT_OP] === NAVIGATION && spanName === historyTraversalSpanName) {
           rootSpan.updateName(name);
         }
-        rootSpan.setAttributes({ [SENTRY_SEGMENT_NAME_SOURCE]: 'url', ...urlAttributes });
+        rootSpan.setAttributes({ [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url', ...urlAttributes });
       }
       historyTraversalSpanName = undefined;
     },

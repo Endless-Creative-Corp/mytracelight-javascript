@@ -5,11 +5,11 @@ import {
   DB_QUERY_SUMMARY,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { IntegrationFn, Span, SpanAttributes } from '@mytracelight/core';
 import { defineIntegration, getActiveSpan, startInactiveSpan } from '@mytracelight/core';
 import { getLowCardinalitySqlSpanName, getSqlQueryAttributes } from '../utils/sql';
@@ -121,9 +121,9 @@ function httpQuerySpanOptions(args: unknown[]): Parameters<typeof startInactiveS
   const operationName =
     batchSize === undefined ? statements[0]?.[DB_OPERATION_NAME] : getBatchOperationName(statements);
   const attributes: SpanAttributes = {
-    [SENTRY_OP]: DB,
-    [SENTRY_ORIGIN]: ORIGIN,
-    [SENTRY_KIND]: 'client',
+    [MYTRACELIGHT_OP]: DB,
+    [MYTRACELIGHT_ORIGIN]: ORIGIN,
+    [MYTRACELIGHT_KIND]: 'client',
     [DB_SYSTEM_NAME]: DB_SYSTEM_POSTGRESQL,
     [DB_QUERY_TEXT]: queryText || undefined,
     [DB_QUERY_SUMMARY]: querySummary,

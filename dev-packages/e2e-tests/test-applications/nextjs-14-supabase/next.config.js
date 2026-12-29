@@ -20,7 +20,7 @@ module.exports = withMyTraceLightConfig(module.exports, {
   silent: !process.env.CI,
 
   // For all available options, see:
-  // https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/manual-setup/
+  // https://app.mytracelight.my.id/docs/platforms/nextjs
 
   // Upload a larger set of source maps for prettier stack traces (increases build time)
   widenClientFileUpload: true,
@@ -44,7 +44,7 @@ module.exports = withMyTraceLightConfig(module.exports, {
 
     // Enables automatic instrumentation of Vercel Cron Monitors. (Does not yet work with App Router route handlers.)
     // See the following for more information:
-    // https://docs.mytracelight.my.id/product/crons/
+    // https://app.mytracelight.my.id/docs
     // https://vercel.com/docs/cron-jobs
     automaticVercelMonitors: true,
   },

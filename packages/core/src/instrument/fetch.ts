@@ -119,7 +119,7 @@ function instrumentFetch(onFetchResolved?: (response: Response) => void): void {
             } else if (isBrowser() && isNativeFunction(target) && isError(error) && error.name === 'TypeError') {
               // Browsers record the stack of a native fetch error at the call site,
               // so the innermost frame of this error is this proxy trap.
-              addNonEnumerableProperty(error, '__sentry_fetch_frame__', true);
+              addNonEnumerableProperty(error, '__mytracelight_fetch_frame__', true);
             }
 
             // We enhance fetch error messages with hostname information based on the configuration.

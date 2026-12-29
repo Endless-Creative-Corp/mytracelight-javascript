@@ -20,11 +20,11 @@ test('Sends an API route span', async ({ baseURL }) => {
       status: 'ok',
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.segment.name.source': { value: 'route', type: 'string' },
-        'sentry.origin': { value: 'auto.http.http_server', type: 'string' },
-        'sentry.op': { value: 'http.server', type: 'string' },
-        'sentry.sample_rate': { value: 1, type: 'integer' },
-        'sentry.kind': { value: 'server', type: 'string' },
+        'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.http_server', type: 'string' },
+        'mytracelight.op': { value: 'http.server', type: 'string' },
+        'mytracelight.sample_rate': { value: 1, type: 'integer' },
+        'mytracelight.kind': { value: 'server', type: 'string' },
         'http.response.status_code': { value: 200, type: 'integer' },
         'url.full': { value: 'http://localhost:3030/test-transaction', type: 'string' },
         'url.path': { value: '/test-transaction', type: 'string' },
@@ -59,12 +59,12 @@ test('Sends an API route span', async ({ baseURL }) => {
     expect.objectContaining({
       name: 'GET /test-transaction',
       is_segment: true,
-      attributes: expect.objectContaining({ 'sentry.segment.name.source': { value: 'route', type: 'string' } }),
+      attributes: expect.objectContaining({ 'mytracelight.segment.name.source': { value: 'route', type: 'string' } }),
     }),
   );
 
   const spans = segmentEventSpans.filter(
-    span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+    span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
   );
 
   expect(spans.filter(span => span.name === 'query')).toEqual([
@@ -77,8 +77,8 @@ test('Sends an API route span', async ({ baseURL }) => {
       end_timestamp: expect.any(Number),
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'middleware', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'middleware', type: 'string' },
         'express.name': { value: 'query', type: 'string' },
         'express.type': { value: 'middleware', type: 'string' },
       }),
@@ -95,8 +95,8 @@ test('Sends an API route span', async ({ baseURL }) => {
       end_timestamp: expect.any(Number),
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'middleware', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'middleware', type: 'string' },
         'express.name': { value: 'expressInit', type: 'string' },
         'express.type': { value: 'middleware', type: 'string' },
       }),
@@ -113,8 +113,8 @@ test('Sends an API route span', async ({ baseURL }) => {
       end_timestamp: expect.any(Number),
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'handler', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'handler', type: 'string' },
         'http.route': { value: '/test-transaction', type: 'string' },
         'express.name': { value: '/test-transaction', type: 'string' },
         'express.type': { value: 'request_handler', type: 'string' },
@@ -149,7 +149,7 @@ test('Sends an API route span for an errored route', async ({ baseURL }) => {
   expect(segmentEvent.attributes?.['http.response.status_code']?.value).toEqual(500);
 
   const spans = segmentEventSpans.filter(
-    span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+    span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
   );
 
   expect(spans.filter(span => span.name === 'query')).toEqual([
@@ -162,8 +162,8 @@ test('Sends an API route span for an errored route', async ({ baseURL }) => {
       end_timestamp: expect.any(Number),
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'middleware', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'middleware', type: 'string' },
         'express.name': { value: 'query', type: 'string' },
         'express.type': { value: 'middleware', type: 'string' },
       }),
@@ -180,8 +180,8 @@ test('Sends an API route span for an errored route', async ({ baseURL }) => {
       end_timestamp: expect.any(Number),
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'middleware', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'middleware', type: 'string' },
         'express.name': { value: 'expressInit', type: 'string' },
         'express.type': { value: 'middleware', type: 'string' },
       }),
@@ -198,8 +198,8 @@ test('Sends an API route span for an errored route', async ({ baseURL }) => {
       end_timestamp: expect.any(Number),
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto.http.express', type: 'string' },
-        'sentry.op': { value: 'handler', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.express', type: 'string' },
+        'mytracelight.op': { value: 'handler', type: 'string' },
         'http.route': { value: '/test-exception/:id', type: 'string' },
         'express.name': { value: '/test-exception/:id', type: 'string' },
         'express.type': { value: 'request_handler', type: 'string' },

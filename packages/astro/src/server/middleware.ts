@@ -1,16 +1,16 @@
 /* eslint-disable max-lines */
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   HTTP_ROUTE,
   HTTP_REQUEST_METHOD,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_FRAGMENT,
   URL_FULL,
   URL_PATH,
   URL_QUERY,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
@@ -40,7 +40,11 @@ import {
   filterCollectedUrlFragment,
   filterCollectedUrlQuery,
 } from '@mytracelight/core';
-import { flushIfServerless, _INTERNAL_getCacheOriginMetaTags, handleServedTunnelRequest } from '@mytracelight/core/server';
+import {
+  flushIfServerless,
+  _INTERNAL_getCacheOriginMetaTags,
+  handleServedTunnelRequest,
+} from '@mytracelight/core/server';
 import { setHttpServerSpanRouteAttribute } from '@mytracelight/server-utils';
 import type { APIContext, MiddlewareHandler, MiddlewareNext, RoutePart } from 'astro';
 
@@ -77,7 +81,7 @@ function sendErrorToMyTraceLight(e: unknown): unknown {
 const SDK_NAME = 'mytracelight.javascript.astro';
 
 type AstroLocalsWithMyTraceLight = Record<string, unknown> & {
-  __sentry_wrapped__?: boolean;
+  __mytracelight_wrapped__?: boolean;
 };
 
 export const handleRequest: (options?: MiddlewareOptions) => MiddlewareHandler = options => {
@@ -112,7 +116,7 @@ export const handleRequest: (options?: MiddlewareOptions) => MiddlewareHandler =
     const rootSpan = activeSpan ? getRootSpan(activeSpan) : undefined;
 
     // if there is an active span, we just want to enhance it with routing data etc.
-    if (rootSpan && spanToJSON(rootSpan).attributes[SENTRY_OP] === 'http.server') {
+    if (rootSpan && spanToJSON(rootSpan).attributes[MYTRACELIGHT_OP] === 'http.server') {
       return enhanceHttpServerSpan(ctx, next, rootSpan);
     }
 
@@ -137,11 +141,11 @@ async function handleStaticRoute(ctx: APIContext, next: MiddlewareNext): Promise
 async function enhanceHttpServerSpan(ctx: APIContext, next: MiddlewareNext, rootSpan: Span): Promise<Response> {
   // Make sure we don't accidentally double wrap (e.g. user added middleware and integration auto added it)
   const locals = ctx.locals as AstroLocalsWithMyTraceLight | undefined;
-  if (locals?.__sentry_wrapped__) {
+  if (locals?.__mytracelight_wrapped__) {
     return next();
   }
   if (locals) {
-    addNonEnumerableProperty(locals, '__sentry_wrapped__', true);
+    addNonEnumerableProperty(locals, '__mytracelight_wrapped__', true);
   }
 
   const request = ctx.request;
@@ -154,7 +158,7 @@ async function enhanceHttpServerSpan(ctx: APIContext, next: MiddlewareNext, root
     rootSpan.setAttributes({
       // This is here for backwards compatibility, we used to set this here before
       method,
-      [SENTRY_ORIGIN]: 'auto.http.astro',
+      [MYTRACELIGHT_ORIGIN]: 'auto.http.astro',
     });
 
     if (parametrizedRoute) {
@@ -182,11 +186,11 @@ async function instrumentRequestStartHttpServerSpan(
 ): Promise<Response> {
   // Make sure we don't accidentally double wrap (e.g. user added middleware and integration auto added it)
   const locals = ctx.locals as AstroLocalsWithMyTraceLight | undefined;
-  if (locals?.__sentry_wrapped__) {
+  if (locals?.__mytracelight_wrapped__) {
     return next();
   }
   if (locals) {
-    addNonEnumerableProperty(locals, '__sentry_wrapped__', true);
+    addNonEnumerableProperty(locals, '__mytracelight_wrapped__', true);
   }
 
   const request = ctx.request;
@@ -202,7 +206,7 @@ async function instrumentRequestStartHttpServerSpan(
   return withIsolationScope(isolationScope => {
     return continueTrace(
       {
-        mytracelightTrace: headers?.get('sentry-trace') || undefined,
+        mytracelightTrace: headers?.get('mytracelight-trace') || undefined,
         baggage: headers?.get('baggage'),
       },
       async () => {
@@ -225,9 +229,9 @@ async function instrumentRequestStartHttpServerSpan(
           // invoke the catch block if next() throws
 
           const attributes: SpanAttributes = {
-            [SENTRY_OP]: HTTP_SERVER,
-            [SENTRY_ORIGIN]: 'auto.http.astro',
-            [SENTRY_SEGMENT_NAME_SOURCE]: source,
+            [MYTRACELIGHT_OP]: HTTP_SERVER,
+            [MYTRACELIGHT_ORIGIN]: 'auto.http.astro',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
             [HTTP_REQUEST_METHOD]: method,
             // This is here for backwards compatibility, we used to set this here before
             method,

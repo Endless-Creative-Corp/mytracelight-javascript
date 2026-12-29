@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import * as browser from '@mytracelight/browser';
 import * as core from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,8 +15,8 @@ vi.mock('@mytracelight/core', async () => {
     debug: {
       warn: vi.fn(),
     },
-    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP: 'sentry.op',
-    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP: 'mytracelight.op',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'mytracelight.origin',
 
     GLOBAL_OBJ: globalThis,
   };
@@ -66,7 +66,7 @@ describe('instrumentHydratedRouter', () => {
       name: '/foo/bar',
       attributes: {
         // Distinguish so the subscribe callback can branch on op (pageload vs. navigation).
-        'sentry.op': span === mockNavigationSpan ? 'navigation' : 'pageload',
+        'mytracelight.op': span === mockNavigationSpan ? 'navigation' : 'pageload',
         'url.path': '/foo/bar',
       },
     }));
@@ -112,13 +112,13 @@ describe('instrumentHydratedRouter', () => {
     callback(newState);
     expect(mockNavigationSpan.updateName).toHaveBeenCalledWith('/foo/:id');
     expect(mockNavigationSpan.setAttributes).toHaveBeenCalledWith({
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       'url.template': '/foo/:id',
     });
   });
 
   it('does not overwrite pageload origin when the pageload is still active', () => {
-    // Regression test for #20784: a static-route pageload (where pathname == rootSpanName) was
+    // Regression test: a static-route pageload (where pathname == rootSpanName) was
     // being tagged with `origin: auto.navigation.react_router` because the subscribe callback
     // re-wrote origin unconditionally, even when the active root span was still the pageload.
     instrumentHydratedRouter();
@@ -137,7 +137,7 @@ describe('instrumentHydratedRouter', () => {
     expect(mockNavigationSpan.setAttribute).not.toHaveBeenCalled();
     expect(mockNavigationSpan.setAttributes).not.toHaveBeenCalled();
     expect(mockPageloadSpan.setAttributes).toHaveBeenLastCalledWith({
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       'url.template': '/foo/:id',
     });
   });
@@ -145,10 +145,10 @@ describe('instrumentHydratedRouter', () => {
   it('still parameterizes a navigation root via subscribe (backstop) when the API is active but the route had no hook (source:url)', () => {
     // Routes without a loader/action never trigger a route hook, so the navigation root is still
     // source:url. The heuristic must still parameterize it instead of leaving the raw URL.
-    (globalThis as any).__sentryReactRouterClientInstrumentationUsed = true;
+    (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed = true;
     (core.spanToJSON as any).mockImplementation((span: any) => ({
       name: '/foo/bar',
-      attributes: { 'sentry.op': span === mockNavigationSpan ? 'navigation' : 'pageload', source: 'url' },
+      attributes: { 'mytracelight.op': span === mockNavigationSpan ? 'navigation' : 'pageload', source: 'url' },
     }));
 
     instrumentHydratedRouter();
@@ -163,11 +163,11 @@ describe('instrumentHydratedRouter', () => {
 
     expect(mockNavigationSpan.updateName).toHaveBeenCalledWith('/foo/:id');
     expect(mockNavigationSpan.setAttributes).toHaveBeenCalledWith({
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       'url.template': '/foo/:id',
     });
 
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
   });
 
   it('does not update navigation transaction on state change to loading', () => {
@@ -190,7 +190,7 @@ describe('instrumentHydratedRouter', () => {
   it('skips navigation span creation when client instrumentation API is enabled', () => {
     // Simulate that the client instrumentation API is enabled
     // (meaning the instrumentation API handles navigation spans and we should avoid double-counting)
-    (globalThis as any).__sentryReactRouterClientInstrumentationUsed = true;
+    (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed = true;
 
     instrumentHydratedRouter();
     mockRouter.navigate('/bar');
@@ -199,7 +199,7 @@ describe('instrumentHydratedRouter', () => {
     expect(browser.startBrowserTracingNavigationSpan).not.toHaveBeenCalled();
 
     // Clean up
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
   });
 
   it('creates navigation transaction with correct name when navigate is called with an object `to`', () => {
@@ -235,7 +235,7 @@ describe('instrumentHydratedRouter', () => {
     (core.spanToJSON as any).mockImplementation((span: any) => ({
       name: 'settings',
       attributes: {
-        'sentry.op': span === mockNavigationSpan ? 'navigation' : 'pageload',
+        'mytracelight.op': span === mockNavigationSpan ? 'navigation' : 'pageload',
         'url.path': '/foo/bar/settings',
       },
     }));
@@ -249,7 +249,7 @@ describe('instrumentHydratedRouter', () => {
 
     expect(mockNavigationSpan.updateName).toHaveBeenCalledWith('/foo/bar/settings');
     expect(mockNavigationSpan.setAttributes).toHaveBeenCalledWith({
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       'url.template': '/foo/bar/settings',
     });
   });
@@ -286,13 +286,13 @@ describe('instrumentHydratedRouter', () => {
     // The destination stays on the URL attributes, the span name is low cardinality.
     expect(mockNavigationSpan.updateName).toHaveBeenCalledWith('Navigation');
     expect(mockNavigationSpan.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'url',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/foo',
       'url.full': 'https://example.com/foo',
     });
     expect(mockNavigationSpan.updateName).toHaveBeenLastCalledWith('/foo/:id');
     expect(mockNavigationSpan.setAttributes).toHaveBeenLastCalledWith({
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       'url.template': '/foo/:id',
     });
   });
@@ -319,7 +319,7 @@ describe('instrumentHydratedRouter', () => {
     await navigateResult.catch(() => undefined);
 
     expect(mockNavigationSpan.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'url',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/foo',
       'url.full': 'https://example.com/foo',
     });
@@ -338,7 +338,7 @@ describe('instrumentHydratedRouter', () => {
     expect(mockNavigationSpan.updateName).toHaveBeenCalledWith('Navigation');
     expect(mockNavigationSpan.updateName).toHaveBeenCalledTimes(1);
     expect(mockNavigationSpan.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'url',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/foo',
       'url.full': 'https://example.com/foo',
     });
@@ -346,7 +346,7 @@ describe('instrumentHydratedRouter', () => {
     (core.getActiveSpan as any).mockReturnValue(mockNavigationSpan);
     (core.spanToJSON as any).mockImplementation((span: any) => ({
       name: '/foo/bar',
-      attributes: { 'sentry.op': span === mockNavigationSpan ? 'navigation' : 'pageload', 'url.path': '/foo' },
+      attributes: { 'mytracelight.op': span === mockNavigationSpan ? 'navigation' : 'pageload', 'url.path': '/foo' },
     }));
 
     const callback = mockRouter.subscribe.mock.calls[0][0];
@@ -358,7 +358,7 @@ describe('instrumentHydratedRouter', () => {
 
     expect(mockNavigationSpan.updateName).toHaveBeenCalledWith('/foo/:id');
     expect(mockNavigationSpan.setAttributes).toHaveBeenLastCalledWith({
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       'url.template': '/foo/:id',
     });
   });
@@ -371,7 +371,7 @@ describe('instrumentHydratedRouter', () => {
 
   it('creates navigation span when client instrumentation API is not enabled', () => {
     // Ensure the flag is not set (default state - instrumentation API not used)
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
 
     instrumentHydratedRouter();
     mockRouter.navigate('/bar');
@@ -389,7 +389,7 @@ describe('instrumentHydratedRouter', () => {
     // We simulate this by ensuring the flag is NOT set (since router() was never called)
 
     // Ensure the flag is NOT set (simulating that router() was never called)
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
 
     instrumentHydratedRouter();
     mockRouter.navigate('/bar');

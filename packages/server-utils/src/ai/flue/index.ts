@@ -16,8 +16,8 @@ import {
   GEN_AI_AGENT_NAME,
   GEN_AI_CONVERSATION_ID,
   GEN_AI_OPERATION_NAME,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { GenAiSpanHooks } from '../core/span-hooks';
 import type { GenAiCallOptions } from '../core/utils';
 import { getGenAiSpanOp } from '../core/utils';
@@ -179,7 +179,7 @@ export function createFlueInstrumentation(options: FlueOptions = {}): FlueInstru
             name: `invoke_agent ${ctx.agentName ?? 'agent'}`,
             op: getGenAiSpanOp('invoke_agent'),
             attributes: {
-              [SENTRY_ORIGIN]: FLUE_ORIGIN,
+              [MYTRACELIGHT_ORIGIN]: FLUE_ORIGIN,
               [GEN_AI_OPERATION_NAME]: 'invoke_agent',
               [GEN_AI_AGENT_NAME]: ctx.agentName,
               [GEN_AI_CONVERSATION_ID]: ctx.conversationId,

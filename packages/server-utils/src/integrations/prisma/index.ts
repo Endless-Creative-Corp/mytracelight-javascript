@@ -57,7 +57,7 @@ const _prismaIntegration = ((options?: PrismaOptions) => {
 
 /**
  * Adds MyTraceLight tracing instrumentation for the [prisma](https://www.npmjs.com/package/prisma) library.
- * For more information, see the [`prismaIntegration` documentation](https://docs.mytracelight.my.id/platforms/javascript/guides/node/configuration/integrations/prisma/).
+ * For more information, see the [`prismaIntegration` documentation](https://app.mytracelight.my.id/docs/platforms/javascript).
  *
  * NOTE: This integration works out of the box with Prisma v6, v7 and v8. Prisma v8 ("Prisma Next")
  * has no tracing surface of its own, so its ORM calls are instrumented through MyTraceLight's runtime hook

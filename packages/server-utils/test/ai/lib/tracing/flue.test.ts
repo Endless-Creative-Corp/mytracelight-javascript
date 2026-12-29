@@ -59,7 +59,7 @@ describe('createFlueInstrumentation', () => {
   function agentSpans(): ReturnType<typeof spanToStaticSpanJSON>[] {
     return endedSpans
       .map(span => spanToStaticSpanJSON(span))
-      .filter(json => json.data['sentry.op'] === 'gen_ai.invoke_agent');
+      .filter(json => json.data['mytracelight.op'] === 'gen_ai.invoke_agent');
   }
 
   function findSpan(description: string): ReturnType<typeof spanToStaticSpanJSON> | undefined {
@@ -70,8 +70,8 @@ describe('createFlueInstrumentation', () => {
     await withAgent(() => undefined);
 
     const json = findSpan('invoke_agent Hello');
-    expect(json?.data['sentry.op']).toBe('gen_ai.invoke_agent');
-    expect(json?.data['sentry.origin']).toBe('auto.ai.flue');
+    expect(json?.data['mytracelight.op']).toBe('gen_ai.invoke_agent');
+    expect(json?.data['mytracelight.origin']).toBe('auto.ai.flue');
     expect(json?.data['gen_ai.operation.name']).toBe('invoke_agent');
     expect(json?.data['gen_ai.agent.name']).toBe('Hello');
   });
@@ -112,7 +112,7 @@ describe('createFlueInstrumentation', () => {
 
     const agentSpans = endedSpans
       .map(span => spanToStaticSpanJSON(span))
-      .filter(json => json.data['sentry.op'] === 'gen_ai.invoke_agent');
+      .filter(json => json.data['mytracelight.op'] === 'gen_ai.invoke_agent');
     expect(agentSpans).toHaveLength(1);
   });
 
@@ -530,8 +530,8 @@ describe('createFlueInstrumentation', () => {
     });
 
     const json = findSpan('execute_tool get_weather');
-    expect(json?.data['sentry.op']).toBe('gen_ai.execute_tool');
-    expect(json?.data['sentry.origin']).toBe('auto.ai.flue');
+    expect(json?.data['mytracelight.op']).toBe('gen_ai.execute_tool');
+    expect(json?.data['mytracelight.origin']).toBe('auto.ai.flue');
     expect(json?.data['gen_ai.operation.name']).toBe('execute_tool');
     expect(json?.data['gen_ai.tool.name']).toBe('get_weather');
   });

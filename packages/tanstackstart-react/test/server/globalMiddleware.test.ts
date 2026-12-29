@@ -3,11 +3,11 @@ import {
   CODE_FILE_PATH,
   CODE_FUNCTION_NAME,
   HTTP_REQUEST_METHOD,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 
 const captureExceptionSpy = vi.fn();
 const startSpanSpy = vi.fn((_: unknown, callback: () => unknown) => callback());
@@ -57,7 +57,9 @@ describe('mytracelightGlobalRequestMiddleware', () => {
   });
 
   it('has __MYTRACELIGHT_INTERNAL__ flag set', () => {
-    expect((mytracelightGlobalRequestMiddleware as unknown as Record<string, unknown>)['__MYTRACELIGHT_INTERNAL__']).toBe(true);
+    expect(
+      (mytracelightGlobalRequestMiddleware as unknown as Record<string, unknown>)['__MYTRACELIGHT_INTERNAL__'],
+    ).toBe(true);
   });
 });
 
@@ -80,7 +82,9 @@ describe('mytracelightGlobalFunctionMiddleware', () => {
   });
 
   it('has __MYTRACELIGHT_INTERNAL__ flag set', () => {
-    expect((mytracelightGlobalFunctionMiddleware as unknown as Record<string, unknown>)['__MYTRACELIGHT_INTERNAL__']).toBe(true);
+    expect(
+      (mytracelightGlobalFunctionMiddleware as unknown as Record<string, unknown>)['__MYTRACELIGHT_INTERNAL__'],
+    ).toBe(true);
   });
 
   describe('server function span', () => {
@@ -105,11 +109,11 @@ describe('mytracelightGlobalFunctionMiddleware', () => {
         {
           name: 'testLog',
           attributes: {
-            [SENTRY_ORIGIN]: 'auto.function.tanstackstart.server',
-            [SENTRY_OP]: FUNCTION,
+            [MYTRACELIGHT_ORIGIN]: 'auto.function.tanstackstart.server',
+            [MYTRACELIGHT_OP]: FUNCTION,
             [CODE_FUNCTION_NAME]: 'testLog',
             [HTTP_REQUEST_METHOD]: 'POST',
-            [SENTRY_DESCRIPTION]: 'POST /_serverFn/testLog',
+            [MYTRACELIGHT_DESCRIPTION]: 'POST /_serverFn/testLog',
             [CODE_FILE_PATH]: 'src/routes/test.tsx',
           },
         },
@@ -128,8 +132,8 @@ describe('mytracelightGlobalFunctionMiddleware', () => {
         {
           name: 'GET /_serverFn/testLog',
           attributes: {
-            [SENTRY_ORIGIN]: 'auto.function.tanstackstart.server',
-            [SENTRY_OP]: FUNCTION,
+            [MYTRACELIGHT_ORIGIN]: 'auto.function.tanstackstart.server',
+            [MYTRACELIGHT_OP]: FUNCTION,
             [CODE_FUNCTION_NAME]: 'testLog',
             [HTTP_REQUEST_METHOD]: 'GET',
           },
@@ -147,7 +151,7 @@ describe('mytracelightGlobalFunctionMiddleware', () => {
       expect(startSpanSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'serverFn',
-          attributes: expect.objectContaining({ [SENTRY_DESCRIPTION]: 'GET /_serverFn/serverFn' }),
+          attributes: expect.objectContaining({ [MYTRACELIGHT_DESCRIPTION]: 'GET /_serverFn/serverFn' }),
         }),
         expect.any(Function),
       );

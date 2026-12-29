@@ -20,7 +20,7 @@ describe('express tracing', () => {
               trace_id: expect.stringMatching(/[a-f\d]{32}/),
               status: 'ok',
               attributes: expect.objectContaining({
-                'sentry.op': { type: 'string', value: 'http.server' },
+                'mytracelight.op': { type: 'string', value: 'http.server' },
                 'url.full': { type: 'string', value: expect.stringMatching(/\/test\/express$/) },
                 'http.response.status_code': { type: 'integer', value: 200 },
               }),
@@ -32,8 +32,8 @@ describe('express tracing', () => {
                 attributes: expect.objectContaining({
                   'express.name': { type: 'string', value: 'corsMiddleware' },
                   'express.type': { type: 'string', value: 'middleware' },
-                  'sentry.op': { type: 'string', value: 'middleware' },
-                  'sentry.origin': { type: 'string', value: 'auto.http.express' },
+                  'mytracelight.op': { type: 'string', value: 'middleware' },
+                  'mytracelight.origin': { type: 'string', value: 'auto.http.express' },
                 }),
               }),
             );
@@ -44,8 +44,8 @@ describe('express tracing', () => {
                 attributes: expect.objectContaining({
                   'express.name': { type: 'string', value: '/test/express' },
                   'express.type': { type: 'string', value: 'request_handler' },
-                  'sentry.op': { type: 'string', value: 'handler' },
-                  'sentry.origin': { type: 'string', value: 'auto.http.express' },
+                  'mytracelight.op': { type: 'string', value: 'handler' },
+                  'mytracelight.origin': { type: 'string', value: 'auto.http.express' },
                 }),
               }),
             );
@@ -63,7 +63,7 @@ describe('express tracing', () => {
             expect(handlerSpan?.name).toBe('/test/router/user/:id');
             // The name has to stay in step with the attribute it comes from.
             expect(handlerSpan?.attributes['http.route']?.value).toBe('/test/router/user/:id');
-            expect(handlerSpan?.attributes['sentry.op']?.value).toBe('handler');
+            expect(handlerSpan?.attributes['mytracelight.op']?.value).toBe('handler');
 
             const routerSpan = findExpressSpan(container, 'router');
             expect(routerSpan?.name).toBe('/test/router/user');
@@ -91,8 +91,8 @@ describe('express tracing', () => {
               trace_id: expect.stringMatching(/[a-f\d]{32}/),
               status: 'ok',
               attributes: expect.objectContaining({
-                'sentry.op': { type: 'string', value: 'http.server' },
-                'sentry.segment.name.source': { type: 'string', value: 'route' },
+                'mytracelight.op': { type: 'string', value: 'http.server' },
+                'mytracelight.segment.name.source': { type: 'string', value: 'route' },
                 'url.full': { type: 'string', value: expect.stringMatching(/\/test\/regex$/) },
                 'http.response.status_code': { type: 'integer', value: 200 },
               }),
@@ -138,7 +138,10 @@ describe('express tracing', () => {
             // The `:version` parameter must be preserved — using the concrete value
             // (`/test/version/v1/user`) would explode route cardinality.
             expect(serverSpan?.name).toBe('GET /test/version/:version/user');
-            expect(serverSpan?.attributes['sentry.segment.name.source']).toEqual({ type: 'string', value: 'route' });
+            expect(serverSpan?.attributes['mytracelight.segment.name.source']).toEqual({
+              type: 'string',
+              value: 'route',
+            });
           },
         })
         .start();
@@ -155,7 +158,7 @@ describe('express tracing', () => {
               trace_id: expect.stringMatching(/[a-f\d]{32}/),
               status: 'ok',
               attributes: expect.objectContaining({
-                'sentry.op': { type: 'string', value: 'http.server' },
+                'mytracelight.op': { type: 'string', value: 'http.server' },
                 'http.response.status_code': { type: 'integer', value: 200 },
                 'http.request.method': { type: 'string', value: 'GET' },
                 'url.full': { type: 'string', value: expect.stringMatching(/\/$/) },
@@ -199,9 +202,9 @@ describe('express tracing', () => {
                 trace_id: expect.stringMatching(/[a-f\d]{32}/),
                 status: 'error',
                 attributes: expect.objectContaining({
-                  'sentry.op': { type: 'string', value: 'http.server' },
-                  'sentry.segment.name.source': { type: 'string', value: source },
-                  'sentry.status.message': { type: 'string', value: status_message },
+                  'mytracelight.op': { type: 'string', value: 'http.server' },
+                  'mytracelight.segment.name.source': { type: 'string', value: source },
+                  'mytracelight.status.message': { type: 'string', value: status_message },
                   'http.response.status_code': { type: 'integer', value: status_code },
                   'http.request.method': { type: 'string', value: 'GET' },
                   'url.full': { type: 'string', value: expect.stringMatching(url) },
@@ -227,8 +230,8 @@ describe('express tracing', () => {
                 trace_id: expect.stringMatching(/[a-f\d]{32}/),
                 status: 'ok',
                 attributes: expect.objectContaining({
-                  'sentry.op': { type: 'string', value: 'http.server' },
-                  'sentry.segment.name.source': { type: 'string', value: 'route' },
+                  'mytracelight.op': { type: 'string', value: 'http.server' },
+                  'mytracelight.segment.name.source': { type: 'string', value: 'route' },
                   'url.full': { type: 'string', value: expect.stringMatching(`/test/${segment}$`) },
                   'http.response.status_code': { type: 'integer', value: 200 },
                 }),
@@ -258,8 +261,8 @@ describe('express tracing', () => {
               trace_id: expect.stringMatching(/[a-f\d]{32}/),
               status: 'ok',
               attributes: expect.objectContaining({
-                'sentry.op': { type: 'string', value: 'http.server' },
-                'sentry.segment.name.source': { type: 'string', value: 'route' },
+                'mytracelight.op': { type: 'string', value: 'http.server' },
+                'mytracelight.segment.name.source': { type: 'string', value: 'route' },
                 'url.full': { type: 'string', value: expect.stringMatching(`/test/${segment}$`) },
                 'http.response.status_code': { type: 'integer', value: 200 },
               }),

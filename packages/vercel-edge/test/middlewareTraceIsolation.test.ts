@@ -107,10 +107,10 @@ describe('Next.js edge middleware trace isolation', () => {
 
   it('gives concurrent header-less requests to unrelated routes distinct trace ids', async () => {
     const urls = [
-      'https://docs.mytracelight.my.id/',
-      'https://docs.mytracelight.my.id/platforms/python/',
-      'https://docs.mytracelight.my.id/product/configuration/',
-      'https://docs.mytracelight.my.id/platforms/javascript/',
+      'https://example.com/',
+      'https://example.com/platforms/python/',
+      'https://example.com/product/configuration/',
+      'https://example.com/platforms/javascript/',
     ];
 
     const results = await Promise.all(urls.map((url, i) => runMiddlewareRequest(url, {}, (i + 1) * 5)));
@@ -123,8 +123,8 @@ describe('Next.js edge middleware trace isolation', () => {
 
   it('parents a request-local child span onto its own request trace, not a concurrent one', async () => {
     const results = await Promise.all([
-      runMiddlewareRequest('https://docs.mytracelight.my.id/a', {}, 10),
-      runMiddlewareRequest('https://docs.mytracelight.my.id/b', {}, 5),
+      runMiddlewareRequest('https://example.com/a', {}, 10),
+      runMiddlewareRequest('https://example.com/b', {}, 5),
     ]);
 
     results.forEach(({ traceId, childTraceId }) => {
@@ -133,19 +133,19 @@ describe('Next.js edge middleware trace isolation', () => {
     expect(results[0]!.traceId).not.toBe(results[1]!.traceId);
   });
 
-  it('continues the incoming trace when each concurrent request carries a distinct sentry-trace header', async () => {
+  it('continues the incoming trace when each concurrent request carries a distinct mytracelight-trace header', async () => {
     const incomingTraceIdA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
     const incomingTraceIdB = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
     const [a, b] = await Promise.all([
       runMiddlewareRequest(
-        'https://docs.mytracelight.my.id/one',
-        { 'sentry-trace': `${incomingTraceIdA}-1111111111111111-1` },
+        'https://example.com/one',
+        { 'mytracelight-trace': `${incomingTraceIdA}-1111111111111111-1` },
         5,
       ),
       runMiddlewareRequest(
-        'https://docs.mytracelight.my.id/two',
-        { 'sentry-trace': `${incomingTraceIdB}-2222222222222222-1` },
+        'https://example.com/two',
+        { 'mytracelight-trace': `${incomingTraceIdB}-2222222222222222-1` },
         5,
       ),
     ]);
@@ -154,10 +154,10 @@ describe('Next.js edge middleware trace isolation', () => {
     expect(b!.traceId).toBe(incomingTraceIdB);
   });
 
-  it('does not join a shared trace when requests carry malformed sentry-trace headers', async () => {
+  it('does not join a shared trace when requests carry malformed mytracelight-trace headers', async () => {
     const results = await Promise.all([
-      runMiddlewareRequest('https://docs.mytracelight.my.id/m1', { 'sentry-trace': 'not-a-valid-trace' }, 5),
-      runMiddlewareRequest('https://docs.mytracelight.my.id/m2', { 'sentry-trace': 'garbage-header-value' }, 5),
+      runMiddlewareRequest('https://example.com/m1', { 'mytracelight-trace': 'not-a-valid-trace' }, 5),
+      runMiddlewareRequest('https://example.com/m2', { 'mytracelight-trace': 'garbage-header-value' }, 5),
     ]);
     const traceIds = results.map(r => r.traceId);
 

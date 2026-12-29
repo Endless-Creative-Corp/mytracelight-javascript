@@ -96,7 +96,7 @@ function _getMyTraceLightBreadcrumbHandler(client: Client): (event: MyTraceLight
 
     addBreadcrumb(
       {
-        category: `sentry.${event.type === 'transaction' ? 'transaction' : 'event'}`,
+        category: `mytracelight.${event.type === 'transaction' ? 'transaction' : 'event'}`,
         event_id: event.event_id,
         level: event.level,
         message: getEventDescription(event),
@@ -139,7 +139,7 @@ function _getDomBreadcrumbHandler(
       keyAttrs = [keyAttrs];
     }
 
-    // Accessing event.target can throw (see getsentry/raven-js#838, #768)
+    // Accessing event.target can throw
     try {
       const event = handlerData.event as Event | Node;
       const element = _isEvent(event) ? event.target : event;
@@ -233,8 +233,8 @@ function _getFetchBreadcrumbHandler(client: Client): (handlerData: HandlerDataFe
       return;
     }
 
-    if (handlerData.fetchData.url.match(/sentry_key/) && handlerData.fetchData.method === 'POST') {
-      // We will not create breadcrumbs for fetch requests that contain `sentry_key` (internal mytracelight requests)
+    if (handlerData.fetchData.url.match(/mytracelight_key/) && handlerData.fetchData.method === 'POST') {
+      // We will not create breadcrumbs for fetch requests that contain `mytracelight_key` (internal mytracelight requests)
       return;
     }
 

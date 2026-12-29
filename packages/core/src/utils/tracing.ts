@@ -20,10 +20,10 @@ export const TRACEPARENT_REGEXP = new RegExp(
 );
 
 /**
- * Extract transaction context data from a `sentry-trace` header.
+ * Extract transaction context data from a `mytracelight-trace` header.
  *
  * This is terrible naming but the function has nothing to do with the W3C traceparent header.
- * It can only parse the `sentry-trace` header and extract the "trace parent" data.
+ * It can only parse the `mytracelight-trace` header and extract the "trace parent" data.
  *
  * @param traceparent Traceparent string
  *
@@ -56,7 +56,7 @@ export function extractTraceparentData(traceparent?: string): TraceparentData | 
 /**
  * Whether a propagation context continues an incoming trace, rather than being the head of a new one.
  *
- * A valid `sentry-trace` header always has a span id, so continuing it sets `parentSpanId`. A header
+ * A valid `mytracelight-trace` header always has a span id, so continuing it sets `parentSpanId`. A header
  * with only a trace id is invalid and does not count. `dsc` is checked as well, because a frozen DSC
  * carries the trace id, so the trace id must be kept even without a parent span id.
  */
@@ -95,15 +95,14 @@ export function propagationContextFromHeaders(
     traceId,
     parentSpanId,
     sampled: parentSampled,
-    // Without incoming `sentry-` baggage values, the DSC stays unfrozen so it is created from our own segment span.
-    // See https://develop.sentry.dev/sdk/foundations/trace-propagation/dynamic-sampling-context/#incoming-trace-without-dsc
+    // Without incoming `mytracelight-` baggage values, the DSC stays unfrozen so it is created from our own segment span.
     dsc: dynamicSamplingContext,
     sampleRand,
   };
 }
 
 /**
- * Converts a W3C `traceparent` value to the `sentry-trace` format, so carriers that only hold W3C
+ * Converts a W3C `traceparent` value to the `mytracelight-trace` format, so carriers that only hold W3C
  * Trace Context can be passed to `continueTrace`.
  */
 export function mytracelightTraceFromTraceparent(traceparent: string): string | undefined {
@@ -116,7 +115,7 @@ export function mytracelightTraceFromTraceparent(traceparent: string): string | 
 }
 
 /**
- * Create sentry-trace header from span context values.
+ * Create mytracelight-trace header from span context values.
  */
 export function generateMyTraceLightTraceHeader(
   traceId: string | undefined = generateTraceId(),
@@ -143,8 +142,6 @@ export function generateTraceparentHeader(
 
 /**
  * Given any combination of an incoming trace, generate a sample rand based on its defined semantics.
- *
- * Read more: https://develop.sentry.dev/sdk/telemetry/traces/#propagated-random-value
  */
 function getSampleRandFromTraceparentAndDsc(
   traceparentData: TraceparentData | undefined,
@@ -175,7 +172,6 @@ function getSampleRandFromTraceparentAndDsc(
  * If the trace should not be continued, a new trace will be started.
  *
  * The result is dependent on the `strictTraceContinuation` option in the client.
- * See https://develop.sentry.dev/sdk/telemetry/traces/#stricttracecontinuation
  */
 export function shouldContinueTrace(client: Client, baggageOrgId?: string): boolean {
   const clientOrgId = extractOrgIdFromClient(client);

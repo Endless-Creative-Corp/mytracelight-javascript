@@ -27,8 +27,8 @@ test('Should record span for trpc query', async ({ baseURL }) => {
   expect(transaction.spans).toContainEqual(
     expect.objectContaining({
       data: expect.objectContaining({
-        'sentry.op': 'rpc',
-        'sentry.origin': 'auto.rpc.trpc',
+        'mytracelight.op': 'rpc',
+        'mytracelight.origin': 'auto.rpc.trpc',
       }),
       description: `trpc/getSomething`,
     }),
@@ -59,8 +59,8 @@ test('Should record transaction for trpc mutation', async ({ baseURL }) => {
   expect(transaction.spans).toContainEqual(
     expect.objectContaining({
       data: expect.objectContaining({
-        'sentry.op': 'rpc',
-        'sentry.origin': 'auto.rpc.trpc',
+        'mytracelight.op': 'rpc',
+        'mytracelight.origin': 'auto.rpc.trpc',
       }),
       description: `trpc/createSomething`,
     }),

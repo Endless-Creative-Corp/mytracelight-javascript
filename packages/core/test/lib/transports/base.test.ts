@@ -141,7 +141,7 @@ describe('createTransport', () => {
 
         setTransportResponse({
           headers: {
-            'x-sentry-rate-limits': null,
+            'x-mytracelight-rate-limits': null,
             'retry-after': `${retryAfterSeconds}`,
           },
         });
@@ -169,11 +169,11 @@ describe('createTransport', () => {
         expect(recordDroppedEventCallback).not.toHaveBeenCalled();
       });
 
-      it('back-off using X-Sentry-Rate-Limits with single category', async () => {
+      it('back-off using X-MyTraceLight-Rate-Limits with single category', async () => {
         const { retryAfterSeconds, beforeLimit, withinLimit, afterLimit } = setRateLimitTimes();
         const [transport, setTransportResponse, requestExecutor, recordDroppedEventCallback] = createTestTransport({
           headers: {
-            'x-sentry-rate-limits': `${retryAfterSeconds}:error:scope`,
+            'x-mytracelight-rate-limits': `${retryAfterSeconds}:error:scope`,
             'retry-after': null,
           },
         });
@@ -217,11 +217,11 @@ describe('createTransport', () => {
         expect(recordDroppedEventCallback).not.toHaveBeenCalled();
       });
 
-      it('back-off using X-Sentry-Rate-Limits with multiple categories', async () => {
+      it('back-off using X-MyTraceLight-Rate-Limits with multiple categories', async () => {
         const { retryAfterSeconds, beforeLimit, withinLimit, afterLimit } = setRateLimitTimes();
         const [transport, setTransportResponse, requestExecutor, recordDroppedEventCallback] = createTestTransport({
           headers: {
-            'x-sentry-rate-limits': `${retryAfterSeconds}:error;transaction;attachment:scope`,
+            'x-mytracelight-rate-limits': `${retryAfterSeconds}:error;transaction;attachment:scope`,
             'retry-after': null,
           },
         });
@@ -278,11 +278,11 @@ describe('createTransport', () => {
         expect(recordDroppedEventCallback).not.toHaveBeenCalled();
       });
 
-      it('back-off using X-Sentry-Rate-Limits with missing categories should lock them all', async () => {
+      it('back-off using X-MyTraceLight-Rate-Limits with missing categories should lock them all', async () => {
         const { retryAfterSeconds, beforeLimit, withinLimit, afterLimit } = setRateLimitTimes();
         const [transport, setTransportResponse, requestExecutor, recordDroppedEventCallback] = createTestTransport({
           headers: {
-            'x-sentry-rate-limits': `${retryAfterSeconds}::scope`,
+            'x-mytracelight-rate-limits': `${retryAfterSeconds}::scope`,
             'retry-after': null,
           },
         });
@@ -331,32 +331,7 @@ describe('createTransport', () => {
         const { retryAfterSeconds, beforeLimit, withinLimit } = setRateLimitTimes();
         const [transport, , requestExecutor, recordDroppedEventCallback] = createTestTransport({
           headers: {
-            'x-sentry-rate-limits': `${retryAfterSeconds}:log_item:scope`,
-            'retry-after': null,
-          },
-        });
-
-        const dateNowSpy = vi.spyOn(Date, 'now').mockImplementation(() => beforeLimit);
-
-        await transport.send(ERROR_ENVELOPE);
-        requestExecutor.mockClear();
-
-        dateNowSpy.mockImplementation(() => withinLimit);
-
-        await transport.send(
-          createEnvelope<Envelope>({ sent_at: '123' }, [
-            [{ type: 'log', item_count: 3, content_type: 'application/vnd.sentry.items.log+json' }, { items: [] }],
-          ] as Envelope[1]),
-        );
-        expect(requestExecutor).not.toHaveBeenCalled();
-        expect(recordDroppedEventCallback).toHaveBeenCalledWith('ratelimit_backoff', 'log_item', 3);
-      });
-
-      it('back-off using X-Sentry-Rate-Limits with trace_metric category', async () => {
-        const { retryAfterSeconds, beforeLimit, withinLimit } = setRateLimitTimes();
-        const [transport, , requestExecutor, recordDroppedEventCallback] = createTestTransport({
-          headers: {
-            'x-sentry-rate-limits': `${retryAfterSeconds}:trace_metric:scope`,
+            'x-mytracelight-rate-limits': `${retryAfterSeconds}:log_item:scope`,
             'retry-after': null,
           },
         });
@@ -371,7 +346,39 @@ describe('createTransport', () => {
         await transport.send(
           createEnvelope<Envelope>({ sent_at: '123' }, [
             [
-              { type: 'trace_metric', item_count: 2, content_type: 'application/vnd.sentry.items.trace-metric+json' },
+              { type: 'log', item_count: 3, content_type: 'application/vnd.mytracelight.items.log+json' },
+              { items: [] },
+            ],
+          ] as Envelope[1]),
+        );
+        expect(requestExecutor).not.toHaveBeenCalled();
+        expect(recordDroppedEventCallback).toHaveBeenCalledWith('ratelimit_backoff', 'log_item', 3);
+      });
+
+      it('back-off using X-MyTraceLight-Rate-Limits with trace_metric category', async () => {
+        const { retryAfterSeconds, beforeLimit, withinLimit } = setRateLimitTimes();
+        const [transport, , requestExecutor, recordDroppedEventCallback] = createTestTransport({
+          headers: {
+            'x-mytracelight-rate-limits': `${retryAfterSeconds}:trace_metric:scope`,
+            'retry-after': null,
+          },
+        });
+
+        const dateNowSpy = vi.spyOn(Date, 'now').mockImplementation(() => beforeLimit);
+
+        await transport.send(ERROR_ENVELOPE);
+        requestExecutor.mockClear();
+
+        dateNowSpy.mockImplementation(() => withinLimit);
+
+        await transport.send(
+          createEnvelope<Envelope>({ sent_at: '123' }, [
+            [
+              {
+                type: 'trace_metric',
+                item_count: 2,
+                content_type: 'application/vnd.mytracelight.items.trace-metric+json',
+              },
               { items: [] },
             ],
           ] as Envelope[1]),
@@ -490,10 +497,17 @@ describe('createTransport', () => {
         const mockRecordDroppedEventCallback = vi.fn();
 
         const containerEnvelope = createEnvelope<Envelope>({ sent_at: '123' }, [
-          [{ type: 'span', item_count: 5, content_type: 'application/vnd.sentry.items.span.v2+json' }, { items: [] }],
-          [{ type: 'log', item_count: 3, content_type: 'application/vnd.sentry.items.log+json' }, { items: [] }],
           [
-            { type: 'trace_metric', item_count: 2, content_type: 'application/vnd.sentry.items.trace-metric+json' },
+            { type: 'span', item_count: 5, content_type: 'application/vnd.mytracelight.items.span.v2+json' },
+            { items: [] },
+          ],
+          [{ type: 'log', item_count: 3, content_type: 'application/vnd.mytracelight.items.log+json' }, { items: [] }],
+          [
+            {
+              type: 'trace_metric',
+              item_count: 2,
+              content_type: 'application/vnd.mytracelight.items.trace-metric+json',
+            },
             { items: [] },
           ],
         ] as Envelope[1]);

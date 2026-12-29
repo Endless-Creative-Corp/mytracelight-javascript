@@ -1,5 +1,5 @@
-import { SENTRY_OP, URL_FULL } from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, URL_FULL } from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import { createTestServer } from '@mytracelight-internal/test-utils';
 import { describe, expect } from 'vitest';
 import { createEsmAndCjsTests } from '../../../../utils/runner';
@@ -12,21 +12,21 @@ describe('outgoing fetch', () => {
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/v0', headers => {
           expect(headers['baggage']).toEqual(expect.any(String));
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
-          expect(headers['sentry-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-1');
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
+          expect(headers['mytracelight-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-1');
         })
         .get('/api/v1', headers => {
           expect(headers['baggage']).toEqual(expect.any(String));
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
-          expect(headers['sentry-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-1');
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
+          expect(headers['mytracelight-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-1');
         })
         .get('/api/v2', headers => {
           expect(headers['baggage']).toBeUndefined();
-          expect(headers['sentry-trace']).toBeUndefined();
+          expect(headers['mytracelight-trace']).toBeUndefined();
         })
         .get('/api/v3', headers => {
           expect(headers['baggage']).toBeUndefined();
-          expect(headers['sentry-trace']).toBeUndefined();
+          expect(headers['mytracelight-trace']).toBeUndefined();
         })
         .start();
 
@@ -57,7 +57,7 @@ describe('outgoing fetch', () => {
             ]);
 
             for (const span of spans) {
-              expect(span.attributes[SENTRY_OP]?.value).toBe(HTTP_CLIENT);
+              expect(span.attributes[MYTRACELIGHT_OP]?.value).toBe(HTTP_CLIENT);
               expect(span.is_segment).toBe(true);
             }
           },

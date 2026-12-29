@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan, waitForError } from '@mytracelight-internal/test-utils';
+import {
+  collectStreamedSpans,
+  getSpanOp,
+  SerializedStreamedSpan,
+  waitForError,
+} from '@mytracelight-internal/test-utils';
 import { runAgentTurn } from './utils';
 
 const APP = 'node-mastra';
@@ -21,7 +26,7 @@ const isGenAiSpan = (span: SerializedStreamedSpan): boolean => String(getSpanOp(
 const describeSpan = (span: SerializedStreamedSpan): { op: string | undefined; name?: string; origin: unknown } => ({
   op: getSpanOp(span),
   name: span.name,
-  origin: attrValue(span, 'sentry.origin'),
+  origin: attrValue(span, 'mytracelight.origin'),
 });
 // All tests share one app + proxy, so we scope each to its own trace by the unique
 // tool it triggers — otherwise a test could match another test's agent-run trace
@@ -62,12 +67,12 @@ test('captures Mastra agent spans (invoke_agent, chat, execute_tool) with inputs
   // `auto.ai.mastra`, and there must be no vercel-ai spans in the trace at all.
   expect(
     traceSpans
-      .filter(span => isGenAiSpan(span) && attrValue(span, 'sentry.origin') !== MASTRA_ORIGIN)
+      .filter(span => isGenAiSpan(span) && attrValue(span, 'mytracelight.origin') !== MASTRA_ORIGIN)
       .map(describeSpan),
   ).toEqual([]);
   expect(
     traceSpans
-      .filter(span => String(attrValue(span, 'sentry.origin') ?? '').startsWith('auto.ai.vercelai'))
+      .filter(span => String(attrValue(span, 'mytracelight.origin') ?? '').startsWith('auto.ai.vercelai'))
       .map(describeSpan),
   ).toEqual([]);
 
@@ -121,7 +126,7 @@ test('captures Mastra agent spans (invoke_agent, chat, execute_tool) with inputs
   if (IS_DEV) {
     expect(serverSpan!.name).toBe('POST');
   } else {
-    expect(attrValue(serverSpan!, 'sentry.segment.name.source')).toBe('route');
+    expect(attrValue(serverSpan!, 'mytracelight.segment.name.source')).toBe('route');
     expect(attrValue(serverSpan!, 'http.route')).toMatch(/^\/api\/agents\/:[^/]+\/generate$/);
     expect(serverSpan!.name).toMatch(/^POST \/api\/agents\/:[^/]+\/generate$/);
   }
@@ -146,7 +151,7 @@ test('captures a Mastra tool error as an issue and marks the tool span', async (
   const erroredTool = spans.find(span => callsTool('fail_now')(span) && Boolean(attrValue(span, 'error.type')));
 
   // The errored tool span comes from the Mastra exporter (no double instrumentation).
-  expect(attrValue(erroredTool!, 'sentry.origin')).toBe(MASTRA_ORIGIN);
+  expect(attrValue(erroredTool!, 'mytracelight.origin')).toBe(MASTRA_ORIGIN);
   expect(attrValue(erroredTool!, 'gen_ai.tool.name')).toBe('fail_now');
   expect(attrValue(erroredTool!, 'error.type')).toBeTruthy();
   expect(erroredTool!.status).not.toBe('ok');

@@ -11,7 +11,7 @@ describe('loadModule', () => {
   });
 
   it('returns undefined for a module that cannot be resolved', () => {
-    expect(loadModule('@sentry/this-module-does-not-exist', cjsModule)).toBeUndefined();
+    expect(loadModule('@mytracelight/this-module-does-not-exist', cjsModule)).toBeUndefined();
   });
 
   it('returns undefined instead of throwing when `existingModule` cannot require', () => {

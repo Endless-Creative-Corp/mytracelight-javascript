@@ -24,7 +24,7 @@ describe('patchFrames()', () => {
 
     // WASM frame should have module_metadata with the application key
     expect(frames[1]?.module_metadata).toEqual({
-      '_sentryBundlerPluginAppKey:my-app': true,
+      '_mytracelightBundlerPluginAppKey:my-app': true,
     });
   });
 
@@ -44,7 +44,7 @@ describe('patchFrames()', () => {
 
     expect(frames[0]?.module_metadata).toEqual({
       existingKey: 'existingValue',
-      '_sentryBundlerPluginAppKey:my-app': true,
+      '_mytracelightBundlerPluginAppKey:my-app': true,
     });
   });
 

@@ -17,7 +17,7 @@ vi.mock('../../src/core/mytracelight-cli', () => ({
   }),
 }));
 
-const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
+const DEBUG_ID_MARKER = /mytracelight-dbid-([0-9a-f-]{36})/;
 
 const credentials: Options = {
   authToken: 't',

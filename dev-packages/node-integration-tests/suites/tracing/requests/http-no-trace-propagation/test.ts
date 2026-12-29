@@ -4,7 +4,6 @@ import { createEsmAndCjsTests } from '../../../../utils/runner';
 import { supports } from '../../../../utils';
 
 // Bun before 1.4 does not instrument outgoing `node:http` requests.
-// See https://github.com/getsentry/sentry-javascript/issues/23881
 describe.runIf(supports({ bunMin: '1.4.0' }))('outgoing http with tracePropagation disabled', () => {
   createEsmAndCjsTests(__dirname, 'scenario.mjs', 'instrument.mjs', (createRunner, test) => {
     test('does not inject trace headers but still creates breadcrumbs', async () => {
@@ -12,11 +11,11 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('outgoing http with tracePropagati
 
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/v0', headers => {
-          expect(headers['sentry-trace']).toBeUndefined();
+          expect(headers['mytracelight-trace']).toBeUndefined();
           expect(headers['baggage']).toBeUndefined();
         })
         .get('/api/v1', headers => {
-          expect(headers['sentry-trace']).toBeUndefined();
+          expect(headers['mytracelight-trace']).toBeUndefined();
           expect(headers['baggage']).toBeUndefined();
         })
         .start();

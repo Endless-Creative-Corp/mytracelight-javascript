@@ -1,5 +1,5 @@
-import { MIDDLEWARE } from '@sentry/conventions/op';
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MIDDLEWARE } from '@mytracelight/conventions/op';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 
 import { stripUrlQueryAndFragment } from '@mytracelight/core';
 import { ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from './nextSpanAttributes';
@@ -44,7 +44,7 @@ export function enhanceMiddlewareRootSpan(span: MutableMiddlewareRootSpan): void
   const segmentName = getMiddlewareSegmentName(attributes);
   if (segmentName) {
     span.setName(segmentName);
-    attributes[SENTRY_SEGMENT_NAME_SOURCE] = 'route';
+    attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] = 'route';
   } else if (spanType === 'Middleware.execute') {
     span.setName(stripUrlQueryAndFragment(spanName));
   }

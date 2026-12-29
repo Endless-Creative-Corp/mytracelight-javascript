@@ -1,5 +1,5 @@
-import { HTTP_REQUEST_METHOD, URL_PATH } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { HTTP_REQUEST_METHOD, URL_PATH } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Client, EventProcessor } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,

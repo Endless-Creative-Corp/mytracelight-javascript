@@ -1,5 +1,5 @@
 import type { Queue } from '@cloudflare/workers-types';
-import { MESSAGING_MESSAGE_BODY_SIZE } from '@sentry/conventions/attributes';
+import { MESSAGING_MESSAGE_BODY_SIZE } from '@mytracelight/conventions/attributes';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { instrumentQueueProducer } from '../../../src/instrumentations/worker/instrumentQueueProducer';
@@ -30,7 +30,7 @@ describe('instrumentQueueProducer', () => {
 
     test('does not add trace context by default', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+        'mytracelight-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'BILLING_QUEUE');
@@ -44,8 +44,8 @@ describe('instrumentQueueProducer', () => {
 
     test('adds trace context to object payloads', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
-        baggage: 'sentry-release=1.0.0',
+        'mytracelight-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+        baggage: 'mytracelight-release=1.0.0',
       });
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'BILLING_QUEUE', true);
@@ -57,7 +57,7 @@ describe('instrumentQueueProducer', () => {
       expect(queue.send).toHaveBeenLastCalledWith(
         {
           invoiceId: 'inv_123',
-          __sentry_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+          __mytracelight_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
         },
         undefined,
       );
@@ -69,7 +69,7 @@ describe('instrumentQueueProducer', () => {
       vi.spyOn(MyTraceLightCore, 'startSpan').mockImplementation(((_options, callback) =>
         callback({ setAttribute } as unknown as MyTraceLightCore.Span)) as typeof MyTraceLightCore.startSpan);
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+        'mytracelight-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'BILLING_QUEUE', true);
@@ -78,7 +78,7 @@ describe('instrumentQueueProducer', () => {
 
       const sentBody = {
         invoiceId: 'inv_123',
-        __sentry_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+        __mytracelight_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       };
       expect(queue.send).toHaveBeenCalledExactlyOnceWith(sentBody, undefined);
       expect(setAttribute).toHaveBeenCalledExactlyOnceWith(
@@ -89,13 +89,13 @@ describe('instrumentQueueProducer', () => {
 
     test('preserves an existing metadata field', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+        'mytracelight-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'BILLING_QUEUE', true);
       const message = {
         invoiceId: 'inv_123',
-        __sentry_queue_trace__: 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
+        __mytracelight_queue_trace__: 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
       };
 
       await wrapped.send(message);
@@ -106,7 +106,7 @@ describe('instrumentQueueProducer', () => {
 
     test('does not add trace context to array payloads', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+        'mytracelight-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'BILLING_QUEUE', true);
@@ -120,7 +120,7 @@ describe('instrumentQueueProducer', () => {
 
     test('does not add trace context to binary payloads', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+        'mytracelight-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'BILLING_QUEUE', true);
@@ -149,8 +149,8 @@ describe('instrumentQueueProducer', () => {
           'messaging.operation.type': 'send',
           'messaging.operation.name': 'send',
           'messaging.message.body.size': 5,
-          'sentry.op': 'queue.publish',
-          'sentry.origin': 'auto.faas.cloudflare.queue',
+          'mytracelight.op': 'queue.publish',
+          'mytracelight.origin': 'auto.faas.cloudflare.queue',
         },
       });
     });
@@ -205,8 +205,8 @@ describe('instrumentQueueProducer', () => {
 
     test('adds the publish span context to every object body', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
+        baggage: 'mytracelight-environment=production',
       });
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'BILLING_QUEUE', true);
@@ -225,14 +225,14 @@ describe('instrumentQueueProducer', () => {
           {
             body: {
               invoiceId: 'inv_123',
-              __sentry_queue_trace__: 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
+              __mytracelight_queue_trace__: 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
             },
             contentType: 'json',
           },
           {
             body: {
               invoiceId: 'inv_456',
-              __sentry_queue_trace__: 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
+              __mytracelight_queue_trace__: 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
             },
             delaySeconds: 10,
           },
@@ -246,7 +246,7 @@ describe('instrumentQueueProducer', () => {
       vi.spyOn(MyTraceLightCore, 'startSpan').mockImplementation(((_options, callback) =>
         callback({ setAttribute } as unknown as MyTraceLightCore.Span)) as typeof MyTraceLightCore.startSpan);
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-1',
+        'mytracelight-trace': 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-1',
       });
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'BILLING_QUEUE', true);
@@ -255,8 +255,8 @@ describe('instrumentQueueProducer', () => {
 
       const sentTrace = 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-1';
       const sentMessages = [
-        { body: { invoiceId: 'inv_123', __sentry_queue_trace__: sentTrace } },
-        { body: { invoiceId: 'inv_456', __sentry_queue_trace__: sentTrace } },
+        { body: { invoiceId: 'inv_123', __mytracelight_queue_trace__: sentTrace } },
+        { body: { invoiceId: 'inv_456', __mytracelight_queue_trace__: sentTrace } },
       ];
       const expectedSize = sentMessages.reduce(
         (total, message) => total + new TextEncoder().encode(JSON.stringify(message.body)).byteLength,
@@ -284,8 +284,8 @@ describe('instrumentQueueProducer', () => {
           'messaging.operation.name': 'send',
           'messaging.batch.message_count': 2,
           'messaging.message.body.size': 5,
-          'sentry.op': 'queue.publish',
-          'sentry.origin': 'auto.faas.cloudflare.queue',
+          'mytracelight.op': 'queue.publish',
+          'mytracelight.origin': 'auto.faas.cloudflare.queue',
         },
       });
     });

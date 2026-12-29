@@ -10,8 +10,8 @@ test('sends a pageload span', async ({ page }) => {
 
   expect(pageloadSpan.name).toBe('Pageload');
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.browser', type: 'string' },
-    'sentry.segment.name.source': { value: 'url', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.browser', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'url', type: 'string' },
   });
 });

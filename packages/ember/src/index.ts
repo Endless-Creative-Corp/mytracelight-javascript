@@ -1,7 +1,7 @@
 /**
  * @mytracelight/ember - Official MyTraceLight SDK for Ember.js
  *
- * @see {@link https://docs.mytracelight.my.id/platforms/javascript/guides/ember/ MyTraceLight Ember Documentation}
+ * @see {@link https://app.mytracelight.my.id/docs/platforms/javascript MyTraceLight Ember Documentation}
  */
 
 // Re-export everything from @mytracelight/browser

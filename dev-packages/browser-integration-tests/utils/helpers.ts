@@ -24,7 +24,6 @@ export const MAX_FLAGS_PER_SPAN = 10;
 export const envelopeUrlRegex = /\.mytracelight\.io\/api\/\d+\/envelope\//;
 
 export const envelopeParser = (request: Request | null): unknown[] => {
-  // https://develop.sentry.dev/sdk/envelopes/
   const envelope = request?.postData() || '';
 
   // Third row of the envelop is the event payload.
@@ -51,7 +50,6 @@ export const envelopeRequestParser = <T = MyTraceLightEvent>(request: Request | 
  * Eventually, all the tests should be migrated to use this 'proper' envelope parser!
  */
 export const properEnvelopeParser = (request: Request | null): EnvelopeItem[] => {
-  // https://develop.sentry.dev/sdk/envelopes/
   const envelope = request?.postData() || '';
 
   const [, items] = parseEnvelope(envelope);
@@ -71,7 +69,6 @@ export const eventAndTraceHeaderRequestParser = (request: Request | null): Event
 };
 
 export const properFullEnvelopeParser = <T extends Envelope>(request: Request | null): T => {
-  // https://develop.sentry.dev/sdk/envelopes/
   const envelope = request?.postData() || '';
 
   return parseEnvelope(envelope) as T;
@@ -97,14 +94,12 @@ export const properEnvelopeRequestParser = <T = MyTraceLightEvent>(
 };
 
 export const properFullEnvelopeRequestParser = <T extends Envelope>(request: Request | null): T => {
-  // https://develop.sentry.dev/sdk/envelopes/
   const envelope = request?.postData() || '';
 
   return parseEnvelope(envelope) as T;
 };
 
 export const envelopeHeaderRequestParser = (request: Request | null): EventEnvelopeHeaders => {
-  // https://develop.sentry.dev/sdk/envelopes/
   const envelope = request?.postData() || '';
 
   // First row of the envelop is the event payload.
@@ -665,7 +660,7 @@ export async function waitForTracingHeadersOnUrl(
     page
       .route(url, (route, req) => {
         const baggage = req.headers()['baggage'];
-        const mytracelightTrace = req.headers()['sentry-trace'];
+        const mytracelightTrace = req.headers()['mytracelight-trace'];
         resolve({ baggage, mytracelightTrace });
         return route.fulfill({ status: 200, body: 'ok' });
       })

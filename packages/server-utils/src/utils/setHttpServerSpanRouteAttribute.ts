@@ -1,10 +1,10 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   HTTP_METHOD,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_OP,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+} from '@mytracelight/conventions/attributes';
 import { getActiveSpan, getRootSpan, spanToJSON } from '@mytracelight/core';
 
 /**
@@ -25,7 +25,7 @@ export function setHttpServerSpanRouteAttribute(route: string): void {
   }
 
   const attributes = spanToJSON(rootSpan).attributes;
-  if (attributes[SENTRY_OP] !== 'http.server') {
+  if (attributes[MYTRACELIGHT_OP] !== 'http.server') {
     return;
   }
 
@@ -33,5 +33,5 @@ export function setHttpServerSpanRouteAttribute(route: string): void {
   const method = attributes[HTTP_REQUEST_METHOD] || attributes[HTTP_METHOD] || 'GET';
   rootSpan.setAttribute(HTTP_ROUTE, route);
   rootSpan.updateName(`${method} ${route}`);
-  rootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+  rootSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
 }

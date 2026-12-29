@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { describe, expect, it } from 'vitest';
 import {
   getBullMQProcessSpanOptions,
@@ -8,15 +8,15 @@ import {
 } from '../../src/integrations/helpers';
 
 function middlewareOrigin(componentType?: string): unknown {
-  return getMiddlewareSpanOptions({ name: 'X' }, undefined, componentType).attributes[SENTRY_ORIGIN];
+  return getMiddlewareSpanOptions({ name: 'X' }, undefined, componentType).attributes[MYTRACELIGHT_ORIGIN];
 }
 
 function eventOrigin(): unknown {
-  return getEventSpanOptions('x').attributes[SENTRY_ORIGIN];
+  return getEventSpanOptions('x').attributes[MYTRACELIGHT_ORIGIN];
 }
 
 function bullmqOrigin(): unknown {
-  return getBullMQProcessSpanOptions('q').attributes[SENTRY_ORIGIN];
+  return getBullMQProcessSpanOptions('q').attributes[MYTRACELIGHT_ORIGIN];
 }
 
 describe('NestJS span origin', () => {

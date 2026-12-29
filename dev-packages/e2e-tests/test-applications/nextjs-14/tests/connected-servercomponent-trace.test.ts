@@ -16,7 +16,7 @@ test('Will create spans for every server component and metadata generation funct
   const spans = fullSpans.map(span => ({
     name: span.name,
     op: getSpanOp(span),
-    description: span.attributes['sentry.description']?.value,
+    description: span.attributes['mytracelight.description']?.value,
     codeFunctionName: span.attributes['code.function.name']?.value,
   }));
 
@@ -65,7 +65,7 @@ test('Will create spans for every server component and metadata generation funct
   const spans = fullSpans.map(span => ({
     name: span.name,
     op: getSpanOp(span),
-    description: span.attributes['sentry.description']?.value,
+    description: span.attributes['mytracelight.description']?.value,
     codeFunctionName: span.attributes['code.function.name']?.value,
   }));
 

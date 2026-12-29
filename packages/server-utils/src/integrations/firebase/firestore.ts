@@ -4,13 +4,13 @@ import {
   DB_NAMESPACE,
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB_QUERY } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB_QUERY } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import { startInactiveSpan } from '@mytracelight/core';
 import type { FirebaseApp, FirebaseOptions, FirestoreReference, FirestoreSettings } from './firestore-types';
@@ -24,9 +24,9 @@ export function startFirestoreSpan(spanName: string, reference: FirestoreReferen
     name: `${spanName} ${reference.path}`,
     onlyIfParent: true,
     attributes: {
-      [SENTRY_OP]: DB_QUERY,
-      [SENTRY_KIND]: 'client',
-      [SENTRY_ORIGIN]: 'auto.db.firebase.firestore',
+      [MYTRACELIGHT_OP]: DB_QUERY,
+      [MYTRACELIGHT_KIND]: 'client',
+      [MYTRACELIGHT_ORIGIN]: 'auto.db.firebase.firestore',
       [DB_OPERATION_NAME]: spanName,
       ...buildAttributes(reference),
     },

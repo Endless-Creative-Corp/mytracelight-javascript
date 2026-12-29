@@ -15,11 +15,11 @@ test('Sends an API route transaction', async ({ baseURL }) => {
 
   expect(transactionEvent.contexts?.trace).toEqual({
     data: {
-      'sentry.segment.name.source': 'route',
-      'sentry.origin': 'auto.http.http_server',
-      'sentry.op': 'http.server',
-      'sentry.sample_rate': 1,
-      'sentry.kind': 'server',
+      'mytracelight.segment.name.source': 'route',
+      'mytracelight.origin': 'auto.http.http_server',
+      'mytracelight.op': 'http.server',
+      'mytracelight.sample_rate': 1,
+      'mytracelight.kind': 'server',
       'http.response.status_code': 200,
       'url.full': 'http://localhost:3030/test-transaction',
       'url.path': '/test-transaction',
@@ -62,8 +62,8 @@ test('Sends an API route transaction', async ({ baseURL }) => {
             'express.name': '/test-transaction',
             'express.type': 'request_handler',
             'http.route': '/test-transaction',
-            'sentry.origin': 'auto.http.express',
-            'sentry.op': 'handler',
+            'mytracelight.origin': 'auto.http.express',
+            'mytracelight.op': 'handler',
           },
           op: 'handler',
           description: '/test-transaction',
@@ -77,7 +77,7 @@ test('Sends an API route transaction', async ({ baseURL }) => {
         },
         {
           data: {
-            'sentry.origin': 'manual',
+            'mytracelight.origin': 'manual',
           },
           description: 'test-span',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -90,7 +90,7 @@ test('Sends an API route transaction', async ({ baseURL }) => {
         },
         {
           data: {
-            'sentry.origin': 'manual',
+            'mytracelight.origin': 'manual',
           },
           description: 'child-span',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -105,8 +105,8 @@ test('Sends an API route transaction', async ({ baseURL }) => {
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.origin': 'auto.http.nestjs',
-            'sentry.op': 'handler',
+            'mytracelight.origin': 'auto.http.nestjs',
+            'mytracelight.op': 'handler',
             component: '@nestjs/core',
             'nestjs.version': expect.any(String),
             'nestjs.type': 'handler',
@@ -152,8 +152,8 @@ test('API route transaction includes nest middleware span. Spans created in and 
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.op': 'middleware',
-            'sentry.origin': 'auto.middleware.nestjs',
+            'mytracelight.op': 'middleware',
+            'mytracelight.origin': 'auto.middleware.nestjs',
           },
           description: 'ExampleMiddleware',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -232,8 +232,8 @@ test('API route transaction includes nest guard span and span started in guard i
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.op': 'middleware',
-            'sentry.origin': 'auto.middleware.nestjs.guard',
+            'mytracelight.op': 'middleware',
+            'mytracelight.origin': 'auto.middleware.nestjs.guard',
           },
           description: 'ExampleGuard',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -296,8 +296,8 @@ test('API route transaction includes nest pipe span for valid request', async ({
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.op': 'middleware',
-            'sentry.origin': 'auto.middleware.nestjs.pipe',
+            'mytracelight.op': 'middleware',
+            'mytracelight.origin': 'auto.middleware.nestjs.pipe',
           },
           description: 'ParseIntPipe',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -333,8 +333,8 @@ test('API route transaction includes nest pipe span for invalid request', async 
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.op': 'middleware',
-            'sentry.origin': 'auto.middleware.nestjs.pipe',
+            'mytracelight.op': 'middleware',
+            'mytracelight.origin': 'auto.middleware.nestjs.pipe',
           },
           description: 'ParseIntPipe',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -372,8 +372,8 @@ test('API route transaction includes nest interceptor spans before route executi
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.op': 'middleware',
-            'sentry.origin': 'auto.middleware.nestjs.interceptor',
+            'mytracelight.op': 'middleware',
+            'mytracelight.origin': 'auto.middleware.nestjs.interceptor',
           },
           description: 'ExampleInterceptor1',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -387,8 +387,8 @@ test('API route transaction includes nest interceptor spans before route executi
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.op': 'middleware',
-            'sentry.origin': 'auto.middleware.nestjs.interceptor',
+            'mytracelight.op': 'middleware',
+            'mytracelight.origin': 'auto.middleware.nestjs.interceptor',
           },
           description: 'ExampleInterceptor2',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -490,8 +490,8 @@ test('API route transaction includes exactly one nest interceptor span after rou
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.op': 'middleware',
-            'sentry.origin': 'auto.middleware.nestjs.interceptor',
+            'mytracelight.op': 'middleware',
+            'mytracelight.origin': 'auto.middleware.nestjs.interceptor',
           },
           description: 'Interceptors - After Route',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -572,8 +572,8 @@ test('API route transaction includes nest async interceptor spans before route e
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.op': 'middleware',
-            'sentry.origin': 'auto.middleware.nestjs.interceptor',
+            'mytracelight.op': 'middleware',
+            'mytracelight.origin': 'auto.middleware.nestjs.interceptor',
           },
           description: 'AsyncInterceptor',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -657,8 +657,8 @@ test('API route transaction includes exactly one nest async interceptor span aft
           span_id: expect.stringMatching(/[a-f0-9]{16}/),
           trace_id: expect.stringMatching(/[a-f0-9]{32}/),
           data: {
-            'sentry.op': 'middleware',
-            'sentry.origin': 'auto.middleware.nestjs.interceptor',
+            'mytracelight.op': 'middleware',
+            'mytracelight.origin': 'auto.middleware.nestjs.interceptor',
           },
           description: 'Interceptors - After Route',
           parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),

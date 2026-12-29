@@ -8,13 +8,13 @@ import {
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { Client, Scope, Span } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import {
@@ -96,9 +96,9 @@ const CLIENT = {
 };
 
 const CONNECTION_ATTRIBUTES = {
-  [SENTRY_OP]: DB,
-  [SENTRY_KIND]: 'client',
-  [SENTRY_ORIGIN]: 'auto.db.clickhouse',
+  [MYTRACELIGHT_OP]: DB,
+  [MYTRACELIGHT_KIND]: 'client',
+  [MYTRACELIGHT_ORIGIN]: 'auto.db.clickhouse',
   [DB_SYSTEM_NAME]: 'clickhouse',
   [DB_NAMESPACE]: 'analytics',
   [DB_USER]: 'reporter',

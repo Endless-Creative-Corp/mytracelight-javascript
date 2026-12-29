@@ -32,7 +32,11 @@ describe('createLogContainerEnvelopeItem', () => {
 
     const result = createLogContainerEnvelopeItem([mockLog], true);
 
-    expect(result[0]).toEqual({ type: 'log', item_count: 1, content_type: 'application/vnd.sentry.items.log+json' });
+    expect(result[0]).toEqual({
+      type: 'log',
+      item_count: 1,
+      content_type: 'application/vnd.mytracelight.items.log+json',
+    });
     expect(result[1]).toEqual({
       version: 2,
       items: [mockLog],
@@ -178,7 +182,7 @@ describe('createLogEnvelope', () => {
       expect.anything(),
       expect.arrayContaining([
         expect.arrayContaining([
-          { type: 'log', item_count: 2, content_type: 'application/vnd.sentry.items.log+json' },
+          { type: 'log', item_count: 2, content_type: 'application/vnd.mytracelight.items.log+json' },
           { version: 2, items: mockLogs },
         ]),
       ]),

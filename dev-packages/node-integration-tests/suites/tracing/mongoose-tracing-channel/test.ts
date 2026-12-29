@@ -5,13 +5,13 @@ import {
   DB_OPERATION_NAME,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { MongoMemoryServer } from 'mongodb-memory-server-global';
 import { afterAll, beforeAll, describe, expect } from 'vitest';
 import { createMongoMemoryServer } from '../../../utils/mongoMemoryServer';
@@ -48,9 +48,9 @@ describe('Mongoose tracing channel Test', () => {
         [DB_NAMESPACE]: { type: 'string', value: 'test' },
         [DB_OPERATION_NAME]: { type: 'string', value: operation },
         [DB_SYSTEM_NAME]: { type: 'string', value: 'mongodb' },
-        [SENTRY_OP]: { type: 'string', value: DB },
-        [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.mongoose.native_channel' },
-        [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+        [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.mongoose.native_channel' },
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
         [SERVER_ADDRESS]: { type: 'string', value: expect.any(String) },
         [SERVER_PORT]: { type: 'integer', value: expect.any(Number) },
         ...extraAttributes,
@@ -67,8 +67,8 @@ describe('Mongoose tracing channel Test', () => {
         const spansPromise = runner.collectStreamedSpans(
           spans =>
             spans.some(span => span.is_segment && span.name === 'Test Transaction') &&
-            spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.db.mongoose.native_channel').length >=
-              6,
+            spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.mongoose.native_channel')
+              .length >= 6,
         );
         await runner.start().completed();
         const container = { items: await spansPromise };
@@ -95,10 +95,12 @@ describe('Mongoose tracing channel Test', () => {
         {
           const spans = container.items;
           // The monkey-patch path (origin `auto.db.mongoose`) must be inactive on 9.7+.
-          expect(spans.find(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.db.mongoose')).toBeUndefined();
+          expect(
+            spans.find(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.mongoose'),
+          ).toBeUndefined();
           // ...while the diagnostics-channel path is active.
           expect(
-            spans.find(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.db.mongoose.native_channel'),
+            spans.find(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.mongoose.native_channel'),
           ).toBeDefined();
         }
         {
@@ -115,14 +117,15 @@ describe('Mongoose tracing channel Test', () => {
           const mongooseSave = spans.find(
             span =>
               span.name === 'save blogposts' &&
-              span.attributes[SENTRY_ORIGIN]?.value === 'auto.db.mongoose.native_channel',
+              span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.mongoose.native_channel',
           );
           expect(mongooseSave).toBeDefined();
           // the underlying mongodb driver span must parent to the mongoose channel span,
           // proving the channel span is the active async context for the traced operation
           const driverChild = spans.find(
             span =>
-              span.parent_span_id === mongooseSave?.span_id && span.attributes[SENTRY_ORIGIN]?.value === driverOrigin,
+              span.parent_span_id === mongooseSave?.span_id &&
+              span.attributes[MYTRACELIGHT_ORIGIN]?.value === driverOrigin,
           );
           expect(driverChild).toBeDefined();
         }
@@ -132,7 +135,7 @@ describe('Mongoose tracing channel Test', () => {
           const cursorFind = spans.find(
             span =>
               span.name === 'find blogposts' &&
-              span.attributes[SENTRY_ORIGIN]?.value === 'auto.db.mongoose.native_channel',
+              span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.mongoose.native_channel',
           );
           expect(cursorFind).toBeDefined();
           expect(cursorFind?.attributes[DB_QUERY_TEXT]).toBeUndefined();
@@ -156,7 +159,7 @@ describe('Mongoose tracing channel Test', () => {
               const aggregateSpan = container.items.find(
                 item =>
                   item.name === 'aggregate blogposts' &&
-                  item.attributes[SENTRY_ORIGIN]?.value === 'auto.db.mongoose.native_channel',
+                  item.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.mongoose.native_channel',
               );
               expect(aggregateSpan).toBeDefined();
               expect(aggregateSpan?.status).toBe('error');

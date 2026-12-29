@@ -1,4 +1,4 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -9,7 +9,7 @@ mytracelightTest.skip(shouldSkipTracingTest());
 const META_TAG_TRACE_ID = '12345678901234567890123456789012';
 const META_TAG_PARENT_SPAN_ID = '1234567890123456';
 const META_TAG_BAGGAGE =
-  'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=0.2,sentry-sampled=true,sentry-transaction=my-transaction,sentry-public_key=public,sentry-release=1.0.0,sentry-environment=prod,sentry-sample_rand=0.42';
+  'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rate=0.2,mytracelight-sampled=true,mytracelight-transaction=my-transaction,mytracelight-public_key=public,mytracelight-release=1.0.0,mytracelight-environment=prod,mytracelight-sample_rand=0.42';
 
 mytracelightTest(
   'create a new trace for a navigation after the server timing headers',
@@ -19,7 +19,7 @@ mytracelightTest(
     const url = await getLocalTestUrl({
       testDir: __dirname,
       responseHeaders: {
-        'Server-Timing': `sentry-trace;desc=${META_TAG_TRACE_ID}-${META_TAG_PARENT_SPAN_ID}-1, baggage;desc="${META_TAG_BAGGAGE}"`,
+        'Server-Timing': `mytracelight-trace;desc=${META_TAG_TRACE_ID}-${META_TAG_PARENT_SPAN_ID}-1, baggage;desc="${META_TAG_BAGGAGE}"`,
       },
     });
 
@@ -29,7 +29,7 @@ mytracelightTest(
     expect(pageloadSpan.is_segment).toBe(true);
     expect(pageloadSpan).toMatchObject({
       is_segment: true,
-      attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'pageload' } }),
+      attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' } }),
       trace_id: META_TAG_TRACE_ID,
       parent_span_id: META_TAG_PARENT_SPAN_ID,
       span_id: expect.stringMatching(/^[\da-f]{16}$/),
@@ -49,7 +49,7 @@ mytracelightTest(
     expect(navigationSpan.is_segment).toBe(true);
     expect(navigationSpan).toMatchObject({
       is_segment: true,
-      attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'navigation' } }),
+      attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'navigation' } }),
       trace_id: expect.stringMatching(/^[\da-f]{32}$/),
       span_id: expect.stringMatching(/^[\da-f]{16}$/),
     });

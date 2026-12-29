@@ -41,14 +41,14 @@ export function wrapGetServerSidePropsWithMyTraceLight(
       } = await (tracedGetServerSideProps.apply(thisArg, args) as ReturnType<typeof tracedGetServerSideProps>);
 
       if (isObjectLike(serverSideProps) && 'props' in serverSideProps) {
-        // The Next.js serializer throws on undefined values so we need to guard for it (#12102)
+        // The Next.js serializer throws on undefined values so we need to guard for it
         if (mytracelightTrace) {
-          (serverSideProps.props as Record<string, unknown>)._sentryTraceData = mytracelightTrace;
+          (serverSideProps.props as Record<string, unknown>)._mytracelightTraceData = mytracelightTrace;
         }
 
-        // The Next.js serializer throws on undefined values so we need to guard for it (#12102)
+        // The Next.js serializer throws on undefined values so we need to guard for it
         if (baggage) {
-          (serverSideProps.props as Record<string, unknown>)._sentryBaggage = baggage;
+          (serverSideProps.props as Record<string, unknown>)._mytracelightBaggage = baggage;
         }
       }
 

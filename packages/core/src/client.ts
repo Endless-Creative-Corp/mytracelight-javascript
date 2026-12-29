@@ -1567,7 +1567,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
           type: 'internal',
         },
         data: {
-          __sentry__: true,
+          __mytracelight__: true,
         },
         originalException: reason,
       });

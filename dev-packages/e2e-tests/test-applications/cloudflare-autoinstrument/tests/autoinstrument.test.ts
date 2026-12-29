@@ -26,11 +26,11 @@ test('wraps the default export with withMyTraceLight (options from instrument.se
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.origin']?.value).toBe('auto.http.cloudflare');
+  expect(span.attributes['mytracelight.origin']?.value).toBe('auto.http.cloudflare');
   // `environment: 'qa'` is only set in `instrument.server.ts`, so seeing it here
   // proves the plugin sourced its options callback from that file rather than
   // falling back to reading configuration off `env`.
-  expect(span.attributes['sentry.environment']?.value).toBe('qa');
+  expect(span.attributes['mytracelight.environment']?.value).toBe('qa');
 });
 
 // Each of these three classes is registered in wrangler.jsonc exactly like the
@@ -94,8 +94,8 @@ for (const { title, binding, agentClass } of [
         String(span.attributes['gen_ai.agent.name']?.value ?? '').includes(agentClass),
     )!;
 
-    expect(rpcSpan.attributes['sentry.op']?.value).toBe('rpc');
-    expect(rpcSpan.attributes['sentry.origin']?.value).toBe('auto.faas.cloudflare.agents');
+    expect(rpcSpan.attributes['mytracelight.op']?.value).toBe('rpc');
+    expect(rpcSpan.attributes['mytracelight.origin']?.value).toBe('auto.faas.cloudflare.agents');
     // Read back off the instance at runtime (`_ParentClass.name`), so it
     // confirms the wrapper landed on the user's real class, with its name intact.
     expect(rpcSpan.attributes['gen_ai.agent.name']?.value).toBe(agentClass);
@@ -115,6 +115,8 @@ test('applies plain Durable Object instrumentation to a non-Agent class', async 
 
   // A plain Durable Object must NOT pick up agent instrumentation: detection has
   // to discriminate, not blanket-upgrade every `durable_objects` binding.
-  const agentSpans = spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.faas.cloudflare.agents');
+  const agentSpans = spans.filter(
+    span => span.attributes['mytracelight.origin']?.value === 'auto.faas.cloudflare.agents',
+  );
   expect(agentSpans).toEqual([]);
 });

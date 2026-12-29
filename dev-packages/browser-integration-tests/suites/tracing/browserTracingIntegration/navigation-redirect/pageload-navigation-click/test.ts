@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_ID, SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_ID, MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
@@ -22,11 +22,13 @@ mytracelightTest(
     // Ensure a navigation span is sent, too
     await navigationSpanPromise;
 
-    const pageloadSpans = allSpans.filter(span => span.attributes[SENTRY_SEGMENT_ID]?.value === pageloadSpan.span_id);
+    const pageloadSpans = allSpans.filter(
+      span => span.attributes[MYTRACELIGHT_SEGMENT_ID]?.value === pageloadSpan.span_id,
+    );
 
     expect(pageloadSpans).not.toContainEqual(
       expect.objectContaining({
-        attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'navigation.redirect' } }),
+        attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'navigation.redirect' } }),
       }),
     );
   },

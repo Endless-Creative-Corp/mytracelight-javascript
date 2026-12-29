@@ -1,4 +1,4 @@
-import { HTTP_REQUEST_METHOD } from '@sentry/conventions/attributes';
+import { HTTP_REQUEST_METHOD } from '@mytracelight/conventions/attributes';
 import type { CollectBehavior } from '@mytracelight/core';
 import { addBreadcrumb, getCurrentScope, withScope } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

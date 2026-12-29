@@ -5,6 +5,6 @@
   "type": "module",
   "dependencies": {
     "vite": "6.4.1",
-    "@mytracelight/bundler-plugins": "11.27.0"
+    "@mytracelight/bundler-plugins": "1.0.0"
   }
 }

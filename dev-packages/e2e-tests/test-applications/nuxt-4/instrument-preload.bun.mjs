@@ -1,4 +1,4 @@
-// Simulates a v10-style `bun --preload` that fully initializes the SDK
+// Simulates a `bun --preload` that fully initializes the SDK
 // before the config bundled into the server build runs its own `MyTraceLight.init`.
 import { bunHttpServerIntegration } from '@mytracelight/bun';
 import * as MyTraceLight from '@mytracelight/nuxt';

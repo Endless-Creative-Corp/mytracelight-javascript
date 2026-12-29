@@ -21,14 +21,14 @@ import {
   DB_OPERATION_NAME,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
   DB_RESPONSE_STATUS_CODE,
   ERROR_TYPE,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 
 /** The callbacks postgres.js calls on a `Query` when it settles. */
 export interface PostgresQuerySettlement {
@@ -63,14 +63,14 @@ const CONNECTION_CONTEXT_SYMBOL = Symbol('mytracelightPostgresConnectionContext'
 
 // Use the same Symbol.for() markers as the Node.js OTel instrumentation
 // so that both approaches recognize each other and prevent double-wrapping.
-const INSTRUMENTED_MARKER = Symbol.for('sentry.instrumented.postgresjs');
+const INSTRUMENTED_MARKER = Symbol.for('mytracelight.instrumented.postgresjs');
 // Marker to track if a query was created from an instrumented sql instance.
 // This prevents double-spanning when both the wrapper and the Node.js Query.prototype
 // fallback patch are active simultaneously.
-const QUERY_FROM_INSTRUMENTED_SQL = Symbol.for('sentry.query.from.instrumented.sql');
+const QUERY_FROM_INSTRUMENTED_SQL = Symbol.for('mytracelight.query.from.instrumented.sql');
 // postgres >= 4 publishes `postgres:query` without exposing the `Query`, so the native channel
 // subscriber can't read QUERY_FROM_INSTRUMENTED_SQL. It checks this marker on the active span instead.
-const POSTGRESJS_WRAPPER_SPAN = Symbol.for('sentry.postgresjs.wrapper.span');
+const POSTGRESJS_WRAPPER_SPAN = Symbol.for('mytracelight.postgresjs.wrapper.span');
 
 /**
  * Instruments a postgres.js `sql` instance with MyTraceLight tracing.
@@ -230,12 +230,12 @@ function _wrapCallbackMethod(
  * Wraps a single query's handle method to create spans.
  */
 function _wrapSingleQueryHandle(
-  query: { handle: unknown; strings?: string[]; __sentryWrapped?: boolean },
+  query: { handle: unknown; strings?: string[]; __mytracelightWrapped?: boolean },
   sqlInstance: unknown,
   options: PostgresJsSqlInstrumentationOptions,
 ): void {
   // Prevent double wrapping - check if the handle itself is already wrapped
-  if ((query.handle as { __sentryWrapped?: boolean })?.__sentryWrapped) {
+  if ((query.handle as { __mytracelightWrapped?: boolean })?.__mytracelightWrapped) {
     return;
   }
 
@@ -265,8 +265,8 @@ function _wrapSingleQueryHandle(
       : undefined;
 
     const attributes: SpanAttributes = {
-      [SENTRY_OP]: DB,
-      [SENTRY_ORIGIN]: 'auto.db.postgresjs',
+      [MYTRACELIGHT_OP]: DB,
+      [MYTRACELIGHT_ORIGIN]: 'auto.db.postgresjs',
       [DB_SYSTEM_NAME]: 'postgres',
       ...queryAttributes,
       ...(connectionContext && _getConnectionAttributes(connectionContext)),
@@ -279,7 +279,7 @@ function _wrapSingleQueryHandle(
         try {
           options.requestHook(span, sanitizedSqlQuery, connectionContext);
         } catch (e) {
-          span.setAttribute('sentry.hook.error', 'requestHook failed');
+          span.setAttribute('mytracelight.hook.error', 'requestHook failed');
           DEBUG_BUILD && debug.error('Error in requestHook for PostgresJs instrumentation:', e);
         }
       }
@@ -300,7 +300,7 @@ function _wrapSingleQueryHandle(
     });
   };
 
-  (wrappedHandle as { __sentryWrapped?: boolean }).__sentryWrapped = true;
+  (wrappedHandle as { __mytracelightWrapped?: boolean }).__mytracelightWrapped = true;
   query.handle = wrappedHandle;
 }
 

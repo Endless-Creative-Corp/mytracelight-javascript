@@ -27,8 +27,8 @@ import {
   GEN_AI_SYSTEM_INSTRUCTIONS,
   GEN_AI_TOOL_DEFINITIONS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import type { InstrumentedMethodEntry } from '../core/utils';
 import {
@@ -132,7 +132,7 @@ export function extractRequestAttributes(
   const attributes: Record<string, SpanAttributeValue> = {
     [GEN_AI_PROVIDER_NAME]: GOOGLE_GENAI_SYSTEM_NAME,
     [GEN_AI_OPERATION_NAME]: operationName,
-    [SENTRY_ORIGIN]: 'auto.ai.google_genai',
+    [MYTRACELIGHT_ORIGIN]: 'auto.ai.google_genai',
   };
 
   if (params) {
@@ -354,7 +354,7 @@ export function getCallAbortSignal(
 /**
  * Instrument any async or synchronous genai method with MyTraceLight spans
  * Handles operations like models.generateContent and chat.sendMessage and chats.create
- * @see https://docs.mytracelight.my.id/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
+ * @see https://app.mytracelight.my.id/docs/platforms/javascript
  */
 function instrumentMethod<T extends unknown[], R>(
   originalMethod: (...args: T) => R | Promise<R>,
@@ -461,7 +461,7 @@ function instrumentInteractionsCreate(
       const { recordInputs, recordOutputs } = resolveGenAiCallRecording(options, call);
       const abortSignal = getRequestSignal(args[1]);
       const attributes = extractInteractionRequestAttributes(params, recordInputs);
-      attributes[SENTRY_ORIGIN] = 'auto.ai.google_genai';
+      attributes[MYTRACELIGHT_ORIGIN] = 'auto.ai.google_genai';
 
       let originalResult!: Promise<unknown>;
       const instrumentedPromise = startSpanManual(

@@ -43,10 +43,10 @@ test('Propagates trace for outgoing fetch requests', async ({ baseURL, request }
   expect(httpClientSpan?.span_id).toStrictEqual(expect.any(String));
   expect(inboundSpan.parent_span_id).toBe(httpClientSpan?.span_id);
 
-  expect(headers['sentry-trace']).toBe(`${outboundSpan.trace_id}-${httpClientSpan?.span_id}-1`);
-  expect(headers.baggage).toContain(`sentry-trace_id=${outboundSpan.trace_id}`);
-  expect(headers.baggage).toContain('sentry-sampled=true');
-  expect(headers.baggage).toContain('sentry-environment=qa');
+  expect(headers['mytracelight-trace']).toBe(`${outboundSpan.trace_id}-${httpClientSpan?.span_id}-1`);
+  expect(headers.baggage).toContain(`mytracelight-trace_id=${outboundSpan.trace_id}`);
+  expect(headers.baggage).toContain('mytracelight-sampled=true');
+  expect(headers.baggage).toContain('mytracelight-environment=qa');
 });
 
 test('Does not propagate outgoing fetch requests not covered by tracePropagationTargets', async ({
@@ -72,7 +72,7 @@ test('Does not propagate outgoing fetch requests not covered by tracePropagation
   ).json();
 
   expect(headers.baggage).toBeUndefined();
-  expect(headers['sentry-trace']).toBeUndefined();
+  expect(headers['mytracelight-trace']).toBeUndefined();
 
   const inboundSpan = await inboundSpanPromise;
   const outboundSpan = await outboundSpanPromise;

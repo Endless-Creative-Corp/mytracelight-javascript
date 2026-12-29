@@ -24,8 +24,8 @@ import {
 import type { RouteHandlerContext } from './types';
 import { flushSafelyWithTimeout, waitUntil } from './utils/responseEnd';
 import { commonObjectToIsolationScope } from './utils/tracingUtils';
-import { HTTP_ROUTE, SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { HTTP_ROUTE, MYTRACELIGHT_OP, MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 
 /**
  * Wraps a Next.js App Router Route handler with MyTraceLight error and performance instrumentation.
@@ -54,8 +54,8 @@ export function wrapRouteHandlerWithMyTraceLight<F extends (...args: any[]) => a
 
         rootSpan.updateName(`${method} ${parameterizedRoute}`);
         rootSpan.setAttributes({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-          [SENTRY_OP]: HTTP_SERVER,
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_OP]: HTTP_SERVER,
           [HTTP_ROUTE]: parameterizedRoute,
         });
       }
@@ -69,7 +69,7 @@ export function wrapRouteHandlerWithMyTraceLight<F extends (...args: any[]) => a
             if (process.env.NEXT_RUNTIME === 'edge') {
               const completeHeadersDict: Record<string, string> = headers ? winterCGHeadersToDict(headers) : {};
               const incomingPropagationContext = propagationContextFromHeaders(
-                completeHeadersDict['sentry-trace'],
+                completeHeadersDict['mytracelight-trace'],
                 completeHeadersDict['baggage'],
               );
               scope.setPropagationContext(incomingPropagationContext);

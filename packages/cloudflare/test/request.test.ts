@@ -5,7 +5,7 @@ import type { ExecutionContext } from '@cloudflare/workers-types';
 import type { Event } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { flushIfServerless } from '@mytracelight/core/server';
-import { SENTRY_KIND } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_KIND } from '@mytracelight/conventions/attributes';
 import { beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils/no-diagnostic-channels';
 import type { CloudflareOptions } from '../src/client';
@@ -48,7 +48,9 @@ describe('withMyTraceLight', () => {
         () => {
           // Read the name while the request is in flight: the gate applies at span start.
           const activeSpan = MyTraceLightCore.getActiveSpan();
-          spanName = activeSpan ? MyTraceLightCore.spanToJSON(MyTraceLightCore.getRootSpan(activeSpan)).name : undefined;
+          spanName = activeSpan
+            ? MyTraceLightCore.spanToJSON(MyTraceLightCore.getRootSpan(activeSpan)).name
+            : undefined;
           return new Response('test');
         },
       );
@@ -369,7 +371,9 @@ describe('withMyTraceLight', () => {
         },
       );
 
-      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toEqual(JSON.stringify({ key: 'value' }));
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toEqual(
+        JSON.stringify({ key: 'value' }),
+      );
     });
 
     test.each([
@@ -613,10 +617,10 @@ describe('withMyTraceLight', () => {
   describe('tracing instrumentation', () => {
     test('continues trace with mytracelight trace and baggage', async () => {
       const mockRequest = new Request('https://example.com') as any;
-      mockRequest.headers.set('sentry-trace', '12312012123120121231201212312012-1121201211212012-1');
+      mockRequest.headers.set('mytracelight-trace', '12312012123120121231201212312012-1121201211212012-1');
       mockRequest.headers.set(
         'baggage',
-        'sentry-release=2.1.12,sentry-public_key=public,sentry-trace_id=12312012123120121231201212312012,sentry-sample_rate=0.3232',
+        'mytracelight-release=2.1.12,mytracelight-public_key=public,mytracelight-trace_id=12312012123120121231201212312012,mytracelight-sample_rate=0.3232',
       );
 
       let mytracelightEvent: Event = {};
@@ -634,7 +638,7 @@ describe('withMyTraceLight', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          MyTraceLightCore.captureMessage('sentry-trace');
+          MyTraceLightCore.captureMessage('mytracelight-trace');
           return new Response('test');
         },
       );
@@ -667,7 +671,7 @@ describe('withMyTraceLight', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          MyTraceLightCore.captureMessage('sentry-trace');
+          MyTraceLightCore.captureMessage('mytracelight-trace');
           return new Response('test');
         },
       ).then(response => response.text());
@@ -679,10 +683,10 @@ describe('withMyTraceLight', () => {
       expect(mytracelightEvent.spans).toHaveLength(0);
       expect(mytracelightEvent.contexts?.trace).toEqual({
         data: {
-          'sentry.origin': 'auto.http.cloudflare',
-          'sentry.op': 'http.server',
-          [SENTRY_KIND]: 'server',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.origin': 'auto.http.cloudflare',
+          'mytracelight.op': 'http.server',
+          [MYTRACELIGHT_KIND]: 'server',
+          'mytracelight.segment.name.source': 'route',
           'http.request.method': 'GET',
           'url.full': 'https://example.com/',
           'server.address': 'example.com',
@@ -690,7 +694,7 @@ describe('withMyTraceLight', () => {
           'network.protocol.version': '1.1',
           'url.scheme': 'https',
           'url.path': '/',
-          'sentry.sample_rate': 1,
+          'mytracelight.sample_rate': 1,
           'http.response.status_code': 200,
           'http.request.body.size': 10,
           'http.request.header.content-length': ['10'],
@@ -786,9 +790,9 @@ describe('withMyTraceLight', () => {
         expect(rootSpan?.parent_span_id).toBeUndefined();
       });
 
-      test('prefers an incoming sentry-trace header', async () => {
+      test('prefers an incoming mytracelight-trace header', async () => {
         const request = new Request('https://example.com');
-        request.headers.set('sentry-trace', '12312012123120121231201212312012-1121201211212012');
+        request.headers.set('mytracelight-trace', '12312012123120121231201212312012-1121201211212012');
 
         let mytracelightEvent: Event = {};
         await wrapRequestHandler(
@@ -817,19 +821,19 @@ describe('withMyTraceLight', () => {
         {
           reason: 'the org ids do not match',
           headers: {
-            'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
-            baggage: 'sentry-trace_id=12312012123120121231201212312012,sentry-org_id=2',
+            'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
+            baggage: 'mytracelight-trace_id=12312012123120121231201212312012,mytracelight-org_id=2',
           },
           options: {},
         },
         {
           reason: 'strictTraceContinuation is set and the baggage has no org id',
-          headers: { 'sentry-trace': '12312012123120121231201212312012-1121201211212012-1' },
+          headers: { 'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1' },
           options: { strictTraceContinuation: true },
         },
         {
-          reason: 'the sentry-trace header is malformed',
-          headers: { 'sentry-trace': 'not-a-sentry-trace' },
+          reason: 'the mytracelight-trace header is malformed',
+          headers: { 'mytracelight-trace': 'not-a-mytracelight-trace' },
           options: {},
         },
       ])('uses the Cloudflare trace when $reason', async ({ headers, options }) => {
@@ -937,7 +941,7 @@ describe('withMyTraceLight', () => {
     test('does not create spans when spans is false, but still captures errors and continues the trace', async () => {
       const events: Event[] = [];
       const request = new Request('https://example.com/users');
-      request.headers.set('sentry-trace', '12312012123120121231201212312012-1121201211212012-1');
+      request.headers.set('mytracelight-trace', '12312012123120121231201212312012-1121201211212012-1');
       const error = new Error('handler failed');
 
       await expect(
@@ -1220,7 +1224,6 @@ describe('flushAndDispose', () => {
     disposeSpy.mockRestore();
   });
 
-  // Regression tests for https://github.com/getsentry/sentry-javascript/issues/20409
   //
   // Pre-fix: streaming responses were observed via `body.tee()` + a long-running
   // `waitUntil(streamMonitor)`. Cloudflare caps `waitUntil` at ~30s after the
@@ -1235,7 +1238,7 @@ describe('flushAndDispose', () => {
   // window. The contract guaranteed below: `waitUntil` is NOT called with any
   // long-running stream-observation promise — only with `flushAndDispose`, and
   // only after the response stream has finished (either by completion or cancel).
-  describe('regression #20409: streaming responses do not park stream observation in waitUntil', () => {
+  describe('streaming responses do not park stream observation in waitUntil', () => {
     test('waitUntil is not called until streaming response is fully delivered', async () => {
       const waits: Promise<unknown>[] = [];
       const waitUntil = vi.fn((promise: Promise<unknown>) => waits.push(promise));

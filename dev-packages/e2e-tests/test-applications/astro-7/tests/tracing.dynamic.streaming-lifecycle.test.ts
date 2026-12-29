@@ -32,12 +32,12 @@ test.describe('tracing in dynamically rendered (ssr) routes', () => {
       is_segment: true,
     });
     expect(clientPageloadSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.origin': { value: 'auto.pageload.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.astro', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.origin': { value: 'auto.pageload.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.astro', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     });
 
     expect(serverPageRequestSpan).toMatchObject({
@@ -50,12 +50,12 @@ test.describe('tracing in dynamically rendered (ssr) routes', () => {
     expect(serverPageRequestSpan.attributes).toMatchObject({
       'http.response.status_code': { value: 200, type: 'integer' },
       method: { value: 'GET', type: 'string' },
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.astro', type: 'string' },
-      'sentry.sample_rate': { value: 1, type: 'integer' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.astro', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.astro', type: 'string' },
+      'mytracelight.sample_rate': { value: 1, type: 'integer' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.astro', type: 'string' },
       'url.full': { value: expect.stringContaining('/test-ssr'), type: 'string' },
       // demonstrates that the request data integration can extract headers
       'http.request.header.accept': { value: [expect.any(String)], type: 'array' },
@@ -132,16 +132,16 @@ test.describe('nested SSR routes (client, server, server request)', () => {
 
     // Client pageload span - parametrized route with pageload operation
     expect(clientPageloadSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.origin': { value: 'auto.pageload.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.origin': { value: 'auto.pageload.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     });
 
     // Server page request span - parametrized span name with the actual URL in the attributes
     expect(serverPageRequestSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'url.full': { value: expect.stringContaining('/user-page/myUsername123'), type: 'string' },
       'http.request.header.accept': { value: [expect.any(String)], type: 'array' },
       'http.request.header.accept-encoding': { value: ['gzip, deflate, br, zstd'], type: 'array' },
@@ -154,17 +154,17 @@ test.describe('nested SSR routes (client, server, server request)', () => {
     // the attributes
     expect(serverRequestHTTPClientSpan.name).toBe('GET localhost');
     expect(serverRequestHTTPClientSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'http.client', type: 'string' },
-      'sentry.origin': { value: 'auto.http.node_fetch', type: 'string' },
+      'mytracelight.op': { value: 'http.client', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.node_fetch', type: 'string' },
       'url.full': { value: expect.stringContaining('/api/user/myUsername123.json'), type: 'string' },
       'url.path': { value: '/api/user/myUsername123.json', type: 'string' },
     });
 
     // Server HTTP request span
     expect(serverHTTPServerRequestSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'url.full': { value: expect.stringContaining('/api/user/myUsername123.json'), type: 'string' },
       'http.request.header.accept': { value: [expect.any(String)], type: 'array' },
       'http.request.header.accept-encoding': { value: ['gzip, deflate'], type: 'array' },
@@ -191,15 +191,15 @@ test.describe('nested SSR routes (client, server, server request)', () => {
     const serverPageRequestSpan = await serverPageRequestSpanPromise;
 
     expect(clientPageloadSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.origin': { value: 'auto.pageload.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.origin': { value: 'auto.pageload.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     });
 
     expect(serverPageRequestSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'url.full': { value: expect.stringContaining('/catchAll/hell0/whatever-do'), type: 'string' },
       'http.request.header.accept': { value: [expect.any(String)], type: 'array' },
       'http.request.header.accept-encoding': { value: ['gzip, deflate, br, zstd'], type: 'array' },
@@ -226,15 +226,15 @@ test.describe('parametrized vs static paths', () => {
     const serverPageRequestSpan = await serverPageRequestSpanPromise;
 
     expect(clientPageloadSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.origin': { value: 'auto.pageload.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.origin': { value: 'auto.pageload.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     });
 
     expect(serverPageRequestSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.astro', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.astro', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
       'url.full': { value: expect.stringContaining('/user-page/settings'), type: 'string' },
       'http.request.header.accept': { value: [expect.any(String)], type: 'array' },
       'http.request.header.accept-encoding': { value: ['gzip, deflate, br, zstd'], type: 'array' },
@@ -251,6 +251,6 @@ test.describe('parametrized vs static paths', () => {
 
     const clientPageloadSpan = await clientPageloadSpanPromise;
 
-    expect(clientPageloadSpan.attributes['sentry.segment.name.source']?.value).toBe('custom');
+    expect(clientPageloadSpan.attributes['mytracelight.segment.name.source']?.value).toBe('custom');
   });
 });

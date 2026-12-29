@@ -29,9 +29,9 @@ test('Should emit counter, distribution, and gauge metrics', async ({ baseURL })
     attributes: {
       endpoint: { value: '/test-metrics', type: 'string' },
       'random.attribute': { value: 'Apples', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.deno', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.deno', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
 
@@ -44,9 +44,9 @@ test('Should emit counter, distribution, and gauge metrics', async ({ baseURL })
     attributes: {
       endpoint: { value: '/test-metrics', type: 'string' },
       'random.attribute': { value: 'Bananas', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.deno', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.deno', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
 
@@ -59,9 +59,9 @@ test('Should emit counter, distribution, and gauge metrics', async ({ baseURL })
     attributes: {
       endpoint: { value: '/test-metrics', type: 'string' },
       'random.attribute': { value: 'Cherries', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.deno', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.deno', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
 });

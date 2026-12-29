@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HAPI_EXT_TYPE, HAPI_TYPE, SERVER_EXT_TYPE } from '@sentry/conventions/attributes';
+import { HAPI_EXT_TYPE, HAPI_TYPE, SERVER_EXT_TYPE } from '@mytracelight/conventions/attributes';
 import { waitForStreamedSpan, getSpanOp, collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { RUNTIME } from './constants';
 
@@ -22,10 +22,10 @@ test('Sends successful span', async ({ baseURL }) => {
       status: 'ok',
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
       attributes: expect.objectContaining({
-        'sentry.segment.name.source': { value: 'route', type: 'string' },
-        'sentry.op': { value: 'http.server', type: 'string' },
-        'sentry.sample_rate': { value: 1, type: 'integer' },
-        'sentry.kind': { value: 'server', type: 'string' },
+        'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+        'mytracelight.op': { value: 'http.server', type: 'string' },
+        'mytracelight.sample_rate': { value: 1, type: 'integer' },
+        'mytracelight.kind': { value: 'server', type: 'string' },
         'http.response.status_code': { value: 200, type: 'integer' },
         'url.full': { value: 'http://localhost:3030/test-success', type: 'string' },
         'url.path': { value: '/test-success', type: 'string' },
@@ -43,7 +43,7 @@ test('Sends successful span', async ({ baseURL }) => {
         'http.request.header.host': { value: [expect.any(String)], type: 'array' },
         'http.request.header.sec-fetch-mode': { value: ['cors'], type: 'array' },
         'http.request.header.user-agent': { value: ['node'], type: 'array' },
-        'sentry.origin': { value: 'auto.http.http_server', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.http_server', type: 'string' },
         'client.port': { value: expect.any(Number), type: 'integer' },
         'network.transport': { value: 'tcp', type: 'string' },
         'network.local.address': { value: expect.any(String), type: 'string' },
@@ -64,12 +64,12 @@ test('Sends successful span', async ({ baseURL }) => {
     expect.objectContaining({
       name: 'GET /test-success',
       is_segment: true,
-      attributes: expect.objectContaining({ 'sentry.segment.name.source': { value: 'route', type: 'string' } }),
+      attributes: expect.objectContaining({ 'mytracelight.segment.name.source': { value: 'route', type: 'string' } }),
     }),
   );
 
   const spans = segmentEventSpans.filter(
-    span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+    span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
   );
 
   spans.forEach(span => {
@@ -89,8 +89,8 @@ test('Sends successful span', async ({ baseURL }) => {
         'hapi.type': { value: 'router', type: 'string' },
         'http.request.method': { value: 'GET', type: 'string' },
         'http.route': { value: '/test-success', type: 'string' },
-        'sentry.op': { value: 'router', type: 'string' },
-        'sentry.origin': { value: 'auto.http.hapi', type: 'string' },
+        'mytracelight.op': { value: 'router', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.hapi', type: 'string' },
       }),
     }),
     expect.objectContaining({
@@ -104,8 +104,8 @@ test('Sends successful span', async ({ baseURL }) => {
       attributes: expect.objectContaining({
         [HAPI_TYPE]: { value: 'server.ext', type: 'string' },
         [HAPI_EXT_TYPE]: { value: 'onPreResponse', type: 'string' },
-        'sentry.op': { value: 'middleware', type: 'string' },
-        'sentry.origin': { value: 'auto.http.hapi', type: 'string' },
+        'mytracelight.op': { value: 'middleware', type: 'string' },
+        'mytracelight.origin': { value: 'auto.http.hapi', type: 'string' },
         // oxlint-disable-next-line typescript/no-deprecated
         [SERVER_EXT_TYPE]: { value: 'onPreResponse', type: 'string' },
       }),

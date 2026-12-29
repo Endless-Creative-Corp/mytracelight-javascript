@@ -1,22 +1,22 @@
 import type { SqlStorage } from '@cloudflare/workers-types';
 import {
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   CLOUDFLARE_DURABLE_OBJECT_QUERY_BINDINGS,
   DB_OPERATION_NAME,
   DB_QUERY_SUMMARY,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-} from '@sentry/conventions/attributes';
-import { DB_QUERY } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB_QUERY } from '@mytracelight/conventions/op';
 import { getActiveSpan, getClient, hasSpansEnabled, spanIsSampled, startSpan } from '@mytracelight/core';
 import { getSqlQuerySummary, sanitizeSqlQuery } from '@mytracelight/server-utils';
 import type { CloudflareClientOptions } from '../client';
 import { mayTargetCloudflareInternalTable, targetsCloudflareInternalTable } from '../utils/internalSqlQuery';
 
 const SPAN_ATTRIBUTES = {
-  [SENTRY_OP]: DB_QUERY,
-  [SENTRY_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
+  [MYTRACELIGHT_OP]: DB_QUERY,
+  [MYTRACELIGHT_ORIGIN]: 'auto.db.cloudflare.durable_object_sql',
   [DB_SYSTEM_NAME]: 'cloudflare-durable-object-sql',
   [DB_OPERATION_NAME]: 'exec',
 };

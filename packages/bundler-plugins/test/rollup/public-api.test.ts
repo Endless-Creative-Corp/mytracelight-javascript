@@ -108,7 +108,8 @@ describe('bundle size flags on Rollup', () => {
 
   it('replaces the flags in the transform plugin', async () => {
     const [main, transform] = mytracelightRollupPlugin(options) as [Plugin & { config?: unknown }, Plugin];
-    const code = 'if (__MYTRACELIGHT_DEBUG__) log(__MYTRACELIGHT_DEBUG__, __RRWEB_EXCLUDE_IFRAME__, __MYTRACELIGHT_TRACING__);';
+    const code =
+      'if (__MYTRACELIGHT_DEBUG__) log(__MYTRACELIGHT_DEBUG__, __RRWEB_EXCLUDE_IFRAME__, __MYTRACELIGHT_TRACING__);';
 
     await expect(runTransform(transform, code, '/src/app.js')).resolves.toEqual({
       code: 'if (false) log(false, true, __MYTRACELIGHT_TRACING__);',
@@ -146,7 +147,10 @@ describe('mytracelightRollupPlugin', () => {
     }) as Plugin[];
 
     expect(Array.isArray(plugins)).toBe(true);
-    expect(plugins.map(plugin => plugin.name)).toEqual(['mytracelight-rollup-plugin', 'mytracelight-rollup-upload-staging']);
+    expect(plugins.map(plugin => plugin.name)).toEqual([
+      'mytracelight-rollup-plugin',
+      'mytracelight-rollup-upload-staging',
+    ]);
   });
 
   it('adds the module versions plugin with `injectModuleVersions: true`', () => {
@@ -184,7 +188,7 @@ describe('Hooks', () => {
 
       expect(result).not.toBeNull();
       expect(result?.code).toMatchInlineSnapshot(
-        `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="d4309f93-5358-4ae1-bcf0-3813aa590eb5",e._sentryDebugIdIdentifier="sentry-dbid-d4309f93-5358-4ae1-bcf0-3813aa590eb5");}catch(e){}}();console.log("Hello world");"`,
+        `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="d4309f93-5358-4ae1-bcf0-3813aa590eb5",e._mytracelightDebugIdIdentifier="mytracelight-dbid-d4309f93-5358-4ae1-bcf0-3813aa590eb5");}catch(e){}}();console.log("Hello world");"`,
       );
     });
 
@@ -195,7 +199,7 @@ describe('Hooks', () => {
       expect(result).not.toBeNull();
       expect(result?.code).toMatchInlineSnapshot(`
         ""use strict";
-        !function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="79a86c07-8ecc-4367-82b0-88cf822f2d41",e._sentryDebugIdIdentifier="sentry-dbid-79a86c07-8ecc-4367-82b0-88cf822f2d41");}catch(e){}}();console.log("Hello world");"
+        !function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="79a86c07-8ecc-4367-82b0-88cf822f2d41",e._mytracelightDebugIdIdentifier="mytracelight-dbid-79a86c07-8ecc-4367-82b0-88cf822f2d41");}catch(e){}}();console.log("Hello world");"
       `);
     });
 
@@ -209,7 +213,7 @@ describe('Hooks', () => {
         file: 'bundle.js',
         sources: ['bundle.js'],
         names: [],
-        mappings: 'AAAA,CAAC,GAAG,CAAC,MAAM,CAAC;qYACZ,UAAU,CAAC,kBAAkB,CAAC,CAAC,CAAC,IAAI',
+        mappings: 'AAAA,CAAC,GAAG,CAAC,MAAM,CAAC;maACZ,UAAU,CAAC,kBAAkB,CAAC,CAAC,CAAC,IAAI',
       });
     });
 
@@ -221,13 +225,13 @@ describe('Hooks', () => {
     ])('preserves strict mode %s', (_description, codePrefix) => {
       const code = `${codePrefix}globalThis.strictModePreserved = (function () { return this; })() === undefined;`;
       const result = renderChunk(code, { fileName: 'bundle.js' });
-      const context: { strictModePreserved?: boolean; _sentryDebugIds?: Record<string, string> } = {};
+      const context: { strictModePreserved?: boolean; _mytracelightDebugIds?: Record<string, string> } = {};
 
       expect(result).not.toBeNull();
       runInNewContext(result?.code ?? '', context);
 
       expect(context.strictModePreserved).toBe(true);
-      expect(Object.keys(context._sentryDebugIds ?? {})).toHaveLength(1);
+      expect(Object.keys(context._mytracelightDebugIds ?? {})).toHaveLength(1);
     });
 
     it.each([
@@ -237,7 +241,7 @@ describe('Hooks', () => {
       ['a trailing line comment', '"use strict" // trailing'],
     ])('preserves a directive at EOF with %s', (_description, code) => {
       const result = renderChunk(code, { fileName: 'bundle.js' });
-      const context: { strictModePreserved?: boolean; _sentryDebugIds?: Record<string, string> } = {};
+      const context: { strictModePreserved?: boolean; _mytracelightDebugIds?: Record<string, string> } = {};
 
       expect(result).not.toBeNull();
       runInNewContext(
@@ -246,7 +250,7 @@ describe('Hooks', () => {
       );
 
       expect(context.strictModePreserved).toBe(true);
-      expect(Object.keys(context._sentryDebugIds ?? {})).toHaveLength(1);
+      expect(Object.keys(context._mytracelightDebugIds ?? {})).toHaveLength(1);
     });
 
     it.each([['bundle.js'], ['bundle.mjs'], ['bundle.cjs'], ['bundle.js?foo=bar'], ['bundle.js#hash']])(
@@ -270,7 +274,7 @@ describe('Hooks', () => {
     it.each([
       [
         'inline format at start',
-        ';{try{(function(){var e="undefined"!=typeof window?window:e._sentryDebugIdIdentifier="sentry-dbid-existing-id");})();}catch(e){}};console.log("test");',
+        ';{try{(function(){var e="undefined"!=typeof window?window:e._mytracelightDebugIdIdentifier="mytracelight-dbid-existing-id");})();}catch(e){}};console.log("test");',
       ],
       [
         'comment format at end',
@@ -278,7 +282,7 @@ describe('Hooks', () => {
       ],
       [
         'inline format with large file',
-        `"use strict";\n${'// comment\n'.repeat(10)};{try{(function(){var e="undefined"!=typeof window?window:e._sentryDebugIdIdentifier="sentry-dbid-existing-id");})();}catch(e){}};${`\nconsole.log("line");\n`.repeat(100)}`,
+        `"use strict";\n${'// comment\n'.repeat(10)};{try{(function(){var e="undefined"!=typeof window?window:e._mytracelightDebugIdIdentifier="mytracelight-dbid-existing-id");})();}catch(e){}};${`\nconsole.log("line");\n`.repeat(100)}`,
       ],
     ])('should NOT inject when debug ID already exists (%s)', (_description, code) => {
       const result = renderChunk(code, { fileName: 'bundle.js' });
@@ -287,7 +291,7 @@ describe('Hooks', () => {
 
     it('should only check boundaries for performance (not entire file)', () => {
       // Inline format beyond first 6KB boundary
-      const codeWithInlineBeyond6KB = `${'a'.repeat(6100)};{try{(function(){var e="undefined"!=typeof window?window:e._sentryDebugIdIdentifier="sentry-dbid-existing-id");})();}catch(e){}};`;
+      const codeWithInlineBeyond6KB = `${'a'.repeat(6100)};{try{(function(){var e="undefined"!=typeof window?window:e._mytracelightDebugIdIdentifier="mytracelight-dbid-existing-id");})();}catch(e){}};`;
 
       expect(renderChunk(codeWithInlineBeyond6KB, { fileName: 'bundle.js' })).not.toBeNull();
 
@@ -332,7 +336,7 @@ export * from './moduleC.js';`,
         });
         expect(result).not.toBeNull();
         expect(result?.code).toMatchInlineSnapshot(
-          `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="c4c89e04-3658-4874-b25b-07e638185091",e._sentryDebugIdIdentifier="sentry-dbid-c4c89e04-3658-4874-b25b-07e638185091");}catch(e){}}();function main() { console.log("hello"); }"`,
+          `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="c4c89e04-3658-4874-b25b-07e638185091",e._mytracelightDebugIdIdentifier="mytracelight-dbid-c4c89e04-3658-4874-b25b-07e638185091");}catch(e){}}();function main() { console.log("hello"); }"`,
         );
       });
 
@@ -343,7 +347,7 @@ export * from './moduleC.js';`,
         });
         expect(result).not.toBeNull();
         expect(result?.code).toMatchInlineSnapshot(
-          `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="43e69766-1963-49f2-a291-ff8de60cc652",e._sentryDebugIdIdentifier="sentry-dbid-43e69766-1963-49f2-a291-ff8de60cc652");}catch(e){}}();const x = 42;"`,
+          `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="43e69766-1963-49f2-a291-ff8de60cc652",e._mytracelightDebugIdIdentifier="mytracelight-dbid-43e69766-1963-49f2-a291-ff8de60cc652");}catch(e){}}();const x = 42;"`,
         );
       });
 
@@ -363,7 +367,7 @@ bootstrap();`;
         });
         expect(result).not.toBeNull();
         expect(result?.code).toMatchInlineSnapshot(`
-          "!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="d0c4524b-496e-45a4-9852-7558d043ba3c",e._sentryDebugIdIdentifier="sentry-dbid-d0c4524b-496e-45a4-9852-7558d043ba3c");}catch(e){}}();import { initApp } from './app.js';
+          "!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="d0c4524b-496e-45a4-9852-7558d043ba3c",e._mytracelightDebugIdIdentifier="mytracelight-dbid-d0c4524b-496e-45a4-9852-7558d043ba3c");}catch(e){}}();import { initApp } from './app.js';
 
           const config = { debug: true };
 
@@ -382,7 +386,7 @@ bootstrap();`;
         });
         expect(result).not.toBeNull();
         expect(result?.code).toMatchInlineSnapshot(`
-          "!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="28f0bbaa-9aeb-40c4-98c9-4e44f1d4e175",e._sentryDebugIdIdentifier="sentry-dbid-28f0bbaa-9aeb-40c4-98c9-4e44f1d4e175");}catch(e){}}();import './polyfills.js';
+          "!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="28f0bbaa-9aeb-40c4-98c9-4e44f1d4e175",e._mytracelightDebugIdIdentifier="mytracelight-dbid-28f0bbaa-9aeb-40c4-98c9-4e44f1d4e175");}catch(e){}}();import './polyfills.js';
           import { init } from './app.js';
 
           init();"
@@ -393,7 +397,7 @@ bootstrap();`;
         const result = renderChunk(`console.log("Hello");`, { fileName: 'bundle.js' });
         expect(result).not.toBeNull();
         expect(result?.code).toMatchInlineSnapshot(
-          `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="79f18a7f-ca16-4168-9797-906c82058367",e._sentryDebugIdIdentifier="sentry-dbid-79f18a7f-ca16-4168-9797-906c82058367");}catch(e){}}();console.log("Hello");"`,
+          `"!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};var n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="79f18a7f-ca16-4168-9797-906c82058367",e._mytracelightDebugIdIdentifier="mytracelight-dbid-79f18a7f-ca16-4168-9797-906c82058367");}catch(e){}}();console.log("Hello");"`,
         );
       });
     });

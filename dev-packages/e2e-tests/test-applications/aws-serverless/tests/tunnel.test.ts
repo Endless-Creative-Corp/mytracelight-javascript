@@ -9,7 +9,7 @@ import { expect, test } from './lambda-fixtures';
 /**
  * The headers of MyTraceLight's answer the Node tunnel passes on, see `FORWARDED_RESPONSE_HEADERS` in `@mytracelight/core`.
  */
-const FORWARDED_RESPONSE_HEADERS = ['content-type', 'retry-after', 'x-sentry-rate-limits'];
+const FORWARDED_RESPONSE_HEADERS = ['content-type', 'retry-after', 'x-mytracelight-rate-limits'];
 
 interface InvokeResult {
   functionError?: string;
@@ -46,7 +46,7 @@ type EventShape = 'apiGatewayV2' | 'apiGatewayV1' | 'alb';
  */
 function makeHttpEvent(shape: EventShape, path: string, envelope: string, base64 = false): Record<string, unknown> {
   const body = base64 ? Buffer.from(envelope).toString('base64') : envelope;
-  const contentType = 'application/x-sentry-envelope';
+  const contentType = 'application/x-mytracelight-envelope';
 
   if (shape === 'apiGatewayV2') {
     return {
@@ -166,7 +166,9 @@ test.describe('managed tunnel', () => {
     expect(result.payload).toBe('Failed to forward envelope to MyTraceLight');
   });
 
-  test('ends the stream with an error answer when the answer from MyTraceLight breaks off', async ({ lambdaClient }) => {
+  test('ends the stream with an error answer when the answer from MyTraceLight breaks off', async ({
+    lambdaClient,
+  }) => {
     // Answers 200, then drops the connection before the body is complete.
     const ingest = createServer((req, res) => {
       req.resume();
@@ -204,7 +206,7 @@ test.describe('managed tunnel', () => {
       (tunnelPath: string, envelope: string) => ({
         httpMethod: 'POST',
         path: tunnelPath,
-        headers: { 'content-type': 'application/x-sentry-envelope' },
+        headers: { 'content-type': 'application/x-mytracelight-envelope' },
         requestContext: { path: `/prod${tunnelPath}`, stage: 'prod' },
         body: envelope,
         isBase64Encoded: false,
@@ -216,7 +218,7 @@ test.describe('managed tunnel', () => {
         version: '2.0',
         rawPath: `/prod${tunnelPath}`,
         rawQueryString: '',
-        headers: { 'content-type': 'application/x-sentry-envelope' },
+        headers: { 'content-type': 'application/x-mytracelight-envelope' },
         requestContext: { http: { method: 'POST' }, stage: 'prod' },
         body: envelope,
         isBase64Encoded: false,
@@ -249,7 +251,7 @@ test.describe('managed tunnel', () => {
     const result = await invoke(lambdaClient, 'NpmTunnelAsync', {
       httpMethod: 'POST',
       path: tunnelPath,
-      headers: { 'content-type': 'application/x-sentry-envelope' },
+      headers: { 'content-type': 'application/x-mytracelight-envelope' },
       requestContext: { path: `/prod${tunnelPath}`, stage: 'prod' },
       body: makeEnvelope(dsn, marker),
       isBase64Encoded: false,

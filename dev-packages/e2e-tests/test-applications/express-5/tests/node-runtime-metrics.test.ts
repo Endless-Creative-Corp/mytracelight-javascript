@@ -5,10 +5,10 @@ import { RUNTIME } from './constants';
 test.skip(RUNTIME !== 'node', '`nodeRuntimeMetricsIntegration` is a Node-only integration.');
 
 const EXPECTED_ATTRIBUTES = {
-  'sentry.environment': { value: 'qa', type: 'string' },
-  'sentry.sdk.name': { value: 'mytracelight.javascript.node', type: 'string' },
-  'sentry.sdk.version': { value: expect.any(String), type: 'string' },
-  'sentry.origin': { value: 'auto.node.runtime_metrics', type: 'string' },
+  'mytracelight.environment': { value: 'qa', type: 'string' },
+  'mytracelight.sdk.name': { value: 'mytracelight.javascript.node', type: 'string' },
+  'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
+  'mytracelight.origin': { value: 'auto.node.runtime_metrics', type: 'string' },
 };
 
 test('Should emit node runtime memory metrics', async ({ baseURL }) => {

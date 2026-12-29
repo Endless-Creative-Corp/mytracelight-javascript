@@ -19,8 +19,8 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { getClient, getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@mytracelight/core';
 import type { Span } from '@mytracelight/core';
 import { instrumentGoogleGenAIClient } from '../../../../src/ai/google-genai';

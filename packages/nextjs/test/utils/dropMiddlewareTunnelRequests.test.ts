@@ -1,4 +1,4 @@
-import { HTTP_TARGET, SERVER_ADDRESS, URL_PATH } from '@sentry/conventions/attributes';
+import { HTTP_TARGET, SERVER_ADDRESS, URL_PATH } from '@mytracelight/conventions/attributes';
 import { shouldIgnoreSpan } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {

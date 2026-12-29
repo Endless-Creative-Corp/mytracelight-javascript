@@ -5,6 +5,6 @@
   "type": "module",
   "dependencies": {
     "esbuild": "0.28.0",
-    "@mytracelight/bundler-plugins": "11.27.0"
+    "@mytracelight/bundler-plugins": "1.0.0"
   }
 }

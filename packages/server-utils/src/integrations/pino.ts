@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { IntegrationFn, LogSeverityLevel } from '@mytracelight/core';
 import {
   captureLogEvent,
@@ -142,7 +142,7 @@ const _pinoIntegration = /* @__PURE__ */ defineIntegration((userOptions: DeepPar
         if (options.log.levels.includes(level)) {
           const attributes: Record<string, unknown> = {
             ...resultObj,
-            [SENTRY_ORIGIN]: 'auto.log.pino',
+            [MYTRACELIGHT_ORIGIN]: 'auto.log.pino',
             'pino.logger.level': levelNumber,
           };
 

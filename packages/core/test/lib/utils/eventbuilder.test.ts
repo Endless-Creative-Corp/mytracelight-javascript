@@ -238,11 +238,11 @@ describe('eventFromMessage', () => {
     });
   });
 
-  describe('__sentry_fetch_url_host__ error enhancement', () => {
-    it('should enhance error message when __sentry_fetch_url_host__ property is present', () => {
+  describe('__mytracelight_fetch_url_host__ error enhancement', () => {
+    it('should enhance error message when __mytracelight_fetch_url_host__ property is present', () => {
       const error = new TypeError('Failed to fetch');
       // Simulate what fetch instrumentation does
-      addNonEnumerableProperty(error, '__sentry_fetch_url_host__', 'example.com');
+      addNonEnumerableProperty(error, '__mytracelight_fetch_url_host__', 'example.com');
 
       const exception = exceptionFromError(stackParser, error);
 
@@ -261,7 +261,7 @@ describe('eventFromMessage', () => {
 
     it('should preserve original error message unchanged', () => {
       const error = new TypeError('Failed to fetch');
-      addNonEnumerableProperty(error, '__sentry_fetch_url_host__', 'api.example.com');
+      addNonEnumerableProperty(error, '__mytracelight_fetch_url_host__', 'api.example.com');
 
       // Original error message should still be accessible
       expect(error.message).toBe('Failed to fetch');
@@ -282,7 +282,7 @@ describe('eventFromMessage', () => {
     ])('should work with all network error types ($message)', ({ message, host, expected }) => {
       const error = new TypeError(message);
 
-      addNonEnumerableProperty(error, '__sentry_fetch_url_host__', host);
+      addNonEnumerableProperty(error, '__mytracelight_fetch_url_host__', host);
 
       const exception = exceptionFromError(stackParser, error);
       expect(exception.value).toBe(expected);
@@ -290,7 +290,7 @@ describe('eventFromMessage', () => {
 
     it('should not enhance if property value is not a string', () => {
       const error = new TypeError('Failed to fetch');
-      addNonEnumerableProperty(error, '__sentry_fetch_url_host__', 123); // Not a string
+      addNonEnumerableProperty(error, '__mytracelight_fetch_url_host__', 123); // Not a string
 
       const exception = exceptionFromError(stackParser, error);
       expect(exception.value).toBe('Failed to fetch');
@@ -299,7 +299,7 @@ describe('eventFromMessage', () => {
     it('should handle errors with stack traces', () => {
       const error = new TypeError('Failed to fetch');
       error.stack = 'TypeError: Failed to fetch\n    at fetch (test.js:1:1)';
-      addNonEnumerableProperty(error, '__sentry_fetch_url_host__', 'example.com');
+      addNonEnumerableProperty(error, '__mytracelight_fetch_url_host__', 'example.com');
 
       const exception = exceptionFromError(stackParser, error);
       expect(exception.value).toBe('Failed to fetch (example.com)');
@@ -308,7 +308,7 @@ describe('eventFromMessage', () => {
 
     it('should preserve hostname with port', () => {
       const error = new TypeError('Failed to fetch');
-      addNonEnumerableProperty(error, '__sentry_fetch_url_host__', 'localhost:8080');
+      addNonEnumerableProperty(error, '__mytracelight_fetch_url_host__', 'localhost:8080');
 
       const exception = exceptionFromError(stackParser, error);
       expect(exception.value).toBe('Failed to fetch (localhost:8080)');
@@ -317,7 +317,7 @@ describe('eventFromMessage', () => {
     it('should enhance a non-string message', () => {
       const error = new TypeError('placeholder');
       (error as { message: unknown }).message = { code: 42 };
-      addNonEnumerableProperty(error, '__sentry_fetch_url_host__', 'example.com');
+      addNonEnumerableProperty(error, '__mytracelight_fetch_url_host__', 'example.com');
 
       const exception = exceptionFromError(stackParser, error);
       expect(exception.value).toBe('{"code":42} (example.com)');

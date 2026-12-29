@@ -1,4 +1,4 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import type { DurableObjectStorage } from '@cloudflare/workers-types';
 import { TraceFlags } from '@opentelemetry/api';
 import type { SpanLink } from '@mytracelight/core';
@@ -75,7 +75,7 @@ export function buildSpanLinks(storedContext: StoredSpanContext): SpanLink[] {
         traceFlags: storedContext.sampled ? TraceFlags.SAMPLED : TraceFlags.NONE,
       },
       attributes: {
-        [SENTRY_LINK_TYPE]: 'previous_trace',
+        [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
       },
     },
   ];

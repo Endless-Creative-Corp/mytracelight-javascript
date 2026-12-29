@@ -57,7 +57,7 @@ export interface Library {
   op: 'gen_ai.chat' | 'gen_ai.generate_content';
   /** `gen_ai.provider.name` for the direct-SDK libraries; unset for the Vercel AI SDK. */
   provider?: string;
-  /** `sentry.origin` for the direct-SDK libraries; unset for the Vercel AI SDK. */
+  /** `mytracelight.origin` for the direct-SDK libraries; unset for the Vercel AI SDK. */
   origin?: string;
   chat: (apiKey: string) => Promise<unknown>;
   tools: (apiKey: string) => Promise<unknown>;

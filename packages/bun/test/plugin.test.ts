@@ -4,7 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { mytracelightBunPlugin } from '../src/plugin';
 
-const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
+const DEBUG_ID_MARKER = /mytracelight-dbid-([0-9a-f-]{36})/;
 const BUN_DEBUG_ID = /\/\/# debugId=([0-9A-F]{32})/;
 
 function readSourceMap(bundlePath: string, source: string): { debugId?: unknown } {
@@ -27,7 +27,7 @@ describe('mytracelightBunPlugin', () => {
     fs.mkdirSync(path.join(tmpDir, 'src'));
     fs.writeFileSync(
       path.join(tmpDir, 'src', 'index.ts'),
-      'const { value } = await import("./lazy");\nconsole.log(JSON.stringify({ value, ids: globalThis._sentryDebugIds }));\n',
+      'const { value } = await import("./lazy");\nconsole.log(JSON.stringify({ value, ids: globalThis._mytracelightDebugIds }));\n',
     );
     fs.writeFileSync(path.join(tmpDir, 'src', 'lazy.ts'), 'export const value = 42;\n');
   });

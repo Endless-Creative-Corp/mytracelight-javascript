@@ -26,7 +26,7 @@ MyTraceLight.startSpan({ name: 'outer-ambient-span' }, outerSpan => {
           span1TraceId: span1.spanContext().traceId,
           span2TraceId: span2.spanContext().traceId,
           activeSpanTraceId: activeSpan.spanContext().traceId,
-          mytracelightTrace: traceData['sentry-trace'],
+          mytracelightTrace: traceData['mytracelight-trace'],
           baggage: traceData.baggage,
         });
         MyTraceLight.captureException(new Error('new-trace-error'));

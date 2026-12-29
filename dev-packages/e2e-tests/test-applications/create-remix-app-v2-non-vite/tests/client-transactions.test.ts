@@ -13,7 +13,7 @@ test('Sends a pageload span to MyTraceLight', async ({ page }) => {
   expect(span.attributes).toMatchObject({
     // No manifest available (legacy app without the MyTraceLight Vite plugin), so source falls back to 'route'
     // and url.template uses the route id instead of a parameterized URL path.
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.template': { value: 'routes/_index', type: 'string' },
@@ -33,17 +33,17 @@ test('Sends a navigation span to MyTraceLight', async ({ page }) => {
   const span = await spanPromise;
 
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/user\/5$/), type: 'string' },
     'url.path': { value: '/user/5', type: 'string' },
     'url.template': { value: 'routes/user.$id', type: 'string' },
   });
 });
 
-test('Renders `sentry-trace` and `baggage` meta tags for the root route', async ({ page }) => {
+test('Renders `mytracelight-trace` and `baggage` meta tags for the root route', async ({ page }) => {
   await page.goto('/');
 
-  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="mytracelight-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {
@@ -54,10 +54,10 @@ test('Renders `sentry-trace` and `baggage` meta tags for the root route', async 
   expect(baggageMetaTag).toBeTruthy();
 });
 
-test('Renders `sentry-trace` and `baggage` meta tags for a sub-route', async ({ page }) => {
+test('Renders `mytracelight-trace` and `baggage` meta tags for a sub-route', async ({ page }) => {
   await page.goto('/user/123');
 
-  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="mytracelight-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {

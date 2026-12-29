@@ -1,4 +1,4 @@
-import { SENTRY_REPLAY_ID } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_REPLAY_ID } from '@mytracelight/conventions/attributes';
 import type { Client, Integration, IntegrationFn, ReplayRecordingMode, StreamedSpanJSON } from '@mytracelight/core';
 import type { BrowserClientReplayOptions } from '@mytracelight/core/browser';
 import {
@@ -34,7 +34,7 @@ const MEDIA_SELECTORS =
 const DEFAULT_NETWORK_HEADERS = ['content-length', 'content-type', 'accept'];
 
 // Symbol to store the original body on Request objects
-const ORIGINAL_BODY = Symbol.for('sentry__originalRequestBody');
+const ORIGINAL_BODY = Symbol.for('mytracelight__originalRequestBody');
 
 let _initialized = false;
 let _isRequestInstrumented = false;
@@ -79,7 +79,7 @@ const _replayIntegration = ((options?: ReplayConfiguration) => {
 /**
  * MyTraceLight integration for [Session Replay](https://mytracelight.my.id/for/session-replay/).
  *
- * See the [Replay documentation](https://docs.mytracelight.my.id/platforms/javascript/guides/session-replay/) for more information.
+ * See the [Replay documentation](https://app.mytracelight.my.id/docs/platforms/javascript) for more information.
  *
  * @example
  *
@@ -378,9 +378,9 @@ export class Replay implements Integration {
   public processSpan(span: StreamedSpanJSON): void {
     const replayId = this.getReplayId(true);
     if (replayId) {
-      safeSetSpanJSONAttributes(span, { [SENTRY_REPLAY_ID]: replayId });
+      safeSetSpanJSONAttributes(span, { [MYTRACELIGHT_REPLAY_ID]: replayId });
       if (this.getRecordingMode() === 'buffer') {
-        safeSetSpanJSONAttributes(span, { 'sentry._internal.replay_is_buffering': true });
+        safeSetSpanJSONAttributes(span, { 'mytracelight._internal.replay_is_buffering': true });
       }
     }
   }

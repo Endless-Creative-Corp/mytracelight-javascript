@@ -1,5 +1,5 @@
 // This is the code the bundler plugin would inject to mark the subject bundle as a first party module:
-var _sentryModuleMetadataGlobal =
+var _mytracelightModuleMetadataGlobal =
   typeof window !== 'undefined'
     ? window
     : typeof global !== 'undefined'
@@ -8,13 +8,14 @@ var _sentryModuleMetadataGlobal =
         ? self
         : {};
 
-_sentryModuleMetadataGlobal._sentryModuleMetadata = _sentryModuleMetadataGlobal._sentryModuleMetadata || {};
+_mytracelightModuleMetadataGlobal._mytracelightModuleMetadata =
+  _mytracelightModuleMetadataGlobal._mytracelightModuleMetadata || {};
 
-_sentryModuleMetadataGlobal._sentryModuleMetadata[new Error().stack] = Object.assign(
+_mytracelightModuleMetadataGlobal._mytracelightModuleMetadata[new Error().stack] = Object.assign(
   {},
-  _sentryModuleMetadataGlobal._sentryModuleMetadata[new Error().stack],
+  _mytracelightModuleMetadataGlobal._mytracelightModuleMetadata[new Error().stack],
   {
-    '_sentryBundlerPluginAppKey:my-app': true,
+    '_mytracelightBundlerPluginAppKey:my-app': true,
   },
 );
 

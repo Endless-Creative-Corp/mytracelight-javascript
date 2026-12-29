@@ -353,12 +353,12 @@ describe('instrumentWorkerEntrypoint', () => {
       expect(obj.readValue()).toBe('secret');
 
       // Propagated trace metadata takes the traced (span-creating) path.
-      const rpcMeta = { __sentry_rpc_meta__: { 'sentry-trace': 'trace-data' } };
+      const rpcMeta = { __mytracelight_rpc_meta__: { 'mytracelight-trace': 'trace-data' } };
       expect(obj.readValue(rpcMeta)).toBe('secret');
     });
 
     it('strips RPC metadata without any propagation option', () => {
-      const rpcMeta = { __sentry_rpc_meta__: { 'sentry-trace': 'trace-data' } };
+      const rpcMeta = { __mytracelight_rpc_meta__: { 'mytracelight-trace': 'trace-data' } };
       const TestClass = class extends WorkerEntrypoint {
         inspect(...args: unknown[]) {
           return args;
@@ -637,9 +637,9 @@ describe('instrumentWorkerEntrypoint', () => {
         );
 
         obj.read({
-          __sentry_rpc_meta__: {
-            'sentry-trace': `${INCOMING_TRACE_ID}-${INCOMING_SPAN_ID}-1`,
-            baggage: `sentry-trace_id=${INCOMING_TRACE_ID},sentry-org_id=2`,
+          __mytracelight_rpc_meta__: {
+            'mytracelight-trace': `${INCOMING_TRACE_ID}-${INCOMING_SPAN_ID}-1`,
+            baggage: `mytracelight-trace_id=${INCOMING_TRACE_ID},mytracelight-org_id=2`,
           },
         });
 
@@ -663,7 +663,7 @@ describe('instrumentWorkerEntrypoint', () => {
           [{ ...createMockExecutionContext(), tracing: CLOUDFLARE_TRACING }, {}],
         );
 
-        obj.read({ __sentry_rpc_meta__: { 'sentry-trace': `${INCOMING_TRACE_ID}-${INCOMING_SPAN_ID}-1` } });
+        obj.read({ __mytracelight_rpc_meta__: { 'mytracelight-trace': `${INCOMING_TRACE_ID}-${INCOMING_SPAN_ID}-1` } });
 
         expect(rpcSpan?.trace_id).toBe(INCOMING_TRACE_ID);
         expect(rpcSpan?.parent_span_id).toBe(INCOMING_SPAN_ID);
@@ -708,8 +708,8 @@ describe('instrumentWorkerEntrypoint', () => {
 
     it('exposes instrumented DurableObjectNamespace via this.env when rpcTracePropagationBindings matches', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const mockContext = createMockExecutionContext();
@@ -744,17 +744,17 @@ describe('instrumentWorkerEntrypoint', () => {
       await obj.fetch(new Request('https://example.com'));
 
       expect(rpcMethod).toHaveBeenCalledWith('arg1', {
-        __sentry_rpc_meta__: {
-          'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-          baggage: 'sentry-environment=production',
+        __mytracelight_rpc_meta__: {
+          'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+          baggage: 'mytracelight-environment=production',
         },
       });
     });
 
     it('returns original DurableObjectNamespace via this.env when rpcTracePropagationBindings is empty', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const mockContext = createMockExecutionContext();
@@ -790,8 +790,8 @@ describe('instrumentWorkerEntrypoint', () => {
 
     it('injects MyTraceLight RPC meta into JSRPC calls via this.env when rpcTracePropagationBindings matches', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const mockContext = createMockExecutionContext();
@@ -825,17 +825,17 @@ describe('instrumentWorkerEntrypoint', () => {
       await obj.fetch(new Request('https://example.com'));
 
       expect(rpcMethod).toHaveBeenCalledWith('arg1', 42, {
-        __sentry_rpc_meta__: {
-          'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-          baggage: 'sentry-environment=production',
+        __mytracelight_rpc_meta__: {
+          'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+          baggage: 'mytracelight-environment=production',
         },
       });
     });
 
     it('does not inject MyTraceLight RPC meta into JSRPC calls via this.env when rpcTracePropagationBindings is empty', async () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const mockContext = createMockExecutionContext();

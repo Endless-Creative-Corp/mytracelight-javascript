@@ -14,7 +14,7 @@ const PLATFORM_ISR_PRESETS = new Set(['vercel', 'netlify', 'netlify-legacy', 'ne
 
 interface RequestStartContext {
   // In seconds.
-  _sentryRequestStart?: number;
+  _mytracelightRequestStart?: number;
 }
 
 interface RouteRulesContext {
@@ -35,12 +35,12 @@ interface RouteRules {
  * cached route sees the context of the request that started it.
  */
 export function recordRequestStart(event: H3Event): void {
-  (event.context as RequestStartContext)._sentryRequestStart = timestampInSeconds();
+  (event.context as RequestStartContext)._mytracelightRequestStart = timestampInSeconds();
 }
 
 /**
  * Adds the MyTraceLight meta tags to a rendered page. A page that other visitors get too has a
- * `mytracelight-cache-origin` tag instead of `sentry-trace` and `baggage`, so that no visitor continues the
+ * `mytracelight-cache-origin` tag instead of `mytracelight-trace` and `baggage`, so that no visitor continues the
  * trace of the render.
  */
 export function addMyTraceLightPageMetaTags(
@@ -56,8 +56,11 @@ export function addMyTraceLightPageMetaTags(
 
   debug.log(`Adding the MyTraceLight cache origin meta tag to the reused page ${getEventRequestInfo(event).path}.`);
   // MyTraceLight skips its server init in the prerender build, so a prerendered page has no trace to link.
-  const renderTrace = isPrerender ? undefined : (traceData?.['sentry-trace'] ?? _INTERNAL_getRootSpanMyTraceLightTrace());
-  const requestStart = (event.context as RequestStartContext | undefined)?._sentryRequestStart ?? timestampInSeconds();
+  const renderTrace = isPrerender
+    ? undefined
+    : (traceData?.['mytracelight-trace'] ?? _INTERNAL_getRootSpanMyTraceLightTrace());
+  const requestStart =
+    (event.context as RequestStartContext | undefined)?._mytracelightRequestStart ?? timestampInSeconds();
   head.push(_INTERNAL_getCacheOriginMetaTags(renderTrace, requestStart));
 }
 

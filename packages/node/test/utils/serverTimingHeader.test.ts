@@ -45,7 +45,9 @@ describe('addServerTimingTraceHeader', () => {
     });
 
     expect(response.getHeader('Server-Timing')).toMatch(
-      new RegExp(`^sentry-trace;desc="${traceId}-${spanId}-1", baggage;desc="sentry-environment=production,`),
+      new RegExp(
+        `^mytracelight-trace;desc="${traceId}-${spanId}-1", baggage;desc="mytracelight-environment=production,`,
+      ),
     );
   });
 
@@ -55,7 +57,7 @@ describe('addServerTimingTraceHeader', () => {
 
     startSpan({ name: 'GET /page' }, () => response.flushHeaders());
 
-    expect(response.getHeader('Server-Timing')).toMatch(/^sentry-trace;desc="[a-f0-9]{32}-[a-f0-9]{16}-1"/);
+    expect(response.getHeader('Server-Timing')).toMatch(/^mytracelight-trace;desc="[a-f0-9]{32}-[a-f0-9]{16}-1"/);
   });
 
   it('keeps an existing Server-Timing header of the app', () => {
@@ -64,7 +66,7 @@ describe('addServerTimingTraceHeader', () => {
 
     response.writeHead(200);
 
-    expect(response.getHeader('Server-Timing')).toMatch(/^cache;dur=100, sentry-trace;desc="/);
+    expect(response.getHeader('Server-Timing')).toMatch(/^cache;dur=100, mytracelight-trace;desc="/);
   });
 
   // Headers passed to `writeHead` go straight into the raw header block, not into `getHeader`.
@@ -75,17 +77,17 @@ describe('addServerTimingTraceHeader', () => {
 
     response.writeHead(200, headers);
 
-    expect(headers['server-timing']).toMatch(/^cache;dur=100, sentry-trace;desc="/);
-    expect((response as unknown as { _header: string })._header).toContain('cache;dur=100, sentry-trace;desc="');
+    expect(headers['server-timing']).toMatch(/^cache;dur=100, mytracelight-trace;desc="/);
+    expect((response as unknown as { _header: string })._header).toContain('cache;dur=100, mytracelight-trace;desc="');
   });
 
-  it('leaves a Server-Timing header that already carries a sentry-trace entry alone', () => {
+  it('leaves a Server-Timing header that already carries a mytracelight-trace entry alone', () => {
     const client = setup();
-    const response = createResponse(client, { 'Server-Timing': 'sentry-trace;desc="own"' });
+    const response = createResponse(client, { 'Server-Timing': 'mytracelight-trace;desc="own"' });
 
     response.writeHead(200);
 
-    expect(response.getHeader('Server-Timing')).toBe('sentry-trace;desc="own"');
+    expect(response.getHeader('Server-Timing')).toBe('mytracelight-trace;desc="own"');
   });
 
   it.each([
@@ -111,7 +113,7 @@ describe('addServerTimingTraceHeader', () => {
 
       response.writeHead(200);
 
-      expect(response.getHeader('Server-Timing')).toMatch(/^sentry-trace;desc="/);
+      expect(response.getHeader('Server-Timing')).toMatch(/^mytracelight-trace;desc="/);
     },
   );
 
@@ -164,7 +166,7 @@ describe('addServerTimingTraceHeader', () => {
 
     response.writeHead(200);
 
-    expect(response.getHeader('Server-Timing')).toMatch(/^sentry-trace;desc="/);
+    expect(response.getHeader('Server-Timing')).toMatch(/^mytracelight-trace;desc="/);
   });
 
   it('sends no trace when the SDK is disabled', () => {

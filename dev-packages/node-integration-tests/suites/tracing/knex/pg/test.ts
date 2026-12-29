@@ -5,12 +5,12 @@ import {
   DB_QUERY_TEXT,
   DB_RESPONSE_RETURNED_ROWS,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { describe, expect } from 'vitest';
 import { createEsmAndCjsTests, describeWithDockerCompose } from '../../../../utils/runner';
 
@@ -28,8 +28,8 @@ describe('knex auto instrumentation', () => {
               'knex.version': { type: 'string', value: KNEX_VERSION },
               [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
               [SERVER_PORT]: { type: 'integer', value: 5445 },
               [DB_QUERY_TEXT]: {
@@ -47,8 +47,8 @@ describe('knex auto instrumentation', () => {
               'knex.version': { type: 'string', value: KNEX_VERSION },
               [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
               [SERVER_PORT]: { type: 'integer', value: 5445 },
               [DB_QUERY_TEXT]: { type: 'string', value: 'insert into "User" ("email", "name") values (?, ?)' },
@@ -68,8 +68,8 @@ describe('knex auto instrumentation', () => {
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
               [DB_QUERY_TEXT]: { type: 'string', value: 'select * from "User"' },
               [DB_RESPONSE_RETURNED_ROWS]: { type: 'integer', value: 1 },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [DB_QUERY_SUMMARY]: { type: 'string', value: 'select "User"' },
             }),
             status: 'ok',
@@ -84,8 +84,8 @@ describe('knex auto instrumentation', () => {
               [DB_SYSTEM_NAME]: { type: 'string', value: 'postgresql' },
               [DB_NAMESPACE]: { type: 'string', value: 'tests' },
               [DB_QUERY_TEXT]: { type: 'string', value: 'select * from "DoesNotExist"' },
-              [SENTRY_ORIGIN]: { type: 'string', value: ORIGIN },
-              [SENTRY_OP]: { type: 'string', value: DB },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: ORIGIN },
+              [MYTRACELIGHT_OP]: { type: 'string', value: DB },
               [DB_QUERY_SUMMARY]: { type: 'string', value: 'select "DoesNotExist"' },
             }),
             status: 'error',
@@ -104,14 +104,15 @@ describe('knex auto instrumentation', () => {
         const spansPromise = runner.collectStreamedSpans(
           spans =>
             spans.some(span => span.is_segment && span.name === 'Test Transaction') &&
-            spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === ORIGIN).length >= EXPECTED_SPANS.length,
+            spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === ORIGIN).length >=
+              EXPECTED_SPANS.length,
         );
 
         await runner.start().completed();
 
         const spans = await spansPromise;
         expect(spans.find(span => span.is_segment)?.name).toBe('Test Transaction');
-        const knexSpans = spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === ORIGIN);
+        const knexSpans = spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === ORIGIN);
         expect(knexSpans).toEqual(EXPECTED_SPANS);
       });
     });

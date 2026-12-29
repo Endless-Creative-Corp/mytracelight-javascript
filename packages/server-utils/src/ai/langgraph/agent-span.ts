@@ -8,10 +8,10 @@ import {
   GEN_AI_REQUEST_MODEL,
   GEN_AI_SYSTEM_INSTRUCTIONS,
   GEN_AI_TOOL_DEFINITIONS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { extractSystemInstructions, resolveGenAiCallRecording } from '../core/utils';
 import type { GenAiOptions } from '../core/utils';
 import type { BaseChatModel, LangChainMessage } from '../langchain/types';
@@ -57,8 +57,8 @@ export function getAgentSpanOptions(
     attributes: {
       // Set before `spanStart`, so an id from `MyTraceLight.setConversationId()` wins, as on the child spans
       ...getConversationIdFromMetadata(config?.configurable as Record<string, unknown> | undefined),
-      [SENTRY_ORIGIN]: LANGGRAPH_ORIGIN,
-      [SENTRY_OP]: GEN_AI_INVOKE_AGENT,
+      [MYTRACELIGHT_ORIGIN]: LANGGRAPH_ORIGIN,
+      [MYTRACELIGHT_OP]: GEN_AI_INVOKE_AGENT,
       [GEN_AI_OPERATION_NAME]: 'invoke_agent',
       ...extraAttributes,
     },
@@ -116,7 +116,7 @@ export function prepareAgentSpan(
       ...getConversationIdMetadataFromConfig(config),
       ...existingMetadata,
       // Child runs inherit the metadata, so their spans follow this call's decision.
-      __sentry_langgraph__: recording,
+      __mytracelight_langgraph__: recording,
       ...(typeof graphName === 'string' ? { lc_agent_name: graphName } : {}),
     };
 

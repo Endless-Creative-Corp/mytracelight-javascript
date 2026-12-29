@@ -8,7 +8,7 @@ interface Env {
   ISSUE_WORKFLOW: Workflow;
 }
 
-// The Workflow from https://github.com/getsentry/sentry-javascript/issues/24482. Each step flushes its span to an
+// Each step flushes its span to an
 // ingest that never answers. The run reports to SERVER_URL once the SDK has aborted one of those pending sends.
 export class IssueWorkflow extends WorkflowEntrypoint<Env> {
   async run(_event: WorkflowEvent<unknown>, step: WorkflowStep): Promise<void> {

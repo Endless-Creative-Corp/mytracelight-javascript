@@ -29,8 +29,8 @@ test('Captures a pageload span', async ({ page }) => {
   expect(pageloadSpan.span_id).toMatch(/[a-f0-9]{16}/);
   expect(pageloadSpan.trace_id).toMatch(/[a-f0-9]{32}/);
 
-  // Matched partially: every streamed span also carries the common `sentry.sdk.*`, `sentry.release`,
-  // `sentry.environment` and segment attributes, and a pageload span additionally carries the web
+  // Matched partially: every streamed span also carries the common `mytracelight.sdk.*`, `mytracelight.release`,
+  // `mytracelight.environment` and segment attributes, and a pageload span additionally carries the web
   // vitals. LCP is streamed as its own `ui.webvital.lcp` span once the page is hidden, so it is no
   // longer part of the pageload span's attributes.
   expect(pageloadSpan.attributes).toMatchObject({
@@ -39,11 +39,11 @@ test('Captures a pageload span', async ({ page }) => {
     'network.connection.effective_type': { value: expect.any(String), type: 'string' },
     'browser.performance.time_origin': { value: expect.any(Number), type: expect.any(String) },
     'browser.performance.navigation.activation_start': { value: expect.any(Number), type: expect.any(String) },
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
@@ -61,8 +61,8 @@ test('Captures a pageload span', async ({ page }) => {
         start_timestamp: expect.any(Number),
         end_timestamp: expect.any(Number),
         attributes: expect.objectContaining({
-          'sentry.origin': { value: 'auto.ui.browser.metrics', type: 'string' },
-          'sentry.op': { value: op, type: 'string' },
+          'mytracelight.origin': { value: 'auto.ui.browser.metrics', type: 'string' },
+          'mytracelight.op': { value: op, type: 'string' },
           'url.full': { value: page.url(), type: 'string' },
         }),
       }),
@@ -89,11 +89,11 @@ test('Captures a navigation span', async ({ page }) => {
     'device.memory.estimated_capacity': { value: expect.any(Number), type: expect.any(String) },
     'device.processor_count': { value: expect.any(Number), type: 'integer' },
     'network.connection.effective_type': { value: expect.any(String), type: 'string' },
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/user/:id', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^http:\/\/localhost:3030\/#\/user\/5$/), type: 'string' },
@@ -102,7 +102,7 @@ test('Captures a navigation span', async ({ page }) => {
   expect(navigationSpan.links).toEqual([
     {
       attributes: {
-        'sentry.link.type': { value: 'previous_trace', type: 'string' },
+        'mytracelight.link.type': { value: 'previous_trace', type: 'string' },
       },
       sampled: true,
       span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -128,7 +128,7 @@ test('Captures a parameterized path pageload span', async ({ page }) => {
 
   expect(span.name).toBe('/v2/post/:post');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/v2/post/:post', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/v2/post/1', type: 'string' },
@@ -146,7 +146,7 @@ test('Captures a parameterized path pageload span for nested route', async ({ pa
 
   expect(span.name).toBe('/v2/post/:post/featured');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/v2/post/:post/featured', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/v2/post/1/featured', type: 'string' },
@@ -164,7 +164,7 @@ test('Captures a parameterized path pageload span for deeply nested route', asyn
 
   expect(span.name).toBe('/v1/post/:post/edit');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/v1/post/:post/edit', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/v1/post/1/edit', type: 'string' },
@@ -182,7 +182,7 @@ test('Captures a parameterized path pageload span for nested route with absolute
 
   expect(span.name).toBe('/v2/post/:post/related');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/v2/post/:post/related', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/v2/post/1/related', type: 'string' },
@@ -202,7 +202,7 @@ test('Captures a parameterized path navigation span', async ({ page }) => {
 
   expect(span.name).toBe('/v2/post/:post');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/v2/post/:post', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/v2/post/1', type: 'string' },
@@ -222,7 +222,7 @@ test('Captures a parameterized path navigation span for nested route', async ({ 
 
   expect(span.name).toBe('/v2/post/:post/featured');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/v2/post/:post/featured', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/v2/post/1/featured', type: 'string' },
@@ -242,7 +242,7 @@ test('Captures a parameterized path navigation span for deeply nested route', as
 
   expect(span.name).toBe('/v1/post/:post/edit');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/v1/post/:post/edit', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/v1/post/1/edit', type: 'string' },
@@ -262,7 +262,7 @@ test('Captures a parameterized path navigation span for nested route with absolu
 
   expect(span.name).toBe('/v2/post/:post/related');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/v2/post/:post/related', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/v2/post/1/related', type: 'string' },
@@ -280,7 +280,7 @@ test('Captures a parameterized path pageload span for group route', async ({ pag
 
   expect(span.name).toBe('/group/:group/:user?');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/group/:group/:user?', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/group/1', type: 'string' },
@@ -300,7 +300,7 @@ test('Captures a parameterized path navigation span for group route', async ({ p
 
   expect(span.name).toBe('/group/:group/:user?');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/group/:group/:user?', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/group/1', type: 'string' },
@@ -318,7 +318,7 @@ test('Captures a parameterized path pageload span for nested group route', async
 
   expect(span.name).toBe('/group/:group/:user?');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/group/:group/:user?', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/group/1/5', type: 'string' },
@@ -338,7 +338,7 @@ test('Captures a parameterized path navigation span for nested group route', asy
 
   expect(span.name).toBe('/group/:group/:user?');
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/group/:group/:user?', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: 'http://localhost:3030/#/group/1/5', type: 'string' },

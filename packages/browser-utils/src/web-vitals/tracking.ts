@@ -1,8 +1,14 @@
 import type { Client, Measurements, Span } from '@mytracelight/core';
-import { browserPerformanceTimeOrigin, debug, filterCollectedUrl, setMeasurement, spanToJSON } from '@mytracelight/core';
+import {
+  browserPerformanceTimeOrigin,
+  debug,
+  filterCollectedUrl,
+  setMeasurement,
+  spanToJSON,
+} from '@mytracelight/core';
 import {
   BROWSER_NAVIGATION_TYPE,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   BROWSER_PERFORMANCE_NAVIGATION_ACTIVATION_START,
   BROWSER_PERFORMANCE_TIME_ORIGIN,
   BROWSER_WEB_VITAL_TTFB_REQUEST_TIME,
@@ -14,7 +20,7 @@ import {
   LCP_URL,
   PERFORMANCE_ACTIVATIONSTART,
   PERFORMANCE_TIMEORIGIN,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { DEBUG_BUILD } from '../debug-build';
 import { htmlTreeAsString } from '../htmlTreeAsString';
 import type { MetricNavigationType } from '../instrumentation/performanceObserver';
@@ -182,7 +188,7 @@ export function addWebVitalsToSpan(span: Span, options: AddWebVitalsToSpanOption
   const timeOrigin = msToSec(origin);
 
   // Measurements are only available for pageload transactions
-  if (spanToJSON(span).attributes[SENTRY_OP] === 'pageload') {
+  if (spanToJSON(span).attributes[MYTRACELIGHT_OP] === 'pageload') {
     _addTtfbRequestTimeToMeasurements(_measurements);
     _rebaseFpAgainstActivationStart(_measurements);
 

@@ -12,10 +12,10 @@ import {
   NETWORK_PROTOCOL_NAME,
   NETWORK_PROTOCOL_VERSION,
   NETWORK_TRANSPORT,
-  SENTRY_HTTP_PREFETCH,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_HTTP_PREFETCH,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_FRAGMENT,
@@ -24,11 +24,11 @@ import {
   URL_QUERY,
   URL_SCHEME,
   USER_AGENT_ORIGINAL,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   HTTP_REQUEST_BODY_SIZE,
   HTTP_RESPONSE_STATUS_TEXT,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Event, Integration, IntegrationFn, Span, SpanAttributes, SpanStatus } from '@mytracelight/core';
 import type { HttpIncomingMessage, HttpServerResponse } from '@mytracelight/core/server';
 import {
@@ -100,7 +100,7 @@ export interface HttpServerSpansIntegrationOptions {
    * @deprecated This option only has an effect if `traceLifecycle` is set to `'static'`. With span streaming
    * (`traceLifecycle: 'stream'`, the default), the SDK ignores it: child spans are sent as they end, before the
    * response status code is known, so a request's spans cannot be dropped retroactively. `ignoreStatusCodes` will be
-   * removed in v12 of the SDK, without replacement.
+   * removed in v2 of the SDK, without replacement.
    */
   ignoreStatusCodes?: (number | [number, number])[];
 
@@ -177,11 +177,11 @@ const _httpServerSpansIntegration = ((options: HttpServerSpansIntegrationOptions
                 : bestEffortTransactionName,
               attributes: {
                 // MyTraceLight specific attributes
-                [SENTRY_KIND]: 'server',
-                [SENTRY_OP]: HTTP_SERVER,
-                [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-                [SENTRY_ORIGIN]: 'auto.http.http_server',
-                [SENTRY_HTTP_PREFETCH]: isKnownPrefetchRequest(request) || undefined,
+                [MYTRACELIGHT_KIND]: 'server',
+                [MYTRACELIGHT_OP]: HTTP_SERVER,
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+                [MYTRACELIGHT_ORIGIN]: 'auto.http.http_server',
+                [MYTRACELIGHT_HTTP_PREFETCH]: isKnownPrefetchRequest(request) || undefined,
                 [URL_FULL]: filterCollectedUrl(fullUrl, client),
                 [URL_PATH]: urlObj?.pathname ?? httpTargetWithoutQueryFragment,
                 [URL_QUERY]: filterCollectedUrlQuery(query, client),

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { GEN_AI_COST_TOTAL_TOKENS } from '@sentry/conventions/attributes';
+import { GEN_AI_COST_TOTAL_TOKENS } from '@mytracelight/conventions/attributes';
 import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@mytracelight/core';
 import type { Span } from '@mytracelight/core';
 import { createSpanFromMessage, enrichSpanOnEnd } from '../../../src/integrations/vercel-ai/vercel-ai-dc-subscriber';

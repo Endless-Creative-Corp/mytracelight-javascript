@@ -16,7 +16,7 @@ import { DEBUG_BUILD } from '../../debug-build';
 // Re-export so existing test imports continue to work; the implementation now lives in core.
 export { recordRequestSession };
 
-const HTTP_SERVER_INSTRUMENTED_KEY = /* @__PURE__ */ createContextKey('sentry_http_server_instrumented');
+const HTTP_SERVER_INSTRUMENTED_KEY = /* @__PURE__ */ createContextKey('mytracelight_http_server_instrumented');
 const INTEGRATION_NAME = 'Http.Server' as const;
 
 // Inlining this type to not depend on newer TS types
@@ -31,8 +31,8 @@ type RequestWithOptionalStartSpanCallback = HttpIncomingMessage & {
 
 export interface HttpServerIntegrationOptions {
   /**
-   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
-   * Read more about Release Health: https://docs.mytracelight.my.id/product/releases/health/
+   * Whether the integration should create [Sessions](https://app.mytracelight.my.id/docs) for incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
+   * Read more about Release Health: https://app.mytracelight.my.id/docs
    *
    * Defaults to `true`.
    */
@@ -51,7 +51,7 @@ export interface HttpServerIntegrationOptions {
    *
    * @param url Contains the entire URL, including query string (if any), protocol, host, etc. of the incoming request.
    * @param request The incoming request, a `node:http` `IncomingMessage`. Use `request.url`, `request.method`,
-   * `request.headers`, etc. The `RequestOptions` part of the type is deprecated and will be removed in v12. Its
+   * `request.headers`, etc. The `RequestOptions` part of the type is deprecated and will be removed in v2. Its
    * fields that `IncomingMessage` does not have (such as `path` or `hostname`) are always `undefined`.
    */
   ignoreRequestBody?: (url: string, request: RequestOptions & HttpIncomingMessage) => boolean;

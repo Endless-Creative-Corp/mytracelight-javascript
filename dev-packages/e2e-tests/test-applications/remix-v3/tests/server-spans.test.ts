@@ -26,7 +26,7 @@ test('names a parameterized route after its pattern', async ({ baseURL }) => {
   expect(span.name).toBe('GET /users/:id');
   // An id in the name would make every request its own transaction.
   expect(span.name).not.toContain('12345');
-  expect(span.attributes?.['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes?.['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('includes the mount prefix in the name of a mounted route', async ({ baseURL }) => {

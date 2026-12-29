@@ -17,8 +17,8 @@ const JS_EXTENSIONS = ['.js', '.mjs', '.cjs'];
 /** `//# sourceMappingURL=…` / `/*# sourceMappingURL=… *\/`, ignoring inline data URIs. */
 const SOURCE_MAPPING_URL_PATTERN = /[#@]\s*sourceMappingURL\s*=\s*(?!data:)(\S+)/g;
 
-/** The `sentry-dbid-<uuid>` identifier the bundler plugin injects alongside `_sentryDebugIds`. */
-const INJECTED_DEBUG_ID_PATTERN = /sentry-dbid-([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})/gi;
+/** The `mytracelight-dbid-<uuid>` identifier the bundler plugin injects alongside `_mytracelightDebugIds`. */
+const INJECTED_DEBUG_ID_PATTERN = /mytracelight-dbid-([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})/gi;
 
 /** Distinct lowercased debug IDs in `file`, in order of appearance. */
 function readDebugIds(file: string): string[] {
@@ -168,7 +168,7 @@ export function findInjectedDebugIds({ outputDir, extensions = JS_EXTENSIONS }: 
 
 /**
  * Returns the debug IDs of emitted files whose path has glob characters, such as Nitro 3's
- * `_libs/_sentry/node+[...].mjs`.
+ * `_libs/_mytracelight/node+[...].mjs`.
  *
  * TODO: The uploader passes the emitted file paths to `glob` as patterns, so it skips these files.
  * Remove this when the uploader matches paths literally.

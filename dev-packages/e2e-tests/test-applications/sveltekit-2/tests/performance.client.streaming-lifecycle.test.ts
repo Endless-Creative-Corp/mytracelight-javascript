@@ -25,9 +25,9 @@ test.describe('client-specific performance events', () => {
     const expectNavigationSpan = (span: typeof navigationSpan1, route: string) => {
       expect(span.trace_id).toMatch(/[a-f0-9]{32}/);
       expect(span.attributes).toMatchObject({
-        'sentry.op': { value: 'navigation', type: 'string' },
-        'sentry.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
-        'sentry.segment.name.source': { value: 'route', type: 'string' },
+        'mytracelight.op': { value: 'navigation', type: 'string' },
+        'mytracelight.origin': { value: 'auto.navigation.sveltekit', type: 'string' },
+        'mytracelight.segment.name.source': { value: 'route', type: 'string' },
         'url.path': { value: route, type: 'string' },
         'url.full': {
           value: expect.stringMatching(new RegExp(`^https?:\\/\\/localhost:\\d+${route}$`)),
@@ -60,10 +60,10 @@ test.describe('client-specific performance events', () => {
       expect.objectContaining({
         name,
         attributes: expect.objectContaining({
-          'sentry.op': { value: op, type: 'string' },
-          'sentry.origin': { value: 'auto.ui.svelte', type: 'string' },
+          'mytracelight.op': { value: op, type: 'string' },
+          'mytracelight.origin': { value: 'auto.ui.svelte', type: 'string' },
           'ui.component_name': { value: name, type: 'string' },
-          'sentry.description': { value: `<${name}>`, type: 'string' },
+          'mytracelight.description': { value: `<${name}>`, type: 'string' },
         }),
       });
 

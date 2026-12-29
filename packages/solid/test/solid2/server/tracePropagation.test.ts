@@ -40,8 +40,8 @@ describe('solidServerTracePropagationIntegration', () => {
       spanId,
       sampled: true,
       entries: {
-        'sentry-trace': `${traceId}-${spanId}-1`,
-        baggage: expect.stringContaining(`sentry-trace_id=${traceId}`),
+        'mytracelight-trace': `${traceId}-${spanId}-1`,
+        baggage: expect.stringContaining(`mytracelight-trace_id=${traceId}`),
       },
     });
   });

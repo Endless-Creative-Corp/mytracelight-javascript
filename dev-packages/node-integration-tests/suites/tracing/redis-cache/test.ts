@@ -10,22 +10,22 @@ import {
   ERROR_TYPE,
   NETWORK_PEER_ADDRESS,
   NETWORK_PEER_PORT,
-  SENTRY_ENVIRONMENT,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_RELEASE,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_STATUS_MESSAGE,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_STATUS_MESSAGE,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE, DB_QUERY } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE, DB_QUERY } from '@mytracelight/conventions/op';
 import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { EXPECTED_SDK_NAME } from '../../../utils';
@@ -49,7 +49,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
           op: CACHE_PUT,
           origin: redisOrigin,
           data: expect.objectContaining({
-            'sentry.origin': redisOrigin,
+            'mytracelight.origin': redisOrigin,
             'db.query.text': 'set ioredis-cache:test-key [1 other arguments]',
             'cache.operation': 'put',
             'cache.key': ['ioredis-cache:test-key'],
@@ -64,7 +64,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
           op: CACHE_PUT,
           origin: redisOrigin,
           data: expect.objectContaining({
-            'sentry.origin': redisOrigin,
+            'mytracelight.origin': redisOrigin,
             'db.query.text': 'set ioredis-cache:test-key-set-EX [3 other arguments]',
             'cache.operation': 'put',
             'cache.key': ['ioredis-cache:test-key-set-EX'],
@@ -79,7 +79,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
           op: CACHE_PUT,
           origin: redisOrigin,
           data: expect.objectContaining({
-            'sentry.origin': redisOrigin,
+            'mytracelight.origin': redisOrigin,
             'db.query.text': 'setex ioredis-cache:test-key-setex [2 other arguments]',
             'cache.operation': 'put',
             'cache.key': ['ioredis-cache:test-key-setex'],
@@ -94,7 +94,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
           op: CACHE_GET,
           origin: redisOrigin,
           data: expect.objectContaining({
-            'sentry.origin': redisOrigin,
+            'mytracelight.origin': redisOrigin,
             'db.query.text': 'get ioredis-cache:test-key',
             'cache.operation': 'get',
             'cache.hit': true,
@@ -110,7 +110,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
           op: CACHE_GET,
           origin: redisOrigin,
           data: expect.objectContaining({
-            'sentry.origin': redisOrigin,
+            'mytracelight.origin': redisOrigin,
             'db.query.text': 'get ioredis-cache:unavailable-data',
             'cache.operation': 'get',
             'cache.hit': false,
@@ -125,7 +125,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
           op: CACHE_GET,
           origin: redisOrigin,
           data: expect.objectContaining({
-            'sentry.origin': redisOrigin,
+            'mytracelight.origin': redisOrigin,
             'db.query.text': 'mget [3 other arguments]',
             'cache.operation': 'get',
             'cache.hit': true,
@@ -140,7 +140,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
           op: CACHE_REMOVE,
           origin: redisOrigin,
           data: expect.objectContaining({
-            'sentry.origin': redisOrigin,
+            'mytracelight.origin': redisOrigin,
             'db.query.text': 'del ioredis-cache:test-key',
             'cache.operation': 'remove',
             'cache.key': ['ioredis-cache:test-key'],
@@ -172,17 +172,17 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
     const commonAttributes = (segmentName: string): Record<string, unknown> => ({
       ...streamAttributes({
         [DB_SYSTEM_NAME]: 'redis',
-        [SENTRY_ENVIRONMENT]: 'production',
-        [SENTRY_KIND]: 'client',
-        [SENTRY_ORIGIN]: redisOrigin,
-        [SENTRY_RELEASE]: '1.0',
-        [SENTRY_SDK_NAME]: EXPECTED_SDK_NAME,
-        [SENTRY_SEGMENT_NAME]: segmentName,
-        [SENTRY_TRACE_LIFECYCLE]: 'stream',
+        [MYTRACELIGHT_ENVIRONMENT]: 'production',
+        [MYTRACELIGHT_KIND]: 'client',
+        [MYTRACELIGHT_ORIGIN]: redisOrigin,
+        [MYTRACELIGHT_RELEASE]: '1.0',
+        [MYTRACELIGHT_SDK_NAME]: EXPECTED_SDK_NAME,
+        [MYTRACELIGHT_SEGMENT_NAME]: segmentName,
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: 'stream',
       }),
-      [SENTRY_SDK_VERSION]: { type: 'string', value: expect.any(String) },
-      [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: false },
-      [SENTRY_SEGMENT_ID]: { type: 'string', value: expect.stringMatching(/^[\da-f]{16}$/) },
+      [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: expect.any(String) },
+      [MYTRACELIGHT_IS_LOCALHOST]: { type: 'boolean', value: false },
+      [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: expect.stringMatching(/^[\da-f]{16}$/) },
     });
 
     function streamedSpan({
@@ -202,7 +202,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
         name,
         attributes: {
           ...commonAttributes(segmentName),
-          ...streamAttributes({ [SENTRY_OP]: op, ...attributes }),
+          ...streamAttributes({ [MYTRACELIGHT_OP]: op, ...attributes }),
         },
         end_timestamp: expect.any(Number),
         is_segment: false,
@@ -391,7 +391,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
                       [DB_OPERATION_NAME]: 'INCR',
                       [DB_QUERY_TEXT]: 'INCR redis-test-key',
                       [ERROR_TYPE]: 'Error',
-                      [SENTRY_STATUS_MESSAGE]: 'ERR value is not an integer or out of range',
+                      [MYTRACELIGHT_STATUS_MESSAGE]: 'ERR value is not an integer or out of range',
                     },
                     'error',
                   ),
@@ -492,7 +492,7 @@ describeWithDockerCompose('redis cache auto instrumentation', { workingDirectory
                       [DB_OPERATION_NAME]: 'INCR',
                       [DB_QUERY_TEXT]: 'INCR redis-5-test-key',
                       [ERROR_TYPE]: 'Error',
-                      [SENTRY_STATUS_MESSAGE]: 'ERR value is not an integer or out of range',
+                      [MYTRACELIGHT_STATUS_MESSAGE]: 'ERR value is not an integer or out of range',
                     },
                     'error',
                   ),

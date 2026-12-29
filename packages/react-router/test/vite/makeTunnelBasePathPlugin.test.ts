@@ -9,7 +9,9 @@ describe('makeTunnelBasePathPlugin', () => {
   it('passes the basename of the SSR server build to the tunnel', () => {
     const result = transform('export const basename = "/app";', '\0virtual:react-router/server-build', { ssr: true });
 
-    expect(result?.code).toContain("__sentrySetTunnelBasePath(typeof basename === 'string' ? basename : undefined);");
+    expect(result?.code).toContain(
+      "__mytracelightSetTunnelBasePath(typeof basename === 'string' ? basename : undefined);",
+    );
     expect(result?.code).toContain("from '@mytracelight/react-router'");
   });
 

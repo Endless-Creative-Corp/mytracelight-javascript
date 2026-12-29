@@ -1,15 +1,15 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   FAAS_TRIGGER,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   FAAS_NAME,
   GCP_FUNCTION_CONTEXT_EVENT_TYPE,
   GCP_FUNCTION_CONTEXT_EVENT_ID,
   GCP_FUNCTION_CONTEXT_RESOURCE,
   GCP_FUNCTION_CONTEXT_TIMESTAMP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION_GCP } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION_GCP } from '@mytracelight/conventions/op';
 import type { Client, Event } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK } from '@mytracelight/core';
@@ -85,11 +85,11 @@ describe('wrapEventFunction', () => {
       const expectedStartSpanOptions = {
         name: 'providers/cloud.firestore/eventTypes/document.write',
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: undefined,
           [FAAS_TRIGGER]: 'event',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_event',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_event',
           [GCP_FUNCTION_CONTEXT_EVENT_TYPE]: 'providers/cloud.firestore/eventTypes/document.write',
           [GCP_FUNCTION_CONTEXT_EVENT_ID]: '1144231683168617',
           [GCP_FUNCTION_CONTEXT_RESOURCE]: 'projects/my-project/databases/(default)/documents/users/abc123',
@@ -113,11 +113,11 @@ describe('wrapEventFunction', () => {
       const expectedStartSpanOptions = {
         name: 'providers/cloud.firestore/eventTypes/document.write',
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: undefined,
           [FAAS_TRIGGER]: 'event',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_event',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_event',
           [GCP_FUNCTION_CONTEXT_EVENT_TYPE]: 'providers/cloud.firestore/eventTypes/document.write',
           [GCP_FUNCTION_CONTEXT_EVENT_ID]: '1144231683168617',
           [GCP_FUNCTION_CONTEXT_RESOURCE]: 'projects/my-project/databases/(default)/documents/users/abc123',
@@ -146,11 +146,11 @@ describe('wrapEventFunction', () => {
       const expectedStartSpanOptions = {
         name: 'providers/cloud.firestore/eventTypes/document.write',
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: undefined,
           [FAAS_TRIGGER]: 'event',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_event',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_event',
           [GCP_FUNCTION_CONTEXT_EVENT_TYPE]: 'providers/cloud.firestore/eventTypes/document.write',
           [GCP_FUNCTION_CONTEXT_EVENT_ID]: '1144231683168617',
           [GCP_FUNCTION_CONTEXT_RESOURCE]: 'projects/my-project/databases/(default)/documents/users/abc123',
@@ -178,11 +178,11 @@ describe('wrapEventFunction', () => {
       const expectedStartSpanOptions = {
         name: 'providers/cloud.firestore/eventTypes/document.write',
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: undefined,
           [FAAS_TRIGGER]: 'event',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_event',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_event',
           [GCP_FUNCTION_CONTEXT_EVENT_TYPE]: 'providers/cloud.firestore/eventTypes/document.write',
           [GCP_FUNCTION_CONTEXT_EVENT_ID]: '1144231683168617',
           [GCP_FUNCTION_CONTEXT_RESOURCE]: 'projects/my-project/databases/(default)/documents/users/abc123',
@@ -208,11 +208,11 @@ describe('wrapEventFunction', () => {
       const expectedStartSpanOptions = {
         name: 'providers/cloud.firestore/eventTypes/document.write',
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: undefined,
           [FAAS_TRIGGER]: 'event',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_event',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_event',
           [GCP_FUNCTION_CONTEXT_EVENT_TYPE]: 'providers/cloud.firestore/eventTypes/document.write',
           [GCP_FUNCTION_CONTEXT_EVENT_ID]: '1144231683168617',
           [GCP_FUNCTION_CONTEXT_RESOURCE]: 'projects/my-project/databases/(default)/documents/users/abc123',
@@ -236,11 +236,11 @@ describe('wrapEventFunction', () => {
       const expectedStartSpanOptions = {
         name: 'providers/cloud.firestore/eventTypes/document.write',
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: undefined,
           [FAAS_TRIGGER]: 'event',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_event',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_event',
           [GCP_FUNCTION_CONTEXT_EVENT_TYPE]: 'providers/cloud.firestore/eventTypes/document.write',
           [GCP_FUNCTION_CONTEXT_EVENT_ID]: '1144231683168617',
           [GCP_FUNCTION_CONTEXT_RESOURCE]: 'projects/my-project/databases/(default)/documents/users/abc123',
@@ -265,11 +265,11 @@ describe('wrapEventFunction', () => {
       const expectedStartSpanOptions = {
         name: 'providers/cloud.firestore/eventTypes/document.write',
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: undefined,
           [FAAS_TRIGGER]: 'event',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_event',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_event',
           [GCP_FUNCTION_CONTEXT_EVENT_TYPE]: 'providers/cloud.firestore/eventTypes/document.write',
           [GCP_FUNCTION_CONTEXT_EVENT_ID]: '1144231683168617',
           [GCP_FUNCTION_CONTEXT_RESOURCE]: 'projects/my-project/databases/(default)/documents/users/abc123',

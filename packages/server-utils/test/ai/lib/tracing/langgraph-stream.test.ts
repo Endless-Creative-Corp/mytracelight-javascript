@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON, startSpan } from '@mytracelight/core';
 import type { Span } from '@mytracelight/core';
-import { GEN_AI_RESPONSE_STREAMING, GEN_AI_RESPONSE_TEXT } from '@sentry/conventions/attributes';
-import { GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+import { GEN_AI_RESPONSE_STREAMING, GEN_AI_RESPONSE_TEXT } from '@mytracelight/conventions/attributes';
+import { GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import {
   instrumentCompiledGraph,
   instrumentCreateReactAgent,

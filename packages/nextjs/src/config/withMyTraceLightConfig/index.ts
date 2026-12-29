@@ -24,11 +24,15 @@ const DEPRECATED_AUTO_INSTRUMENT_OPTIONS = [
  */
 export function withMyTraceLightConfig<C>(nextConfig?: C, mytracelightBuildOptions: MyTraceLightBuildOptions = {}): C {
   const logWarning = (message: string): void => getBuildLogger(mytracelightBuildOptions.silent).warn(message);
-  warnOnRemovedBuildOptions(mytracelightBuildOptions, ['unstable_sentryWebpackPluginOptions'], logWarning);
-  warnOnRemovedBuildOptions(mytracelightBuildOptions.webpack, ['unstable_sentryWebpackPluginOptions'], logWarning);
+  warnOnRemovedBuildOptions(mytracelightBuildOptions, ['unstable_mytracelightWebpackPluginOptions'], logWarning);
+  warnOnRemovedBuildOptions(
+    mytracelightBuildOptions.webpack,
+    ['unstable_mytracelightWebpackPluginOptions'],
+    logWarning,
+  );
   // The bundler plugin does not get `sourcemaps.delete` or the user's `deleteSourcemapsAfterUpload`.
   warnOnConflictingSourceMapOptions(mytracelightBuildOptions.sourcemaps, logWarning);
-  // TODO(v12): remove along with the deprecated options
+  // TODO(v2): remove along with the deprecated options
   if (mytracelightBuildOptions.autoInstrument !== undefined) {
     for (const [deprecatedOption, target] of DEPRECATED_AUTO_INSTRUMENT_OPTIONS) {
       // oxlint-disable-next-line typescript/no-deprecated

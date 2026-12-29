@@ -1,5 +1,5 @@
 import * as MyTraceLight from '@mytracelight/node';
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
 MyTraceLight.init({
@@ -17,7 +17,7 @@ MyTraceLight.startSpan({ name: 'test-span', op: 'test' }, segmentSpan => {
 
   const inactiveSpan = MyTraceLight.startInactiveSpan({
     name: 'test-inactive-span',
-    links: [{ context: segmentSpan.spanContext(), attributes: { [SENTRY_LINK_TYPE]: 'some_relation' } }],
+    links: [{ context: segmentSpan.spanContext(), attributes: { [MYTRACELIGHT_LINK_TYPE]: 'some_relation' } }],
   });
   inactiveSpan.end();
 

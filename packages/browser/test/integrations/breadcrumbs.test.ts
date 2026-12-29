@@ -28,7 +28,7 @@ describe('Breadcrumbs', () => {
 
     expect(addBreadcrumbSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        category: 'sentry.event',
+        category: 'mytracelight.event',
         message: 'test',
       }),
       expect.anything(),

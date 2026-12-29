@@ -7,7 +7,11 @@ import type { MyTraceLightNitroOptions } from './config';
 /**
  * Registers a `compiled` hook to upload source maps after the build completes.
  */
-export function setupSourceMaps(nitro: Nitro, options?: MyTraceLightNitroOptions, mytracelightEnabledSourcemaps?: boolean): void {
+export function setupSourceMaps(
+  nitro: Nitro,
+  options?: MyTraceLightNitroOptions,
+  mytracelightEnabledSourcemaps?: boolean,
+): void {
   // The plugin manager does not get `sourcemaps.delete`.
   warnOnConflictingSourceMapOptions(options?.sourcemaps);
 
@@ -29,7 +33,7 @@ function shouldSkipBuildHook(nitro: Nitro, options?: MyTraceLightNitroOptions): 
   return !!(
     nitro.options.dev ||
     nitro.options.preset === 'nitro-prerender' ||
-    // TODO(v12): Run the hook with `sourcemaps.disable: true` too, like with the options that replace it.
+    // TODO(v2): Run the hook with `sourcemaps.disable: true` too, like with the options that replace it.
     resolveSourceMapsFeatures(options?.sourcemaps).legacyDisable === true
   );
 }
@@ -111,7 +115,9 @@ export function getPluginOptions(
   const userFilesToDelete = options?.sourcemaps?.filesToDeleteAfterUpload;
   // `sourcemaps.delete` replaces the rule that only the source maps MyTraceLight enabled are deleted.
   const defaultFilesToDelete =
-    (deleteOption ?? mytracelightEnabledSourcemaps) && outputDir ? [`${removeTrailingSlash(outputDir)}/**/*.map`] : undefined;
+    (deleteOption ?? mytracelightEnabledSourcemaps) && outputDir
+      ? [`${removeTrailingSlash(outputDir)}/**/*.map`]
+      : undefined;
   // The user's files replace the default. With `sourcemaps.delete: true` both apply.
   const filesToDeleteAfterUpload =
     deleteOption === true && defaultFilesToDelete
@@ -175,10 +181,11 @@ export function configureSourcemapSettings(
     return { mytracelightEnabledSourcemaps: false };
   }
 
-  // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
+  // TODO(v2): Remove the `disable-upload` case along with `sourcemaps.disable`.
   const usesSourceMaps = upload || legacyDisable === 'disable-upload';
   // Without an upload, MyTraceLight only turns source maps on when `sourcemaps.delete: false` keeps them.
-  const mytracelightEnablesSourceMaps = usesSourceMaps || (moduleOptions?.sourcemaps?.delete === false && injectDebugIds);
+  const mytracelightEnablesSourceMaps =
+    usesSourceMaps || (moduleOptions?.sourcemaps?.delete === false && injectDebugIds);
 
   // Nitro types `sourcemap` as `boolean`, but it forwards the value to Vite which also accepts `'hidden'` and `'inline'`.
   const userSourcemap = (config as { sourcemap?: boolean | 'hidden' | 'inline' }).sourcemap;

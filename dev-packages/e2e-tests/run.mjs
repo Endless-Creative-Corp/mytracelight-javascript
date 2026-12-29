@@ -234,7 +234,7 @@ async function run() {
     // config into the run, and any state the natively installed CLI leaves behind - notably a
     // `cli.db` it has switched to WAL journal mode, which the CLI's wasm SQLite build cannot open
     // at all - breaks the build with `unable to open database file`. Give each app its own.
-    const mytracelightConfigDir = join(tmpDirPath, '.tmp_sentry_home');
+    const mytracelightConfigDir = join(tmpDirPath, '.tmp_mytracelight_home');
     await mkdir(mytracelightConfigDir, { recursive: true });
 
     const cwd = tmpDirPath;

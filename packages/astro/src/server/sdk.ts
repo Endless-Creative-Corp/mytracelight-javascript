@@ -1,5 +1,5 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug, getClient } from '@mytracelight/core';
 import type { NodeClient, NodeOptions } from '@mytracelight/node';
 import { init as initNodeSdk } from '@mytracelight/node';
@@ -41,7 +41,7 @@ export function init(options: NodeOptions): NodeClient | undefined {
     // we want to drop them
     // this is the case with http.server spans of prerendered pages
     // we do not care about those, as they are effectively static
-    { op: HTTP_SERVER, attributes: { [SENTRY_ORIGIN]: 'auto.http.http_server' } },
+    { op: HTTP_SERVER, attributes: { [MYTRACELIGHT_ORIGIN]: 'auto.http.http_server' } },
   ];
 
   return initNodeSdk(opts);

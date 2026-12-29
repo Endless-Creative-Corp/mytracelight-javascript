@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { URL_PATH } from '@sentry/conventions/attributes';
-import { PAGELOAD } from '@sentry/conventions/op';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { parseSemver } from '@mytracelight/core';
 
@@ -29,12 +29,12 @@ test('Should continue the trace of injected meta tags instead of the server trac
     ({ mytracelightTrace, baggage }) => {
       const observer = new MutationObserver(() => {
         const head = document.head;
-        if (!head?.querySelector('meta[name="sentry-trace"]') || !head.querySelector('meta[name="baggage"]')) {
+        if (!head?.querySelector('meta[name="mytracelight-trace"]') || !head.querySelector('meta[name="baggage"]')) {
           return;
         }
         observer.disconnect();
         for (const [name, content] of [
-          ['sentry-trace', mytracelightTrace],
+          ['mytracelight-trace', mytracelightTrace],
           ['baggage', baggage],
         ] as const) {
           const meta = document.createElement('meta');
@@ -47,7 +47,7 @@ test('Should continue the trace of injected meta tags instead of the server trac
     },
     {
       mytracelightTrace: `${INJECTED_TRACE_ID}-${INJECTED_PARENT_SPAN_ID}-1`,
-      baggage: `sentry-trace_id=${INJECTED_TRACE_ID},sentry-sampled=true,sentry-sample_rate=1,sentry-environment=qa`,
+      baggage: `mytracelight-trace_id=${INJECTED_TRACE_ID},mytracelight-sampled=true,mytracelight-sample_rate=1,mytracelight-environment=qa`,
     },
   );
 
@@ -60,10 +60,10 @@ test('Should continue the trace of injected meta tags instead of the server trac
   const pageloadSpan = await pageloadSpanPromise;
 
   const mytracelightTraceTags = await page
-    .locator('meta[name="sentry-trace"]')
+    .locator('meta[name="mytracelight-trace"]')
     .evaluateAll(tags => tags.map(tag => tag.getAttribute('content')));
 
-  // The browser SDK falls back to the first `sentry-trace` tag. With the injected tag last, that fallback cannot be
+  // The browser SDK falls back to the first `mytracelight-trace` tag. With the injected tag last, that fallback cannot be
   // what makes this test pass.
   expect(mytracelightTraceTags).toHaveLength(2);
   expect(mytracelightTraceTags[0]).not.toContain(INJECTED_TRACE_ID);

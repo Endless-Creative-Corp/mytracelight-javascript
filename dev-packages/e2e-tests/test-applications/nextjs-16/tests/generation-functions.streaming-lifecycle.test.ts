@@ -39,7 +39,7 @@ test('Should emit a span for a generateMetadata() function invocation', async ({
       parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
       span_id: expect.stringMatching(/[a-f0-9]{16}/),
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto', type: 'string' },
+        'mytracelight.origin': { value: 'auto', type: 'string' },
       }),
     }),
   );
@@ -96,7 +96,7 @@ test('Should send a span for a generateViewport() function invocation', async ({
       parent_span_id: expect.stringMatching(/[a-f0-9]{16}/),
       span_id: expect.stringMatching(/[a-f0-9]{16}/),
       attributes: expect.objectContaining({
-        'sentry.origin': { value: 'auto', type: 'string' },
+        'mytracelight.origin': { value: 'auto', type: 'string' },
       }),
     }),
   );

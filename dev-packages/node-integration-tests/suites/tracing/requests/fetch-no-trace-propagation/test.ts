@@ -9,11 +9,11 @@ describe('outgoing fetch with tracePropagation disabled', () => {
 
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/v0', headers => {
-          expect(headers['sentry-trace']).toBeUndefined();
+          expect(headers['mytracelight-trace']).toBeUndefined();
           expect(headers['baggage']).toBeUndefined();
         })
         .get('/api/v1', headers => {
-          expect(headers['sentry-trace']).toBeUndefined();
+          expect(headers['mytracelight-trace']).toBeUndefined();
           expect(headers['baggage']).toBeUndefined();
         })
         .start();

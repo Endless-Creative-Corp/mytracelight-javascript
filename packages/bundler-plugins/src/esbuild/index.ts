@@ -192,13 +192,13 @@ export function mytracelightEsbuildPlugin(userOptions: InternalOptions = {}): an
     setup({ initialOptions, onLoad, onResolve, onStart, onEnd }: EsbuildPluginBuild) {
       // Release and/or metadata injection
       if (!staticInjectionCode.isEmpty()) {
-        const virtualInjectionFilePath = path.resolve('_sentry-injection-stub');
+        const virtualInjectionFilePath = path.resolve('_mytracelight-injection-stub');
         initialOptions.inject = initialOptions.inject || [];
         // esbuild emits injected files after an entry's directive prologue. A banner would precede
         // "use strict" and turn it into an ordinary string expression.
         initialOptions.inject.push(virtualInjectionFilePath);
 
-        onResolve({ filter: /_sentry-injection-stub/ }, args => {
+        onResolve({ filter: /_mytracelight-injection-stub/ }, args => {
           return {
             path: args.path,
             sideEffects: true,
@@ -206,7 +206,7 @@ export function mytracelightEsbuildPlugin(userOptions: InternalOptions = {}): an
           };
         });
 
-        onLoad({ filter: /_sentry-injection-stub/ }, () => {
+        onLoad({ filter: /_mytracelight-injection-stub/ }, () => {
           return {
             loader: 'js',
             pluginName,
@@ -245,7 +245,7 @@ export function mytracelightEsbuildPlugin(userOptions: InternalOptions = {}): an
 
         if (!initialOptions.bundle) {
           logger.warn(
-            'The MyTraceLight esbuild plugin only supports esbuild with `bundle: true` being set in the esbuild build options. Esbuild will probably crash now. Sorry about that. If you need to upload sourcemaps without `bundle: true`, it is recommended to use MyTraceLight CLI instead: https://docs.mytracelight.my.id/platforms/javascript/sourcemaps/uploading/cli/',
+            'The MyTraceLight esbuild plugin only supports esbuild with `bundle: true` being set in the esbuild build options. Esbuild will probably crash now. Sorry about that. If you need to upload sourcemaps without `bundle: true`, it is recommended to use MyTraceLight CLI instead: https://app.mytracelight.my.id/docs/platforms/javascript',
           );
         }
 
@@ -299,7 +299,7 @@ export function mytracelightEsbuildPlugin(userOptions: InternalOptions = {}): an
             loader: 'js',
             pluginName,
             contents: `
-              import "_sentry-debug-id-injection-stub";
+              import "_mytracelight-debug-id-injection-stub";
               import * as OriginalModule from ${stringifyForCodeInjection(originalPath)};
               export default OriginalModule.default;
               export * from ${stringifyForCodeInjection(originalPath)};`,
@@ -307,7 +307,7 @@ export function mytracelightEsbuildPlugin(userOptions: InternalOptions = {}): an
           };
         });
 
-        onResolve({ filter: /_sentry-debug-id-injection-stub/ }, args => {
+        onResolve({ filter: /_mytracelight-debug-id-injection-stub/ }, args => {
           return {
             path: args.path,
             sideEffects: true,
@@ -317,7 +317,7 @@ export function mytracelightEsbuildPlugin(userOptions: InternalOptions = {}): an
           };
         });
 
-        onLoad({ filter: /_sentry-debug-id-injection-stub/, namespace: 'mytracelight-debug-id-stub' }, () => {
+        onLoad({ filter: /_mytracelight-debug-id-injection-stub/, namespace: 'mytracelight-debug-id-stub' }, () => {
           return {
             loader: 'js',
             pluginName,

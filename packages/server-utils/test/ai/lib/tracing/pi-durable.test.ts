@@ -19,11 +19,11 @@ import {
   GEN_AI_TOOL_CALL_RESULT,
   GEN_AI_TOOL_DESCRIPTION,
   GEN_AI_TOOL_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_STATUS_MESSAGE,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_STATUS_MESSAGE,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../../../../src/ai/core/gen-ai-attributes';
 import { endRunsOnClose, instrumentPiDurableHarnessOptions } from '../../../../src/ai/pi-durable';
 import { getPiAiChatSpanOptions } from '../../../../src/ai/pi-ai/chat';
@@ -330,8 +330,8 @@ describe('instrumentPiDurableHarnessOptions', () => {
       expect(execute.name).toBe('execute_tool get_weather');
       expect(execute.status).toBe('ok');
       expect(execute.attributes).toMatchObject({
-        [SENTRY_OP]: GEN_AI_EXECUTE_TOOL,
-        [SENTRY_ORIGIN]: 'auto.ai.pi_durable',
+        [MYTRACELIGHT_OP]: GEN_AI_EXECUTE_TOOL,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ai.pi_durable',
         [GEN_AI_TOOL_NAME]: 'get_weather',
         [GEN_AI_TOOL_DESCRIPTION]: 'Get the weather.',
         [GEN_AI_TOOL_CALL_ID_ATTRIBUTE]: 'call_1',
@@ -389,10 +389,10 @@ describe('instrumentPiDurableHarnessOptions', () => {
       await client.flush();
 
       const [errored, thrown, bash] = endedSpans.map(span => spanToJSON(span));
-      expect(errored!.attributes[SENTRY_STATUS_MESSAGE]).toBe('internal_error');
+      expect(errored!.attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe('internal_error');
       expect(errored!.attributes[GEN_AI_TOOL_CALL_RESULT]).toBe('not found');
-      expect(thrown!.attributes[SENTRY_STATUS_MESSAGE]).toBe('internal_error');
-      expect(bash!.attributes[SENTRY_STATUS_MESSAGE]).toBe('internal_error');
+      expect(thrown!.attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe('internal_error');
+      expect(bash!.attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe('internal_error');
       expect(events.map(event => event.exception?.values?.[0]?.value)).toEqual(['tool failed']);
       expect(events[0]?.exception?.values?.[0]?.mechanism).toEqual({ type: 'auto.ai.pi_durable', handled: false });
     });
@@ -581,7 +581,7 @@ describe('instrumentPiDurableHarnessOptions', () => {
     function runSpans(): ReturnType<typeof spanToJSON>[] {
       return endedSpans
         .map(span => spanToJSON(span))
-        .filter(span => span.attributes[SENTRY_OP] === GEN_AI_INVOKE_AGENT);
+        .filter(span => span.attributes[MYTRACELIGHT_OP] === GEN_AI_INVOKE_AGENT);
     }
 
     it('keeps the run open while run control moves to the next generation', async () => {
@@ -604,7 +604,7 @@ describe('instrumentPiDurableHarnessOptions', () => {
       const runs = runSpans();
       expect(runs).toHaveLength(1);
       expect(runs[0]!.status).toBe(status);
-      expect(runs[0]!.attributes[SENTRY_STATUS_MESSAGE]).toBe(message);
+      expect(runs[0]!.attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe(message);
       expect(runs[0]!.attributes[GEN_AI_CONVERSATION_ID]).toMatch(/^[0-9a-f]{32}:1$/);
     });
 
@@ -655,7 +655,9 @@ describe('instrumentPiDurableHarnessOptions', () => {
       await harness.registry!.snapshot().task('pi.generation')!.definition.abort!(undefined, runtime, undefined);
 
       expect(runSpans()).toEqual([]);
-      expect((harness as unknown as Record<symbol, PiRuns>)[Symbol.for('sentry.pi-durable.runs')]!.active.size).toBe(0);
+      expect(
+        (harness as unknown as Record<symbol, PiRuns>)[Symbol.for('mytracelight.pi-durable.runs')]!.active.size,
+      ).toBe(0);
     });
 
     it('gives every Harness its own conversation id prefix', async () => {
@@ -730,7 +732,9 @@ describe('instrumentPiDurableHarnessOptions', () => {
       const ids = endedSpans
         .map(span => spanToJSON(span))
         .filter(
-          span => span.attributes[SENTRY_OP] === GEN_AI_INVOKE_AGENT || span.attributes[SENTRY_OP] === GEN_AI_CHAT,
+          span =>
+            span.attributes[MYTRACELIGHT_OP] === GEN_AI_INVOKE_AGENT ||
+            span.attributes[MYTRACELIGHT_OP] === GEN_AI_CHAT,
         )
         .map(span => span.attributes[GEN_AI_CONVERSATION_ID]);
       expect(ids).toEqual([sessionId, sessionId, sessionId, sessionId]);
@@ -816,7 +820,7 @@ describe('instrumentPiDurableHarnessOptions', () => {
 
     it('ends the tool calls in flight and forgets subagent links when the Harness closes', async () => {
       const harness = harnessFor(generationPhase([]));
-      const runs = (harness as unknown as Record<symbol, PiRuns>)[Symbol.for('sentry.pi-durable.runs')]!;
+      const runs = (harness as unknown as Record<symbol, PiRuns>)[Symbol.for('mytracelight.pi-durable.runs')]!;
       let onClose: (() => void) | undefined;
       endRunsOnClose(harness, { subscribeClose: (listener: () => void) => ((onClose = listener), () => undefined) });
       let delegated: () => void = () => undefined;
@@ -890,7 +894,7 @@ describe('instrumentPiDurableHarnessOptions', () => {
       const runs = runSpans();
       expect(runs).toHaveLength(1);
       expect(runs[0]!.status).toBe('error');
-      expect(runs[0]!.attributes[SENTRY_STATUS_MESSAGE]).toBe('model_error');
+      expect(runs[0]!.attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe('model_error');
     });
 
     // A run the process never sees settle would otherwise stay in the map for the process lifetime.

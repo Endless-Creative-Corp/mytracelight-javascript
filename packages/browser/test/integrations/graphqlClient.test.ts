@@ -6,7 +6,7 @@ import type { Client } from '@mytracelight/core';
 import { MyTraceLightSpan, spanToJSON } from '@mytracelight/core';
 import type { FetchHint, XhrHint } from '@mytracelight/browser-utils';
 import { MYTRACELIGHT_XHR_DATA_KEY } from '@mytracelight/browser-utils';
-import { URL_FULL } from '@sentry/conventions/attributes';
+import { URL_FULL } from '@mytracelight/conventions/attributes';
 import { describe, expect, test } from 'vitest';
 import {
   _getGraphQLOperation,

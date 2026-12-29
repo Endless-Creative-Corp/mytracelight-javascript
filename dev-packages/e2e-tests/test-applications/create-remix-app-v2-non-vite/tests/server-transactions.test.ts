@@ -20,7 +20,7 @@ test('Sends a parameterized span name to MyTraceLight', async ({ page }) => {
 
 test('Sends two linked spans (server & client) to MyTraceLight', async ({ page }) => {
   // Streamed spans are buffered before they flush, so spans from an earlier page load can still be
-  // arriving here. The document advertises its own trace in the `sentry-trace` meta tag, so that is
+  // arriving here. The document advertises its own trace in the `mytracelight-trace` meta tag, so that is
   // what tells this page load's spans apart rather than the op or the URL.
   const streamedSpans: SerializedStreamedSpan[] = [];
   void waitForStreamedSpans(APP_NAME, spans => {
@@ -31,7 +31,7 @@ test('Sends two linked spans (server & client) to MyTraceLight', async ({ page }
   await page.goto('/');
 
   // Remix injects the meta tag from inside the root loader, so the span it names is the loader span.
-  const mytracelightTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+  const mytracelightTrace = await page.getAttribute('meta[name="mytracelight-trace"]', 'content');
   const [traceId, loaderSpanId] = (mytracelightTrace ?? '').split('-');
   expect(traceId).toMatch(/^[a-f0-9]{32}$/);
   expect(loaderSpanId).toMatch(/^[a-f0-9]{16}$/);

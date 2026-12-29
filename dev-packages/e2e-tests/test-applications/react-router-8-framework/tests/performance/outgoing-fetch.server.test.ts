@@ -11,11 +11,11 @@ test('propagates the trace to an outgoing fetch', async ({ request }) => {
   });
 
   const response = await request.get('/performance/outgoing-fetch');
-  const headers = (await response.json()) as { 'sentry-trace': string | null; baggage: string | null };
+  const headers = (await response.json()) as { 'mytracelight-trace': string | null; baggage: string | null };
 
-  expect(headers['sentry-trace']).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-1$/);
-  const [traceId, fetchSpanId] = headers['sentry-trace']!.split('-');
-  expect(headers.baggage).toContain(`sentry-trace_id=${traceId}`);
+  expect(headers['mytracelight-trace']).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-1$/);
+  const [traceId, fetchSpanId] = headers['mytracelight-trace']!.split('-');
+  expect(headers.baggage).toContain(`mytracelight-trace_id=${traceId}`);
 
   // The header names the span of the outgoing fetch, which belongs to the trace of the incoming request.
   await expect.poll(() => streamedSpans.find(span => span.span_id === fetchSpanId)).toBeDefined();

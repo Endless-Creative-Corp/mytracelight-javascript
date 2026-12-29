@@ -342,7 +342,7 @@ export function generateModuleMetadataInjectorCode(metadata: any): CodeInjection
   // We are merging the metadata objects in case modules are bundled twice with the plugin
   // Use try-catch to avoid issues when bundlers rename global variables like 'window' to 'k'
   return new CodeInjection(
-    `e._sentryModuleMetadata=e._sentryModuleMetadata||{},e._sentryModuleMetadata[(new e.Error).stack]=function(e){for(var n=1;n<arguments.length;n++){var a=arguments[n];if(null!=a)for(var t in a)a.hasOwnProperty(t)&&(e[t]=a[t])}return e}({},e._sentryModuleMetadata[(new e.Error).stack],${stringifyForCodeInjection(
+    `e._mytracelightModuleMetadata=e._mytracelightModuleMetadata||{},e._mytracelightModuleMetadata[(new e.Error).stack]=function(e){for(var n=1;n<arguments.length;n++){var a=arguments[n];if(null!=a)for(var t in a)a.hasOwnProperty(t)&&(e[t]=a[t])}return e}({},e._mytracelightModuleMetadata[(new e.Error).stack],${stringifyForCodeInjection(
       metadata,
     )});`,
   );
@@ -451,9 +451,6 @@ export function getProjects(project: string | string[] | undefined): string[] | 
  * that only contain import statements to load shared modules. These should not have
  * MyTraceLight code injected. However, in SPA mode, the main bundle also has an HTML facade
  * but contains substantial application code that SHOULD have debug IDs injected.
- *
- * @ref https://github.com/Endless-Creative-Corp/mytracelight-javascript-bundler-plugins/issues/829
- * @ref https://github.com/Endless-Creative-Corp/mytracelight-javascript-bundler-plugins/issues/839
  */
 export function containsOnlyImports(code: string): boolean {
   const codeWithoutImports = code

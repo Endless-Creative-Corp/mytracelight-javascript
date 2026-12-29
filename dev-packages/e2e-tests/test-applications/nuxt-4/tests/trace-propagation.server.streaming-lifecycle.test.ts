@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { URL_FULL, URL_PATH } from '@sentry/conventions/attributes';
-import { HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
+import { URL_FULL, URL_PATH } from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT, HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { collectStreamedSpans, getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isViteServer, NITRO_ONLY } from './isViteServer';
@@ -16,8 +16,8 @@ test('continues an incoming trace in the server segment and its events', async (
 
   await request.get('/api/trace-continuation', {
     headers: {
-      'sentry-trace': `${traceId}-${parentSpanId}-1`,
-      baggage: `sentry-trace_id=${traceId},sentry-sample_rate=1,sentry-sampled=true`,
+      'mytracelight-trace': `${traceId}-${parentSpanId}-1`,
+      baggage: `mytracelight-trace_id=${traceId},mytracelight-sample_rate=1,mytracelight-sampled=true`,
     },
   });
 
@@ -54,7 +54,7 @@ test('propagates the trace to an outgoing `fetch` request', async ({ request }) 
 
   expect(httpClientSpan.parent_span_id).toBe(outgoingSegment.span_id);
   expect(incomingSegment.parent_span_id).toBe(httpClientSpan.span_id);
-  expect(headers['sentry-trace']).toBe(`${outgoingSegment.trace_id}-${httpClientSpan.span_id}-1`);
-  expect(headers.baggage).toContain(`sentry-trace_id=${outgoingSegment.trace_id}`);
-  expect(headers.baggage).toContain('sentry-sampled=true');
+  expect(headers['mytracelight-trace']).toBe(`${outgoingSegment.trace_id}-${httpClientSpan.span_id}-1`);
+  expect(headers.baggage).toContain(`mytracelight-trace_id=${outgoingSegment.trace_id}`);
+  expect(headers.baggage).toContain('mytracelight-sampled=true');
 });

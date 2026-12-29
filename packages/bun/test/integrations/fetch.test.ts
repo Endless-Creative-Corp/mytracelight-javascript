@@ -76,11 +76,11 @@ describe('fetchIntegration', () => {
     expect(clientSpan?.origin).toBe('auto.http.fetch');
 
     const traceId = parent.contexts?.trace?.trace_id;
-    const mytracelightTrace = header(received, 'sentry-trace');
+    const mytracelightTrace = header(received, 'mytracelight-trace');
     expect(mytracelightTrace).toBeDefined();
     expect(mytracelightTrace!.split('-')[0]).toBe(traceId!);
     expect(mytracelightTrace!.split('-')[1]).toBe(clientSpan!.span_id!);
-    expect(header(received, 'baggage')).toContain(`sentry-trace_id=${traceId}`);
+    expect(header(received, 'baggage')).toContain(`mytracelight-trace_id=${traceId}`);
   });
 
   test('records exactly one fetch breadcrumb', async () => {

@@ -2,7 +2,7 @@
 // Although this is not ideal, this is the best we can do until we have a better way to test cloudflare workers.
 
 import type { ExecutionContext, MessageBatch } from '@cloudflare/workers-types';
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import type { Event } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
@@ -12,11 +12,11 @@ import { resetSdk } from '../../testUtils';
 
 const MOCK_ENV = {
   MYTRACELIGHT_DSN: 'https://public@dsn.ingest.mytracelight.my.id/1337',
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 const MOCK_ENV_WITHOUT_DSN = {
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 function createMockExecutionContext(): ExecutionContext {
@@ -277,8 +277,8 @@ describe('instrumentQueue', () => {
       expect(mytracelightEvent.spans).toHaveLength(0);
       expect(mytracelightEvent.contexts?.trace).toEqual({
         data: {
-          'sentry.origin': 'auto.faas.cloudflare.queue',
-          'sentry.op': 'queue.process',
+          'mytracelight.origin': 'auto.faas.cloudflare.queue',
+          'mytracelight.op': 'queue.process',
           'faas.trigger': 'pubsub',
           'messaging.destination.name': batch.queue,
           'messaging.system': 'cloudflare',
@@ -286,8 +286,8 @@ describe('instrumentQueue', () => {
           'messaging.operation.name': 'process',
           'messaging.batch.message_count': batch.messages.length,
           'messaging.message.retry.count': batch.messages.reduce((acc, message) => acc + message.attempts - 1, 0),
-          'sentry.sample_rate': 1,
-          'sentry.segment.name.source': 'task',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.segment.name.source': 'task',
         },
         op: 'queue.process',
         origin: 'auto.faas.cloudflare.queue',
@@ -306,14 +306,14 @@ describe('instrumentQueue', () => {
             ...originalBatch.messages[0]!,
             body: {
               invoiceId: 'inv_123',
-              __sentry_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+              __mytracelight_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
             },
           },
           {
             ...originalBatch.messages[1]!,
             body: {
               invoiceId: 'inv_456',
-              __sentry_queue_trace__: 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
+              __mytracelight_queue_trace__: 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
             },
           },
           {
@@ -321,7 +321,7 @@ describe('instrumentQueue', () => {
             id: '3',
             body: {
               invoiceId: 'inv_789',
-              __sentry_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+              __mytracelight_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
             },
           },
           {
@@ -329,7 +329,7 @@ describe('instrumentQueue', () => {
             id: '4',
             body: {
               invoiceId: 'inv_invalid',
-              __sentry_queue_trace__: 'not-a-valid-trace',
+              __mytracelight_queue_trace__: 'not-a-valid-trace',
             },
           },
         ],
@@ -358,13 +358,13 @@ describe('instrumentQueue', () => {
           trace_id: '1234567890abcdef1234567890abcdef',
           span_id: '1234567890abcdef',
           sampled: true,
-          attributes: { [SENTRY_LINK_TYPE]: 'message_origin' },
+          attributes: { [MYTRACELIGHT_LINK_TYPE]: 'message_origin' },
         },
         {
           trace_id: 'abcdefabcdefabcdefabcdefabcdefab',
           span_id: 'fedcbafedcbafedc',
           sampled: false,
-          attributes: { [SENTRY_LINK_TYPE]: 'message_origin' },
+          attributes: { [MYTRACELIGHT_LINK_TYPE]: 'message_origin' },
         },
       ]);
     });
@@ -373,7 +373,7 @@ describe('instrumentQueue', () => {
       const originalBatch = createMockQueueBatch();
       const body = Object.freeze({
         invoiceId: 'inv_123',
-        __sentry_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+        __mytracelight_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const batch = {
         ...originalBatch,
@@ -394,7 +394,7 @@ describe('instrumentQueue', () => {
           trace_id: '1234567890abcdef1234567890abcdef',
           span_id: '1234567890abcdef',
           sampled: true,
-          attributes: { [SENTRY_LINK_TYPE]: 'message_origin' },
+          attributes: { [MYTRACELIGHT_LINK_TYPE]: 'message_origin' },
         },
       ]);
     });

@@ -29,11 +29,11 @@ export interface Options {
 
   /**
    * The authentication token to use for all communication with MyTraceLight.
-   * Can be obtained from https://mytracelight.my.id/orgredirect/organizations/:orgslug/settings/auth-tokens/.
+   * Create one in the settings of your organization, under "Auth Tokens".
    *
    * This value can also be specified via the `MYTRACELIGHT_AUTH_TOKEN` environment variable.
    *
-   * @see https://docs.mytracelight.my.id/product/accounts/auth-tokens/#organization-auth-tokens
+   * @see https://app.mytracelight.my.id/docs
    */
   authToken?: string | undefined;
 
@@ -43,7 +43,7 @@ export interface Options {
    *
    * This value can also be set via the `MYTRACELIGHT_URL` environment variable.
    *
-   * @default The server that a `sntrys_` organization auth token was created on, otherwise "https://mytracelight.my.id"
+   * @default The server that an `mtlorg_` organization auth token was created on, otherwise "https://mytracelight.my.id"
    */
   url?: string;
 
@@ -157,7 +157,7 @@ export interface Options {
      */
     delete?: boolean;
 
-    // TODO(v12): Remove `disable`. `upload` and `injectDebugIds` replace it.
+    // TODO(v2): Remove `disable`. `upload` and `injectDebugIds` replace it.
     /**
      * @deprecated Use `sourcemaps.upload` and `sourcemaps.injectDebugIds` instead. `upload: false` replaces
      * `"disable-upload"`, and `injectDebugIds: false` replaces `true`.
@@ -230,7 +230,7 @@ export interface Options {
      */
     resolveSourceMap?: ResolveSourceMapHook;
 
-    // TODO(v12): Remove.
+    // TODO(v2): Remove.
     /**
      * @deprecated Use `sourcemaps.delete` instead. When it is unset, MyTraceLight already removes the source maps it
      * turned on, and `delete: true` removes all of them. To delete other files, run a script after the build.
@@ -240,7 +240,7 @@ export interface Options {
      */
     filesToDeleteAfterUpload?: string | string[] | Promise<string | string[] | undefined>;
 
-    // TODO(v12): Remove.
+    // TODO(v2): Remove.
     /**
      * @deprecated Use `sourcemaps.delete` instead. For source maps you turned on, `delete: true` removes every
      * source map of the build, also those of chunks that were not uploaded, and also when nothing is uploaded.
@@ -255,7 +255,7 @@ export interface Options {
   /**
    * Options related to managing the MyTraceLight releases for a build.
    *
-   * More info: https://docs.mytracelight.my.id/product/releases/
+   * More info: https://app.mytracelight.my.id/docs
    */
   release?: {
     /**
@@ -351,7 +351,7 @@ export interface Options {
      * The modern version of doing source maps upload is more robust and way easier to get working but has to inject a very small snippet of JavaScript into your output bundles.
      * In situations where this leads to problems (e.g subresource integrity) you can use this option as a fallback.
      *
-     * @deprecated This option will be removed in v12.
+     * @deprecated This option will be removed in v2.
      *
      * Most builds no longer need it. The default debug ID upload (see the
      * `sourcemaps` options) now works with subresource integrity, which
@@ -417,7 +417,7 @@ export interface Options {
      *
      * You can safely do this when you do not want to capture any Canvas activity via MyTraceLight Session Replay.
      *
-     * @deprecated In versions v7.78.0 and later of the MyTraceLight JavaScript SDKs, canvas recording is opt-in making this option redundant.
+     * @deprecated Canvas recording is opt-in, which makes this option redundant.
      */
     excludeReplayCanvas?: boolean;
 

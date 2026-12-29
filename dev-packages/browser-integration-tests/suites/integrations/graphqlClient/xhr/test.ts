@@ -49,8 +49,8 @@ mytracelightTest('should update spans for GraphQL XHR requests', async ({ getLoc
       'http.request.method': { type: 'string', value: 'POST' },
       'url.full': { type: 'string', value: 'http://mytracelight-test.io/foo' },
       'server.address': { type: 'string', value: 'mytracelight-test.io' },
-      'sentry.op': { type: 'string', value: 'http.client' },
-      'sentry.origin': { type: 'string', value: 'auto.http.browser' },
+      'mytracelight.op': { type: 'string', value: 'http.client' },
+      'mytracelight.origin': { type: 'string', value: 'auto.http.browser' },
       'graphql.document': { type: 'string', value: query },
     }),
   });

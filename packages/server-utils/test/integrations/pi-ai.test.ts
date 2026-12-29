@@ -28,13 +28,13 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_STATUS_MESSAGE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_STATUS_MESSAGE,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT } from '@mytracelight/conventions/op';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getPiAiChatSpanOptions, setPiAiResponseAttributes } from '../../src/ai/pi-ai/chat';
 import { resolvePiAiRecordingOptions, setPiAiDriverOptions } from '../../src/ai/pi-ai/recording';
@@ -74,7 +74,11 @@ describe('piAiIntegration', () => {
 
   function useClient(options: Partial<Parameters<typeof getDefaultTestClientOptions>[0]> = {}): void {
     client = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1, ...options }),
+      getDefaultTestClientOptions({
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+        tracesSampleRate: 1,
+        ...options,
+      }),
     );
     setCurrentClient(client);
     client.init();
@@ -140,8 +144,8 @@ describe('piAiIntegration', () => {
     const chat = spanToJSON(endedSpans[0]!);
     expect(chat.name).toBe('chat faux-model');
     expect(chat.attributes).toMatchObject({
-      [SENTRY_OP]: GEN_AI_CHAT,
-      [SENTRY_ORIGIN]: 'auto.ai.pi_ai',
+      [MYTRACELIGHT_OP]: GEN_AI_CHAT,
+      [MYTRACELIGHT_ORIGIN]: 'auto.ai.pi_ai',
       [GEN_AI_PROVIDER_NAME]: 'faux',
       [GEN_AI_REQUEST_MODEL]: 'faux-model',
       [GEN_AI_RESPONSE_MODEL]: 'faux-model-2026',
@@ -218,7 +222,9 @@ describe('piAiIntegration', () => {
         { messages: [] },
       ).result();
 
-      const chat = endedSpans.map(span => spanToJSON(span)).find(span => span.attributes[SENTRY_OP] === GEN_AI_CHAT)!;
+      const chat = endedSpans
+        .map(span => spanToJSON(span))
+        .find(span => span.attributes[MYTRACELIGHT_OP] === GEN_AI_CHAT)!;
       expect(chat.parent_span_id).toBe(parent.spanContext().spanId);
       expect(providerParent).toBe(chat.span_id);
     });
@@ -268,7 +274,7 @@ describe('piAiIntegration', () => {
 
     const [chatFailed, , chatToolCall] = endedSpans.map(span => spanToJSON(span));
     expect(chatFailed!.status).toBe('error');
-    expect(chatFailed!.attributes[SENTRY_STATUS_MESSAGE]).toBe('internal_error');
+    expect(chatFailed!.attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe('internal_error');
     expect(JSON.stringify(chatFailed!.attributes)).not.toContain('x-api-key');
     expect(chatFailed!.attributes[GEN_AI_USAGE_TOTAL_TOKENS]).toBeUndefined();
     // Streamed span JSON reports a cancellation as `ok`; the static one keeps it.
@@ -299,7 +305,7 @@ describe('piAiIntegration', () => {
 
     expect(stream(() => events, MODEL)).toBe(events);
 
-    expect(endedSpans.map(span => spanToJSON(span).attributes[SENTRY_OP])).toEqual([GEN_AI_CHAT]);
+    expect(endedSpans.map(span => spanToJSON(span).attributes[MYTRACELIGHT_OP])).toEqual([GEN_AI_CHAT]);
   });
 
   describe('provider SDK integrations', () => {

@@ -17,9 +17,9 @@ import {
   GEN_AI_TOOL_CALL_RESULT,
   GEN_AI_TOOL_DESCRIPTION,
   GEN_AI_TOOL_NAME,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EXECUTE_TOOL } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EXECUTE_TOOL } from '@mytracelight/conventions/op';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../core/gen-ai-attributes';
 import type { GenAiSpanHooks } from '../core/span-hooks';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
@@ -135,7 +135,7 @@ export function instrumentTool(
         name: `execute_tool ${tool.name}`,
         op: GEN_AI_EXECUTE_TOOL,
         attributes: {
-          [SENTRY_ORIGIN]: PI_DURABLE_ORIGIN,
+          [MYTRACELIGHT_ORIGIN]: PI_DURABLE_ORIGIN,
           [GEN_AI_OPERATION_NAME]: 'execute_tool',
           [GEN_AI_TOOL_NAME]: tool.name,
           [GEN_AI_TOOL_DESCRIPTION]: tool.description,

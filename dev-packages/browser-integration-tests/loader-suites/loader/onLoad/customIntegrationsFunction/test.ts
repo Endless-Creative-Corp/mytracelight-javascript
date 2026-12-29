@@ -8,7 +8,7 @@ mytracelightTest(
     await page.goto(url);
 
     await page.waitForFunction(() => {
-      return (window as any).__sentryLoaded;
+      return (window as any).__mytracelightLoaded;
     });
 
     const hasCustomIntegration = await page.evaluate(() => {

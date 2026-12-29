@@ -49,7 +49,7 @@ test('Updates pageload span name correctly when span is cancelled early (documen
   expect(getSpanOp(event)).toBe('pageload');
 
   // Check if the span was indeed cancelled (should have idle_span_finish_reason attribute)
-  const idleSpanFinishReason = event.attributes['sentry.idle_span_finish_reason']?.value;
+  const idleSpanFinishReason = event.attributes['mytracelight.idle_span_finish_reason']?.value;
   if (idleSpanFinishReason) {
     // If the span was cancelled due to visibility change, verify it still got the right name
     expect(['externalFinish', 'cancelled']).toContain(idleSpanFinishReason);
@@ -71,7 +71,9 @@ test('Updates navigation span name correctly when span is cancelled early (docum
   });
 
   await page.locator('id=navigation').click();
-  await page.waitForFunction(() => (window as unknown as TestWindow).__MYTRACELIGHT_ACTIVE_SPAN_OP__() === 'navigation');
+  await page.waitForFunction(
+    () => (window as unknown as TestWindow).__MYTRACELIGHT_ACTIVE_SPAN_OP__() === 'navigation',
+  );
 
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
@@ -84,8 +86,8 @@ test('Updates navigation span name correctly when span is cancelled early (docum
   expect(event.name).toBe('/lazy/inner/:id/:anotherId/:someAnotherId');
   expect(event.is_segment).toBe(true);
   expect(getSpanOp(event)).toBe('navigation');
-  expect(event.attributes['sentry.cancellation_reason']?.value).toBe('document.hidden');
-  expect(event.attributes['sentry.idle_span_finish_reason']?.value).toBe('externalFinish');
+  expect(event.attributes['mytracelight.cancellation_reason']?.value).toBe('document.hidden');
+  expect(event.attributes['mytracelight.idle_span_finish_reason']?.value).toBe('externalFinish');
 });
 
 // Regression: Pageload to slow lazy route should get parameterized name even if span ends early
@@ -109,9 +111,9 @@ test('Slow lazy route pageload with early span end still gets parameterized rout
   expect(event.name).toBe('/slow-fetch/:id');
   expect(event.is_segment).toBe(true);
   expect(getSpanOp(event)).toBe('pageload');
-  expect(event.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(event.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 
-  const idleSpanFinishReason = event.attributes['sentry.idle_span_finish_reason']?.value;
+  const idleSpanFinishReason = event.attributes['mytracelight.idle_span_finish_reason']?.value;
   expect(['idleTimeout', 'externalFinish']).toContain(idleSpanFinishReason);
 });
 
@@ -133,7 +135,7 @@ test('Wildcard route pageload gets upgraded to parameterized route name (regress
   expect(event.name).toBe('/wildcard-lazy/:id');
   expect(event.is_segment).toBe(true);
   expect(getSpanOp(event)).toBe('pageload');
-  expect(event.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(event.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 // Regression: Navigation to slow lazy route should get parameterized name even if span ends early.
@@ -168,7 +170,7 @@ test('Slow lazy route navigation with early span end still gets parameterized ro
   expect(event.name).toBe('/wildcard-lazy/:id');
   expect(event.is_segment).toBe(true);
   expect(getSpanOp(event)).toBe('navigation');
-  expect(event.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(event.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 // lazyRouteManifest: provides parameterized name when lazy routes don't resolve in time
@@ -201,7 +203,7 @@ test('Route manifest provides correct name when navigation span ends before lazy
   expect(event.name).toBe('/wildcard-lazy/:id');
   expect(event.is_segment).toBe(true);
   expect(getSpanOp(event)).toBe('navigation');
-  expect(event.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(event.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Route manifest provides correct name when pageload span ends before lazy route resolves', async ({
@@ -225,5 +227,5 @@ test('Route manifest provides correct name when pageload span ends before lazy r
   expect(event.name).toBe('/wildcard-lazy/:id');
   expect(event.is_segment).toBe(true);
   expect(getSpanOp(event)).toBe('pageload');
-  expect(event.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(event.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });

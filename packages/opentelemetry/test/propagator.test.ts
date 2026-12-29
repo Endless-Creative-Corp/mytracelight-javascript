@@ -25,7 +25,7 @@ describe('MyTraceLightPropagator', () => {
   });
 
   describe('inject', () => {
-    it('injects sentry-trace and baggage from the scope propagation context', () => {
+    it('injects mytracelight-trace and baggage from the scope propagation context', () => {
       const carrier: Record<string, unknown> = {};
 
       withScope(scope => {
@@ -40,8 +40,8 @@ describe('MyTraceLightPropagator', () => {
       });
 
       expect(carrier[MYTRACELIGHT_TRACE_HEADER]).toMatch(new RegExp(`^${TRACE_ID}-[a-f0-9]{16}-1$`));
-      expect(carrier[MYTRACELIGHT_BAGGAGE_HEADER]).toContain(`sentry-trace_id=${TRACE_ID}`);
-      expect(carrier[MYTRACELIGHT_BAGGAGE_HEADER]).toContain('sentry-environment=production');
+      expect(carrier[MYTRACELIGHT_BAGGAGE_HEADER]).toContain(`mytracelight-trace_id=${TRACE_ID}`);
+      expect(carrier[MYTRACELIGHT_BAGGAGE_HEADER]).toContain('mytracelight-environment=production');
     });
 
     it('injects the trace data of an active span', () => {
@@ -86,7 +86,7 @@ describe('MyTraceLightPropagator', () => {
     it('continues an incoming trace as a remote active span', () => {
       const carrier = {
         [MYTRACELIGHT_TRACE_HEADER]: `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
-        [MYTRACELIGHT_BAGGAGE_HEADER]: 'sentry-environment=production,sentry-public_key=abc',
+        [MYTRACELIGHT_BAGGAGE_HEADER]: 'mytracelight-environment=production,mytracelight-public_key=abc',
       };
 
       const extractedContext = propagator.extract(context.active(), carrier, defaultTextMapGetter);
@@ -97,7 +97,7 @@ describe('MyTraceLightPropagator', () => {
       expect(spanContext?.isRemote).toBe(true);
     });
 
-    it('handles an array-valued sentry-trace header', () => {
+    it('handles an array-valued mytracelight-trace header', () => {
       const carrier = {
         [MYTRACELIGHT_TRACE_HEADER]: [`${TRACE_ID}-${PARENT_SPAN_ID}-1`],
       };

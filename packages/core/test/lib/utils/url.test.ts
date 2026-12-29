@@ -451,15 +451,15 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const urlObject = parseStringToURLObject('https://example.com/api/users/1')!;
     const [, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'client', 'test-origin', undefined, routeName);
 
-    expect(attributes).not.toHaveProperty('sentry.segment.name.source');
+    expect(attributes).not.toHaveProperty('mytracelight.segment.name.source');
   });
 
   it('handles undefined URL object', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(undefined, 'server', 'test-origin');
     expect(name).toBe('GET /');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
     });
   });
 
@@ -468,8 +468,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin');
     expect(name).toBe('GET /api/users');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/api/users',
       'url.full': '/api/users',
     });
@@ -480,8 +480,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin');
     expect(name).toBe('GET /api/users');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/api/users',
       'url.query': 'q=test',
       'url.fragment': 'section',
@@ -496,8 +496,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin', { method: 'POST' });
     expect(name).toBe('POST /api/users');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/api/users',
       'url.full': 'https://example.com/api/users',
       'server.address': 'example.com',
@@ -517,8 +517,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     );
     expect(name).toBe('GET /api/users/:id');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'route',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'route',
       'url.path': '/api/users',
       'url.full': 'https://example.com/api/users',
       'server.address': 'example.com',
@@ -532,8 +532,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin');
     expect(name).toBe('GET /');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'route',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'route',
       'url.path': '/',
       'url.full': 'https://example.com/',
       'server.address': 'example.com',
@@ -546,8 +546,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin');
     expect(name).toBe('GET /api/users');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/api/users',
       'url.full': 'https://example.com:8080/api/users',
       'server.address': 'example.com',
@@ -561,8 +561,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin', { method: 'PUT' });
     expect(name).toBe('PUT /api/users');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/api/users',
       'url.full': 'https://example.com:3000/api/users',
       'server.address': 'example.com',
@@ -583,8 +583,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     );
     expect(name).toBe('PATCH /api/users/:id');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'route',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'route',
       'url.path': '/api/users/123',
       'url.full': 'https://example.com/api/users/123',
       'server.address': 'example.com',
@@ -605,8 +605,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     );
     expect(name).toBe('GET /api/search');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'route',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'route',
       'url.path': '/api/search',
       'url.query': 'q=test&page=1',
       'url.full': 'https://example.com/api/search?q=test&page=1',
@@ -627,8 +627,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     );
     expect(name).toBe('GET /api/docs');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'route',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'route',
       'url.path': '/api/docs',
       'url.fragment': 'section-1',
       'url.full': 'https://example.com/api/docs#section-1',
@@ -643,8 +643,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin');
     expect(name).toBe('GET /api/users');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/api/users',
       'url.full': 'https://user:pass@example.com/api/users',
       'server.address': 'example.com',
@@ -657,8 +657,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin');
     expect(name).toBe('GET /api/users');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/api/users',
       'url.full': 'https://192.168.1.1:8080/api/users',
       'server.address': '192.168.1.1',
@@ -672,8 +672,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin');
     expect(name).toBe('GET /api/users');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/api/users',
       'url.full': 'https://[2001:db8::1]:8080/api/users',
       'server.address': '[2001:db8::1]',
@@ -687,8 +687,8 @@ describe('getHttpSpanDetailsFromUrlObject', () => {
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin');
     expect(name).toBe('GET /users');
     expect(attributes).toEqual({
-      'sentry.origin': 'test-origin',
-      'sentry.segment.name.source': 'url',
+      'mytracelight.origin': 'test-origin',
+      'mytracelight.segment.name.source': 'url',
       'url.path': '/users',
       'url.full': 'https://api.example.com/users',
       'server.address': 'api.example.com',

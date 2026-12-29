@@ -21,10 +21,10 @@ import {
 } from '../../../src/utils/spanUtils';
 import { browserPerformanceTimeOrigin, timestampInSeconds } from '../../../src/utils/time';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 
 function childSpansOf(span: Span): Set<Span> {
-  return (span as unknown as { _sentryChildSpans?: Set<Span> })._sentryChildSpans ?? new Set();
+  return (span as unknown as { _mytracelightChildSpans?: Set<Span> })._mytracelightChildSpans ?? new Set();
 }
 
 describe('MyTraceLightSpan', () => {
@@ -46,14 +46,14 @@ describe('MyTraceLightSpan', () => {
     it('sets the source to custom when calling updateName', () => {
       const span = new MyTraceLightSpan({
         name: 'original name',
-        attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' },
+        attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' },
       });
 
       span.updateName('new name');
 
       const spanJson = spanToStaticSpanJSON(span);
       expect(spanJson.description).toEqual('new name');
-      expect(spanJson.data[SENTRY_SEGMENT_NAME_SOURCE]).toEqual('custom');
+      expect(spanJson.data[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toEqual('custom');
     });
 
     it('sets the source to custom when calling updateName on a span without a source', () => {
@@ -438,7 +438,9 @@ describe('MyTraceLightSpan', () => {
       );
 
       // The standalone child is sent on its own as a v2 streamed span...
-      const streamedItem = items.find(item => item[0]?.content_type === 'application/vnd.sentry.items.span.v2+json');
+      const streamedItem = items.find(
+        item => item[0]?.content_type === 'application/vnd.mytracelight.items.span.v2+json',
+      );
       expect(streamedItem?.[1]?.items?.[0]?.name).toBe('inp');
 
       // ...and is NOT folded into the root transaction (no double-send).
@@ -471,7 +473,7 @@ describe('MyTraceLightSpan', () => {
         contexts: {
           trace: {
             data: {
-              'sentry.origin': 'manual',
+              'mytracelight.origin': 'manual',
             },
             origin: 'manual',
             span_id: expect.stringMatching(/^[a-f0-9]{16}$/),
@@ -596,7 +598,7 @@ describe('MyTraceLightSpan', () => {
         boolArray: [true, false],
         arrayWithUndefined: [1, undefined, 2],
         // origin is set by default to 'manual' in the MyTraceLightSpan constructor
-        'sentry.origin': 'manual',
+        'mytracelight.origin': 'manual',
       });
     });
 
@@ -605,7 +607,7 @@ describe('MyTraceLightSpan', () => {
 
       span.setAttribute('str', 'bar');
 
-      // length 2 because `sentry.origin` is always set by default
+      // length 2 because `mytracelight.origin` is always set by default
       expect(Object.keys(span['_attributes']).length).toEqual(2);
 
       span.setAttribute('str', undefined);
@@ -635,7 +637,7 @@ describe('MyTraceLightSpan', () => {
 
       expect(initialAttributes).toEqual({
         // origin is set by default to 'manual' in the MyTraceLightSpan constructor
-        'sentry.origin': 'manual',
+        'mytracelight.origin': 'manual',
       });
 
       const newAttributes = {
@@ -662,7 +664,7 @@ describe('MyTraceLightSpan', () => {
         strArray: ['aa', 'bb'],
         boolArray: [true, false],
         arrayWithUndefined: [1, undefined, 2],
-        'sentry.origin': 'manual',
+        'mytracelight.origin': 'manual',
       });
 
       expect(span['_attributes']).not.toBe(newAttributes);
@@ -682,7 +684,7 @@ describe('MyTraceLightSpan', () => {
         strArray: ['aa', 'bb'],
         boolArray: [true, false],
         arrayWithUndefined: [1, undefined, 2],
-        'sentry.origin': 'manual',
+        'mytracelight.origin': 'manual',
       });
     });
 
@@ -691,7 +693,7 @@ describe('MyTraceLightSpan', () => {
 
       span.setAttribute('str', 'bar');
 
-      // length 2 because `sentry.origin` is always set by default
+      // length 2 because `mytracelight.origin` is always set by default
       expect(Object.keys(span['_attributes']).length).toEqual(2);
 
       span.setAttributes({ str: undefined });

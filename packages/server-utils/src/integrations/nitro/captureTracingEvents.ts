@@ -1,5 +1,10 @@
-import { SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE, SENTRY_ORIGIN, SERVER_PORT } from '@sentry/conventions/attributes';
-import { HANDLER, HTTP_SERVER, MIDDLEWARE } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_ORIGIN,
+  SERVER_PORT,
+} from '@mytracelight/conventions/attributes';
+import { HANDLER, HTTP_SERVER, MIDDLEWARE } from '@mytracelight/conventions/op';
 import {
   isObjectLike,
   getActiveSpan,
@@ -66,7 +71,7 @@ function applyResponseStatus(span: Span, data: TracingChannelPayloadWithSpan<{ r
  */
 function hasHttpServerRootSpan(): boolean {
   const activeSpan = getActiveSpan();
-  return !!activeSpan && spanToJSON(getRootSpan(activeSpan)).attributes[SENTRY_OP] === HTTP_SERVER;
+  return !!activeSpan && spanToJSON(getRootSpan(activeSpan)).attributes[MYTRACELIGHT_OP] === HTTP_SERVER;
 }
 
 /**
@@ -120,8 +125,8 @@ function setupH3TracingChannels(options: { middleware: boolean }): void {
         const span = startInactiveSpan({
           name: matchedRoute ? `${method} ${matchedRoute}` : method,
           attributes: {
-            [SENTRY_ORIGIN]: 'auto.http.nitro.h3',
-            [SENTRY_OP]: HANDLER,
+            [MYTRACELIGHT_ORIGIN]: 'auto.http.nitro.h3',
+            [MYTRACELIGHT_OP]: HANDLER,
           },
         });
 
@@ -146,7 +151,7 @@ function setupH3TracingChannels(options: { middleware: boolean }): void {
       // Only applies to the http.server span; middleware spans keep their own naming.
       const isUnparameterizedStreamedServerSpan =
         data.type !== 'middleware' &&
-        urlAttributes[SENTRY_SEGMENT_NAME_SOURCE] !== 'route' &&
+        urlAttributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] !== 'route' &&
         !!client &&
         hasSpanStreamingEnabled(client);
 
@@ -154,8 +159,8 @@ function setupH3TracingChannels(options: { middleware: boolean }): void {
         name: isUnparameterizedStreamedServerSpan ? method : spanName,
         attributes: {
           ...urlAttributes,
-          [SENTRY_ORIGIN]: 'auto.http.nitro.h3',
-          [SENTRY_OP]: data.type === 'middleware' ? MIDDLEWARE : HTTP_SERVER,
+          [MYTRACELIGHT_ORIGIN]: 'auto.http.nitro.h3',
+          [MYTRACELIGHT_OP]: data.type === 'middleware' ? MIDDLEWARE : HTTP_SERVER,
         },
       });
 
@@ -220,7 +225,7 @@ function setupSrvxTracingChannels(): void {
       // h3 renames this span via `setHttpServerSpanRouteAttribute` once it resolves the route.
       const isUnparameterizedStreamedServerSpan =
         !data.middleware &&
-        urlAttributes[SENTRY_SEGMENT_NAME_SOURCE] !== 'route' &&
+        urlAttributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] !== 'route' &&
         !!client &&
         hasSpanStreamingEnabled(client);
 
@@ -231,8 +236,8 @@ function setupSrvxTracingChannels(): void {
         attributes: {
           ...urlAttributes,
           ...headerAttributes,
-          [SENTRY_ORIGIN]: 'auto.http.nitro.srvx',
-          [SENTRY_OP]: data.middleware ? MIDDLEWARE : HTTP_SERVER,
+          [MYTRACELIGHT_ORIGIN]: 'auto.http.nitro.srvx',
+          [MYTRACELIGHT_OP]: data.middleware ? MIDDLEWARE : HTTP_SERVER,
           [SERVER_PORT]: getServerPort(data.server),
         },
         // Use the same parent span as middleware to make them siblings
@@ -270,8 +275,8 @@ function setupSrvxTracingChannels(): void {
         name: `${data.middleware?.handler.name ?? 'unknown'} - ${data.request.method} ${data.request._url?.pathname}`,
         attributes: {
           ...urlAttributes,
-          [SENTRY_ORIGIN]: 'auto.http.nitro.srvx',
-          [SENTRY_OP]: MIDDLEWARE,
+          [MYTRACELIGHT_ORIGIN]: 'auto.http.nitro.srvx',
+          [MYTRACELIGHT_OP]: MIDDLEWARE,
         },
         parentSpan: requestParentSpans.get(data.request) || undefined,
       });
@@ -304,7 +309,7 @@ function setParameterizedRouteAttributes(span: Span, event: NitroH3Event): void 
 
   if (isObjectLike(params)) {
     Object.entries(params).forEach(([key, value]) => {
-      // Based on this convention: https://conventions.sentry.dev/attributes/url/#url-path-parameter-key
+      // Based on the `url.path.parameter.<key>` convention
       rootSpan.setAttributes({
         [`url.path.parameter.${key}`]: String(value),
         [`params.${key}`]: String(value),

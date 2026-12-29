@@ -157,13 +157,13 @@ describe('makeCustomMyTraceLightVitePlugins', () => {
     );
   });
 
-  it('should warn when the removed `unstable_sentryVitePluginOptions` is still set', async () => {
+  it('should warn when the removed `unstable_mytracelightVitePluginOptions` is still set', async () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    // @ts-expect-error - removed in v11, but JS configs get no type checking
-    await makeCustomMyTraceLightVitePlugins({ unstable_sentryVitePluginOptions: { org: 'other-org' } });
+    // @ts-expect-error - not an option, but JS configs get no type checking
+    await makeCustomMyTraceLightVitePlugins({ unstable_mytracelightVitePluginOptions: { org: 'other-org' } });
 
-    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_sentryVitePluginOptions'));
+    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_mytracelightVitePluginOptions'));
 
     consoleWarnSpy.mockRestore();
   });
@@ -172,7 +172,9 @@ describe('makeCustomMyTraceLightVitePlugins', () => {
   it('warns about conflicting source map options', async () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    await makeCustomMyTraceLightVitePlugins({ sourcemaps: { delete: false, filesToDeleteAfterUpload: ['build/**/*.map'] } });
+    await makeCustomMyTraceLightVitePlugins({
+      sourcemaps: { delete: false, filesToDeleteAfterUpload: ['build/**/*.map'] },
+    });
 
     expect(consoleWarnSpy).toHaveBeenCalledWith(
       expect.stringContaining('`sourcemaps.filesToDeleteAfterUpload` still deletes the files'),

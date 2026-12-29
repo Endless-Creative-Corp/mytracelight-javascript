@@ -2,7 +2,7 @@ import {
   BROWSER_WEB_VITAL_LCP_VALUE,
   BROWSER_WEB_VITAL_LCP_ELEMENT,
   BROWSER_WEB_VITAL_LCP_SIZE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';

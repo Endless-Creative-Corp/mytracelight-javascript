@@ -393,7 +393,7 @@ describe('validateOptions', () => {
 
     expect(validateOptions(options as unknown as NormalizedOptions, mockedLogger)).toBe(true);
     expect(mockedLogger.warn).toHaveBeenCalledWith(
-      expect.stringMatching(/uploadLegacySourcemaps.*deprecated.*v12/),
+      expect.stringMatching(/uploadLegacySourcemaps.*deprecated.*v2/),
       expect.stringMatching(/default debug ID upload.*subresource integrity/),
       expect.stringMatching(/MyTraceLight CLI/),
       expect.stringMatching(/mytracelight-cli sourcemaps upload.*--no-rewrite/),

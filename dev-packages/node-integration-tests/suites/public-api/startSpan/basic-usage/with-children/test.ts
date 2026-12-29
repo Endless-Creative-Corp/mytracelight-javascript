@@ -1,17 +1,17 @@
 import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_TRACE_LIFECYCLE,
-  SENTRY_ENVIRONMENT,
-  SENTRY_RELEASE,
-  SENTRY_SDK_INTEGRATIONS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_INTEGRATIONS,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect, test } from 'vitest';
 import { createRunner } from '../../../../../utils/runner';
 import { EXPECTED_SDK_NAME } from '../../../../../utils';
@@ -55,19 +55,19 @@ test('sends a streamed span envelope with correct spans for a manually started s
         expect(childSpan).toBeDefined();
         expect(childSpan).toEqual({
           attributes: {
-            [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-            'sentry.is_localhost': { type: 'boolean', value: false },
-            [SENTRY_OP]: {
+            [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+            'mytracelight.is_localhost': { type: 'boolean', value: false },
+            [MYTRACELIGHT_OP]: {
               type: 'string',
               value: 'test-child',
             },
-            [SENTRY_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
-            [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-            [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
-            [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'test-span' },
-            [SENTRY_RELEASE]: { type: 'string', value: '1.0.0' },
-            [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
-            [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
+            [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
+            [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+            [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
+            [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: 'test-span' },
+            [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0.0' },
+            [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
           },
           name: 'test-child-span',
           is_segment: false,
@@ -83,20 +83,20 @@ test('sends a streamed span envelope with correct spans for a manually started s
         expect(inactiveSpan).toBeDefined();
         expect(inactiveSpan).toEqual({
           attributes: {
-            [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-            'sentry.is_localhost': { type: 'boolean', value: false },
-            [SENTRY_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
-            [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-            [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
-            [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'test-span' },
-            [SENTRY_RELEASE]: { type: 'string', value: '1.0.0' },
-            [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
-            [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
+            [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+            'mytracelight.is_localhost': { type: 'boolean', value: false },
+            [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
+            [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+            [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
+            [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: 'test-span' },
+            [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0.0' },
+            [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
           },
           links: [
             {
               attributes: {
-                'sentry.link.type': {
+                'mytracelight.link.type': {
                   type: 'string',
                   value: 'some_relation',
                 },
@@ -120,15 +120,15 @@ test('sends a streamed span envelope with correct spans for a manually started s
         expect(manualSpan).toBeDefined();
         expect(manualSpan).toEqual({
           attributes: {
-            [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-            'sentry.is_localhost': { type: 'boolean', value: false },
-            [SENTRY_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
-            [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-            [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
-            [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'test-span' },
-            [SENTRY_RELEASE]: { type: 'string', value: '1.0.0' },
-            [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
-            [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
+            [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+            'mytracelight.is_localhost': { type: 'boolean', value: false },
+            [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
+            [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+            [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
+            [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: 'test-span' },
+            [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0.0' },
+            [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
+            [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
           },
           name: 'test-manual-span',
           is_segment: false,
@@ -141,22 +141,22 @@ test('sends a streamed span envelope with correct spans for a manually started s
         });
 
         const expectedAttributes: Record<string, unknown> = {
-          [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-          'sentry.is_localhost': { type: 'boolean', value: false },
-          [SENTRY_OP]: { type: 'string', value: 'test' },
+          [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+          'mytracelight.is_localhost': { type: 'boolean', value: false },
+          [MYTRACELIGHT_OP]: { type: 'string', value: 'test' },
           [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
-          [SENTRY_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
-          [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-          [SENTRY_SDK_INTEGRATIONS]: {
+          [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
+          [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+          [MYTRACELIGHT_SDK_INTEGRATIONS]: {
             type: 'array',
             value: expect.arrayContaining(['SpanStreaming']),
           },
-          [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
-          [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'test-span' },
-          [SENTRY_RELEASE]: { type: 'string', value: '1.0.0' },
-          [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
-          [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
-          [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
+          [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
+          [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: 'test-span' },
+          [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0.0' },
+          [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'manual' },
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
           'process.runtime.engine.name': { type: 'string', value: 'v8' },
           'process.runtime.engine.version': { type: 'string', value: expect.any(String) },
           'app.start_time': { type: 'string', value: expect.any(String) },

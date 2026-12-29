@@ -27,8 +27,8 @@ vi.mock('@mytracelight/core', async () => {
     spanToJSON: vi.fn(),
     updateSpanName: vi.fn(),
     GLOBAL_OBJ: globalThis,
-    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP: 'sentry.op',
-    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP: 'mytracelight.op',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'mytracelight.origin',
   };
 });
 
@@ -51,11 +51,11 @@ describe('createMyTraceLightClientInstrumentation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset global flag
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
   });
 
   afterEach(() => {
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
   });
 
   it('should create a valid client instrumentation object', () => {
@@ -67,28 +67,28 @@ describe('createMyTraceLightClientInstrumentation', () => {
   });
 
   it('should NOT set the global flag when created (only when router() is called)', () => {
-    expect((globalThis as any).__sentryReactRouterClientInstrumentationUsed).toBeUndefined();
+    expect((globalThis as any).__mytracelightReactRouterClientInstrumentationUsed).toBeUndefined();
 
     createMyTraceLightClientInstrumentation();
 
     // Flag should NOT be set just by creating instrumentation
     // This is important for Framework Mode where router() is never called
-    expect((globalThis as any).__sentryReactRouterClientInstrumentationUsed).toBeUndefined();
+    expect((globalThis as any).__mytracelightReactRouterClientInstrumentationUsed).toBeUndefined();
   });
 
   it('should set the global flag when router() is called by React Router', () => {
-    expect((globalThis as any).__sentryReactRouterClientInstrumentationUsed).toBeUndefined();
+    expect((globalThis as any).__mytracelightReactRouterClientInstrumentationUsed).toBeUndefined();
 
     const mockInstrument = vi.fn();
     const instrumentation = createMyTraceLightClientInstrumentation();
 
     // Flag should not be set yet
-    expect((globalThis as any).__sentryReactRouterClientInstrumentationUsed).toBeUndefined();
+    expect((globalThis as any).__mytracelightReactRouterClientInstrumentationUsed).toBeUndefined();
 
     // When React Router calls router(), the flag should be set
     instrumentation.router?.({ instrument: mockInstrument });
 
-    expect((globalThis as any).__sentryReactRouterClientInstrumentationUsed).toBe(true);
+    expect((globalThis as any).__mytracelightReactRouterClientInstrumentationUsed).toBe(true);
   });
 
   it('should instrument router navigate with browser tracing span', async () => {
@@ -120,9 +120,9 @@ describe('createMyTraceLightClientInstrumentation', () => {
       {
         name: 'Navigation',
         attributes: expect.objectContaining({
-          'sentry.segment.name.source': 'url',
-          'sentry.op': 'navigation',
-          'sentry.origin': 'auto.navigation.react_router.instrumentation_api',
+          'mytracelight.segment.name.source': 'url',
+          'mytracelight.op': 'navigation',
+          'mytracelight.origin': 'auto.navigation.react_router.instrumentation_api',
           'navigation.type': 'router.navigate',
         }),
       },
@@ -190,9 +190,9 @@ describe('createMyTraceLightClientInstrumentation', () => {
       {
         name: 'Navigation',
         attributes: expect.objectContaining({
-          'sentry.segment.name.source': 'url',
-          'sentry.op': 'navigation',
-          'sentry.origin': 'auto.navigation.react_router.instrumentation_api',
+          'mytracelight.segment.name.source': 'url',
+          'mytracelight.op': 'navigation',
+          'mytracelight.origin': 'auto.navigation.react_router.instrumentation_api',
           'navigation.type': 'router.navigate',
         }),
       },
@@ -225,10 +225,10 @@ describe('createMyTraceLightClientInstrumentation', () => {
       expect.objectContaining({
         name: 'fetcher',
         attributes: expect.objectContaining({
-          'sentry.op': 'function',
+          'mytracelight.op': 'function',
           'code.function.name': 'fetcher',
-          'sentry.description': 'Fetcher fetcher-1',
-          'sentry.origin': 'auto.function.react_router.instrumentation_api',
+          'mytracelight.description': 'Fetcher fetcher-1',
+          'mytracelight.origin': 'auto.function.react_router.instrumentation_api',
         }),
       }),
       expect.any(Function),
@@ -253,7 +253,7 @@ describe('createMyTraceLightClientInstrumentation', () => {
     expect(coreBrowser.startSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Fetcher fetcher-1',
-        attributes: expect.not.objectContaining({ 'sentry.description': expect.anything() }),
+        attributes: expect.not.objectContaining({ 'mytracelight.description': expect.anything() }),
       }),
       expect.any(Function),
     );
@@ -290,10 +290,10 @@ describe('createMyTraceLightClientInstrumentation', () => {
       expect.objectContaining({
         name: 'clientLoader',
         attributes: expect.objectContaining({
-          'sentry.op': 'function',
+          'mytracelight.op': 'function',
           'code.function.name': 'clientLoader',
-          'sentry.description': '/users/:id',
-          'sentry.origin': 'auto.function.react_router.instrumentation_api',
+          'mytracelight.description': '/users/:id',
+          'mytracelight.origin': 'auto.function.react_router.instrumentation_api',
         }),
       }),
       expect.any(Function),
@@ -330,10 +330,10 @@ describe('createMyTraceLightClientInstrumentation', () => {
       expect.objectContaining({
         name: 'clientAction',
         attributes: expect.objectContaining({
-          'sentry.op': 'function',
+          'mytracelight.op': 'function',
           'code.function.name': 'clientAction',
-          'sentry.description': '/users/:id',
-          'sentry.origin': 'auto.function.react_router.instrumentation_api',
+          'mytracelight.description': '/users/:id',
+          'mytracelight.origin': 'auto.function.react_router.instrumentation_api',
         }),
       }),
       expect.any(Function),
@@ -506,9 +506,9 @@ describe('createMyTraceLightClientInstrumentation', () => {
           {
             name: 'Navigation',
             attributes: expect.objectContaining({
-              'sentry.segment.name.source': 'url',
-              'sentry.op': 'navigation',
-              'sentry.origin': 'auto.navigation.react_router.instrumentation_api',
+              'mytracelight.segment.name.source': 'url',
+              'mytracelight.op': 'navigation',
+              'mytracelight.origin': 'auto.navigation.react_router.instrumentation_api',
               'navigation.type': expectedType,
             }),
           },
@@ -517,7 +517,7 @@ describe('createMyTraceLightClientInstrumentation', () => {
         // The destination stays on the URL attributes, the span name is low cardinality.
         expect(mockNavigationSpan.updateName).toHaveBeenCalledWith('Navigation');
         expect(mockNavigationSpan.setAttributes).toHaveBeenCalledWith({
-          'sentry.segment.name.source': 'url',
+          'mytracelight.segment.name.source': 'url',
           'url.path': destination,
           'url.full': `https://example.com${destination}`,
         });
@@ -559,7 +559,7 @@ describe('createMyTraceLightClientInstrumentation', () => {
       await hooks.navigate(mockCallNavigate, { currentUrl: '/current-page', to: -1 });
 
       expect(mockNavigationSpan.setAttributes).toHaveBeenCalledWith({
-        'sentry.segment.name.source': 'url',
+        'mytracelight.segment.name.source': 'url',
         'url.path': '/previous-page',
         'url.full': 'https://example.com/previous-page',
       });
@@ -596,7 +596,7 @@ describe('createMyTraceLightClientInstrumentation', () => {
       (core.getClient as any).mockReturnValue(mockStreamingClient);
       (browser.startBrowserTracingNavigationSpan as any).mockReturnValue(mockNavigationSpan);
 
-      delete (globalThis as any).__sentryReactRouterNavigateHookInvoked;
+      delete (globalThis as any).__mytracelightReactRouterNavigateHookInvoked;
 
       const instrumentation = createMyTraceLightClientInstrumentation();
       instrumentation.router?.({ instrument: mockInstrument });
@@ -678,7 +678,7 @@ describe('createMyTraceLightClientInstrumentation', () => {
     expect(coreBrowser.startSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'clientLoader',
-        attributes: expect.objectContaining({ 'sentry.description': '/users/123' }),
+        attributes: expect.objectContaining({ 'mytracelight.description': '/users/123' }),
       }),
       expect.any(Function),
     );
@@ -711,9 +711,9 @@ describe('createMyTraceLightClientInstrumentation', () => {
       expect.objectContaining({
         name: 'middleware test-route',
         attributes: expect.objectContaining({
-          'sentry.op': 'middleware',
+          'mytracelight.op': 'middleware',
           'code.function.name': 'clientMiddleware',
-          'sentry.origin': 'auto.function.react_router.instrumentation_api',
+          'mytracelight.origin': 'auto.function.react_router.instrumentation_api',
           'react_router.route.id': 'test-route',
           'http.route': '/users/:id',
           'react_router.middleware.index': 0,
@@ -745,9 +745,9 @@ describe('createMyTraceLightClientInstrumentation', () => {
       expect.objectContaining({
         name: 'Lazy Route Load',
         attributes: expect.objectContaining({
-          'sentry.op': 'function',
+          'mytracelight.op': 'function',
           'code.function.name': 'lazy',
-          'sentry.origin': 'auto.function.react_router.instrumentation_api',
+          'mytracelight.origin': 'auto.function.react_router.instrumentation_api',
         }),
       }),
       expect.any(Function),
@@ -761,8 +761,8 @@ describe('createMyTraceLightClientInstrumentation', () => {
     let popstateHandler: (() => void) | null = null;
 
     beforeEach(() => {
-      delete (globalThis as any).__sentryReactRouterPopstateListenerAdded;
-      delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+      delete (globalThis as any).__mytracelightReactRouterPopstateListenerAdded;
+      delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
 
       (globalThis as any).location = { pathname: '/current-page' };
 
@@ -782,7 +782,7 @@ describe('createMyTraceLightClientInstrumentation', () => {
         delete (globalThis as any).location;
       }
       (globalThis as any).addEventListener = originalAddEventListener;
-      delete (globalThis as any).__sentryReactRouterPopstateListenerAdded;
+      delete (globalThis as any).__mytracelightReactRouterPopstateListenerAdded;
     });
 
     it('should register popstate listener once when router() is called', () => {
@@ -811,9 +811,9 @@ describe('createMyTraceLightClientInstrumentation', () => {
         {
           name: 'Navigation',
           attributes: expect.objectContaining({
-            'sentry.segment.name.source': 'url',
-            'sentry.op': 'navigation',
-            'sentry.origin': 'auto.navigation.react_router.instrumentation_api',
+            'mytracelight.segment.name.source': 'url',
+            'mytracelight.op': 'navigation',
+            'mytracelight.origin': 'auto.navigation.react_router.instrumentation_api',
             'navigation.type': 'browser.popstate',
           }),
         },
@@ -861,7 +861,7 @@ describe('createMyTraceLightClientInstrumentation', () => {
       // Only ONE span created (not two - no duplicate from popstate)
       expect(browser.startBrowserTracingNavigationSpan).toHaveBeenCalledTimes(1);
       expect(mockNavigationSpan.setAttributes).toHaveBeenLastCalledWith({
-        'sentry.segment.name.source': 'url',
+        'mytracelight.segment.name.source': 'url',
         'url.path': '/previous-page',
         'url.full': 'https://example.com/previous-page',
       });
@@ -894,11 +894,11 @@ describe('createMyTraceLightClientInstrumentation', () => {
 
 describe('isClientInstrumentationApiUsed', () => {
   beforeEach(() => {
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
   });
 
   afterEach(() => {
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
   });
 
   it('should return false when flag is not set', () => {
@@ -906,7 +906,7 @@ describe('isClientInstrumentationApiUsed', () => {
   });
 
   it('should return true when flag is set', () => {
-    (globalThis as any).__sentryReactRouterClientInstrumentationUsed = true;
+    (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed = true;
     expect(isClientInstrumentationApiUsed()).toBe(true);
   });
 
@@ -931,18 +931,18 @@ describe('isClientInstrumentationApiUsed', () => {
 describe('isNavigateHookInvoked', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    delete (globalThis as any).__sentryReactRouterNavigateHookInvoked;
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterNavigateHookInvoked;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
   });
 
   afterEach(() => {
-    delete (globalThis as any).__sentryReactRouterNavigateHookInvoked;
-    delete (globalThis as any).__sentryReactRouterClientInstrumentationUsed;
+    delete (globalThis as any).__mytracelightReactRouterNavigateHookInvoked;
+    delete (globalThis as any).__mytracelightReactRouterClientInstrumentationUsed;
   });
 
   it('should return false when flag is not set and true when set', () => {
     expect(isNavigateHookInvoked()).toBe(false);
-    (globalThis as any).__sentryReactRouterNavigateHookInvoked = true;
+    (globalThis as any).__mytracelightReactRouterNavigateHookInvoked = true;
     expect(isNavigateHookInvoked()).toBe(true);
   });
 
@@ -976,7 +976,7 @@ describe('navigation root parameterization', () => {
     const mockRootSpan = { setAttributes: vi.fn() };
     (core.getActiveSpan as any).mockReturnValue(mockStreamingClient);
     (core.getRootSpan as any).mockReturnValue(mockRootSpan);
-    (core.spanToJSON as any).mockReturnValue({ attributes: { 'sentry.op': 'navigation' } });
+    (core.spanToJSON as any).mockReturnValue({ attributes: { 'mytracelight.op': 'navigation' } });
 
     const mockInstrument = vi.fn();
     const instrumentation = createMyTraceLightClientInstrumentation();
@@ -992,7 +992,7 @@ describe('navigation root parameterization', () => {
 
     expect(core.updateSpanName).toHaveBeenCalledWith(mockRootSpan, '/users/:id');
     expect(mockRootSpan.setAttributes).toHaveBeenCalledWith({
-      'sentry.segment.name.source': 'route',
+      'mytracelight.segment.name.source': 'route',
       'url.template': '/users/:id',
     });
   });
@@ -1001,7 +1001,7 @@ describe('navigation root parameterization', () => {
     const mockRootSpan = { setAttributes: vi.fn() };
     (core.getActiveSpan as any).mockReturnValue(mockStreamingClient);
     (core.getRootSpan as any).mockReturnValue(mockRootSpan);
-    (core.spanToJSON as any).mockReturnValue({ attributes: { 'sentry.op': 'navigation' } });
+    (core.spanToJSON as any).mockReturnValue({ attributes: { 'mytracelight.op': 'navigation' } });
 
     const mockInstrument = vi.fn();
     const instrumentation = createMyTraceLightClientInstrumentation();
@@ -1020,7 +1020,7 @@ describe('navigation root parameterization', () => {
   it('does not rename root spans that are not pageload/navigation', async () => {
     (core.getActiveSpan as any).mockReturnValue(mockStreamingClient);
     (core.getRootSpan as any).mockReturnValue({ setAttribute: vi.fn() });
-    (core.spanToJSON as any).mockReturnValue({ attributes: { 'sentry.op': 'http.server' } });
+    (core.spanToJSON as any).mockReturnValue({ attributes: { 'mytracelight.op': 'http.server' } });
 
     const mockInstrument = vi.fn();
     const instrumentation = createMyTraceLightClientInstrumentation();

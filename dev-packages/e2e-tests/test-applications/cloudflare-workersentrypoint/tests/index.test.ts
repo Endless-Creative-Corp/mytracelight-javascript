@@ -28,10 +28,9 @@ test('Sends a streamed span for a basic request', async ({ baseURL }) => {
   expect(span.name).toBe('GET /');
   expect(span.trace_id).toMatch(/[a-f0-9]{32}/);
   expect(span.status).toBe('ok');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
-// Regression test for https://github.com/getsentry/sentry-javascript/issues/27091
 test('passes a ctx.exports entrypoint called with props as an RPC argument', async ({ baseURL }) => {
   const response = await fetch(`${baseURL}/ctx-exports-stub-over-rpc`);
   expect(response.status).toBe(200);

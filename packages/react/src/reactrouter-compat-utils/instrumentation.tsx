@@ -49,8 +49,13 @@ import {
   setNavigationContext,
   transactionNameHasWildcard,
 } from './utils';
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  URL_TEMPLATE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION, PAGELOAD } from '@mytracelight/conventions/op';
 
 const reactRouterConfigByClient = new WeakMap<Client, ReactRouterConfig>();
 
@@ -287,8 +292,8 @@ function resolveDeferredLazyRoutePromise(span: Span): void {
     resolver();
     deferredLazyRouteResolvers.delete(span);
     // Clear the flag so patchSpanEnd doesn't wait unnecessarily for routes that have already loaded
-    if ((span as unknown as Record<string, boolean>).__sentry_may_have_lazy_routes__) {
-      (span as unknown as Record<string, boolean>).__sentry_may_have_lazy_routes__ = false;
+    if ((span as unknown as Record<string, boolean>).__mytracelight_may_have_lazy_routes__) {
+      (span as unknown as Record<string, boolean>).__mytracelight_may_have_lazy_routes__ = false;
     }
   }
 }
@@ -329,7 +334,7 @@ export function processResolvedRoutes(
       return;
     }
 
-    const spanOp = attributes[SENTRY_OP];
+    const spanOp = attributes[MYTRACELIGHT_OP];
 
     // Use captured location for route matching (ensures we match against the correct route)
     // Fall back to window.location only if no captured location and no captured span
@@ -376,7 +381,8 @@ export function updateNavigationSpan(
 
   // React Router resolves a location's routes either side of the SDK starting that navigation's
   // span, so a resolution can arrive holding the previous navigation's span.
-  const spanPathname = (activeRootSpan as { __sentry_navigation_pathname__?: string })?.__sentry_navigation_pathname__;
+  const spanPathname = (activeRootSpan as { __mytracelight_navigation_pathname__?: string })
+    ?.__mytracelight_navigation_pathname__;
   if (spanPathname !== undefined && spanPathname !== location.pathname) {
     DEBUG_BUILD &&
       debug.log(
@@ -385,7 +391,8 @@ export function updateNavigationSpan(
     return;
   }
 
-  const hasBeenNamed = (activeRootSpan as { __sentry_navigation_name_set__?: boolean })?.__sentry_navigation_name_set__;
+  const hasBeenNamed = (activeRootSpan as { __mytracelight_navigation_name_set__?: boolean })
+    ?.__mytracelight_navigation_name_set__;
   const currentNameHasWildcard = currentName && transactionNameHasWildcard(currentName);
   const shouldUpdate = !hasBeenNamed || forceUpdate || currentNameHasWildcard;
 
@@ -399,7 +406,7 @@ export function updateNavigationSpan(
       config,
     );
 
-    const currentSource = attributes[SENTRY_SEGMENT_NAME_SOURCE];
+    const currentSource = attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE];
     const isImprovement =
       name &&
       (!currentName || // No current name - always set
@@ -411,14 +418,14 @@ export function updateNavigationSpan(
       const client = getClient();
       const isUnparameterizedStreamedNavigation = source !== 'route' && !!client && hasSpanStreamingEnabled(client);
       activeRootSpan.updateName(isUnparameterizedStreamedNavigation ? NAVIGATION_SPAN_NAME_FALLBACK : name);
-      activeRootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source);
+      activeRootSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source);
       if (source === 'route') {
         activeRootSpan.setAttribute(URL_TEMPLATE, name);
       }
 
       // Only mark as finalized for non-wildcard route names (allows URL→route upgrades).
       if (!transactionNameHasWildcard(name) && source === 'route') {
-        addNonEnumerableProperty(activeRootSpan, '__sentry_navigation_name_set__', true);
+        addNonEnumerableProperty(activeRootSpan, '__mytracelight_navigation_name_set__', true);
       }
     }
   }
@@ -432,7 +439,7 @@ function setupRouterSubscription(
   config: ReactRouterConfig,
 ): void {
   let isInitialPageloadComplete = false;
-  let hasSeenPageloadSpan = !!activeRootSpan && spanToJSON(activeRootSpan).attributes[SENTRY_OP] === 'pageload';
+  let hasSeenPageloadSpan = !!activeRootSpan && spanToJSON(activeRootSpan).attributes[MYTRACELIGHT_OP] === 'pageload';
   let hasSeenPopAfterPageload = false;
   let scheduledNavigationHandler: number | null = null;
   let lastHandledPathname: string | null = null;
@@ -440,7 +447,8 @@ function setupRouterSubscription(
   router.subscribe((state: RouterState) => {
     if (!isInitialPageloadComplete) {
       const currentRootSpan = getActiveRootSpan();
-      const isCurrentlyInPageload = currentRootSpan && spanToJSON(currentRootSpan).attributes[SENTRY_OP] === 'pageload';
+      const isCurrentlyInPageload =
+        currentRootSpan && spanToJSON(currentRootSpan).attributes[MYTRACELIGHT_OP] === 'pageload';
 
       if (isCurrentlyInPageload) {
         hasSeenPageloadSpan = true;
@@ -543,7 +551,7 @@ export function createV6CompatibleWrapCreateBrowserRouter<
       opts && 'patchRoutesOnNavigation' in opts && typeof opts.patchRoutesOnNavigation === 'function';
     if (hasPatchRoutesOnNavigation && activeRootSpan) {
       // Mark the span as potentially having lazy routes
-      addNonEnumerableProperty(activeRootSpan, '__sentry_may_have_lazy_routes__', true);
+      addNonEnumerableProperty(activeRootSpan, '__mytracelight_may_have_lazy_routes__', true);
       createDeferredLazyRoutePromise(activeRootSpan);
     }
 
@@ -615,7 +623,7 @@ export function createV6CompatibleWrapCreateMemoryRouter<
     const hasPatchRoutesOnNavigation =
       opts && 'patchRoutesOnNavigation' in opts && typeof opts.patchRoutesOnNavigation === 'function';
     if (hasPatchRoutesOnNavigation && memoryActiveRootSpanEarly) {
-      addNonEnumerableProperty(memoryActiveRootSpanEarly, '__sentry_may_have_lazy_routes__', true);
+      addNonEnumerableProperty(memoryActiveRootSpanEarly, '__mytracelight_may_have_lazy_routes__', true);
       createDeferredLazyRoutePromise(memoryActiveRootSpanEarly);
     }
 
@@ -765,9 +773,9 @@ export function createReactRouterV6CompatibleTracingIntegration(
           // once the router renders, which updates the span name then.
           name: hasSpanStreamingEnabled(client) ? PAGELOAD_SPAN_NAME_FALLBACK : initPathName,
           attributes: {
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-            [SENTRY_OP]: PAGELOAD,
-            [SENTRY_ORIGIN]: `auto.pageload.react.reactrouter${version ? `_v${version}` : ''}`,
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
+            [MYTRACELIGHT_OP]: PAGELOAD,
+            [MYTRACELIGHT_ORIGIN]: `auto.pageload.react.reactrouter${version ? `_v${version}` : ''}`,
           },
         });
       }
@@ -796,7 +804,7 @@ export function createV6CompatibleWrapUseRoutes(origUseRoutes: UseRoutes, versio
       typeof locationArg === 'string' || locationArg?.pathname ? (locationArg as { pathname: string }) : location;
 
     // Register this `<Routes>`'s routes in the shared set for as long as it is mounted, removing them on
-    // unmount so they don't leak into later unrelated navigations (#22782). Tying add and remove to the
+    // unmount so they don't leak into later unrelated navigations. Tying add and remove to the
     // same effect lifecycle keeps it correct under StrictMode's mount/unmount/remount.
     useIsomorphicLayoutEffect(() => {
       const added = addRoutesToAllRoutes(routes);
@@ -926,7 +934,7 @@ function wrapPatchRoutesOnNavigation(
               activeRootSpan &&
               spanJson &&
               !spanJson.end_timestamp && // Span hasn't ended yet
-              spanJson.attributes[SENTRY_OP] === 'navigation'
+              spanJson.attributes[MYTRACELIGHT_OP] === 'navigation'
             ) {
               updateNavigationSpan(
                 activeRootSpan,
@@ -963,7 +971,7 @@ function wrapPatchRoutesOnNavigation(
           activeRootSpan &&
           spanJson &&
           !spanJson.end_timestamp && // Span hasn't ended yet
-          spanJson.attributes[SENTRY_OP] === 'navigation'
+          spanJson.attributes[MYTRACELIGHT_OP] === 'navigation'
         ) {
           // Use targetPath consistently - don't fall back to WINDOW.location which may have changed
           // if the user navigated away during async loading
@@ -1013,7 +1021,11 @@ export function handleNavigation(opts: {
   }
 
   const activeRootSpan = getActiveRootSpan();
-  if (activeRootSpan && spanToJSON(activeRootSpan).attributes[SENTRY_OP] === 'pageload' && navigationType === 'POP') {
+  if (
+    activeRootSpan &&
+    spanToJSON(activeRootSpan).attributes[MYTRACELIGHT_OP] === 'pageload' &&
+    navigationType === 'POP'
+  ) {
     return;
   }
 
@@ -1050,11 +1062,11 @@ export function handleNavigation(opts: {
           // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
           const isUnparameterizedStreamedNavigation = source !== 'route' && hasSpanStreamingEnabled(client);
           trackedNav.span.updateName(isUnparameterizedStreamedNavigation ? NAVIGATION_SPAN_NAME_FALLBACK : name);
-          trackedNav.span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source);
+          trackedNav.span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source);
           if (source === 'route') {
             trackedNav.span.setAttribute(URL_TEMPLATE, name);
           }
-          addNonEnumerableProperty(trackedNav.span, '__sentry_navigation_name_set__', true);
+          addNonEnumerableProperty(trackedNav.span, '__mytracelight_navigation_name_set__', true);
           trackedNav.routeName = name;
           DEBUG_BUILD && debug.log(`[Tracing] Updated navigation span name from "${oldName}" to "${name}"`);
         }
@@ -1087,9 +1099,9 @@ export function handleNavigation(opts: {
             ? placeholderEntry.routeName
             : NAVIGATION_SPAN_NAME_FALLBACK,
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: source,
-          [SENTRY_OP]: NAVIGATION,
-          [SENTRY_ORIGIN]: `auto.navigation.react.reactrouter${version ? `_v${version}` : ''}`,
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
+          [MYTRACELIGHT_OP]: NAVIGATION,
+          [MYTRACELIGHT_ORIGIN]: `auto.navigation.react.reactrouter${version ? `_v${version}` : ''}`,
           ...(source === 'route' && { [URL_TEMPLATE]: placeholderEntry.routeName }),
         },
       });
@@ -1102,7 +1114,7 @@ export function handleNavigation(opts: {
     if (navigationSpan) {
       // On the span rather than only in the tracked entry, which a late resolution finds already
       // moved on to the next navigation.
-      addNonEnumerableProperty(navigationSpan, '__sentry_navigation_pathname__', location.pathname);
+      addNonEnumerableProperty(navigationSpan, '__mytracelight_navigation_pathname__', location.pathname);
       // Update the map with the real span (isPlaceholder omitted, defaults to false)
       activeNavigationSpans.set(client, {
         span: navigationSpan,
@@ -1136,7 +1148,7 @@ export function addRoutesToAllRoutes(routes: RouteObject[]): RouteObject[] {
 /**
  * Removes routes previously added via `addRoutesToAllRoutes` from the shared set. Called when a
  * `<Routes>` unmounts so its routes don't linger and get matched against later, unrelated navigations
- * (which produced hybrid names like `/bar/:fooId` across independent routers - see #22782).
+ * (which produced hybrid names like `/bar/:fooId` across independent routers).
  */
 function removeRoutesFromAllRoutes(routes: RouteObject[]): void {
   routes.forEach(route => {
@@ -1197,7 +1209,7 @@ function updatePageloadTransaction({
       const client = getClient();
       const isUnparameterizedStreamedPageload = source !== 'route' && !!client && hasSpanStreamingEnabled(client);
       activeRootSpan.updateName(isUnparameterizedStreamedPageload ? PAGELOAD_SPAN_NAME_FALLBACK : name);
-      activeRootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source);
+      activeRootSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source);
       if (source === 'route') {
         activeRootSpan.setAttribute(URL_TEMPLATE, name);
       }
@@ -1267,7 +1279,7 @@ function tryUpdateSpanNameBeforeEnd(
   config: ReactRouterConfig,
 ): void {
   try {
-    const currentSource = spanJson.attributes[SENTRY_SEGMENT_NAME_SOURCE] as string | undefined;
+    const currentSource = spanJson.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] as string | undefined;
 
     if (currentSource === 'route' && currentName && !transactionNameHasWildcard(currentName)) {
       return;
@@ -1296,7 +1308,7 @@ function tryUpdateSpanNameBeforeEnd(
       const isUnparameterizedStreamedSpan = source !== 'route' && !!client && hasSpanStreamingEnabled(client);
       const fallbackName = spanType === 'pageload' ? PAGELOAD_SPAN_NAME_FALLBACK : NAVIGATION_SPAN_NAME_FALLBACK;
       span.updateName(isUnparameterizedStreamedSpan ? fallbackName : name);
-      span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source);
+      span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source);
       if (source === 'route') {
         span.setAttribute(URL_TEMPLATE, name);
       }
@@ -1317,7 +1329,7 @@ function patchSpanEnd(
   spanType: 'pageload' | 'navigation',
   config: ReactRouterConfig,
 ): void {
-  const patchedPropertyName = `__sentry_${spanType}_end_patched__` as const;
+  const patchedPropertyName = `__mytracelight_${spanType}_end_patched__` as const;
   const hasEndBeenPatched = (span as unknown as Record<string, boolean | undefined>)?.[patchedPropertyName];
 
   if (hasEndBeenPatched || !span.end) {
@@ -1341,7 +1353,7 @@ function patchSpanEnd(
 
     const spanJson = spanToJSON(span);
     const currentName = spanJson.name;
-    const currentSource = spanJson.attributes[SENTRY_SEGMENT_NAME_SOURCE];
+    const currentSource = spanJson.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE];
 
     // Helper to clean up activeNavigationSpans after span ends
     const cleanupNavigationSpan = (): void => {
@@ -1355,7 +1367,7 @@ function patchSpanEnd(
     };
 
     const pendingPromises = pendingLazyRouteLoads.get(span);
-    const mayHaveLazyRoutes = (span as unknown as Record<string, boolean>).__sentry_may_have_lazy_routes__;
+    const mayHaveLazyRoutes = (span as unknown as Record<string, boolean>).__mytracelight_may_have_lazy_routes__;
 
     // Wait for lazy routes if:
     // 1. (There are pending promises OR the span was marked as potentially having lazy routes) AND
@@ -1421,11 +1433,11 @@ function patchSpanEnd(
   addNonEnumerableProperty(span, patchedPropertyName, true);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function createV6CompatibleWithMyTraceLightReactRouterRouting<P extends Record<string, any>, R extends React.FC<P>>(
-  Routes: R,
-  version: V6CompatibleVersion,
-): R {
+export function createV6CompatibleWithMyTraceLightReactRouterRouting<
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  P extends Record<string, any>,
+  R extends React.FC<P>,
+>(Routes: R, version: V6CompatibleVersion): R {
   // Null-rendering reporter that owns every config-dependent hook. It is mounted as a *sibling* of the
   // routes (never wrapping them) and only once a client config exists, so the route subtree always keeps
   // the same component type across the `MyTraceLight.init()` transition and is never remounted - remounting
@@ -1445,7 +1457,7 @@ export function createV6CompatibleWithMyTraceLightReactRouterRouting<P extends R
     ) as RouteObject[];
 
     // Register this `<Routes>`'s routes in the shared set for as long as it is mounted, removing them on
-    // unmount so they don't leak into later unrelated navigations (#22782). Tying add and remove to the
+    // unmount so they don't leak into later unrelated navigations. Tying add and remove to the
     // same effect lifecycle keeps it correct under StrictMode's mount/unmount/remount.
     useIsomorphicLayoutEffect(() => {
       const added = addRoutesToAllRoutes(routes);

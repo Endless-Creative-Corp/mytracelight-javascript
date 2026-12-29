@@ -3,14 +3,14 @@ import type { Span } from '../types/span';
 import { addNonEnumerableProperty } from '../utils/object';
 import { derefWeakRef, makeWeakRef, type MaybeWeakRef } from '../utils/weakRef';
 
-const SCOPE_ON_START_SPAN_FIELD = '_sentryScope';
-const ISOLATION_SCOPE_ON_START_SPAN_FIELD = '_sentryIsolationScope';
+const SCOPE_ON_START_SPAN_FIELD = '_mytracelightScope';
+const ISOLATION_SCOPE_ON_START_SPAN_FIELD = '_mytracelightIsolationScope';
 
 // Brand marking a span created by the `MyTraceLightTracerProvider` (i.e. via the OTel tracer) rather than
 // directly through the core span API. Such a span is handed to OTel instrumentations as an OTel span,
 // so it must become immutable after `end()` like a real OTel SDK span (see `MyTraceLightSpan.end()`). Spans
 // created directly through core (e.g. the browser SDK) are not branded and stay mutable.
-const TRACER_PROVIDER_SPAN_FIELD = Symbol.for('sentry.tracerProviderSpan');
+const TRACER_PROVIDER_SPAN_FIELD = Symbol.for('mytracelight.tracerProviderSpan');
 
 type SpanWithScopes = Span & {
   [SCOPE_ON_START_SPAN_FIELD]?: Scope;

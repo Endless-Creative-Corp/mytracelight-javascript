@@ -1,12 +1,12 @@
 import {
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_FULL,
   URL_PATH,
   URL_TEMPLATE,
-} from '@sentry/conventions/attributes';
-import { PAGELOAD } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import type { Client, Span, StartSpanOptions } from '@mytracelight/core';
 import {
   filterCollectedUrl,
@@ -79,9 +79,9 @@ export function appRouterInstrumentPageLoad(client: Client): void {
     name: parameterizedPathname ?? (hasSpanStreamingEnabled(client) ? PAGELOAD_SPAN_NAME_FALLBACK : pathname),
     // pageload should always start at timeOrigin (and needs to be in s, not ms)
     attributes: {
-      [SENTRY_OP]: PAGELOAD,
-      [SENTRY_ORIGIN]: 'auto.pageload.nextjs.app_router_instrumentation',
-      [SENTRY_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
+      [MYTRACELIGHT_OP]: PAGELOAD,
+      [MYTRACELIGHT_ORIGIN]: 'auto.pageload.nextjs.app_router_instrumentation',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: parameterizedPathname ? 'route' : 'url',
       [URL_PATH]: WINDOW.location.pathname,
       [URL_FULL]: documentUrl,
       [URL_TEMPLATE]: parameterizedPathname,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { SENTRY_OP } from '@sentry/conventions/attributes';
-import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
+import { NAVIGATION, PAGELOAD } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import {
   createTransport,
@@ -21,7 +21,7 @@ describe('browserTracingIntegration', () => {
     window.history.replaceState({}, '', '/products');
     Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true });
     vi.spyOn(performance, 'getEntriesByType').mockReturnValue([]);
-    vi.stubEnv('_sentryCacheComponents', 'true');
+    vi.stubEnv('_mytracelightCacheComponents', 'true');
   });
 
   afterEach(() => {
@@ -51,9 +51,9 @@ describe('browserTracingIntegration', () => {
     const navigationSpan = startBrowserTracingNavigationSpan(client, { name: '/products/42' });
 
     expect(endedSpans).toHaveLength(1);
-    expect(spanToJSON(endedSpans[0]!).attributes?.[SENTRY_OP]).toBe(PAGELOAD);
+    expect(spanToJSON(endedSpans[0]!).attributes?.[MYTRACELIGHT_OP]).toBe(PAGELOAD);
     expect(getActiveSpan()).toBe(navigationSpan);
     expect(navigationSpan!.isRecording()).toBe(true);
-    expect(spanToJSON(navigationSpan!).attributes?.[SENTRY_OP]).toBe(NAVIGATION);
+    expect(spanToJSON(navigationSpan!).attributes?.[MYTRACELIGHT_OP]).toBe(NAVIGATION);
   });
 });

@@ -47,7 +47,7 @@ export function initCloudflareMyTraceLightHandle(options: CloudflareOptions): Ha
       // - request isolation
       // - trace continuation
       // -setting the request onto the scope
-      addNonEnumerableProperty(event.locals, '_sentrySkipRequestIsolation', true);
+      addNonEnumerableProperty(event.locals, '_mytracelightSkipRequestIsolation', true);
       return wrapRequestHandler(
         {
           options: opts,

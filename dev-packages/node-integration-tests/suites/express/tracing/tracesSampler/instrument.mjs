@@ -12,7 +12,7 @@ MyTraceLight.init({
     return (
       samplingContext.name === 'GET' &&
       samplingContext.attributes['url.path'] === '/test/123' &&
-      samplingContext.attributes['sentry.op'] === 'http.server' &&
+      samplingContext.attributes['mytracelight.op'] === 'http.server' &&
       samplingContext.attributes['http.request.method'] === 'GET'
     );
   },

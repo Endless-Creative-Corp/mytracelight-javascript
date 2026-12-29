@@ -1,4 +1,4 @@
-import { SENTRY_KIND } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_KIND } from '@mytracelight/conventions/attributes';
 import { SDK_VERSION } from '@mytracelight/core';
 import { afterAll, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../node-integration-tests/utils/runner';
@@ -22,9 +22,9 @@ test('Hono app captures parametrized errors (Hono SDK on Bun)', async () => {
           trace_id: expect.any(String),
           status: 'error',
           attributes: expect.objectContaining({
-            'sentry.op': { value: 'http.server', type: 'string' },
-            'sentry.origin': { value: 'auto.http.bun.serve', type: 'string' },
-            'sentry.segment.name.source': { value: 'route', type: 'string' },
+            'mytracelight.op': { value: 'http.server', type: 'string' },
+            'mytracelight.origin': { value: 'auto.http.bun.serve', type: 'string' },
+            'mytracelight.segment.name.source': { value: 'route', type: 'string' },
             'http.route': { value: '/error/:param', type: 'string' },
             'http.request.method': { value: 'GET', type: 'string' },
             'http.response.status_code': { value: 500, type: 'integer' },
@@ -124,10 +124,10 @@ test('Hono app captures parametrized route names on Bun', async () => {
           trace_id: expect.stringMatching(/^[\da-f]{32}$/),
           status: 'ok',
           attributes: expect.objectContaining({
-            'sentry.op': { value: 'http.server', type: 'string' },
-            'sentry.origin': { value: 'auto.http.bun.serve', type: 'string' },
-            [SENTRY_KIND]: { value: 'server', type: 'string' },
-            'sentry.segment.name.source': { value: 'route', type: 'string' },
+            'mytracelight.op': { value: 'http.server', type: 'string' },
+            'mytracelight.origin': { value: 'auto.http.bun.serve', type: 'string' },
+            [MYTRACELIGHT_KIND]: { value: 'server', type: 'string' },
+            'mytracelight.segment.name.source': { value: 'route', type: 'string' },
             'http.route': { value: '/hello/:name', type: 'string' },
             'http.request.method': { value: 'GET', type: 'string' },
             'url.path': { value: '/hello/world', type: 'string' },

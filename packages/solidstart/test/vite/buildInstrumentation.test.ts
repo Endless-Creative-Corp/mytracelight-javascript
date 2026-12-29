@@ -150,7 +150,7 @@ describe('makeBuildInstrumentationFilePlugin()', () => {
       const banner = await getBanner('/app');
 
       expect(banner({ facadeModuleId: '/some/project/path/src/instrument.server.ts' })).toBe(
-        'globalThis.__sentry_solidstart_base_path = "/app";',
+        'globalThis.__mytracelight_solidstart_base_path = "/app";',
       );
       expect(banner({ facadeModuleId: '/path/to/entry1.js' })).toBe('');
       expect(banner({ facadeModuleId: null })).toBe('');

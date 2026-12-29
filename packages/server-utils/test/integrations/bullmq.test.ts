@@ -4,7 +4,7 @@ import {
   MESSAGING_BULLMQ_JOBS_FAILED,
   MESSAGING_BULLMQ_QUEUE_JOBS,
   MESSAGING_PROCESS_DURATION,
-} from '@sentry/conventions/metrics';
+} from '@mytracelight/conventions/metrics';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { BullMQTelemetry } from '../../src/integrations/bullmq';
 
@@ -86,8 +86,8 @@ describe('MyTraceLightBullMQTracer', () => {
       expect(MyTraceLightCore.startInactiveSpan).toHaveBeenCalledWith({
         name,
         attributes: {
-          'sentry.op': expectedOp,
-          'sentry.origin': expectedOrigin,
+          'mytracelight.op': expectedOp,
+          'mytracelight.origin': expectedOrigin,
           'messaging.system': 'bullmq',
         },
         onlyIfParent: expectedOp === 'queue',
@@ -103,8 +103,8 @@ describe('MyTraceLightBullMQTracer', () => {
       expect(MyTraceLightCore.startInactiveSpan).toHaveBeenCalledWith({
         name: 'process myQueue',
         attributes: {
-          'sentry.op': 'queue.process',
-          'sentry.origin': 'auto.queue.bullmq.consumer',
+          'mytracelight.op': 'queue.process',
+          'mytracelight.origin': 'auto.queue.bullmq.consumer',
           'messaging.system': 'bullmq',
         },
       });
@@ -120,8 +120,8 @@ describe('MyTraceLightBullMQTracer', () => {
       expect(MyTraceLightCore.startInactiveSpan).toHaveBeenCalledWith({
         name: 'add emails',
         attributes: {
-          'sentry.op': 'queue.publish',
-          'sentry.origin': 'auto.queue.bullmq.producer',
+          'mytracelight.op': 'queue.publish',
+          'mytracelight.origin': 'auto.queue.bullmq.producer',
           'messaging.system': 'bullmq',
           'messaging.destination.name': 'emails',
           'messaging.bullmq.job.name': 'welcome-email',
@@ -160,7 +160,7 @@ describe('MyTraceLightBullMQTracer', () => {
           traceFlags: 1,
         },
         attributes: {
-          'sentry.link.type': 'message_origin',
+          'mytracelight.link.type': 'message_origin',
         },
       });
     });
@@ -187,7 +187,7 @@ describe('MyTraceLightBullMQTracer', () => {
           traceFlags: 0,
         },
         attributes: {
-          'sentry.link.type': 'message_origin',
+          'mytracelight.link.type': 'message_origin',
         },
       });
     });
@@ -517,7 +517,7 @@ describe('MyTraceLightBullMQContextManager', () => {
   });
 
   describe('getMetadata', () => {
-    it('returns sentry-trace header when context has a span', () => {
+    it('returns mytracelight-trace header when context has a span', () => {
       const telemetry = new BullMQTelemetry();
       const fakeSpan = mockOtelSpan();
       const context = { span: fakeSpan, scope: mockScope() };
@@ -540,7 +540,7 @@ describe('MyTraceLightBullMQContextManager', () => {
   });
 
   describe('fromMetadata', () => {
-    it('parses sentry-trace header and attaches producerSpanContext', () => {
+    it('parses mytracelight-trace header and attaches producerSpanContext', () => {
       const telemetry = new BullMQTelemetry();
       const fakeSpan = mockOtelSpan();
       const context = { span: fakeSpan, scope: mockScope() };
@@ -561,7 +561,7 @@ describe('MyTraceLightBullMQContextManager', () => {
       });
     });
 
-    it('marks the producer span context as not sampled when the sentry-trace header has no sampled flag', () => {
+    it('marks the producer span context as not sampled when the mytracelight-trace header has no sampled flag', () => {
       const telemetry = new BullMQTelemetry();
       const context = { span: undefined, scope: mockScope() };
 

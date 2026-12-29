@@ -27,7 +27,7 @@ vi.mock('../../src/client/routing/pagesRouterRoutingInstrumentation', () => ({
 
 const client = {} as Client;
 const originalDocument = WINDOW.document;
-const originalHasPagesRouter = process.env._sentryHasPagesRouter;
+const originalHasPagesRouter = process.env._mytracelightHasPagesRouter;
 
 function setUpPage(router: 'app' | 'pages'): void {
   const dom = new JSDOM(
@@ -40,15 +40,15 @@ function setUpPage(router: 'app' | 'pages'): void {
 
 describe('nextRoutingInstrumentation', () => {
   beforeEach(() => {
-    delete process.env._sentryHasPagesRouter;
+    delete process.env._mytracelightHasPagesRouter;
   });
 
   afterEach(() => {
     Object.defineProperty(WINDOW, 'document', { value: originalDocument, writable: true });
     if (originalHasPagesRouter === undefined) {
-      delete process.env._sentryHasPagesRouter;
+      delete process.env._mytracelightHasPagesRouter;
     } else {
-      process.env._sentryHasPagesRouter = originalHasPagesRouter;
+      process.env._mytracelightHasPagesRouter = originalHasPagesRouter;
     }
     vi.clearAllMocks();
   });
@@ -79,7 +79,7 @@ describe('nextRoutingInstrumentation', () => {
 
   describe('when the build declared the project has no Pages Router pages', () => {
     beforeEach(() => {
-      process.env._sentryHasPagesRouter = 'false';
+      process.env._mytracelightHasPagesRouter = 'false';
     });
 
     it('skips Pages Router navigation instrumentation, so bundlers can drop it and `next/router`', () => {

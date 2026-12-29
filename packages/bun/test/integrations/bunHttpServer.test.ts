@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { HTTP_REQUEST_METHOD, SENTRY_OP } from '@sentry/conventions/attributes';
+import { HTTP_REQUEST_METHOD, MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { getActiveSpan, getCurrentScope, getTraceData, spanToJSON } from '@mytracelight/core';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { bunHttpServerIntegration, httpIntegration, init } from '../../src';
@@ -17,7 +17,7 @@ async function startServer(handler: http.RequestListener): Promise<{ port: numbe
 
 /** Read the trace id the SDK would propagate for the current request. Works in both OTel and non-OTel modes. */
 function currentTraceId(): string | undefined {
-  return getTraceData()['sentry-trace']?.split('-')[0];
+  return getTraceData()['mytracelight-trace']?.split('-')[0];
 }
 
 describe('Bun HTTP Server Integration', () => {
@@ -61,11 +61,11 @@ describe('Bun HTTP Server Integration', () => {
     await close();
 
     expect(span).toBeDefined();
-    expect(span?.attributes[SENTRY_OP]).toBe('http.server');
+    expect(span?.attributes[MYTRACELIGHT_OP]).toBe('http.server');
     // No router resolves a route here, so with span streaming the name is the request method.
     expect(span?.name).toBe('GET');
     expect(span?.attributes['url.path']).toBe('/users');
-    expect(span?.attributes['sentry.origin']).toBe('auto.http.http_server');
+    expect(span?.attributes['mytracelight.origin']).toBe('auto.http.http_server');
   });
 
   test('creates an http.server span for incoming QUERY requests', async () => {
@@ -92,7 +92,7 @@ describe('Bun HTTP Server Integration', () => {
     await close();
 
     expect(span).toBeDefined();
-    expect(span?.attributes[SENTRY_OP]).toBe('http.server');
+    expect(span?.attributes[MYTRACELIGHT_OP]).toBe('http.server');
     expect(span?.name).toBe('QUERY');
     expect(span?.attributes['url.path']).toBe('/search');
     expect(span?.attributes[HTTP_REQUEST_METHOD]).toBe('QUERY');
@@ -127,7 +127,7 @@ describe('Bun HTTP Server Integration', () => {
     });
 
     await fetch(`http://localhost:${port}/`, {
-      headers: { 'sentry-trace': `${incomingTraceId}-1234567890abcdef-1` },
+      headers: { 'mytracelight-trace': `${incomingTraceId}-1234567890abcdef-1` },
     }).then(res => res.text());
 
     await close();

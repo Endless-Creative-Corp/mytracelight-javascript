@@ -194,7 +194,7 @@ test.describe('performance events', () => {
   });
 
   test('captures a navigation transaction directly after pageload', async ({ page }) => {
-    const traceHeaderPromise = page.locator('meta[name="sentry-trace"]').getAttribute('content');
+    const traceHeaderPromise = page.locator('meta[name="mytracelight-trace"]').getAttribute('content');
     const clientPageloadTxnPromise = waitForTransaction('sveltekit-2', async txnEvent => {
       return (
         txnEvent?.contexts?.trace?.op === 'pageload' &&
@@ -242,9 +242,9 @@ test.describe('performance events', () => {
           op: 'navigation',
           origin: 'auto.navigation.sveltekit',
           data: {
-            'sentry.sveltekit.navigation.from': '/',
-            'sentry.sveltekit.navigation.to': '/users/[id]',
-            'sentry.sveltekit.navigation.type': 'link',
+            'mytracelight.sveltekit.navigation.from': '/',
+            'mytracelight.sveltekit.navigation.to': '/users/[id]',
+            'mytracelight.sveltekit.navigation.type': 'link',
             'url.path': '/users/123abc',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/123abc$/),
             'url.template': '/users/[id]',
@@ -261,11 +261,11 @@ test.describe('performance events', () => {
       op: 'router',
       description: 'SvelteKit Route Change',
       data: {
-        'sentry.op': 'router',
-        'sentry.origin': 'auto.ui.sveltekit',
-        'sentry.sveltekit.navigation.from': '/',
-        'sentry.sveltekit.navigation.to': '/users/[id]',
-        'sentry.sveltekit.navigation.type': 'link',
+        'mytracelight.op': 'router',
+        'mytracelight.origin': 'auto.ui.sveltekit',
+        'mytracelight.sveltekit.navigation.from': '/',
+        'mytracelight.sveltekit.navigation.to': '/users/[id]',
+        'mytracelight.sveltekit.navigation.type': 'link',
       },
     });
   });
@@ -303,13 +303,13 @@ test.describe('performance events', () => {
           op: 'navigation',
           origin: 'auto.navigation.sveltekit',
           data: {
-            'sentry.origin': 'auto.navigation.sveltekit',
-            'sentry.op': 'navigation',
-            'sentry.segment.name.source': 'route',
-            'sentry.sveltekit.navigation.type': 'link',
-            'sentry.sveltekit.navigation.from': '/',
-            'sentry.sveltekit.navigation.to': '/redirect1',
-            'sentry.sample_rate': 1,
+            'mytracelight.origin': 'auto.navigation.sveltekit',
+            'mytracelight.op': 'navigation',
+            'mytracelight.segment.name.source': 'route',
+            'mytracelight.sveltekit.navigation.type': 'link',
+            'mytracelight.sveltekit.navigation.from': '/',
+            'mytracelight.sveltekit.navigation.to': '/redirect1',
+            'mytracelight.sample_rate': 1,
             'url.path': '/redirect1',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/redirect1$/),
             'url.template': '/redirect1',
@@ -326,11 +326,11 @@ test.describe('performance events', () => {
       op: 'router',
       description: 'SvelteKit Route Change',
       data: {
-        'sentry.op': 'router',
-        'sentry.origin': 'auto.ui.sveltekit',
-        'sentry.sveltekit.navigation.from': '/',
-        'sentry.sveltekit.navigation.to': '/redirect1',
-        'sentry.sveltekit.navigation.type': 'link',
+        'mytracelight.op': 'router',
+        'mytracelight.origin': 'auto.ui.sveltekit',
+        'mytracelight.sveltekit.navigation.from': '/',
+        'mytracelight.sveltekit.navigation.to': '/redirect1',
+        'mytracelight.sveltekit.navigation.type': 'link',
       },
     });
 
@@ -343,13 +343,13 @@ test.describe('performance events', () => {
           op: 'navigation',
           origin: 'auto.navigation.sveltekit',
           data: {
-            'sentry.origin': 'auto.navigation.sveltekit',
-            'sentry.op': 'navigation',
-            'sentry.segment.name.source': 'route',
-            'sentry.sveltekit.navigation.type': 'link',
-            'sentry.sveltekit.navigation.from': '/',
-            'sentry.sveltekit.navigation.to': '/redirect2',
-            'sentry.sample_rate': 1,
+            'mytracelight.origin': 'auto.navigation.sveltekit',
+            'mytracelight.op': 'navigation',
+            'mytracelight.segment.name.source': 'route',
+            'mytracelight.sveltekit.navigation.type': 'link',
+            'mytracelight.sveltekit.navigation.from': '/',
+            'mytracelight.sveltekit.navigation.to': '/redirect2',
+            'mytracelight.sample_rate': 1,
             'url.path': '/redirect2',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/redirect2$/),
             'url.template': '/redirect2',
@@ -366,11 +366,11 @@ test.describe('performance events', () => {
       op: 'router',
       description: 'SvelteKit Route Change',
       data: {
-        'sentry.op': 'router',
-        'sentry.origin': 'auto.ui.sveltekit',
-        'sentry.sveltekit.navigation.from': '/',
-        'sentry.sveltekit.navigation.to': '/redirect2',
-        'sentry.sveltekit.navigation.type': 'link',
+        'mytracelight.op': 'router',
+        'mytracelight.origin': 'auto.ui.sveltekit',
+        'mytracelight.sveltekit.navigation.from': '/',
+        'mytracelight.sveltekit.navigation.to': '/redirect2',
+        'mytracelight.sveltekit.navigation.type': 'link',
       },
     });
 
@@ -383,13 +383,13 @@ test.describe('performance events', () => {
           op: 'navigation',
           origin: 'auto.navigation.sveltekit',
           data: {
-            'sentry.origin': 'auto.navigation.sveltekit',
-            'sentry.op': 'navigation',
-            'sentry.segment.name.source': 'route',
-            'sentry.sveltekit.navigation.type': 'link',
-            'sentry.sveltekit.navigation.from': '/',
-            'sentry.sveltekit.navigation.to': '/users/[id]',
-            'sentry.sample_rate': 1,
+            'mytracelight.origin': 'auto.navigation.sveltekit',
+            'mytracelight.op': 'navigation',
+            'mytracelight.segment.name.source': 'route',
+            'mytracelight.sveltekit.navigation.type': 'link',
+            'mytracelight.sveltekit.navigation.from': '/',
+            'mytracelight.sveltekit.navigation.to': '/users/[id]',
+            'mytracelight.sample_rate': 1,
             'url.path': '/users/789',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/789$/),
             'url.template': '/users/[id]',
@@ -406,11 +406,11 @@ test.describe('performance events', () => {
       op: 'router',
       description: 'SvelteKit Route Change',
       data: {
-        'sentry.op': 'router',
-        'sentry.origin': 'auto.ui.sveltekit',
-        'sentry.sveltekit.navigation.from': '/',
-        'sentry.sveltekit.navigation.to': '/users/[id]',
-        'sentry.sveltekit.navigation.type': 'link',
+        'mytracelight.op': 'router',
+        'mytracelight.origin': 'auto.ui.sveltekit',
+        'mytracelight.sveltekit.navigation.from': '/',
+        'mytracelight.sveltekit.navigation.to': '/users/[id]',
+        'mytracelight.sveltekit.navigation.type': 'link',
       },
     });
   });

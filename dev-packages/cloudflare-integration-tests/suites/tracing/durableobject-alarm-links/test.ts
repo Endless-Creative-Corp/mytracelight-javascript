@@ -3,7 +3,7 @@ import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
 
-it('alarm links to the trace that scheduled it via sentry.previous_trace', async ({ signal }) => {
+it('alarm links to the trace that scheduled it via mytracelight.previous_trace', async ({ signal }) => {
   let setAlarmSpan: SerializedStreamedSpan | undefined;
   let alarmSpan: SerializedStreamedSpan | undefined;
   const testId = Date.now().toString();
@@ -21,7 +21,7 @@ it('alarm links to the trace that scheduled it via sentry.previous_trace', async
 
       expect(segmentSpan?.name).toBe('setAlarm');
       expect(getSpanOp(segmentSpan!)).toBe('rpc');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.durable_object',
       });
@@ -32,7 +32,7 @@ it('alarm links to the trace that scheduled it via sentry.previous_trace', async
 
       expect(segmentSpan?.name).toBe('alarm');
       expect(getSpanOp(segmentSpan!)).toBe('function');
-      expect(segmentSpan?.attributes['sentry.origin']).toEqual({
+      expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({
         type: 'string',
         value: 'auto.faas.cloudflare.durable_object',
       });
@@ -44,7 +44,7 @@ it('alarm links to the trace that scheduled it via sentry.previous_trace', async
   await runner.makeRequest('get', `/set-alarm?id=${testId}`);
   await runner.completed();
 
-  const previousTrace = alarmSpan?.attributes['sentry.previous_trace']?.value as string | undefined;
+  const previousTrace = alarmSpan?.attributes['mytracelight.previous_trace']?.value as string | undefined;
 
   expect(previousTrace).toBeDefined();
   expect(previousTrace).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-[01]$/);

@@ -1,6 +1,11 @@
 import { isSpanContextValid, trace } from '@opentelemetry/api';
 import type { IntegrationFn } from '@mytracelight/core';
-import { defineIntegration, dsnFromString, MYTRACELIGHT_API_VERSION, registerExternalPropagationContext } from '@mytracelight/core';
+import {
+  defineIntegration,
+  dsnFromString,
+  MYTRACELIGHT_API_VERSION,
+  registerExternalPropagationContext,
+} from '@mytracelight/core';
 
 const INTEGRATION_NAME = 'OpenTelemetry' as const;
 
@@ -86,7 +91,7 @@ export function getOtlpTracesEndpoint(dsn: string): { url: string; headers: Reco
   return {
     url: `${protocol}://${host}${portSuffix}${basePath}/api/${projectId}/integration/otlp/v1/traces/`,
     headers: {
-      'X-Sentry-Auth': `Sentry sentry_version=${MYTRACELIGHT_API_VERSION}, sentry_key=${publicKey}`,
+      'X-MyTraceLight-Auth': `MyTraceLight mytracelight_version=${MYTRACELIGHT_API_VERSION}, mytracelight_key=${publicKey}`,
     },
   };
 }

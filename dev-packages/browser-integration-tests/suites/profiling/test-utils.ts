@@ -11,7 +11,6 @@ const CHUNK_SAMPLE_TIMESTAMP_EPSILON_SEC = 1e-5;
 
 /**
  * Validates the metadata of a profile chunk envelope.
- * https://develop.sentry.dev/sdk/telemetry/profiles/sample-format-v2/
  */
 export function validateProfilePayloadMetadata(profileChunk: ProfileChunk): void {
   expect(profileChunk.version).toBe('2');

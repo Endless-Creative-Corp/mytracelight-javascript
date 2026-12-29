@@ -1,4 +1,4 @@
-import { HTTP_REQUEST_METHOD } from '@sentry/conventions/attributes';
+import { HTTP_REQUEST_METHOD } from '@mytracelight/conventions/attributes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as breadcrumbsModule from '../../../src/breadcrumbs';
 import * as currentScopesModule from '../../../src/currentScopes';
@@ -129,8 +129,8 @@ describe('createFetchIntegration', () => {
   it('does not instrument outgoing requests to MyTraceLight', () => {
     const handler = setupIntegration(fetchIntegration(), client);
     handler({
-      fetchData: { url: 'https://dsn.ingest.mytracelight.my.id/1337?sentry_key=public', method: 'POST' },
-      args: ['https://dsn.ingest.mytracelight.my.id/1337?sentry_key=public'],
+      fetchData: { url: 'https://dsn.ingest.mytracelight.my.id/1337?mytracelight_key=public', method: 'POST' },
+      args: ['https://dsn.ingest.mytracelight.my.id/1337?mytracelight_key=public'],
       startTimestamp: Date.now(),
     });
 

@@ -16,5 +16,5 @@ test('names the routing span with the low cardinality fallback', async ({ page }
   // Angular resolves the parameterized route at `ResolveEnd` and applies it to the root span, so a
   // streamed routing span has nothing low cardinality to use and takes the static fallback.
   expect(routingSpan.name).toBe('Router');
-  expect(routingSpan.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.ui.angular' });
+  expect(routingSpan.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.ui.angular' });
 });

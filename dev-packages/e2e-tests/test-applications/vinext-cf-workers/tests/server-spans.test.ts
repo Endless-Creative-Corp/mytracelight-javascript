@@ -18,12 +18,12 @@ test('Sends the Next.js spans of a page in the request span of the Worker', asyn
   expect(spans.filter(span => span.is_segment)).toEqual([segmentSpan]);
   expect(spans.filter(span => getSpanOp(span) === 'http.server')).toEqual([segmentSpan]);
   expect(segmentSpan.name).toBe('GET /parameterized/[id]');
-  expect(segmentSpan.attributes['sentry.op']?.value).toBe('http.server');
-  expect(segmentSpan.attributes['sentry.origin']?.value).toBe('auto.http.cloudflare');
-  expect(segmentSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(segmentSpan.attributes['mytracelight.op']?.value).toBe('http.server');
+  expect(segmentSpan.attributes['mytracelight.origin']?.value).toBe('auto.http.cloudflare');
+  expect(segmentSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(segmentSpan.attributes['http.route']?.value).toBe('/parameterized/[id]');
   expect(segmentSpan.attributes['http.response.status_code']?.value).toBe(200);
-  expect(renderSpan.attributes['sentry.segment.id']?.value).toBe(segmentSpan.span_id);
+  expect(renderSpan.attributes['mytracelight.segment.id']?.value).toBe(segmentSpan.span_id);
 });
 
 test('Sends the Next.js spans of a route handler in the request span of the Worker', async ({ request }) => {
@@ -43,10 +43,10 @@ test('Sends the Next.js spans of a route handler in the request span of the Work
   expect(spans.filter(span => span.is_segment)).toEqual([segmentSpan]);
   expect(spans.filter(span => getSpanOp(span) === 'http.server')).toEqual([segmentSpan]);
   expect(segmentSpan.name).toBe('GET /api/hello');
-  expect(segmentSpan.attributes['sentry.origin']?.value).toBe('auto.http.cloudflare');
+  expect(segmentSpan.attributes['mytracelight.origin']?.value).toBe('auto.http.cloudflare');
   expect(segmentSpan.attributes['http.route']?.value).toBe('/api/hello');
   expect(segmentSpan.attributes['http.response.status_code']?.value).toBe(200);
-  expect(handlerSpan.attributes['sentry.segment.id']?.value).toBe(segmentSpan.span_id);
+  expect(handlerSpan.attributes['mytracelight.segment.id']?.value).toBe(segmentSpan.span_id);
 });
 
 test('Continues an incoming trace in the request span of the Worker', async ({ request }) => {
@@ -62,8 +62,8 @@ test('Continues an incoming trace in the request span of the Worker', async ({ r
 
   await request.get('/parameterized/42', {
     headers: {
-      'sentry-trace': `${traceId}-${parentSpanId}-1`,
-      baggage: `sentry-trace_id=${traceId},sentry-sample_rate=1,sentry-sampled=true`,
+      'mytracelight-trace': `${traceId}-${parentSpanId}-1`,
+      baggage: `mytracelight-trace_id=${traceId},mytracelight-sample_rate=1,mytracelight-sampled=true`,
     },
   });
 
@@ -75,6 +75,6 @@ test('Continues an incoming trace in the request span of the Worker', async ({ r
 
   expect(spans.filter(span => span.trace_id === traceId && span.is_segment)).toEqual([segmentSpan]);
   expect(segmentSpan.parent_span_id).toBe(parentSpanId);
-  expect(segmentSpan.attributes['sentry.origin']?.value).toBe('auto.http.cloudflare');
-  expect(renderSpan.attributes['sentry.segment.id']?.value).toBe(segmentSpan.span_id);
+  expect(segmentSpan.attributes['mytracelight.origin']?.value).toBe('auto.http.cloudflare');
+  expect(renderSpan.attributes['mytracelight.segment.id']?.value).toBe(segmentSpan.span_id);
 });

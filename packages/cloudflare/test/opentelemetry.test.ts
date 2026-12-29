@@ -78,17 +78,17 @@ describe('opentelemetry compatibility', () => {
     expect(transactionEvent?.spans?.length).toBe(0);
     expect(transactionEvent?.transaction).toBe('test');
     expect(transactionEvent?.contexts?.trace?.data).toEqual({
-      'sentry.origin': 'manual',
-      'sentry.sample_rate': 1,
-      'sentry.segment.name.source': 'custom',
+      'mytracelight.origin': 'manual',
+      'mytracelight.sample_rate': 1,
+      'mytracelight.segment.name.source': 'custom',
     });
 
     expect(transactionEvent2?.spans?.length).toBe(1);
     expect(transactionEvent2?.transaction).toBe('test 2');
     expect(transactionEvent2?.contexts?.trace?.data).toEqual({
-      'sentry.origin': 'manual',
-      'sentry.sample_rate': 1,
-      'sentry.segment.name.source': 'custom',
+      'mytracelight.origin': 'manual',
+      'mytracelight.sample_rate': 1,
+      'mytracelight.segment.name.source': 'custom',
       'test.attribute': 'test',
     });
 
@@ -96,7 +96,7 @@ describe('opentelemetry compatibility', () => {
       expect.objectContaining({
         description: 'test 3',
         data: {
-          'sentry.origin': 'manual',
+          'mytracelight.origin': 'manual',
           'test.attribute': 'test2',
         },
       }),
@@ -132,16 +132,16 @@ describe('opentelemetry compatibility', () => {
     expect(transactionEvent?.spans?.length).toBe(1);
     expect(transactionEvent?.transaction).toBe('mytracelight span');
     expect(transactionEvent?.contexts?.trace?.data).toEqual({
-      'sentry.origin': 'manual',
-      'sentry.sample_rate': 1,
-      'sentry.segment.name.source': 'custom',
+      'mytracelight.origin': 'manual',
+      'mytracelight.sample_rate': 1,
+      'mytracelight.segment.name.source': 'custom',
     });
 
     expect(transactionEvent?.spans).toEqual([
       expect.objectContaining({
         description: 'otel span',
         data: {
-          'sentry.origin': 'manual',
+          'mytracelight.origin': 'manual',
         },
       }),
     ]);

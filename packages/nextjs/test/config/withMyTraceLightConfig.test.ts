@@ -30,17 +30,20 @@ describe('withMyTraceLightConfig', () => {
 
   // `next.config.js` / `next.config.mjs` get no type checking, so this warning is the only signal
   // those users receive that the option is gone.
-  describe('removed `unstable_sentryWebpackPluginOptions`', () => {
+  describe('removed `unstable_mytracelightWebpackPluginOptions`', () => {
     it.each([
-      ['top-level', { unstable_sentryWebpackPluginOptions: { applicationKey: 'my-app' } }],
-      ['nested under `webpack`', { webpack: { unstable_sentryWebpackPluginOptions: { applicationKey: 'my-app' } } }],
+      ['top-level', { unstable_mytracelightWebpackPluginOptions: { applicationKey: 'my-app' } }],
+      [
+        'nested under `webpack`',
+        { webpack: { unstable_mytracelightWebpackPluginOptions: { applicationKey: 'my-app' } } },
+      ],
     ])('warns when set %s', (_name, mytracelightBuildOptions) => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-      // @ts-expect-error - removed in v11, but JS configs get no type checking
+      // @ts-expect-error - not an option, but JS configs get no type checking
       materializeFinalNextConfig(exportedNextConfig, undefined, mytracelightBuildOptions);
 
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_sentryWebpackPluginOptions'));
+      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_mytracelightWebpackPluginOptions'));
 
       consoleWarnSpy.mockRestore();
     });
@@ -280,7 +283,11 @@ describe('withMyTraceLightConfig', () => {
       const mytracelightOptionsWithFalse = {
         webpack: { disableMyTraceLightConfig: false },
       };
-      const finalConfigWithFalse = materializeFinalNextConfig(configWithWebpack, undefined, mytracelightOptionsWithFalse);
+      const finalConfigWithFalse = materializeFinalNextConfig(
+        configWithWebpack,
+        undefined,
+        mytracelightOptionsWithFalse,
+      );
       expect(finalConfigWithFalse.webpack).toBe(originalWebpackFunction);
 
       const finalConfigWithUndefined = materializeFinalNextConfig(configWithWebpack);
@@ -771,25 +778,28 @@ describe('withMyTraceLightConfig', () => {
         {},
         { compiler: { runAfterProductionCompile: 'not a function' } },
       ],
-    ])('does not enable productionBrowserSourceMaps when %s', (_, mytracelightOptions: MyTraceLightBuildOptions, nextConfig) => {
-      process.env.TURBOPACK = '1';
-      vi.spyOn(util, 'getNextjsVersion').mockReturnValue('15.4.1');
-      vi.spyOn(console, 'warn').mockImplementation(() => {});
+    ])(
+      'does not enable productionBrowserSourceMaps when %s',
+      (_, mytracelightOptions: MyTraceLightBuildOptions, nextConfig) => {
+        process.env.TURBOPACK = '1';
+        vi.spyOn(util, 'getNextjsVersion').mockReturnValue('15.4.1');
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      const cleanConfig = { ...exportedNextConfig, ...nextConfig };
-      delete cleanConfig.productionBrowserSourceMaps;
+        const cleanConfig = { ...exportedNextConfig, ...nextConfig };
+        delete cleanConfig.productionBrowserSourceMaps;
 
-      const finalConfig = materializeFinalNextConfig(
-        cleanConfig as typeof exportedNextConfig,
-        undefined,
-        mytracelightOptions,
-      );
+        const finalConfig = materializeFinalNextConfig(
+          cleanConfig as typeof exportedNextConfig,
+          undefined,
+          mytracelightOptions,
+        );
 
-      // Only the hook uploads and deletes the source maps of a turbopack build. Without it they
-      // would be served publicly from `.next/static`.
-      expect(finalConfig.productionBrowserSourceMaps).toBeUndefined();
-      expect(getDeleteSourceMapsOption(mytracelightOptions)).toBeUndefined();
-    });
+        // Only the hook uploads and deletes the source maps of a turbopack build. Without it they
+        // would be served publicly from `.next/static`.
+        expect(finalConfig.productionBrowserSourceMaps).toBeUndefined();
+        expect(getDeleteSourceMapsOption(mytracelightOptions)).toBeUndefined();
+      },
+    );
 
     it('enables productionBrowserSourceMaps without the hook when `sourcemaps.delete` is `false`', () => {
       process.env.TURBOPACK = '1';
@@ -1053,7 +1063,7 @@ describe('withMyTraceLightConfig', () => {
 
         expect(finalConfig.productionBrowserSourceMaps).toBe(true);
         expect(getDeleteSourceMapsOption(mytracelightOptions)).toBe(true);
-        expect(finalConfig.env).toHaveProperty('_sentryTunnelRoute', '/custom-tunnel');
+        expect(finalConfig.env).toHaveProperty('_mytracelightTunnelRoute', '/custom-tunnel');
       });
 
       it('works correctly with custom release configuration', () => {
@@ -1079,7 +1089,7 @@ describe('withMyTraceLightConfig', () => {
 
         expect(finalConfig.productionBrowserSourceMaps).toBe(true);
         expect(getDeleteSourceMapsOption(mytracelightOptions)).toBe(true);
-        expect(finalConfig.env).toHaveProperty('_sentryRelease', 'custom-release-1.0.0');
+        expect(finalConfig.env).toHaveProperty('_mytracelightRelease', 'custom-release-1.0.0');
 
         // Restore original env var
         if (originalMyTraceLightRelease) {
@@ -1150,7 +1160,7 @@ describe('withMyTraceLightConfig', () => {
       const finalConfig = materializeFinalNextConfig(exportedNextConfig, undefined, mytracelightOptions);
 
       // Should not inject release into environment when create is false
-      expect(finalConfig.env).not.toHaveProperty('_sentryRelease');
+      expect(finalConfig.env).not.toHaveProperty('_mytracelightRelease');
     });
 
     it('injects release when create is true (default)', () => {
@@ -1164,7 +1174,7 @@ describe('withMyTraceLightConfig', () => {
       const finalConfig = materializeFinalNextConfig(exportedNextConfig, undefined, mytracelightOptions);
 
       // Should inject release into environment when create is true
-      expect(finalConfig.env).toHaveProperty('_sentryRelease', 'test-release@1.0.0');
+      expect(finalConfig.env).toHaveProperty('_mytracelightRelease', 'test-release@1.0.0');
     });
 
     it('injects release with explicit name', () => {
@@ -1177,7 +1187,7 @@ describe('withMyTraceLightConfig', () => {
       const finalConfig = materializeFinalNextConfig(exportedNextConfig, undefined, mytracelightOptions);
 
       // Should inject the explicit release name
-      expect(finalConfig.env).toHaveProperty('_sentryRelease', 'custom-release-v2.1.0');
+      expect(finalConfig.env).toHaveProperty('_mytracelightRelease', 'custom-release-v2.1.0');
     });
 
     it('falls back to MYTRACELIGHT_RELEASE environment variable when no explicit name provided', () => {
@@ -1191,7 +1201,7 @@ describe('withMyTraceLightConfig', () => {
 
       const finalConfig = materializeFinalNextConfig(exportedNextConfig, undefined, mytracelightOptions);
 
-      expect(finalConfig.env).toHaveProperty('_sentryRelease', 'env-release-1.5.0');
+      expect(finalConfig.env).toHaveProperty('_mytracelightRelease', 'env-release-1.5.0');
     });
   });
 
@@ -1923,9 +1933,9 @@ describe('withMyTraceLightConfig', () => {
       );
 
       // Ensure other functionality still works
-      expect(finalConfig.env).toHaveProperty('_sentryTunnelRoute', '/tunnel');
+      expect(finalConfig.env).toHaveProperty('_mytracelightTunnelRoute', '/tunnel');
       // Release name should be set (from git or environment)
-      expect(finalConfig.env).toHaveProperty('_sentryRelease');
+      expect(finalConfig.env).toHaveProperty('_mytracelightRelease');
 
       consoleWarnSpy.mockRestore();
     });

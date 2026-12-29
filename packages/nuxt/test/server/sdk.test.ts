@@ -1,5 +1,5 @@
-import { HTTP_REQUEST_METHOD, SENTRY_OP, URL_PATH } from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { HTTP_REQUEST_METHOD, MYTRACELIGHT_OP, URL_PATH } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import { GLOBAL_OBJ, originalConsoleMethods } from '@mytracelight/core';
 import * as MyTraceLightNode from '@mytracelight/node';
 import { getGlobalScope, SDK_VERSION } from '@mytracelight/node';
@@ -17,7 +17,8 @@ describe('Nuxt Server SDK', () => {
     beforeEach(() => {
       vi.clearAllMocks();
       // Each test needs a fresh init; the double-init guard would otherwise skip every later call.
-      delete (globalThis as { __MYTRACELIGHT_NUXT_SERVER_INITIALIZED__?: boolean }).__MYTRACELIGHT_NUXT_SERVER_INITIALIZED__;
+      delete (globalThis as { __MYTRACELIGHT_NUXT_SERVER_INITIALIZED__?: boolean })
+        .__MYTRACELIGHT_NUXT_SERVER_INITIALIZED__;
       delete (globalThis as { __MYTRACELIGHT_NUXT_PRERENDER__?: boolean }).__MYTRACELIGHT_NUXT_PRERENDER__;
       MyTraceLightNode.getCurrentScope().setClient(undefined);
     });
@@ -111,7 +112,8 @@ describe('Nuxt Server SDK', () => {
         init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
         expect(
-          (globalThis as { __MYTRACELIGHT_NUXT_SERVER_INITIALIZED__?: boolean }).__MYTRACELIGHT_NUXT_SERVER_INITIALIZED__,
+          (globalThis as { __MYTRACELIGHT_NUXT_SERVER_INITIALIZED__?: boolean })
+            .__MYTRACELIGHT_NUXT_SERVER_INITIALIZED__,
         ).toBe(true);
       });
     });
@@ -265,7 +267,7 @@ describe('Nuxt Server SDK', () => {
         expect(callArgs?.environment).toBe('custom-env');
       });
 
-      it('uses SENTRY_ENVIRONMENT env var when options.environment is not provided', () => {
+      it('uses MYTRACELIGHT_ENVIRONMENT env var when options.environment is not provided', () => {
         process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
 
         init({
@@ -277,7 +279,7 @@ describe('Nuxt Server SDK', () => {
         expect(callArgs?.environment).toBe('env-from-variable');
       });
 
-      it('uses fallback environment when neither options.environment nor SENTRY_ENVIRONMENT is provided', () => {
+      it('uses fallback environment when neither options.environment nor MYTRACELIGHT_ENVIRONMENT is provided', () => {
         init({
           dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         });
@@ -315,7 +317,7 @@ describe('Nuxt Server SDK', () => {
         expect(nodeInit).toHaveBeenCalledWith(expect.objectContaining({ environment: 'production' }));
       });
 
-      it('prioritizes options.environment over SENTRY_ENVIRONMENT env var', () => {
+      it('prioritizes options.environment over MYTRACELIGHT_ENVIRONMENT env var', () => {
         process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
 
         init({
@@ -334,7 +336,7 @@ describe('Nuxt Server SDK', () => {
         MyTraceLightNode.startInactiveSpan({
           name: method,
           forceTransaction: true,
-          attributes: { [SENTRY_OP]: HTTP_SERVER, [URL_PATH]: path, [HTTP_REQUEST_METHOD]: method },
+          attributes: { [MYTRACELIGHT_OP]: HTTP_SERVER, [URL_PATH]: path, [HTTP_REQUEST_METHOD]: method },
         });
 
       it.each([

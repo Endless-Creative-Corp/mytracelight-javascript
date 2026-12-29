@@ -5,10 +5,10 @@ import {
   GEN_AI_OUTPUT_MESSAGES,
   GEN_AI_RESPONSE_STREAMING,
   GEN_AI_RESPONSE_TEXT,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_DECIDE, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_DECIDE, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 
 describe('LangGraph integration (v1)', () => {
@@ -34,8 +34,8 @@ describe('LangGraph integration (v1)', () => {
 
         expect(agentSpan.parent_span_id).toBe(rootSpan.span_id);
         expect(decideSpan.parent_span_id).toBe(agentSpan.span_id);
-        expect(decideSpan.attributes[SENTRY_OP].value).toBe(GEN_AI_DECIDE);
-        expect(decideSpan.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.langchain');
+        expect(decideSpan.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_DECIDE);
+        expect(decideSpan.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.langchain');
         expect(decideSpan.attributes[GEN_AI_AGENT_NAME].value).toBe('triage_graph');
         expect(JSON.parse(decideSpan.attributes[GEN_AI_INPUT_MESSAGES].value)).toEqual([
           {
@@ -73,7 +73,7 @@ describe('LangGraph integration (v1)', () => {
         const spans = await spansPromise;
         const decideSpan = spans.find(span => span.name === 'decide jev-latest')!;
 
-        expect(decideSpan.attributes[SENTRY_OP].value).toBe(GEN_AI_DECIDE);
+        expect(decideSpan.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_DECIDE);
         expect(decideSpan.attributes[GEN_AI_INPUT_MESSAGES]).toBeUndefined();
         expect(decideSpan.attributes[GEN_AI_OUTPUT_MESSAGES]).toBeUndefined();
       });
@@ -100,7 +100,7 @@ describe('LangGraph integration (v1)', () => {
         await runner.start().completed();
 
         const spans = await spansPromise;
-        const agentSpans = spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_INVOKE_AGENT);
+        const agentSpans = spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_INVOKE_AGENT);
         const agentSpanFor = (prompt: string) =>
           agentSpans.find(span => String(span.attributes[GEN_AI_INPUT_MESSAGES]?.value).includes(prompt));
         const byName = (name: string) => agentSpans.filter(span => span.name === `invoke_agent ${name}`);
@@ -114,7 +114,8 @@ describe('LangGraph integration (v1)', () => {
           expect(span.attributes[GEN_AI_RESPONSE_TEXT]?.value).toBe('[{"role":"assistant","content":"Sunny"}]');
           expect(
             spans.filter(
-              child => child.attributes[SENTRY_OP]?.value === GEN_AI_CHAT && child.parent_span_id === span.span_id,
+              child =>
+                child.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_CHAT && child.parent_span_id === span.span_id,
             ),
           ).toHaveLength(1);
         }

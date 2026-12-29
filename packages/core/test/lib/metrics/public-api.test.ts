@@ -77,7 +77,7 @@ describe('Metrics Public API', () => {
               value: 'GET',
               type: 'string',
             },
-            'sentry.timestamp.sequence': {
+            'mytracelight.timestamp.sequence': {
               value: expect.any(Number),
               type: 'integer',
             },
@@ -187,7 +187,7 @@ describe('Metrics Public API', () => {
               value: 'websocket',
               type: 'string',
             },
-            'sentry.timestamp.sequence': {
+            'mytracelight.timestamp.sequence': {
               value: expect.any(Number),
               type: 'integer',
             },
@@ -270,7 +270,7 @@ describe('Metrics Public API', () => {
               value: 'async',
               type: 'string',
             },
-            'sentry.timestamp.sequence': {
+            'mytracelight.timestamp.sequence': {
               value: expect.any(Number),
               type: 'integer',
             },

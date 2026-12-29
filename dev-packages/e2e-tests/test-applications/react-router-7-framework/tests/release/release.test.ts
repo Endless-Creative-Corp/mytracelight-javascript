@@ -9,7 +9,7 @@ test.describe('release', () => {
   test('is in the page that the build prerenders', () => {
     const html = readFileSync(path.join(CLIENT_BUILD, 'performance/static/index.html'), 'utf8');
 
-    expect(html).toContain(`<meta name="sentry-release" content="${RELEASE}"/>`);
+    expect(html).toContain(`<meta name="mytracelight-release" content="${RELEASE}"/>`);
   });
 
   test('is not in the content-hashed client assets', () => {

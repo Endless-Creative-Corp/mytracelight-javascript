@@ -41,6 +41,6 @@ test('Sends a well-formed span for a node-runtime pages-router API route', async
 
   expect(getSpanOp(span)).toBe('http.server');
   expect(span.status).toBe('ok');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(span.attributes['http.route']?.value).toBe('/api/endpoint');
 });

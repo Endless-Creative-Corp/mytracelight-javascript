@@ -6,8 +6,8 @@
  * call runs). Resolver spans use the same origin/op/field attributes as the native subscriber.
  */
 
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { GRAPHQL } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { GRAPHQL } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   getClient,
@@ -181,8 +181,8 @@ function createFieldIfNotExists(
 
 function createResolverSpan(info: GraphQLResolveInfo, path: string[], parentSpan?: Span): Span {
   const attributes: SpanAttributes = {
-    [SENTRY_ORIGIN]: ORIGIN,
-    [SENTRY_OP]: GRAPHQL,
+    [MYTRACELIGHT_ORIGIN]: ORIGIN,
+    [MYTRACELIGHT_OP]: GRAPHQL,
     [GRAPHQL_PROCESSING_TYPE]: PROCESSING_TYPE_RESOLVE,
     [GRAPHQL_FIELD_NAME]: info.fieldName,
     [GRAPHQL_FIELD_PATH]: path.join('.'),

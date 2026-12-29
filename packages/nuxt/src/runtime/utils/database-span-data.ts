@@ -1,4 +1,4 @@
-import { DB_NAMESPACE, SERVER_ADDRESS, SERVER_PORT } from '@sentry/conventions/attributes';
+import { DB_NAMESPACE, SERVER_ADDRESS, SERVER_PORT } from '@mytracelight/conventions/attributes';
 import type { ConnectorName } from 'db0';
 
 export interface DatabaseSpanData {

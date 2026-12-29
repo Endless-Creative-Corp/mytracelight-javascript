@@ -1,4 +1,4 @@
-import { BROWSER_REQUEST, PAGELOAD, RESOURCE_IMG } from '@sentry/conventions/op';
+import { BROWSER_REQUEST, PAGELOAD, RESOURCE_IMG } from '@mytracelight/conventions/op';
 import { expect } from '@playwright/test';
 import type { Event } from '@mytracelight/core';
 import { mytracelightTest } from '../../../../utils/fixtures';

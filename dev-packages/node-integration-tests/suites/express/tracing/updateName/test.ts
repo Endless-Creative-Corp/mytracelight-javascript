@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createCjsTests } from '../../../../utils/runner';
 
@@ -17,7 +17,10 @@ describe('express tracing - updateName', () => {
           span: container => {
             const serverSpan = container.items.find(item => item.is_segment);
             expect(serverSpan?.name).toBe('new-name');
-            expect(serverSpan?.attributes[SENTRY_SEGMENT_NAME_SOURCE]).toEqual({ type: 'string', value: 'custom' });
+            expect(serverSpan?.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toEqual({
+              type: 'string',
+              value: 'custom',
+            });
           },
         })
         .start();
@@ -34,8 +37,8 @@ describe('express tracing - updateName', () => {
             expect(serverSpan).toMatchObject({
               name: 'new-name',
               attributes: expect.objectContaining({
-                'sentry.op': { type: 'string', value: 'http.server' },
-                [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
+                'mytracelight.op': { type: 'string', value: 'http.server' },
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
               }),
             });
           },
@@ -54,8 +57,8 @@ describe('express tracing - updateName', () => {
             expect(serverSpan).toMatchObject({
               name: 'new-name',
               attributes: expect.objectContaining({
-                'sentry.op': { type: 'string', value: 'http.server' },
-                [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'component' },
+                'mytracelight.op': { type: 'string', value: 'http.server' },
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'component' },
               }),
             });
           },

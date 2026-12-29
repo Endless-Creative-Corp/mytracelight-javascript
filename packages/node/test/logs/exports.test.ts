@@ -117,9 +117,9 @@ describe('Node Logger', () => {
           message: 'Hello John, your balance is 100',
           attributes: {
             userId: 123,
-            'sentry.message.template': 'Hello %s, your balance is %d',
-            'sentry.message.parameter.0': 'John',
-            'sentry.message.parameter.1': 100,
+            'mytracelight.message.template': 'Hello %s, your balance is %d',
+            'mytracelight.message.parameter.0': 'John',
+            'mytracelight.message.parameter.1': 100,
           },
         },
         undefined,
@@ -133,9 +133,9 @@ describe('Node Logger', () => {
           level: 'debug',
           message: 'User Alice logged in from mobile',
           attributes: {
-            'sentry.message.template': 'User %s logged in from %s',
-            'sentry.message.parameter.0': 'Alice',
-            'sentry.message.parameter.1': 'mobile',
+            'mytracelight.message.template': 'User %s logged in from %s',
+            'mytracelight.message.parameter.0': 'Alice',
+            'mytracelight.message.parameter.1': 'mobile',
           },
         },
         undefined,
@@ -148,8 +148,8 @@ describe('Node Logger', () => {
         {
           level: 'info',
           message: expect.objectContaining({
-            __sentry_template_string__: 'Hello %s, your balance is %s',
-            __sentry_template_values__: ['John', 100],
+            __mytracelight_template_string__: 'Hello %s, your balance is %s',
+            __mytracelight_template_values__: ['John', 100],
           }),
           attributes: {
             userId: 123,
@@ -165,8 +165,8 @@ describe('Node Logger', () => {
         {
           level: 'debug',
           message: expect.objectContaining({
-            __sentry_template_string__: 'User %s logged in from %s',
-            __sentry_template_values__: ['Alice', 'mobile'],
+            __mytracelight_template_string__: 'User %s logged in from %s',
+            __mytracelight_template_values__: ['Alice', 'mobile'],
           }),
         },
         undefined,
@@ -195,9 +195,9 @@ describe('Node Logger', () => {
           level: 'debug',
           message: 'User Alice logged in from mobile',
           attributes: {
-            'sentry.message.template': 'User %s logged in from %s',
-            'sentry.message.parameter.0': 'Alice',
-            'sentry.message.parameter.1': 'mobile',
+            'mytracelight.message.template': 'User %s logged in from %s',
+            'mytracelight.message.parameter.0': 'Alice',
+            'mytracelight.message.parameter.1': 'mobile',
           },
         },
         customScope,
@@ -211,8 +211,8 @@ describe('Node Logger', () => {
         {
           level: 'debug',
           message: expect.objectContaining({
-            __sentry_template_string__: 'User %s logged in from %s',
-            __sentry_template_values__: ['Alice', 'mobile'],
+            __mytracelight_template_string__: 'User %s logged in from %s',
+            __mytracelight_template_values__: ['Alice', 'mobile'],
           }),
         },
         customScope,

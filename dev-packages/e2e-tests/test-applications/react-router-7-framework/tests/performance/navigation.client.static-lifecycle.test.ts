@@ -26,9 +26,9 @@ test.describe('client - navigation performance', () => {
           span_id: expect.any(String),
           trace_id: expect.any(String),
           data: {
-            'sentry.origin': 'auto.navigation.react_router',
-            'sentry.op': 'navigation',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.origin': 'auto.navigation.react_router',
+            'mytracelight.op': 'navigation',
+            'mytracelight.segment.name.source': 'route',
             'url.template': '/performance/ssr',
             'url.path': '/performance/ssr',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/performance\/ssr$/),
@@ -87,7 +87,7 @@ test.describe('client - navigation performance', () => {
           op: 'navigation',
           origin: 'auto.navigation.react_router',
           data: {
-            'sentry.segment.name.source': 'route',
+            'mytracelight.segment.name.source': 'route',
             'url.template': '/performance/with/:param',
             'url.path': '/performance/with/object-nav',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/performance\/with\/object-nav\?foo=bar$/),
@@ -157,9 +157,9 @@ test.describe('client - navigation performance', () => {
           span_id: expect.any(String),
           trace_id: expect.any(String),
           data: {
-            'sentry.origin': 'auto.navigation.react_router',
-            'sentry.op': 'navigation',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.origin': 'auto.navigation.react_router',
+            'mytracelight.op': 'navigation',
+            'mytracelight.segment.name.source': 'route',
             'url.template': '/performance/with/:param',
             'url.path': '/performance/with/mytracelight',
             'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/performance\/with\/mytracelight$/),
@@ -225,9 +225,9 @@ test.describe('client - navigation performance', () => {
           op: 'navigation',
           origin: 'auto.navigation.react_router',
           data: {
-            'sentry.segment.name.source': 'route',
-            'sentry.op': 'navigation',
-            'sentry.origin': 'auto.navigation.react_router',
+            'mytracelight.segment.name.source': 'route',
+            'mytracelight.op': 'navigation',
+            'mytracelight.origin': 'auto.navigation.react_router',
             'url.template': '/performance',
             // react-router-serve 301-redirects the bare index route to a trailing slash
             'url.path': '/performance/',

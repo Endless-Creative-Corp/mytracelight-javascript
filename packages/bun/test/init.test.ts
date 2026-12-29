@@ -1,4 +1,4 @@
-import { GEN_AI_CONVERSATION_ID } from '@sentry/conventions/attributes';
+import { GEN_AI_CONVERSATION_ID } from '@mytracelight/conventions/attributes';
 import { getCurrentScope, type Integration } from '@mytracelight/core';
 import * as mytracelightServerUtils from '@mytracelight/server-utils';
 import type { Mock } from 'bun:test';

@@ -3,7 +3,7 @@ import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 
 function mcpSpans(container: SerializedStreamedSpanContainer): SerializedStreamedSpanContainer['items'] {
-  return container.items.filter(item => item.attributes['sentry.op']?.value === 'mcp.server');
+  return container.items.filter(item => item.attributes['mytracelight.op']?.value === 'mcp.server');
 }
 
 function assertInitializeSpan(container: SerializedStreamedSpanContainer): void {
@@ -15,8 +15,11 @@ function assertInitializeSpan(container: SerializedStreamedSpanContainer): void 
   const initializeSpan = initializeSpans[0]!;
   expect(initializeSpan.name).toBe('initialize');
   expect(initializeSpan.status).toBe('ok');
-  expect(initializeSpan.attributes['sentry.op']).toEqual({ type: 'string', value: 'mcp.server' });
-  expect(initializeSpan.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.function.mcp_server' });
+  expect(initializeSpan.attributes['mytracelight.op']).toEqual({ type: 'string', value: 'mcp.server' });
+  expect(initializeSpan.attributes['mytracelight.origin']).toEqual({
+    type: 'string',
+    value: 'auto.function.mcp_server',
+  });
   expect(initializeSpan.attributes['test.mcp.initialize_spans_started']).toEqual({ type: 'integer', value: 1 });
 }
 

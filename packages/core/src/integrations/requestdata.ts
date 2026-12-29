@@ -19,13 +19,13 @@ import { getClientIPAddress } from '../utils/clientIPAddress';
 import { ipHeaderNames } from '../vendor/getIpAddress';
 import { safeSetSpanJSONAttributes } from '../tracing/spans/captureSpan';
 import {
-  SENTRY_IS_LOCALHOST,
+  MYTRACELIGHT_IS_LOCALHOST,
   URL_FULL,
   URL_QUERY,
   USER_IP_ADDRESS,
   HTTP_REQUEST_BODY_DATA,
   HTTP_REQUEST_METHOD,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 
 type RequestDataIncludeOptions = {
   cookies?: boolean;
@@ -40,7 +40,7 @@ type RequestDataIntegrationOptions = {
   /**
    * Defines what request data should be collected.
    *
-   * @deprecated Use `dataCollection` from the `init()` options instead. Check the docs for more info: https://docs.mytracelight.my.id/platforms/javascript/configuration/options/#dataCollection
+   * @deprecated Use `dataCollection` from the `init()` options instead. Check the docs for more info: https://app.mytracelight.my.id/docs/platforms/javascript
    */
   include?: RequestDataIncludeOptions;
 };
@@ -107,7 +107,7 @@ const _requestDataIntegration = ((options: RequestDataIntegrationOptions = {}) =
       // This attribute is used by the "Filter out localhost events" feature on the MyTraceLight backend.
       // Therefore, it's set on every span, not just the segment span.
       safeSetSpanJSONAttributes(span, {
-        [SENTRY_IS_LOCALHOST]: isLocalhostSpan(sdkProcessingMetadata, user.ip_address),
+        [MYTRACELIGHT_IS_LOCALHOST]: isLocalhostSpan(sdkProcessingMetadata, user.ip_address),
       });
     },
     processSegmentSpan(span, client) {

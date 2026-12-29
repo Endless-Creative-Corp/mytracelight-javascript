@@ -39,8 +39,10 @@ class NextjsCloudflarePropagator extends NextMyTraceLightPropagator {
     // on Workers where `process.cwd()` is `/bundle`. When the root span of `withMyTraceLight` already continued that trace,
     // this would start the Next.js request span as a second segment under the upstream span.
     const activeSpan = trace.getSpan(context.active());
-    const mytracelightTrace = getter.get(carrier, 'sentry-trace');
-    const incoming = extractTraceparentData(Array.isArray(mytracelightTrace) ? mytracelightTrace[0] : mytracelightTrace);
+    const mytracelightTrace = getter.get(carrier, 'mytracelight-trace');
+    const incoming = extractTraceparentData(
+      Array.isArray(mytracelightTrace) ? mytracelightTrace[0] : mytracelightTrace,
+    );
     if (
       activeSpan &&
       incoming?.parentSpanId &&
@@ -61,7 +63,7 @@ const nextjsIntegration = defineIntegration(() => ({
       markPrerendersOnTracerProvider(getGlobalTracerProvider());
       propagation.setGlobalPropagator(new NextjsCloudflarePropagator());
     }
-    client.getOptions().release ??= (GLOBAL_OBJ as { _sentryRelease?: string })._sentryRelease;
+    client.getOptions().release ??= (GLOBAL_OBJ as { _mytracelightRelease?: string })._mytracelightRelease;
     addNextjsServerSpanHooks(client);
     client.addEventProcessor(dropReactControlFlowErrorsEventProcessor);
     registerPrepareSpanScope(client);

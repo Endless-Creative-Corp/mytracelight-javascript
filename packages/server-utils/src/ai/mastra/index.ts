@@ -12,9 +12,9 @@ import {
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_RESPONSE_MODEL,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { GenAiSpanHooks, GenAiSpanResult } from '../core/span-hooks';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
@@ -82,8 +82,8 @@ const MAX_PARENT_WALK_DEPTH = 100;
 /**
  * Mastra `ObservabilityExporter` that turns tracing events into MyTraceLight spans.
  *
- * Never calls `MyTraceLight.init()` / `MyTraceLight.close()` — the community `@mastra/sentry` package does both
- * and replaces the app's client. No `@mastra/*` or `node:` imports.
+ * Never calls `MyTraceLight.init()` / `MyTraceLight.close()`, the app does that.
+ * No `@mastra/*` or `node:` imports.
  */
 export class MyTraceLightMastraExporter implements MastraObservabilityExporter {
   public name = MASTRA_EXPORTER_NAME;
@@ -188,8 +188,8 @@ export class MyTraceLightMastraExporter implements MastraObservabilityExporter {
         ...getSpanAttributes(span, recordingOptions),
         // Only on start, so the id from `MyTraceLight.setConversationId()`, applied on `spanStart`, is kept.
         [GEN_AI_CONVERSATION_ID]: span.attributes?.conversationId ?? span.metadata?.threadId,
-        [SENTRY_OP]: getOperation(span.type)?.op,
-        [SENTRY_ORIGIN]: MASTRA_ORIGIN,
+        [MYTRACELIGHT_OP]: getOperation(span.type)?.op,
+        [MYTRACELIGHT_ORIGIN]: MASTRA_ORIGIN,
       },
     });
     runGenAiSpanStart(this._options, mytracelightSpan, call);
@@ -205,7 +205,14 @@ export class MyTraceLightMastraExporter implements MastraObservabilityExporter {
       });
     }
 
-    this._trackSpan(span.id, { span: mytracelightSpan, call, spanType: span.type, usage: {}, recordingOptions, evaluation });
+    this._trackSpan(span.id, {
+      span: mytracelightSpan,
+      call,
+      spanType: span.type,
+      usage: {},
+      recordingOptions,
+      evaluation,
+    });
   }
 
   /** Track a started span, ending any MyTraceLight span that would otherwise be dropped without `end()`. */

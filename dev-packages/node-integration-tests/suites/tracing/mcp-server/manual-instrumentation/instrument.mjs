@@ -12,7 +12,7 @@ MyTraceLight.init({
 let initializeSpansStarted = 0;
 MyTraceLight.getClient()?.on('spanStart', span => {
   const attributes = MyTraceLight.spanToJSON(span).attributes;
-  if (attributes['sentry.op'] === 'mcp.server' && attributes['mcp.method.name'] === 'initialize') {
+  if (attributes['mytracelight.op'] === 'mcp.server' && attributes['mcp.method.name'] === 'initialize') {
     initializeSpansStarted += 1;
     span.setAttribute('test.mcp.initialize_spans_started', initializeSpansStarted);
   }

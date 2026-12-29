@@ -1,4 +1,9 @@
-import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@mytracelight/core';
+import type {
+  BaseTransportOptions,
+  Transport,
+  TransportMakeRequestResponse,
+  TransportRequest,
+} from '@mytracelight/core';
 import { createTransport, MYTRACELIGHT_BUFFER_FULL_ERROR, suppressTracing } from '@mytracelight/core';
 
 export interface VercelEdgeTransportOptions extends BaseTransportOptions {
@@ -91,7 +96,7 @@ export function makeEdgeTransport(options: VercelEdgeTransportOptions): Transpor
         return {
           statusCode: response.status,
           headers: {
-            'x-sentry-rate-limits': response.headers.get('X-Sentry-Rate-Limits'),
+            'x-mytracelight-rate-limits': response.headers.get('X-MyTraceLight-Rate-Limits'),
             'retry-after': response.headers.get('Retry-After'),
           },
         };

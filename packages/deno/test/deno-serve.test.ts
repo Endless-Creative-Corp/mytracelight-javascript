@@ -788,7 +788,7 @@ Deno.test('Deno.serve should filter PII request headers when configured', async 
   assertEquals(transaction?.contexts?.trace?.data?.['http.request.header.x-forwarded-for'], ['[Filtered]']);
 });
 
-Deno.test('Deno.serve should support distributed tracing with sentry-trace header', async () => {
+Deno.test('Deno.serve should support distributed tracing with mytracelight-trace header', async () => {
   resetGlobals();
   const transactionEvents: TransactionEvent[] = [];
 
@@ -812,15 +812,15 @@ Deno.test('Deno.serve should support distributed tracing with sentry-trace heade
 
   const addr = server.addr;
 
-  // Send request with sentry-trace header for distributed tracing
+  // Send request with mytracelight-trace header for distributed tracing
   const traceId = '12312012123120121231201212312012';
   const parentSpanId = '1231201212312012';
   const sampled = '1';
 
   const res = await fetch(`http://localhost:${addr.port}/test`, {
     headers: {
-      'sentry-trace': `${traceId}-${parentSpanId}-${sampled}`,
-      baggage: 'sentry-environment=production,sentry-release=1.0.0',
+      'mytracelight-trace': `${traceId}-${parentSpanId}-${sampled}`,
+      baggage: 'mytracelight-environment=production,mytracelight-release=1.0.0',
     },
   });
   assertEquals(await res.text(), 'OK');

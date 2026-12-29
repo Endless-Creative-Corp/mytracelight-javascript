@@ -17,7 +17,7 @@ vi.mock('@mytracelight/node', async importOriginal => {
 const getTraceMetaTagsSpy = vi
   .fn()
   .mockReturnValue(
-    '<meta name="sentry-trace" content="abc123-def456-1"/><meta name="baggage" content="sentry-trace_id=abc123"/>',
+    '<meta name="mytracelight-trace" content="abc123-def456-1"/><meta name="baggage" content="mytracelight-trace_id=abc123"/>',
   );
 
 vi.mock('@mytracelight/core', async importOriginal => {
@@ -121,14 +121,14 @@ describe('wrapFetchWithMyTraceLight', () => {
     const response = await serverEntry.fetch(request);
     const html = await response.text();
 
-    expect(html).toContain('<meta name="sentry-trace" content="abc123-def456-1"/>');
-    expect(html).toContain('<meta name="baggage" content="sentry-trace_id=abc123"/>');
+    expect(html).toContain('<meta name="mytracelight-trace" content="abc123-def456-1"/>');
+    expect(html).toContain('<meta name="baggage" content="mytracelight-trace_id=abc123"/>');
     expect(html).toContain('<meta charset="utf-8"/>');
 
     // No whitespace text node may appear directly after `<head>` or between the injected tags —
-    // React 19 whole-document hydration rejects unexpected text nodes in `<head>` (#21915).
+    // React 19 whole-document hydration rejects unexpected text nodes in `<head>`.
     expect(html).toContain(
-      '<head><meta name="sentry-trace" content="abc123-def456-1"/><meta name="baggage" content="sentry-trace_id=abc123"/>',
+      '<head><meta name="mytracelight-trace" content="abc123-def456-1"/><meta name="baggage" content="mytracelight-trace_id=abc123"/>',
     );
   });
 
@@ -145,12 +145,12 @@ describe('wrapFetchWithMyTraceLight', () => {
     const body = await response.text();
 
     expect(body).toBe('{"data": "value"}');
-    expect(body).not.toContain('sentry-trace');
+    expect(body).not.toContain('mytracelight-trace');
   });
 
-  it('does not inject duplicate meta tags if sentry-trace already exists', async () => {
+  it('does not inject duplicate meta tags if mytracelight-trace already exists', async () => {
     const existingHtml =
-      '<head><meta name="sentry-trace" content="existing-trace"/><meta name="baggage" content="existing-baggage"/></head>';
+      '<head><meta name="mytracelight-trace" content="existing-trace"/><meta name="baggage" content="existing-baggage"/></head>';
     const mockResponse = new Response(existingHtml, {
       headers: new Headers({ 'content-type': 'text/html' }),
     });
@@ -199,7 +199,7 @@ describe('wrapFetchWithMyTraceLight', () => {
     const response = await serverEntry.fetch(request);
     const html = await response.text();
 
-    expect(html).toContain('<head><meta name="sentry-trace"');
+    expect(html).toContain('<head><meta name="mytracelight-trace"');
     expect(html).toContain('data-content="<head>ignore"');
   });
 

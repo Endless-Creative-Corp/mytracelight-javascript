@@ -2,16 +2,16 @@ import type { ScheduledController } from '@cloudflare/workers-types';
 import type { AnyExportedHandler } from '../../types';
 import type { env as cloudflareEnv, WorkerEntrypoint } from 'cloudflare:workers';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   FAAS_CRON,
   FAAS_TIME,
   FAAS_TRIGGER,
-  SENTRY_DESCRIPTION,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import { captureException, debug, hasSpanStreamingEnabled, startSpan, withIsolationScope } from '@mytracelight/core';
 import type { CloudflareOptions } from '../../client';
 import { DEBUG_BUILD } from '../../debug-build';
@@ -49,16 +49,16 @@ function wrapScheduledHandler(
       {
         name: client && hasSpanStreamingEnabled(client) ? 'scheduled' : description,
         attributes: {
-          [SENTRY_OP]: FUNCTION,
+          [MYTRACELIGHT_OP]: FUNCTION,
           // override description inference by Relay to preserve the original (transaction-based) description.
           // mytracelight-conventions can't map the special case for the "Scheduled Cron" prefix and the chron string.
-          [SENTRY_DESCRIPTION]: description,
+          [MYTRACELIGHT_DESCRIPTION]: description,
           [CODE_FUNCTION_NAME]: 'scheduled',
           [FAAS_CRON]: controller.cron,
           [FAAS_TIME]: new Date(controller.scheduledTime).toISOString(),
           [FAAS_TRIGGER]: 'timer',
-          [SENTRY_ORIGIN]: 'auto.faas.cloudflare.scheduled',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
+          [MYTRACELIGHT_ORIGIN]: 'auto.faas.cloudflare.scheduled',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
         },
       },
       async () => {

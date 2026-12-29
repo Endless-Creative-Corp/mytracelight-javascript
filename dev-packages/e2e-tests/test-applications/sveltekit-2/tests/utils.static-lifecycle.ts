@@ -24,7 +24,7 @@ export async function waitForInitialPageload(
   const txnName = opts?.parameterizedRoute ?? route;
   const debug = opts?.debug ?? false;
 
-  const traceHeaderPromise = page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const traceHeaderPromise = page.locator('meta[name="mytracelight-trace"]').getAttribute('content');
 
   const clientPageloadTxnEventPromise = waitForTransaction('sveltekit-2', async txnEvent => {
     debug &&

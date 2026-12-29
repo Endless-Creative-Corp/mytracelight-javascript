@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { expect, test } from '@playwright/test';
 import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
@@ -28,8 +28,8 @@ test.describe('Storage Instrumentation', () => {
     const setItemSpan = setItemSpans.find(span => span.data?.[SEMANTIC_ATTRIBUTE_CACHE_KEY] === prefixKey('user:123'));
     expect(setItemSpan).toBeDefined();
     expect(setItemSpan?.data).toMatchObject({
-      [SENTRY_OP]: 'cache.put',
-      [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+      [MYTRACELIGHT_OP]: 'cache.put',
+      [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: prefixKey('user:123'),
       'db.operation.name': 'setItem',
       'db.collection.name': 'test-storage',
@@ -45,8 +45,8 @@ test.describe('Storage Instrumentation', () => {
     );
     expect(setItemRawSpan).toBeDefined();
     expect(setItemRawSpan?.data).toMatchObject({
-      [SENTRY_OP]: 'cache.put',
-      [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+      [MYTRACELIGHT_OP]: 'cache.put',
+      [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: prefixKey('raw:data'),
       'db.operation.name': 'setItemRaw',
       'db.collection.name': 'test-storage',
@@ -59,8 +59,8 @@ test.describe('Storage Instrumentation', () => {
     const hasItemSpan = hasItemSpans.find(span => span.data?.[SEMANTIC_ATTRIBUTE_CACHE_KEY] === prefixKey('user:123'));
     expect(hasItemSpan).toBeDefined();
     expect(hasItemSpan?.data).toMatchObject({
-      [SENTRY_OP]: 'cache.get',
-      [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+      [MYTRACELIGHT_OP]: 'cache.get',
+      [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: prefixKey('user:123'),
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: true,
       'db.operation.name': 'hasItem',
@@ -74,8 +74,8 @@ test.describe('Storage Instrumentation', () => {
     const getItemSpan = getItemSpans.find(span => span.data?.[SEMANTIC_ATTRIBUTE_CACHE_KEY] === prefixKey('user:123'));
     expect(getItemSpan).toBeDefined();
     expect(getItemSpan?.data).toMatchObject({
-      [SENTRY_OP]: 'cache.get',
-      [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+      [MYTRACELIGHT_OP]: 'cache.get',
+      [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: prefixKey('user:123'),
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: true,
       'db.operation.name': 'getItem',
@@ -92,8 +92,8 @@ test.describe('Storage Instrumentation', () => {
     );
     expect(getItemRawSpan).toBeDefined();
     expect(getItemRawSpan?.data).toMatchObject({
-      [SENTRY_OP]: 'cache.get',
-      [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+      [MYTRACELIGHT_OP]: 'cache.get',
+      [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: prefixKey('raw:data'),
       [SEMANTIC_ATTRIBUTE_CACHE_HIT]: true,
       'db.operation.name': 'getItemRaw',
@@ -105,8 +105,8 @@ test.describe('Storage Instrumentation', () => {
     const getKeysSpans = findSpansByMethod('getKeys');
     expect(getKeysSpans.length).toBeGreaterThanOrEqual(1);
     expect(getKeysSpans[0]?.data).toMatchObject({
-      [SENTRY_OP]: 'cache.get',
-      [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+      [MYTRACELIGHT_OP]: 'cache.get',
+      [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
       'db.operation.name': 'getKeys',
       'db.collection.name': 'test-storage',
       'db.system.name': 'memory',
@@ -120,8 +120,8 @@ test.describe('Storage Instrumentation', () => {
     );
     expect(removeItemSpan).toBeDefined();
     expect(removeItemSpan?.data).toMatchObject({
-      [SENTRY_OP]: 'cache.remove',
-      [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+      [MYTRACELIGHT_OP]: 'cache.remove',
+      [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
       [SEMANTIC_ATTRIBUTE_CACHE_KEY]: prefixKey('batch:1'),
       'db.operation.name': 'removeItem',
       'db.collection.name': 'test-storage',
@@ -132,15 +132,15 @@ test.describe('Storage Instrumentation', () => {
     const clearSpans = findSpansByMethod('clear');
     expect(clearSpans.length).toBeGreaterThanOrEqual(1);
     expect(clearSpans[0]?.data).toMatchObject({
-      [SENTRY_OP]: 'cache.remove',
-      [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+      [MYTRACELIGHT_OP]: 'cache.remove',
+      [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
       'db.operation.name': 'clear',
       'db.collection.name': 'test-storage',
       'db.system.name': 'memory',
     });
 
     // Verify all spans have OK status
-    const allStorageSpans = transaction.spans?.filter(span => span.data?.[SENTRY_ORIGIN] === 'auto.cache.nuxt');
+    const allStorageSpans = transaction.spans?.filter(span => span.data?.[MYTRACELIGHT_ORIGIN] === 'auto.cache.nuxt');
     expect(allStorageSpans?.length).toBeGreaterThan(0);
     allStorageSpans?.forEach(span => {
       expect(span.status).toBe('ok');

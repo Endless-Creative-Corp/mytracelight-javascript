@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
 import { getSpanOp } from '../../../../spanUtils';
@@ -29,7 +29,7 @@ it('captures spans emitted through @opentelemetry/api inside _INTERNAL_wrapReque
   for (const span of spans.filter(span => !span.is_segment)) {
     expect(span.trace_id).toBe(segmentSpan?.trace_id);
     expect(span.status).toBe('ok');
-    expect(span.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: 'manual' });
+    expect(span.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: 'manual' });
   }
 
   expect(handleSpan?.parent_span_id).toBe(segmentSpan?.span_id);

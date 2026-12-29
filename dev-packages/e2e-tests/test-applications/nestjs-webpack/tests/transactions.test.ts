@@ -16,7 +16,7 @@ test('Sends streamed spans for an API route', async ({ baseURL }) => {
     is_segment: true,
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'http.server' },
+      'mytracelight.op': { type: 'string', value: 'http.server' },
       'http.route': { type: 'string', value: '/test-transaction' },
       'http.response.status_code': { type: 'integer', value: 200 },
     }),

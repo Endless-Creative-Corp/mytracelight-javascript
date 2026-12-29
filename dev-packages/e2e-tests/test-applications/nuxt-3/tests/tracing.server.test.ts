@@ -11,7 +11,7 @@ test('sends a server root span on pageload', async ({ page }) => {
   const serverSpan = await serverSpanPromise;
 
   expect(getSpanOp(serverSpan)).toBe('http.server');
-  expect(serverSpan.attributes['sentry.origin']?.value).toBe('auto.http.http_server');
+  expect(serverSpan.attributes['mytracelight.origin']?.value).toBe('auto.http.http_server');
 });
 
 [

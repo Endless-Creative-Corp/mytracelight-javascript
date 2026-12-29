@@ -1,4 +1,4 @@
-import { PAGELOAD, UI_ACTION_CLICK, UI_INTERACTION_CLICK } from '@sentry/conventions/op';
+import { PAGELOAD, UI_ACTION_CLICK, UI_INTERACTION_CLICK } from '@mytracelight/conventions/op';
 import { expect } from '@playwright/test';
 import type { TransactionEvent } from '@mytracelight/core';
 import { mytracelightTest } from '../../../../utils/fixtures';

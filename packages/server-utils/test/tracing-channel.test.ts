@@ -115,14 +115,14 @@ describe('bindTracingChannelToSpan', () => {
     let dataSpan: Span | undefined;
     channel.subscribe({
       end: data => {
-        dataSpan = data._sentrySpan;
+        dataSpan = data._mytracelightSpan;
       },
     });
 
     channel.traceSync(() => undefined, { operation: 'read' });
 
     expect(getSpan).toHaveBeenCalledTimes(1);
-    expect(getSpan).toHaveBeenCalledWith(expect.objectContaining({ operation: 'read', _sentrySpan: span }));
+    expect(getSpan).toHaveBeenCalledWith(expect.objectContaining({ operation: 'read', _mytracelightSpan: span }));
     expect(dataSpan).toBe(span);
   });
 
@@ -474,10 +474,10 @@ describe('bindTracingChannelToSpan', () => {
         ).toThrow('bad input');
 
         // The transaction status field is normalized to a valid value; the raw message survives on
-        // the streamed span as `sentry.status.message`.
+        // the streamed span as `mytracelight.status.message`.
         const { status, attributes } = spanToJSON(span);
         expect(status).toBe('error');
-        expect(attributes['sentry.status.message']).toBe('bad input');
+        expect(attributes['mytracelight.status.message']).toBe('bad input');
         expect(attributes['error.type']).toBe('TypeError');
       });
 
@@ -495,7 +495,7 @@ describe('bindTracingChannelToSpan', () => {
 
         const { status, attributes } = spanToJSON(span);
         expect(status).toBe('error');
-        expect(attributes['sentry.status.message']).toBe('plain failure');
+        expect(attributes['mytracelight.status.message']).toBe('plain failure');
         expect(attributes['error.type']).toBe('unknown');
       });
 
@@ -733,7 +733,7 @@ describe('bindTracingChannelToSpan', () => {
           beforeSpanEnd(s, data) {
             receivedSpan = s;
             openWhenCalled = spanToJSON(s).end_timestamp === undefined;
-            expect(data._sentrySpan).toBe(s);
+            expect(data._mytracelightSpan).toBe(s);
             expect('result' in data).toBe(true);
             s.setAttribute('enriched', true);
           },
@@ -950,7 +950,7 @@ describe('bindTracingChannelToSpan', () => {
       let dataSpan: Span | undefined;
       channel.subscribe({
         end: data => {
-          dataSpan = data._sentrySpan;
+          dataSpan = data._mytracelightSpan;
         },
       });
 

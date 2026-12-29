@@ -12,24 +12,24 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_ENVIRONMENT,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_RELEASE,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_TRACE_LIFECYCLE,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
+} from '@mytracelight/conventions/attributes';
 import {
   GEN_AI_DECIDE,
   GEN_AI_EXECUTE_TOOL,
   GEN_AI_EXTRACT,
   GEN_AI_GENERATE_CONTENT,
   GEN_AI_INVOKE_AGENT,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { SDK_VERSION } from '@mytracelight/core';
 import { EXPECTED_SDK_NAME, SUPPORTS_REQUIRE_OF_ESM } from '../../../../../../utils';
@@ -55,10 +55,12 @@ describe('Vercel AI integration experimental_decide', () => {
         await createRunner()
           .expect({
             span: container => {
-              const decideSpan = container.items.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE)!;
+              const decideSpan = container.items.find(
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE,
+              )!;
               expect(decideSpan.name).toBe('decide typesafe-ai/jev');
               expect(decideSpan.status).toBe('ok');
-              expect(decideSpan.attributes[SENTRY_ORIGIN]?.value).toBe('auto.ai.vercelai');
+              expect(decideSpan.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.vercelai');
               expect(decideSpan.attributes[GEN_AI_OPERATION_NAME]?.value).toBe('decide');
               expect(decideSpan.attributes[GEN_AI_PROVIDER_NAME]?.value).toBe('gateway');
               expect(decideSpan.attributes[GEN_AI_FUNCTION_ID]?.value).toBe('ticket-triage');
@@ -129,10 +131,14 @@ describe('Vercel AI integration experimental_decide', () => {
           .expect({
             span: container => {
               const invokeAgentSpan = container.items.find(
-                span => span.attributes[SENTRY_OP]?.value === GEN_AI_INVOKE_AGENT,
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_INVOKE_AGENT,
               )!;
-              const toolSpan = container.items.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL)!;
-              const decideSpan = container.items.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE)!;
+              const toolSpan = container.items.find(
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL,
+              )!;
+              const decideSpan = container.items.find(
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE,
+              )!;
               expect(invokeAgentSpan.attributes[GEN_AI_FUNCTION_ID]?.value).toBe('support');
               expect(decideSpan.parent_span_id).toBe(toolSpan.span_id);
               expect(toolSpan.parent_span_id).toBe(invokeAgentSpan.span_id);
@@ -159,7 +165,9 @@ describe('Vercel AI integration experimental_decide', () => {
         await createRunner()
           .expect({
             span: container => {
-              const decideSpan = container.items.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE)!;
+              const decideSpan = container.items.find(
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE,
+              )!;
               expect(decideSpan.attributes[GEN_AI_INPUT_MESSAGES]).toBeUndefined();
               expect(decideSpan.attributes[GEN_AI_OUTPUT_MESSAGES]).toBeUndefined();
               // State, questions and answers must not come back through another attribute. Only the attributes
@@ -190,15 +198,15 @@ describe('Vercel AI integration experimental_extract', () => {
     extractSpan: SerializedStreamedSpan;
     segmentSpan: SerializedStreamedSpan;
   } {
-    const extractSpans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXTRACT);
+    const extractSpans = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXTRACT);
     expect(extractSpans).toHaveLength(1);
     return { extractSpan: extractSpans[0]!, segmentSpan: container.items.find(span => span.is_segment)! };
   }
 
   function expectedBaseAttributes(segmentSpan: SerializedStreamedSpan): Record<string, unknown> {
     return {
-      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.ai.vercelai' },
-      [SENTRY_OP]: { type: 'string', value: GEN_AI_EXTRACT },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.ai.vercelai' },
+      [MYTRACELIGHT_OP]: { type: 'string', value: GEN_AI_EXTRACT },
       [GEN_AI_OPERATION_NAME]: { type: 'string', value: 'extract' },
       [GEN_AI_PROVIDER_NAME]: { type: 'string', value: 'gateway' },
       'vercel.ai.model.provider': { type: 'string', value: 'gateway' },
@@ -208,14 +216,14 @@ describe('Vercel AI integration experimental_extract', () => {
       [GEN_AI_USAGE_OUTPUT_TOKENS]: { type: 'integer', value: 4 },
       [GEN_AI_USAGE_TOTAL_TOKENS]: { type: 'integer', value: 54 },
       [GEN_AI_RESPONSE_MODEL]: { type: 'string', value: 'cloudflare/clairic' },
-      [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-      [SENTRY_SEGMENT_NAME]: { type: 'string', value: segmentSpan.name },
-      [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan.span_id },
-      [SENTRY_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
-      [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-      [SENTRY_RELEASE]: { type: 'string', value: '1.0' },
-      [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
-      [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: false },
+      [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+      [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: segmentSpan.name },
+      [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpan.span_id },
+      [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
+      [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+      [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0' },
+      [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
+      [MYTRACELIGHT_IS_LOCALHOST]: { type: 'boolean', value: false },
     };
   }
 
@@ -310,7 +318,7 @@ describe('Vercel AI runtime and tool context (v7)', () => {
           .expect({
             span: container => {
               const spans = container.items.filter(
-                span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.vercelai',
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.vercelai',
               );
               // Keys left out of `includeRuntimeContext`/`includeToolsContext` must not reach any span.
               expect(JSON.stringify(spans)).not.toMatch(/secret-runtime|secret-tool|apiToken|apiKey/);
@@ -318,7 +326,7 @@ describe('Vercel AI runtime and tool context (v7)', () => {
               const generateSpans = spans.filter(
                 span => span.attributes['vercel.ai.settings.context.requestId']?.value === 'req_generate',
               );
-              expect(generateSpans.map(span => span.attributes[SENTRY_OP]?.value).sort()).toEqual([
+              expect(generateSpans.map(span => span.attributes[MYTRACELIGHT_OP]?.value).sort()).toEqual([
                 GEN_AI_EXECUTE_TOOL,
                 GEN_AI_GENERATE_CONTENT,
                 GEN_AI_GENERATE_CONTENT,
@@ -331,7 +339,9 @@ describe('Vercel AI runtime and tool context (v7)', () => {
                 });
               }
 
-              const toolSpan = generateSpans.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL);
+              const toolSpan = generateSpans.find(
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL,
+              );
               expect(toolSpan?.attributes['vercel.ai.tool_call.context.units']).toEqual({
                 type: 'string',
                 value: 'metric',
@@ -340,7 +350,7 @@ describe('Vercel AI runtime and tool context (v7)', () => {
               const streamSpans = spans.filter(
                 span => span.attributes['vercel.ai.settings.context.requestId']?.value === 'req_stream',
               );
-              expect(streamSpans.map(span => span.attributes[SENTRY_OP]?.value).sort()).toEqual([
+              expect(streamSpans.map(span => span.attributes[MYTRACELIGHT_OP]?.value).sort()).toEqual([
                 GEN_AI_GENERATE_CONTENT,
                 GEN_AI_INVOKE_AGENT,
               ]);
@@ -378,9 +388,11 @@ describe('Vercel AI calls with recording off (v7)', () => {
           .expect({
             span: container => {
               const spans = container.items.filter(
-                span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.vercelai',
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.vercelai',
               );
-              const modelCalls = spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_GENERATE_CONTENT);
+              const modelCalls = spans.filter(
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_GENERATE_CONTENT,
+              );
               expect(modelCalls).toHaveLength(2);
               for (const modelCall of modelCalls) {
                 expect(modelCall.attributes[GEN_AI_USAGE_INPUT_TOKENS]?.value).toBe(10);
@@ -396,7 +408,7 @@ describe('Vercel AI calls with recording off (v7)', () => {
               expect(streamAgent.attributes[GEN_AI_USAGE_INPUT_TOKENS]?.value).toBe(10);
               expect(streamAgent.attributes[GEN_AI_USAGE_OUTPUT_TOKENS]?.value).toBe(20);
 
-              const toolSpans = spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL);
+              const toolSpans = spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL);
               expect(toolSpans).toHaveLength(2);
               toolSpans.forEach(span => expect(span.status).toBe('error'));
             },
@@ -420,7 +432,7 @@ describe('Vercel AI calls with recording off (v7)', () => {
           .expect({
             span: container => {
               const modelCalls = container.items.filter(
-                span => span.attributes[SENTRY_OP]?.value === GEN_AI_GENERATE_CONTENT,
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_GENERATE_CONTENT,
               );
               expect(modelCalls).toHaveLength(2);
               for (const modelCall of modelCalls) {
@@ -447,7 +459,7 @@ describe('Vercel AI calls with recording off (v7)', () => {
           .expect({
             span: container => {
               const modelCalls = container.items.filter(
-                span => span.attributes[SENTRY_OP]?.value === GEN_AI_GENERATE_CONTENT,
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_GENERATE_CONTENT,
               );
               expect(modelCalls).toHaveLength(2);
               for (const modelCall of modelCalls) {
@@ -462,7 +474,7 @@ describe('Vercel AI calls with recording off (v7)', () => {
               expect(streamAgent.attributes[GEN_AI_OUTPUT_MESSAGES]).toBeUndefined();
 
               const toolSpans = container.items.filter(
-                span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL,
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL,
               );
               toolSpans.forEach(span => expect(span.attributes[GEN_AI_TOOL_CALL_RESULT]).toBeUndefined());
             },
@@ -508,7 +520,9 @@ describe('Vercel AI calls with recording off (v7)', () => {
           .unordered()
           .expect({
             span: container => {
-              const toolSpan = container.items.find(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL);
+              const toolSpan = container.items.find(
+                span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL,
+              );
               expect(toolSpan?.status).toBe('error');
               expect(toolSpan?.attributes[GEN_AI_TOOL_CALL_RESULT]).toBeUndefined();
             },
@@ -580,7 +594,7 @@ describe('Vercel AI span hooks (v7)', () => {
           .expect({
             span: container => {
               const hooks = container.items
-                .filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.vercelai')
+                .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.vercelai')
                 .map(span => [
                   span.attributes['vercel.ai.operationId']?.value,
                   span.attributes['test.start']?.value,

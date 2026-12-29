@@ -168,7 +168,7 @@ export function makeBuiltinRequireShimPlugin() {
           );
         }
 
-        const identifier = `__sentryRequire_${bare.replace(/[^a-zA-Z0-9]/g, '_')}`;
+        const identifier = `__mytracelightRequire_${bare.replace(/[^a-zA-Z0-9]/g, '_')}`;
         imports.set(identifier, specifier);
 
         return identifier;

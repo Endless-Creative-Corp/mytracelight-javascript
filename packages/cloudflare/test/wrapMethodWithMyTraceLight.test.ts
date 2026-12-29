@@ -465,7 +465,7 @@ describe('wrapMethodWithMyTraceLight', () => {
               traceId: 'previous-trace-id-1234567890123456',
               spanId: 'previous-span-id',
             }),
-            attributes: { 'sentry.link.type': 'previous_trace' },
+            attributes: { 'mytracelight.link.type': 'previous_trace' },
           }),
         ]),
       );
@@ -745,7 +745,6 @@ describe('wrapMethodWithMyTraceLight waitUntil teardown (hibernation regression)
     resetSdk();
   });
 
-  // Regression for #22328
   it('does not deadlock teardown against a concurrent waitUntil task', async () => {
     const waitUntilPromises: Array<Promise<unknown>> = [];
     const context = {

@@ -2,11 +2,11 @@ import {
   CODE_FUNCTION_NAME,
   ERROR_TYPE,
   HTTP_ROUTE,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import type { Integration, Options, Span } from '@mytracelight/core';
 import {
   defineIntegration,
@@ -65,8 +65,8 @@ function startRenderSpan(payload: NuxtRenderPayload): Span | undefined {
   return startInactiveSpan({
     name,
     attributes: {
-      [SENTRY_OP]: FUNCTION,
-      [SENTRY_ORIGIN]: 'auto.function.nuxt.render',
+      [MYTRACELIGHT_OP]: FUNCTION,
+      [MYTRACELIGHT_ORIGIN]: 'auto.function.nuxt.render',
       [CODE_FUNCTION_NAME]: name,
     },
   });
@@ -136,11 +136,11 @@ function startDataSpan({ key, functionName }: NuxtDataPayload): Span | undefined
   return startInactiveSpan({
     name,
     attributes: {
-      [SENTRY_OP]: FUNCTION,
-      [SENTRY_ORIGIN]: 'auto.function.nuxt.data',
+      [MYTRACELIGHT_OP]: FUNCTION,
+      [MYTRACELIGHT_ORIGIN]: 'auto.function.nuxt.data',
       [CODE_FUNCTION_NAME]: name,
       // The key can be different for each request, for example with an id, so it is not in the span name.
-      ...(description && { [SENTRY_DESCRIPTION]: description }),
+      ...(description && { [MYTRACELIGHT_DESCRIPTION]: description }),
     },
   });
 }

@@ -12,7 +12,7 @@ export default function Index() {
 
   if (searchParams.get('tag')) {
     MyTraceLight.setTags({
-      sentry_test: searchParams.get('tag'),
+      mytracelight_test: searchParams.get('tag'),
     });
   }
 

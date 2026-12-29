@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import type { Event, SerializedStreamedSpan } from '@mytracelight/core';
 import { connect } from 'node:net';
 import { getSpanOp, waitForError, waitForRequest } from './event-proxy-server';
@@ -80,7 +80,9 @@ export function runManagedTunnelSuite({
     );
 
     await page.goto(`${basePath}/`);
-    await page.waitForFunction(() => typeof (globalThis as { __MYTRACELIGHT__?: unknown }).__MYTRACELIGHT__ === 'object');
+    await page.waitForFunction(
+      () => typeof (globalThis as { __MYTRACELIGHT__?: unknown }).__MYTRACELIGHT__ === 'object',
+    );
     const tunnelRequestPromise = page.waitForRequest(
       request => isTunnelRequest(request.method(), request.url()) && !!request.postData()?.includes(message),
     );
@@ -93,7 +95,7 @@ export function runManagedTunnelSuite({
     expect((await (await tunnelRequestPromise).allHeaders()).cookie).toBe('session=8f2c1d');
     const { rawProxyRequestHeaders } = await proxyRequestPromise;
     expect(rawProxyRequestHeaders.cookie).toBeUndefined();
-    expect(rawProxyRequestHeaders['content-type']).toBe('application/x-sentry-envelope');
+    expect(rawProxyRequestHeaders['content-type']).toBe('application/x-mytracelight-envelope');
   });
 
   test('answers tunnel requests without errors, also when the client drops the connection', async ({ request }) => {
@@ -101,7 +103,7 @@ export function runManagedTunnelSuite({
 
     const response = await request.post(tunnelPath, {
       data: makeClientReportEnvelope(TUNNEL_TEST_DSN),
-      headers: { 'Content-Type': 'application/x-sentry-envelope' },
+      headers: { 'Content-Type': 'application/x-mytracelight-envelope' },
     });
     expect(response.status()).toBe(200);
 
@@ -109,7 +111,7 @@ export function runManagedTunnelSuite({
     await new Promise<void>(resolve => {
       const socket = connect(APP_PORT, 'localhost', () => {
         socket.write(
-          `POST ${tunnelPath} HTTP/1.1\r\nHost: localhost:${APP_PORT}\r\nContent-Type: application/x-sentry-envelope\r\nContent-Length: 1000000\r\n\r\n`,
+          `POST ${tunnelPath} HTTP/1.1\r\nHost: localhost:${APP_PORT}\r\nContent-Type: application/x-mytracelight-envelope\r\nContent-Length: 1000000\r\n\r\n`,
         );
         socket.write(JSON.stringify({ dsn: TUNNEL_TEST_DSN, padding: 'x'.repeat(1000) }).slice(0, 500));
         setTimeout(() => {

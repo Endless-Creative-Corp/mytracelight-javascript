@@ -27,10 +27,10 @@ describeWithDockerCompose('kafkajs', { workingDirectory: [__dirname] }, () => {
             receivedTransactions.push(transaction);
 
             const producer = receivedTransactions.find(
-              t => t.contexts?.trace?.data?.['sentry.origin'] === producerOrigin,
+              t => t.contexts?.trace?.data?.['mytracelight.origin'] === producerOrigin,
             );
             const consumer = receivedTransactions.find(
-              t => t.contexts?.trace?.data?.['sentry.origin'] === consumerOrigin,
+              t => t.contexts?.trace?.data?.['mytracelight.origin'] === consumerOrigin,
             );
 
             expect(producer).toBeDefined();
@@ -57,9 +57,9 @@ describeWithDockerCompose('kafkajs', { workingDirectory: [__dirname] }, () => {
                 data: expect.objectContaining({
                   'messaging.system': 'kafka',
                   'messaging.destination.name': 'test-topic',
-                  'sentry.kind': 'producer',
-                  'sentry.op': 'queue.publish',
-                  'sentry.origin': producerOrigin,
+                  'mytracelight.kind': 'producer',
+                  'mytracelight.op': 'queue.publish',
+                  'mytracelight.origin': producerOrigin,
                 }),
               }),
             );
@@ -71,9 +71,9 @@ describeWithDockerCompose('kafkajs', { workingDirectory: [__dirname] }, () => {
                 data: expect.objectContaining({
                   'messaging.system': 'kafka',
                   'messaging.destination.name': 'test-topic',
-                  'sentry.kind': 'consumer',
-                  'sentry.op': 'queue.process',
-                  'sentry.origin': consumerOrigin,
+                  'mytracelight.kind': 'consumer',
+                  'mytracelight.op': 'queue.process',
+                  'mytracelight.origin': consumerOrigin,
                 }),
               }),
             );
@@ -97,9 +97,9 @@ describeWithDockerCompose('kafkajs', { workingDirectory: [__dirname] }, () => {
                 data: expect.objectContaining({
                   'messaging.system': 'kafka',
                   'messaging.destination.name': 'invalid topic name',
-                  'sentry.kind': 'producer',
-                  'sentry.op': 'queue.publish',
-                  'sentry.origin': producerOrigin,
+                  'mytracelight.kind': 'producer',
+                  'mytracelight.op': 'queue.publish',
+                  'mytracelight.origin': producerOrigin,
                   'error.type': 'KafkaJSNonRetriableError',
                 }),
               }),

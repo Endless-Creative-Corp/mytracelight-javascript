@@ -15,7 +15,7 @@ MyTraceLight.init({
   ],
   tracesSampleRate: 1,
   beforeSendSpan: span => {
-    if (span.attributes['sentry.op'] === 'ui.interaction.click') {
+    if (span.attributes['mytracelight.op'] === 'ui.interaction.click') {
       span.name = 'scrubbed';
       span.attributes['custom.attribute'] = 'from-before-send-span';
     }
@@ -31,6 +31,6 @@ const client = MyTraceLight.getClient();
 MyTraceLight.startBrowserTracingPageLoadSpan(client, {
   name: 'test-url',
   attributes: {
-    ['sentry.segment.name.source']: 'url',
+    ['mytracelight.segment.name.source']: 'url',
   },
 });

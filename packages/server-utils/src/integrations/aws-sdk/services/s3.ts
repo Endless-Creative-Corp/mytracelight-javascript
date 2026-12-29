@@ -1,4 +1,4 @@
-import { AWS_S3_BUCKET } from '@sentry/conventions/attributes';
+import { AWS_S3_BUCKET } from '@mytracelight/conventions/attributes';
 import type { NormalizedRequest } from '../types';
 import type { RequestMetadata, ServiceExtension } from './ServiceExtension';
 

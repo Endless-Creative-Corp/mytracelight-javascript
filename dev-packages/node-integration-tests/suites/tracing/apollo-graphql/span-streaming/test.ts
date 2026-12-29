@@ -7,8 +7,8 @@ import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/r
 function graphqlSpans(spans: SerializedStreamedSpan[]): SerializedStreamedSpan[] {
   return spans.filter(
     item =>
-      item.attributes['sentry.op']?.value === 'graphql' &&
-      item.attributes['sentry.segment.name']?.value === 'Test Transaction',
+      item.attributes['mytracelight.op']?.value === 'graphql' &&
+      item.attributes['mytracelight.segment.name']?.value === 'Test Transaction',
   );
 }
 
@@ -64,7 +64,7 @@ describe('GraphQL/Apollo Tests > span streaming', () => {
 
       expect(segmentSpan).toBeDefined();
       // Both operations are recorded here rather than in the name.
-      expect(segmentSpan?.attributes['sentry.graphql.operation']?.value).toEqual([
+      expect(segmentSpan?.attributes['mytracelight.graphql.operation']?.value).toEqual([
         'query GetHello',
         'mutation TestMutation',
       ]);

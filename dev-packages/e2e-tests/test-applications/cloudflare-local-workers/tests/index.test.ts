@@ -44,9 +44,9 @@ test('Worker and Durable Object both send segment spans when worker calls DO', a
   )!;
 
   expect(workerSpan.name).toBe('GET');
-  expect(workerSpan.attributes['sentry.segment.name.source']?.value).toBe('url');
+  expect(workerSpan.attributes['mytracelight.segment.name.source']?.value).toBe('url');
 
   expect(doSpan.name).toBe('GET');
-  expect(doSpan.attributes['sentry.segment.name.source']?.value).toBe('url');
+  expect(doSpan.attributes['mytracelight.segment.name.source']?.value).toBe('url');
   expect(spans.some(span => getSpanOp(span) === 'db' && span.parent_span_id === doSpan.span_id)).toBe(true);
 });

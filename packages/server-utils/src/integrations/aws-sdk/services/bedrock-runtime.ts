@@ -11,8 +11,8 @@ import {
   GEN_AI_RESPONSE_FINISH_REASONS,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_GENERATE_CONTENT } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_GENERATE_CONTENT } from '@mytracelight/conventions/op';
 import type { GenAiSpanHooks, GenAiSpanResult } from '../../../ai/core/span-hooks';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../../../ai/core/span-hooks';
 import type { GenAiCallOptions, StreamResponseState } from '../../../ai/core/utils';

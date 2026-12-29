@@ -13,7 +13,7 @@ MyTraceLight.init({
   ],
   tracePropagationTargets: ['mytracelight-test-external.io'],
   tracesSampler: ctx => {
-    if (ctx.attributes && ctx.attributes['sentry.origin'] === 'auto.pageload.browser') {
+    if (ctx.attributes && ctx.attributes['mytracelight.origin'] === 'auto.pageload.browser') {
       return 1;
     }
     return ctx.inheritOrSampleWith(0);

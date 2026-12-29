@@ -11,7 +11,7 @@ export interface LibraryUnderTest {
   /** `gen_ai.provider.name` for the direct-SDK libraries; unset for the Vercel AI SDK, whose provider
    * name comes from the model id and is not asserted. */
   provider?: string;
-  /** `sentry.origin` for the direct-SDK libraries; unset for the Vercel AI SDK. */
+  /** `mytracelight.origin` for the direct-SDK libraries; unset for the Vercel AI SDK. */
   origin?: string;
 }
 
@@ -75,6 +75,6 @@ export function expectCommonChatAttributes(span: SerializedStreamedSpan, library
     expect(span.name).toBe(`${operationName} ${attr(span, 'gen_ai.request.model')}`);
   }
   if (library.origin) {
-    expect(attr(span, 'sentry.origin')).toBe(library.origin);
+    expect(attr(span, 'mytracelight.origin')).toBe(library.origin);
   }
 }

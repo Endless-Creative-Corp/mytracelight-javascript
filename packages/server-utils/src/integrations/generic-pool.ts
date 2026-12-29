@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { IntegrationFn } from '@mytracelight/core';
 import { defineIntegration, startInactiveSpan } from '@mytracelight/core';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
@@ -37,8 +37,8 @@ function instrumentGenericPool(): void {
       startInactiveSpan({
         name: 'generic-pool.acquire',
         attributes: {
-          [SENTRY_OP]: DB,
-          [SENTRY_ORIGIN]: 'auto.db.generic_pool',
+          [MYTRACELIGHT_OP]: DB,
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.generic_pool',
         },
       }),
   );

@@ -4,7 +4,7 @@ import {
   GEN_AI_EMBEDDINGS,
   GEN_AI_EXECUTE_TOOL,
   GEN_AI_INVOKE_AGENT,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 import type { MastraSpanType } from './types';
 
 export const MASTRA_INTEGRATION_NAME = 'Mastra' as const;
@@ -14,23 +14,19 @@ export const MAX_TRACKED_MASTRA_SPANS = 1000;
 
 export const MASTRA_ORIGIN = 'auto.ai.mastra';
 
-/** Not `sentry` — that is the community `@mastra/sentry` exporter name. */
 export const MASTRA_EXPORTER_NAME = 'mytracelight-sdk';
 
-/** Name used by the community `@mastra/sentry` package. */
-export const COMMUNITY_MASTRA_MYTRACELIGHT_EXPORTER_NAME = 'sentry';
-
 /**
- * Distinguishes our exporter from the community one. `Symbol.for` so the check still matches if
+ * Marks our exporter. `Symbol.for` so the check still matches if
  * two copies of `@mytracelight/server-utils` are loaded (`instanceof` would not).
  */
-export const MASTRA_EXPORTER_BRAND = Symbol.for('sentry.mastra.exporter');
+export const MASTRA_EXPORTER_BRAND = Symbol.for('mytracelight.mastra.exporter');
 
 /**
  * Only conventional `gen_ai` ops. Unmapped Mastra types (workflow steps, processors, scorers, …)
  * are dropped; their children re-parent onto the nearest mapped ancestor.
  *
- * `op` comes from `@sentry/conventions/op`. `operationName` is a `gen_ai.operation.name` literal —
+ * `op` comes from `@mytracelight/conventions/op`. `operationName` is a `gen_ai.operation.name` literal —
  * the conventions package has no constants for those.
  */
 export const SPAN_TYPE_OPS: Readonly<Record<string, { op: string; operationName: string }>> = {

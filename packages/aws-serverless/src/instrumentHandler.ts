@@ -92,7 +92,7 @@ function getPatchedHandler(original: Handler | StreamifyHandler, lambdaStartTime
       context: Context,
     ) {
       _onRequest();
-      const { 'sentry-trace': mytracelightTrace, baggage } = getAwsTraceData(event, context);
+      const { 'mytracelight-trace': mytracelightTrace, baggage } = getAwsTraceData(event, context);
 
       return continueTrace({ mytracelightTrace, baggage }, () =>
         startSpanManual(getRequestSpanOptions(event, context, requestIsColdStart), span => {
@@ -115,7 +115,7 @@ function getPatchedHandler(original: Handler | StreamifyHandler, lambdaStartTime
   return function patchedHandler(this: unknown, event: LambdaEvent, context: Context, callback: Callback) {
     _onRequest();
 
-    const { 'sentry-trace': mytracelightTrace, baggage } = getAwsTraceData(event, context);
+    const { 'mytracelight-trace': mytracelightTrace, baggage } = getAwsTraceData(event, context);
 
     return continueTrace({ mytracelightTrace, baggage }, () =>
       startSpanManual(getRequestSpanOptions(event, context, requestIsColdStart), span => {

@@ -17,7 +17,7 @@ import {
 // fire synchronously inside that call, and skip the graph so the options passed explicitly win.
 let _insideManualInstrumentation = false;
 
-const MYTRACELIGHT_PATCHED = '__sentry_patched__';
+const MYTRACELIGHT_PATCHED = '__mytracelight_patched__';
 const INSTRUMENTED_GRAPHS = new WeakSet<object>();
 
 /** Whether manual `instrumentStateGraph()`/`instrumentCreateReactAgent()` is creating a graph right now. */

@@ -5,7 +5,7 @@ rootSpan1.end();
 MyTraceLight.startSpan({ name: 'rootSpan2' }, rootSpan2 => {
   rootSpan2.addLink({
     context: rootSpan1.spanContext(),
-    attributes: { 'sentry.link.type': 'previous_trace' },
+    attributes: { 'mytracelight.link.type': 'previous_trace' },
   });
 });
 
@@ -14,7 +14,7 @@ MyTraceLight.startSpan({ name: 'rootSpan3' }, async rootSpan3 => {
   MyTraceLight.startSpan({ name: 'childSpan3.1' }, async childSpan1 => {
     childSpan1.addLink({
       context: rootSpan1.spanContext(),
-      attributes: { 'sentry.link.type': 'previous_trace' },
+      attributes: { 'mytracelight.link.type': 'previous_trace' },
     });
 
     childSpan1.end();

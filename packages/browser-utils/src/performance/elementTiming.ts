@@ -1,5 +1,5 @@
 import {
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   UI_ELEMENT_HEIGHT,
   UI_ELEMENT_ID,
   UI_ELEMENT_IDENTIFIER,
@@ -7,8 +7,8 @@ import {
   UI_ELEMENT_TYPE,
   UI_ELEMENT_URL,
   UI_ELEMENT_WIDTH,
-} from '@sentry/conventions/attributes';
-import { UI_ELEMENT_LOAD_TIME, UI_ELEMENT_RENDER_TIME } from '@sentry/conventions/metrics';
+} from '@mytracelight/conventions/attributes';
+import { UI_ELEMENT_LOAD_TIME, UI_ELEMENT_RENDER_TIME } from '@mytracelight/conventions/metrics';
 import type { IntegrationFn } from '@mytracelight/core';
 import { browserPerformanceTimeOrigin, defineIntegration, filterCollectedUrl, metrics } from '@mytracelight/core';
 import { addPerformanceInstrumentationHandler } from '../instrumentation/performanceObserver';
@@ -52,7 +52,7 @@ const _elementTimingIntegration = (() => {
           const loadTime = elementEntry.loadTime;
 
           const metricAttributes: Record<string, string | number> = {
-            [SENTRY_ORIGIN]: 'auto.ui.browser.element_timing',
+            [MYTRACELIGHT_ORIGIN]: 'auto.ui.browser.element_timing',
             [UI_ELEMENT_IDENTIFIER]: identifier,
           };
 

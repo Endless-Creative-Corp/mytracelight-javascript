@@ -14,13 +14,13 @@ export { captureReactException, reactErrorHandler, Profiler, withProfiler, usePr
 
 /**
  * @deprecated ErrorBoundary is deprecated, use React Router's error boundary instead.
- * See https://docs.mytracelight.my.id/platforms/javascript/guides/react-router/#report-errors-from-error-boundaries
+ * See https://app.mytracelight.my.id/docs/platforms/javascript
  */
 export { ErrorBoundary, withErrorBoundary } from '@mytracelight/react';
 
 /**
  * @deprecated ErrorBoundaryProps and FallbackRender are deprecated, use React Router's error boundary instead.
- * See https://docs.mytracelight.my.id/platforms/javascript/guides/react-router/#report-errors-from-error-boundaries
+ * See https://app.mytracelight.my.id/docs/platforms/javascript
  */
 export type { ErrorBoundaryProps, FallbackRender } from '@mytracelight/react';
 

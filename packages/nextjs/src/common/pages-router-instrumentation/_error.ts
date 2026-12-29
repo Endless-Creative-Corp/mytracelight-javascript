@@ -45,7 +45,7 @@ export async function captureUnderscoreErrorException(contextOrProps: ContextOrP
     waitUntil(flushSafelyWithTimeout());
 
     const storedEventId =
-      typeof err === 'object' ? (err as unknown as Record<string, unknown>).__sentry_event_id__ : undefined;
+      typeof err === 'object' ? (err as unknown as Record<string, unknown>).__mytracelight_event_id__ : undefined;
 
     if (typeof storedEventId === 'string') {
       getIsolationScope().setLastEventId(storedEventId);

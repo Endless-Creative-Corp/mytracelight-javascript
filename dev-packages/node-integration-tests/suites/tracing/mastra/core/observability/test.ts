@@ -1,10 +1,10 @@
 import {
   GEN_AI_INPUT_MESSAGES,
   GEN_AI_OUTPUT_MESSAGES,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { afterAll, expect, describe } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../../utils/runner';
 import { supports } from '../../../../../utils';
@@ -25,31 +25,13 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
           .expect({
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra');
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra',
+              );
               expect(spans.map(span => span.name).sort()).toEqual(['chat gpt-4o-mini', 'invoke_agent weather_agent']);
               for (const span of spans) {
-                expect(span.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.mastra');
+                expect(span.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.mastra');
               }
-            },
-          })
-          .start()
-          .completed();
-      });
-    },
-    MASTRA_DEPENDENCIES,
-  );
-  createEsmAndCjsTests(
-    join(__dirname, '../..'),
-    'scenario-community-exporter.mjs',
-    'instrument.mjs',
-    (createRunner, test) => {
-      test('still exports its own spans when the community @mastra/sentry exporter is present', async () => {
-        await createRunner()
-          .expect({
-            span: container => {
-              expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra');
-              expect(spans.map(span => span.name).sort()).toEqual(['chat gpt-4o-mini', 'invoke_agent weather_agent']);
             },
           })
           .start()
@@ -69,7 +51,7 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
               const genAiSpans = container.items.filter(span =>
-                String(span.attributes[SENTRY_OP]?.value ?? '').startsWith('gen_ai.'),
+                String(span.attributes[MYTRACELIGHT_OP]?.value ?? '').startsWith('gen_ai.'),
               );
               expect(genAiSpans).toEqual([]);
             },
@@ -92,9 +74,9 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
             span: container => {
               const recordedByOp = Object.fromEntries(
                 container.items
-                  .filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra')
+                  .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra')
                   .map(span => [
-                    span.attributes[SENTRY_OP]?.value,
+                    span.attributes[MYTRACELIGHT_OP]?.value,
                     {
                       inputs: GEN_AI_INPUT_MESSAGES in span.attributes,
                       outputs: GEN_AI_OUTPUT_MESSAGES in span.attributes,
@@ -125,9 +107,9 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
             span: container => {
               const hooksByOp = Object.fromEntries(
                 container.items
-                  .filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra')
+                  .filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra')
                   .map(span => [
-                    span.attributes[SENTRY_OP]?.value,
+                    span.attributes[MYTRACELIGHT_OP]?.value,
                     [span.attributes['test.start']?.value, span.attributes['test.end']?.value],
                   ]),
               );

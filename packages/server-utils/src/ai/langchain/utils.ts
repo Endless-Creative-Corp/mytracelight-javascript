@@ -22,8 +22,8 @@ import {
   GEN_AI_SYSTEM_INSTRUCTIONS,
   GEN_AI_USAGE_CACHE_CREATION_INPUT_TOKENS,
   GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { GEN_AI_REQUEST_STREAM_ATTRIBUTE, GEN_AI_RESPONSE_STOP_REASON_ATTRIBUTE } from '../core/gen-ai-attributes';
 import { extractSystemInstructions, getTokenUsageAttributes } from '../core/utils';
 import type { GenAiOptions } from '../core/utils';
@@ -227,7 +227,7 @@ function baseRequestAttributes(
     [GEN_AI_PROVIDER_NAME]: stringify(system ?? 'langchain', String),
     [GEN_AI_OPERATION_NAME]: 'chat',
     [GEN_AI_REQUEST_MODEL]: stringify(modelName, String),
-    [SENTRY_ORIGIN]: LANGCHAIN_ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: LANGCHAIN_ORIGIN,
     ...extractCommonRequestAttributes(serialized, invocationParams, langSmithMetadata),
   };
 }
@@ -533,7 +533,7 @@ function findConversationIdEntry(source?: Record<string, unknown>): [string, str
  * call decides once, and child runs inherit the decision through their metadata.
  */
 export function getLangGraphRunRecording(metadata?: Record<string, unknown>): Required<GenAiOptions> | undefined {
-  const recording = metadata?.__sentry_langgraph__;
+  const recording = metadata?.__mytracelight_langgraph__;
   return isObjectLike(recording) ? (recording as Required<GenAiOptions>) : undefined;
 }
 
@@ -614,7 +614,9 @@ function containsMyTraceLightHandler(handlers: unknown[]): boolean {
  */
 export function _INTERNAL_mergeLangChainCallbackHandler(existing: unknown, mytracelightHandler: unknown): unknown {
   const handlers = isCallbackManager(existing) ? (existing.handlers ?? []) : toHandlerArray(existing);
-  return containsMyTraceLightHandler(handlers) ? existing : _INTERNAL_addLangChainCallbackHandler(existing, mytracelightHandler);
+  return containsMyTraceLightHandler(handlers)
+    ? existing
+    : _INTERNAL_addLangChainCallbackHandler(existing, mytracelightHandler);
 }
 
 /**

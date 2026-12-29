@@ -21,8 +21,8 @@ describe('ModuleMetadata integration', () => {
     TestClient.sendEventCalled = undefined;
     TestClient.instance = undefined;
 
-    GLOBAL_OBJ._sentryModuleMetadata = GLOBAL_OBJ._sentryModuleMetadata || {};
-    GLOBAL_OBJ._sentryModuleMetadata[stack] = { team: 'frontend' };
+    GLOBAL_OBJ._mytracelightModuleMetadata = GLOBAL_OBJ._mytracelightModuleMetadata || {};
+    GLOBAL_OBJ._mytracelightModuleMetadata[stack] = { team: 'frontend' };
   });
 
   afterEach(() => {

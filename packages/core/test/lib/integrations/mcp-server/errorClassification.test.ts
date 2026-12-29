@@ -1,4 +1,4 @@
-import { ERROR_TYPE, RPC_RESPONSE_STATUS_CODE } from '@sentry/conventions/attributes';
+import { ERROR_TYPE, RPC_RESPONSE_STATUS_CODE } from '@mytracelight/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as currentScopes from '../../../../src/currentScopes';
 import * as exports from '../../../../src/exports';
@@ -56,7 +56,7 @@ describe('MCP server response error classification', () => {
     expect(result.status).toBe('ok');
     expect(result.attributes[RPC_RESPONSE_STATUS_CODE]).toBe(String(code));
     expect(result.attributes[ERROR_TYPE]).toBeUndefined();
-    expect(result.attributes['sentry.status.message']).toBeUndefined();
+    expect(result.attributes['mytracelight.status.message']).toBeUndefined();
     expect(result.end_timestamp).toBeDefined();
     expect(exports.captureException).not.toHaveBeenCalled();
   });
@@ -79,7 +79,7 @@ describe('MCP server response error classification', () => {
       expect(result.status).toBe('error');
       expect(result.attributes[RPC_RESPONSE_STATUS_CODE]).toBe(String(code));
       expect(result.attributes[ERROR_TYPE]).toBe(String(code));
-      expect(result.attributes['sentry.status.message']).toBe('Request could not be completed');
+      expect(result.attributes['mytracelight.status.message']).toBe('Request could not be completed');
       expect(exports.captureException).toHaveBeenCalledTimes(1);
       expect(exports.captureException).toHaveBeenCalledWith(
         Object.assign(new Error('Request could not be completed'), { name: `JsonRpcError_${code}` }),
@@ -114,7 +114,7 @@ describe('MCP server response error classification', () => {
 
     const result = spanToJSON(span);
     expect(result.status).toBe('error');
-    expect(result.attributes['sentry.status.message']).toBe('A separate failure');
+    expect(result.attributes['mytracelight.status.message']).toBe('A separate failure');
   });
 
   it('reports a tool error independently of output capture', async () => {

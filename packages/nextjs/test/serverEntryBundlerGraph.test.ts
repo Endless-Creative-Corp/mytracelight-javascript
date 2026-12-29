@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * Importing the SDK server entry must not load the orchestrion bundler plugins. They are
  * build-time-only, and their module-scope side effects break runtimes the build never sees,
- * like jsdom/happy-dom test runs (issue #23789) and Cloudflare Workers cold starts (issue #22794).
+ * like jsdom/happy-dom test runs and Cloudflare Workers cold starts.
  * Runs in a child process for a clean module cache and real Node resolution.
  */
 describe('built CJS server entry', () => {

@@ -1,13 +1,13 @@
 import {
   RPC_METHOD,
   RPC_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   TRPC_PROCEDURE_PATH,
   TRPC_PROCEDURE_TYPE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { RPC } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { RPC } from '@mytracelight/conventions/op';
 import { getClient, withIsolationScope } from './currentScopes';
 import { captureException } from './exports';
 import { startSpanManual } from './tracing/trace';
@@ -95,9 +95,9 @@ export function trpcMiddleware(options: MyTraceLightTrpcMiddlewareOptions = {}) 
         {
           name: `trpc/${path}`,
           attributes: {
-            [SENTRY_OP]: RPC,
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-            [SENTRY_ORIGIN]: 'auto.rpc.trpc',
+            [MYTRACELIGHT_OP]: RPC,
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+            [MYTRACELIGHT_ORIGIN]: 'auto.rpc.trpc',
             [RPC_SYSTEM_NAME]: 'trpc',
             [RPC_METHOD]: String(path),
             [TRPC_PROCEDURE_PATH]: String(path),

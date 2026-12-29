@@ -1,20 +1,20 @@
 import {
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_EXCLUSIVE_TIME,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_EXCLUSIVE_TIME,
   USER_AGENT_ORIGINAL,
-  SENTRY_SEGMENT_NAME,
+  MYTRACELIGHT_SEGMENT_NAME,
   BROWSER_WEB_VITAL_LCP_ELEMENT,
   BROWSER_WEB_VITAL_LCP_URL,
   BROWSER_WEB_VITAL_LCP_SIZE,
   BROWSER_WEB_VITAL_LCP_VALUE,
   BROWSER_WEB_VITAL_LCP_RENDER_TIME,
   BROWSER_WEB_VITAL_LCP_LOAD_TIME,
-  SENTRY_PAGELOAD_SPAN_ID,
+  MYTRACELIGHT_PAGELOAD_SPAN_ID,
   BROWSER_WEB_VITAL_LCP_RESOURCE_LOAD_DELAY,
   BROWSER_WEB_VITAL_LCP_RESOURCE_LOAD_DURATION,
   BROWSER_WEB_VITAL_LCP_ELEMENT_RENDER_DELAY,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -56,17 +56,19 @@ mytracelightTest('captures LCP as a streamed span with element attributes', asyn
   const lcpSpan = await lcpSpanPromise;
   const pageloadSpan = await pageloadSpanPromise;
 
-  expect(lcpSpan.attributes[SENTRY_OP]).toEqual({ type: 'string', value: 'ui.webvital.lcp' });
-  expect(lcpSpan.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: 'auto.ui.browser.lcp' });
-  expect(lcpSpan.attributes[SENTRY_EXCLUSIVE_TIME]).toEqual({ type: 'integer', value: 0 });
+  expect(lcpSpan.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: 'ui.webvital.lcp' });
+  expect(lcpSpan.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ type: 'string', value: 'auto.ui.browser.lcp' });
+  expect(lcpSpan.attributes[MYTRACELIGHT_EXCLUSIVE_TIME]).toEqual({ type: 'integer', value: 0 });
   expect(lcpSpan.attributes[USER_AGENT_ORIGINAL]?.value).toEqual(expect.stringContaining('Chrome'));
 
   // Check the LCP span carries the segment name it belongs to
-  expect(lcpSpan.attributes[SENTRY_SEGMENT_NAME]).toEqual({ type: 'string', value: 'Pageload' });
+  expect(lcpSpan.attributes[MYTRACELIGHT_SEGMENT_NAME]).toEqual({ type: 'string', value: 'Pageload' });
 
   // Check browser.web_vital.lcp.* attributes
   expect(lcpSpan.attributes[BROWSER_WEB_VITAL_LCP_ELEMENT]?.value).toEqual(expect.stringContaining('body > img'));
-  expect(lcpSpan.attributes[BROWSER_WEB_VITAL_LCP_URL]?.value).toBe('https://mytracelight-test-site.example/my/image.png');
+  expect(lcpSpan.attributes[BROWSER_WEB_VITAL_LCP_URL]?.value).toBe(
+    'https://mytracelight-test-site.example/my/image.png',
+  );
   expect(lcpSpan.attributes[BROWSER_WEB_VITAL_LCP_SIZE]?.value).toEqual(expect.any(Number));
 
   // Check web vital value attribute
@@ -90,7 +92,7 @@ mytracelightTest('captures LCP as a streamed span with element attributes', asyn
   );
 
   // Check pageload span id is present
-  expect(lcpSpan.attributes[SENTRY_PAGELOAD_SPAN_ID]?.value).toBe(pageloadSpan.span_id);
+  expect(lcpSpan.attributes[MYTRACELIGHT_PAGELOAD_SPAN_ID]?.value).toBe(pageloadSpan.span_id);
 
   // Span should have meaningful duration (navigation start -> LCP event)
   expect(lcpSpan.end_timestamp).toBeGreaterThan(lcpSpan.start_timestamp);

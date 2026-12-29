@@ -1,6 +1,6 @@
 import type ApplicationInstance from '@ember/application/instance';
 import type Transition from '@ember/routing/transition';
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import { getCurrentScope, MyTraceLightSpan, spanToJSON, type Client, type StartSpanOptions } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { instrumentEmberAppInstanceForPerformance } from '../src/utils/instrumentEmberAppInstanceForPerformance.ts';
@@ -83,8 +83,8 @@ describe('instrumentEmberAppInstanceForPerformance', () => {
     expect(fixture.startPageloadSpan).toHaveBeenCalledExactlyOnceWith(fixture.client, {
       name: 'route:index',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-        'sentry.origin': 'auto.pageload.ember',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+        'mytracelight.origin': 'auto.pageload.ember',
         'router.navigation.route.id': 'index',
         'url.path': '/',
         'url.full': 'https://ember.example.com/',
@@ -119,7 +119,7 @@ describe('instrumentEmberAppInstanceForPerformance', () => {
     expect(spanToJSON(fixture.pageloadSpan).name).toBe('route:index');
     expect(getCurrentScope().getScopeData().transactionName).toBe('route:index');
     expect(spanToJSON(fixture.pageloadSpan).attributes['router.navigation.route.id']).toBe('index');
-    expect(spanToJSON(fixture.pageloadSpan).attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+    expect(spanToJSON(fixture.pageloadSpan).attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
   });
 
   it('adds the destination route ID without a destination URL', () => {
@@ -132,8 +132,8 @@ describe('instrumentEmberAppInstanceForPerformance', () => {
     expect(fixture.startNavigationSpan).toHaveBeenCalledExactlyOnceWith(fixture.client, {
       name: 'route:tracing',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-        'sentry.origin': 'auto.navigation.ember',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+        'mytracelight.origin': 'auto.navigation.ember',
         'router.navigation.route.id': 'tracing',
         fromRoute: 'index',
         toRoute: 'tracing',
@@ -166,8 +166,8 @@ describe('instrumentEmberAppInstanceForPerformance', () => {
     expect(fixture.startNavigationSpan).toHaveBeenCalledExactlyOnceWith(fixture.client, {
       name: 'route',
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-        'sentry.origin': 'auto.navigation.ember',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+        'mytracelight.origin': 'auto.navigation.ember',
         fromRoute: 'index',
         toRoute: currentRouteName,
       },
@@ -195,7 +195,7 @@ describe('instrumentEmberAppInstanceForPerformance', () => {
     expect(spanToJSON(fixture.pageloadSpan).name).toBe('route');
     expect(getCurrentScope().getScopeData().transactionName).toBe('route');
     expect(setAttributes).toHaveBeenCalledExactlyOnceWith({
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       'url.path': '/',
       'url.full': 'https://ember.example.com/',
       'url.template': '/',

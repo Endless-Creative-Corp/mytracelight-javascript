@@ -7,7 +7,7 @@ MyTraceLight.init({
   integrations: [MyTraceLight.browserTracingIntegration()],
   tracesSampleRate: 1,
   beforeSendSpan: span => {
-    if (span.attributes['sentry.op'] === 'pageload') {
+    if (span.attributes['mytracelight.op'] === 'pageload') {
       span.name = 'customPageloadSpanName';
       span.links = [
         {
@@ -16,11 +16,11 @@ MyTraceLight.init({
             spanId: '456',
           },
           attributes: {
-            'sentry.link.type': 'custom_link',
+            'mytracelight.link.type': 'custom_link',
           },
         },
       ];
-      span.attributes['sentry.custom_attribute'] = 'customAttributeValue';
+      span.attributes['mytracelight.custom_attribute'] = 'customAttributeValue';
       span.status = 'something';
     }
     return span;

@@ -1,7 +1,7 @@
 import type { SpanJSON, SpanOrigin, StreamedSpanJSON } from '@mytracelight/core';
 import { defineIntegration, safeSetSpanJSONAttributes } from '@mytracelight/core';
-import { SENTRY_DESCRIPTION, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+import { MYTRACELIGHT_DESCRIPTION, MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 
 /**
  * A small integration that preprocesses spans so that SvelteKit-generated spans
@@ -38,17 +38,17 @@ export function _enhanceKitSpan(span: SpanJSON): void {
     return;
   }
 
-  const previousOp = span.op || span.data[SENTRY_OP];
-  const previousOrigin = span.origin || span.data[SENTRY_ORIGIN];
+  const previousOp = span.op || span.data[MYTRACELIGHT_OP];
+  const previousOrigin = span.origin || span.data[MYTRACELIGHT_ORIGIN];
 
   if (!previousOp) {
     span.op = FUNCTION;
-    span.data[SENTRY_OP] = FUNCTION;
+    span.data[MYTRACELIGHT_OP] = FUNCTION;
   }
 
   if (!previousOrigin || previousOrigin === 'manual') {
     span.origin = origin;
-    span.data[SENTRY_ORIGIN] = origin;
+    span.data[MYTRACELIGHT_ORIGIN] = origin;
   }
 }
 
@@ -62,17 +62,17 @@ export function _enhanceKitSpanStreamed(span: StreamedSpanJSON): void {
     return;
   }
 
-  const previousOrigin = span.attributes[SENTRY_ORIGIN] as SpanOrigin | undefined;
+  const previousOrigin = span.attributes[MYTRACELIGHT_ORIGIN] as SpanOrigin | undefined;
 
   // Kit's span names carry no `code.function.name`, so without an explicit description, these spans
   // would be described by the `function` op's static fallback instead of the operation they ran.
-  safeSetSpanJSONAttributes(span, { [SENTRY_OP]: FUNCTION, [SENTRY_DESCRIPTION]: span.name });
+  safeSetSpanJSONAttributes(span, { [MYTRACELIGHT_OP]: FUNCTION, [MYTRACELIGHT_DESCRIPTION]: span.name });
 
   if (previousOrigin === 'manual') {
     // `safeSetSpanJSONAttributes` skips existing keys, so overwrite the 'manual' sentinel directly.
-    span.attributes[SENTRY_ORIGIN] = origin;
+    span.attributes[MYTRACELIGHT_ORIGIN] = origin;
   } else {
-    safeSetSpanJSONAttributes(span, { [SENTRY_ORIGIN]: origin });
+    safeSetSpanJSONAttributes(span, { [MYTRACELIGHT_ORIGIN]: origin });
   }
 }
 

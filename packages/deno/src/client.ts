@@ -1,4 +1,4 @@
-import { SERVER_ADDRESS } from '@sentry/conventions/attributes';
+import { SERVER_ADDRESS } from '@mytracelight/conventions/attributes';
 import type { ServerRuntimeClientOptions } from '@mytracelight/core/server';
 import { SDK_VERSION } from '@mytracelight/core';
 import { ServerRuntimeClient } from '@mytracelight/core/server';

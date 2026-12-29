@@ -6,13 +6,13 @@ import {
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpansFromEnvelope } from '../../../spanUtils';
@@ -22,19 +22,19 @@ it('instruments client-web calls in a bundled Worker and leaves handled errors a
   const spansPromise = runner.collectStreamedSpans(
     spans =>
       spans.some(span => span.is_segment) &&
-      spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.db.clickhouse').length === 8,
+      spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.clickhouse').length === 8,
   );
 
   expect(await runner.makeRequest('get', '/')).toEqual({ rows: [{ name: 'signup' }], requests: 8, failures: 4 });
   const spans = await spansPromise;
   const segment = spans.find(span => span.is_segment);
-  const dbSpans = spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.db.clickhouse');
+  const dbSpans = spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.clickhouse');
 
   for (const span of dbSpans) {
     expect(span.parent_span_id).toBe(segment?.span_id);
     expect(span.trace_id).toBe(segment?.trace_id);
-    expect(span.attributes[SENTRY_OP]).toEqual({ type: 'string', value: DB });
-    expect(span.attributes[SENTRY_KIND]).toEqual({ type: 'string', value: 'client' });
+    expect(span.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: DB });
+    expect(span.attributes[MYTRACELIGHT_KIND]).toEqual({ type: 'string', value: 'client' });
     expect(span.attributes[DB_SYSTEM_NAME]).toEqual({ type: 'string', value: 'clickhouse' });
     expect(span.attributes[DB_NAMESPACE]).toEqual({ type: 'string', value: 'tests' });
     expect(span.attributes[DB_USER]).toEqual({ type: 'string', value: 'test' });
@@ -106,7 +106,7 @@ it('instruments client-web calls in a bundled Worker and leaves handled errors a
 
   const envelopes = runner.getReceivedEnvelopes();
   expect(envelopes.some(envelope => envelope[1].some(item => item[0].type === 'event'))).toBe(false);
-  expect(envelopes.flatMap(getSpansFromEnvelope).filter(span => span.attributes[SENTRY_OP]?.value === DB)).toHaveLength(
-    8,
-  );
+  expect(
+    envelopes.flatMap(getSpansFromEnvelope).filter(span => span.attributes[MYTRACELIGHT_OP]?.value === DB),
+  ).toHaveLength(8);
 });

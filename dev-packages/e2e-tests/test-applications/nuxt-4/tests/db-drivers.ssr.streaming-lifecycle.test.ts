@@ -14,7 +14,7 @@ test('Instruments mysql in a page that queries the database while it renders', a
   const spans = await spansPromise;
   const rootSpan = spans.find(span => span.is_segment && span.attributes['url.path']?.value === '/db-ssr');
   const mysqlSpans = spans.filter(
-    span => span.trace_id === rootSpan?.trace_id && span.attributes['sentry.origin']?.value === 'auto.db.mysql',
+    span => span.trace_id === rootSpan?.trace_id && span.attributes['mytracelight.origin']?.value === 'auto.db.mysql',
   );
 
   expect(mysqlSpans).toHaveLength(1);
@@ -24,7 +24,7 @@ test('Instruments mysql in a page that queries the database while it renders', a
       status: 'ok',
       is_segment: false,
       attributes: expect.objectContaining({
-        'sentry.op': { type: 'string', value: 'db' },
+        'mytracelight.op': { type: 'string', value: 'db' },
         'db.system.name': { type: 'string', value: 'mysql' },
         'db.query.text': { type: 'string', value: 'SELECT ? + ? AS solution' },
       }),

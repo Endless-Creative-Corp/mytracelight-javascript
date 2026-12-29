@@ -46,6 +46,6 @@ function captureCarrier(): PiTelemetryCarrier | undefined {
   // Without a span, the trace is that of the scope, which all code outside a request shares. Runs
   // that have nothing in common would end up in one trace.
   const span = getActiveSpan();
-  const { 'sentry-trace': mytracelightTrace, baggage } = span ? getTraceData({ span }) : {};
-  return mytracelightTrace ? { 'sentry-trace': mytracelightTrace, ...(baggage ? { baggage } : {}) } : undefined;
+  const { 'mytracelight-trace': mytracelightTrace, baggage } = span ? getTraceData({ span }) : {};
+  return mytracelightTrace ? { 'mytracelight-trace': mytracelightTrace, ...(baggage ? { baggage } : {}) } : undefined;
 }

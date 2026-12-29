@@ -11,7 +11,7 @@ const supabaseClient = getSupabaseClient();
 async function login() {
   const { data, error } = await supabaseClient.auth.signInWithPassword({
     email: 'test@mytracelight.test',
-    password: 'sentry.test',
+    password: 'mytracelight.test',
   });
 
   if (error) {

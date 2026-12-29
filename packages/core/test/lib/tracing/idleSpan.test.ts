@@ -23,10 +23,10 @@ import type { Span } from '../../../src/types/span';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 import { resetGlobals } from '../../testutils';
 import {
-  SENTRY_IDLE_SPAN_FINISH_REASON,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_STATUS_MESSAGE,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_STATUS_MESSAGE,
+} from '@mytracelight/conventions/attributes';
 
 const dsn = 'https://123@mytracelight.my.id/42';
 
@@ -83,12 +83,12 @@ describe('startIdleSpan', () => {
       trace_id: '12345678901234567890123456789012',
     });
 
-    // The deferred decision surfaces via `getTraceData` (read from the scope): the `sentry-trace`
+    // The deferred decision surfaces via `getTraceData` (read from the scope): the `mytracelight-trace`
     // header uses the scope's propagation span id, omits the flag, and the baggage asserts no decision.
     const data = getTraceData({ span: idleSpan });
-    expect(data['sentry-trace']).toBe('12345678901234567890123456789012-1234567890abcdef');
-    expect(data.baggage).not.toContain('sentry-sampled');
-    expect(data.baggage).not.toContain('sentry-sample_rate');
+    expect(data['mytracelight-trace']).toBe('12345678901234567890123456789012-1234567890abcdef');
+    expect(data.baggage).not.toContain('mytracelight-sampled');
+    expect(data.baggage).not.toContain('mytracelight-sample_rate');
 
     // Scopes are captured on the placeholder so consumers (e.g. MyTraceLightTraceProvider) can read them.
     expect(getCapturedScopesOnSpan(idleSpan).scope).toBe(getCurrentScope());
@@ -150,8 +150,8 @@ describe('startIdleSpan', () => {
     // read from the scope. `getTraceData` reflects the positive decision in both headers.
     expect(getDynamicSamplingContextFromSpan(idleSpan).sampled).toBe('true');
     const data = getTraceData({ span: idleSpan });
-    expect(data['sentry-trace']).toBe('12345678901234567890123456789012-1234567890abcdef-1');
-    expect(data.baggage).toContain('sentry-sampled=true');
+    expect(data['mytracelight-trace']).toBe('12345678901234567890123456789012-1234567890abcdef-1');
+    expect(data.baggage).toContain('mytracelight-sampled=true');
   });
 
   it('creates the DSC from the client for a trace continued without baggage when tracing is disabled', () => {
@@ -182,7 +182,7 @@ describe('startIdleSpan', () => {
     // Mirrors a browser pageload/navigation span, whose name is the URL path.
     const idleSpan = startIdleSpan({
       name: '/users/123e4567-e89b-12d3-a456-426614174000',
-      attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' },
+      attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' },
     });
 
     expect(idleSpan).toBeInstanceOf(MyTraceLightNonRecordingSpan);
@@ -192,7 +192,7 @@ describe('startIdleSpan', () => {
       public_key: '123',
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
     });
-    expect(spanToBaggageHeader(idleSpan)).not.toContain('sentry-transaction');
+    expect(spanToBaggageHeader(idleSpan)).not.toContain('mytracelight-transaction');
   });
 
   it('does not finish idle span if there are still active activities', () => {
@@ -523,7 +523,7 @@ describe('startIdleSpan', () => {
     vi.runOnlyPendingTimers();
 
     expect(beforeSendTransaction).toHaveBeenCalledTimes(1);
-    expect(transaction?.contexts?.trace?.data?.[SENTRY_IDLE_SPAN_FINISH_REASON]).toEqual('externalFinish');
+    expect(transaction?.contexts?.trace?.data?.[MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]).toEqual('externalFinish');
   });
 
   it('sets finish reason when span ends', () => {
@@ -542,7 +542,7 @@ describe('startIdleSpan', () => {
     vi.runOnlyPendingTimers();
 
     expect(beforeSendTransaction).toHaveBeenCalledTimes(1);
-    expect(transaction?.contexts?.trace?.data?.[SENTRY_IDLE_SPAN_FINISH_REASON]).toEqual('idleTimeout');
+    expect(transaction?.contexts?.trace?.data?.[MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]).toEqual('idleTimeout');
   });
 
   it('sets finish reason when span ends via expired heartbeat timeout', () => {
@@ -561,7 +561,7 @@ describe('startIdleSpan', () => {
     vi.runOnlyPendingTimers();
 
     expect(beforeSendTransaction).toHaveBeenCalledTimes(1);
-    expect(transaction?.contexts?.trace?.data?.[SENTRY_IDLE_SPAN_FINISH_REASON]).toEqual('heartbeatFailed');
+    expect(transaction?.contexts?.trace?.data?.[MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]).toEqual('heartbeatFailed');
   });
 
   it('sets finish reason when span ends via final timeout', () => {
@@ -589,7 +589,7 @@ describe('startIdleSpan', () => {
     vi.runOnlyPendingTimers();
 
     expect(beforeSendTransaction).toHaveBeenCalledTimes(1);
-    expect(transaction?.contexts?.trace?.data?.[SENTRY_IDLE_SPAN_FINISH_REASON]).toEqual('finalTimeout');
+    expect(transaction?.contexts?.trace?.data?.[MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]).toEqual('finalTimeout');
   });
 
   it('uses finish reason set outside when span ends', () => {
@@ -604,12 +604,12 @@ describe('startIdleSpan', () => {
     client.init();
 
     const span = startIdleSpan({ name: 'foo' });
-    span.setAttribute(SENTRY_IDLE_SPAN_FINISH_REASON, 'custom reason');
+    span.setAttribute(MYTRACELIGHT_IDLE_SPAN_FINISH_REASON, 'custom reason');
     startSpan({ name: 'inner' }, () => {});
     vi.runOnlyPendingTimers();
 
     expect(beforeSendTransaction).toHaveBeenCalledTimes(1);
-    expect(transaction?.contexts?.trace?.data?.[SENTRY_IDLE_SPAN_FINISH_REASON]).toEqual('custom reason');
+    expect(transaction?.contexts?.trace?.data?.[MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]).toEqual('custom reason');
   });
 
   describe('idleTimeout', () => {
@@ -734,17 +734,17 @@ describe('startIdleSpan', () => {
       // Start any span to cancel idle timeout
       startInactiveSpan({ name: 'span' });
 
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeUndefined();
 
       // Wait some time
       vi.advanceTimersByTime(TRACING_DEFAULTS.childSpanTimeout - 1000);
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeUndefined();
 
       // Wait for timeout to exceed
       vi.advanceTimersByTime(1000);
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeDefined();
     });
 
@@ -755,31 +755,31 @@ describe('startIdleSpan', () => {
       // Start any span to cancel idle timeout
       startInactiveSpan({ name: 'span' });
 
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeUndefined();
 
       // Wait some time
       vi.advanceTimersByTime(TRACING_DEFAULTS.childSpanTimeout - 1000);
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeUndefined();
 
       // New span resets the timeout
       startInactiveSpan({ name: 'span' });
 
       vi.advanceTimersByTime(TRACING_DEFAULTS.childSpanTimeout - 1000);
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeUndefined();
 
       // New span resets the timeout
       startInactiveSpan({ name: 'span' });
 
       vi.advanceTimersByTime(TRACING_DEFAULTS.childSpanTimeout - 1000);
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeUndefined();
 
       // Wait for timeout to exceed
       vi.advanceTimersByTime(1000);
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeDefined();
     });
 
@@ -792,7 +792,7 @@ describe('startIdleSpan', () => {
 
       // Wait some time
       vi.advanceTimersByTime(TRACING_DEFAULTS.childSpanTimeout - 1000);
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeUndefined();
 
       // new standalone span should not reset the timeout
@@ -801,7 +801,7 @@ describe('startIdleSpan', () => {
 
       // Wait for timeout to exceed
       vi.advanceTimersByTime(1001);
-      expect(spanToJSON(idleSpan).attributes[SENTRY_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
+      expect(spanToJSON(idleSpan).attributes[MYTRACELIGHT_STATUS_MESSAGE]).not.toEqual('deadline_exceeded');
       expect(spanToJSON(idleSpan).end_timestamp).toBeDefined();
     });
   });

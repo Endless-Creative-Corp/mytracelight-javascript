@@ -21,17 +21,17 @@ import {
   getAbsoluteUrl,
 } from '@mytracelight/browser';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_FULL,
   URL_PATH,
   URL_TEMPLATE,
-  SENTRY_DESCRIPTION,
+  MYTRACELIGHT_DESCRIPTION,
   UI_COMPONENT_NAME,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, ROUTER } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, ROUTER } from '@mytracelight/conventions/op';
 import type { Integration, Span } from '@mytracelight/core';
 import {
   defineIntegration,
@@ -49,7 +49,7 @@ import {
 import type { Observable } from 'rxjs';
 import { Subscription } from 'rxjs';
 import { filter, tap } from 'rxjs/operators';
-import { UI_MOUNT } from '@sentry/conventions/op';
+import { UI_MOUNT } from '@mytracelight/conventions/op';
 import { IS_DEBUG_BUILD } from './flags';
 import { runOutsideAngular } from './zone';
 
@@ -88,14 +88,14 @@ export function _updateSpanAttributesForParametrizedUrl(route: string, url: stri
 
   const attributes = spanToJSON(span).attributes;
 
-  if (!attributes || attributes[SENTRY_SEGMENT_NAME_SOURCE] === 'url') {
+  if (!attributes || attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] === 'url') {
     span.updateName(route);
 
     const absoluteUrl = getAbsoluteUrl(url);
 
     span.setAttributes({
-      [SENTRY_ORIGIN]: `auto.${attributes[SENTRY_OP]}.angular`,
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_ORIGIN]: `auto.${attributes[MYTRACELIGHT_OP]}.angular`,
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       [URL_FULL]: filterCollectedUrl(absoluteUrl),
       [URL_PATH]: parseStringToURLObject(absoluteUrl)?.pathname,
       [URL_TEMPLATE]: route,
@@ -137,8 +137,8 @@ export class TraceService implements OnDestroy {
                 // is only known on `ResolveEnd`, which updates the span name then.
                 name: hasSpanStreamingEnabled(client) ? NAVIGATION_SPAN_NAME_FALLBACK : strippedUrl,
                 attributes: {
-                  [SENTRY_ORIGIN]: 'auto.navigation.angular',
-                  [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+                  [MYTRACELIGHT_ORIGIN]: 'auto.navigation.angular',
+                  [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
                 },
               },
               {
@@ -160,8 +160,8 @@ export class TraceService implements OnDestroy {
               // known at `ResolveEnd`, well after this span starts, so there is nothing but the fallback.
               name: hasSpanStreamingEnabled(client) ? ROUTER_SPAN_NAME_FALLBACK : `${navigationEvent.url}`,
               attributes: {
-                [SENTRY_OP]: ROUTER,
-                [SENTRY_ORIGIN]: 'auto.ui.angular',
+                [MYTRACELIGHT_OP]: ROUTER,
+                [MYTRACELIGHT_ORIGIN]: 'auto.ui.angular',
                 [URL_FULL]: strippedUrl,
                 navigationTrigger: navigationEvent.navigationTrigger,
               },
@@ -277,7 +277,7 @@ export class TraceService implements OnDestroy {
 
     const rootSpan = getRootSpan(activeSpan);
 
-    this._pageloadOngoing = spanToJSON(rootSpan).attributes[SENTRY_OP] === 'pageload';
+    this._pageloadOngoing = spanToJSON(rootSpan).attributes[MYTRACELIGHT_OP] === 'pageload';
     return this._pageloadOngoing;
   }
 }
@@ -325,10 +325,10 @@ export class TraceDirective implements OnInit, AfterViewInit {
         startInactiveSpan({
           name: hasSpanStreaming ? componentName : description,
           attributes: {
-            [SENTRY_OP]: UI_MOUNT,
-            [SENTRY_ORIGIN]: 'auto.ui.angular.trace_directive',
+            [MYTRACELIGHT_OP]: UI_MOUNT,
+            [MYTRACELIGHT_ORIGIN]: 'auto.ui.angular.trace_directive',
             [UI_COMPONENT_NAME]: componentName,
-            ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+            ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
           },
         }),
       );
@@ -383,10 +383,10 @@ export function TraceClass(options?: TraceClassOptions): ClassDecorator {
           onlyIfParent: true,
           name: hasSpanStreaming ? componentName || UI_MOUNT_SPAN_NAME_FALLBACK : description,
           attributes: {
-            [SENTRY_OP]: UI_MOUNT,
-            [SENTRY_ORIGIN]: 'auto.ui.angular.trace_class_decorator',
+            [MYTRACELIGHT_OP]: UI_MOUNT,
+            [MYTRACELIGHT_ORIGIN]: 'auto.ui.angular.trace_class_decorator',
             ...(componentName && { [UI_COMPONENT_NAME]: componentName }),
-            ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+            ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
           },
         }),
       );
@@ -441,11 +441,11 @@ export function TraceMethod(options?: TraceMethodOptions): MethodDecorator {
           name,
           startTime: now,
           attributes: {
-            [SENTRY_OP]: FUNCTION,
-            [SENTRY_ORIGIN]: 'auto.ui.angular.trace_method_decorator',
+            [MYTRACELIGHT_OP]: FUNCTION,
+            [MYTRACELIGHT_ORIGIN]: 'auto.ui.angular.trace_method_decorator',
             // override description inference by Relay to preserve the original (transaction-based) description.
             // mytracelight-conventions can't map the special case with the angle brackets.
-            ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
+            ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: description }),
             [CODE_FUNCTION_NAME]: methodName || String(propertyKey),
           },
         }).end(now);

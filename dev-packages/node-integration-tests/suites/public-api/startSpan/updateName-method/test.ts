@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import { afterAll, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../../utils/runner';
 
@@ -21,7 +21,7 @@ test('updates the span name when calling `span.updateName`', async () => {
             attributes: {
               // `updateName` marks the name as explicitly chosen, so the source becomes `custom`,
               // overriding the `url` source set at span start (a stale `url` no longer describes the name).
-              [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
             },
           },
         ],

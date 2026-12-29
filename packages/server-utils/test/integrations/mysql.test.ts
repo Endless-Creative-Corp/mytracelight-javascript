@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { tracingChannel } from 'node:diagnostics_channel';
 import { EventEmitter } from 'node:events';
-import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
+import { DB_RESPONSE_RETURNED_ROWS } from '@mytracelight/conventions/attributes';
 import type { Client, Scope, Span } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import {

@@ -3,7 +3,7 @@ import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // These tests verify that pageload transactions are correctly named when
 // trailingSlash: true is enabled in next.config.mjs, even when a catch-all
-// route exists. See: https://github.com/getsentry/sentry-javascript/issues/19241
+// route exists.
 //
 // This is the static counterpart of `nextjs-16-trailing-slash`. That app asserts the same
 // routes on streamed spans; this one keeps the transaction-based path covered.
@@ -21,9 +21,9 @@ test('should create a correctly named pageload transaction for a static route', 
     contexts: {
       trace: {
         data: {
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.nextjs.app_router_instrumentation',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.nextjs.app_router_instrumentation',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/static-page',
         },
         op: 'pageload',
@@ -51,9 +51,9 @@ test('should create a correctly named pageload transaction for a parameterized r
     contexts: {
       trace: {
         data: {
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.nextjs.app_router_instrumentation',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.nextjs.app_router_instrumentation',
+          'mytracelight.segment.name.source': 'route',
         },
         op: 'pageload',
         origin: 'auto.pageload.nextjs.app_router_instrumentation',
@@ -82,9 +82,9 @@ test('should create a correctly named pageload transaction for a static nested r
     contexts: {
       trace: {
         data: {
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.nextjs.app_router_instrumentation',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.nextjs.app_router_instrumentation',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/parameterized/static',
         },
         op: 'pageload',
@@ -110,9 +110,9 @@ test('should create a correctly named pageload transaction for the catch-all rou
     contexts: {
       trace: {
         data: {
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.nextjs.app_router_instrumentation',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.nextjs.app_router_instrumentation',
+          'mytracelight.segment.name.source': 'route',
         },
         op: 'pageload',
         origin: 'auto.pageload.nextjs.app_router_instrumentation',
@@ -137,9 +137,9 @@ test('should create a correctly named pageload transaction for the home page', a
     contexts: {
       trace: {
         data: {
-          'sentry.op': 'pageload',
-          'sentry.origin': 'auto.pageload.nextjs.app_router_instrumentation',
-          'sentry.segment.name.source': 'route',
+          'mytracelight.op': 'pageload',
+          'mytracelight.origin': 'auto.pageload.nextjs.app_router_instrumentation',
+          'mytracelight.segment.name.source': 'route',
           'url.template': '/',
         },
         op: 'pageload',

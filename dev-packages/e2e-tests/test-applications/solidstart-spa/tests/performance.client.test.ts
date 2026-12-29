@@ -11,9 +11,9 @@ test('sends a pageload span', async ({ page }) => {
 
   expect(getSpanOp(pageloadSpan)).toBe('pageload');
   expect(pageloadSpan.attributes).toMatchObject({
-    'sentry.origin': { value: 'auto.pageload.browser', type: 'string' },
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.browser', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -31,9 +31,9 @@ test('sends a navigation span with parametrized route', async ({ page }) => {
 
   expect(getSpanOp(navigationSpan)).toBe('navigation');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.origin': { value: 'auto.navigation.solidstart.solidrouter', type: 'string' },
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.solidstart.solidrouter', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/users/:id', type: 'string' },
     'url.path': { value: '/users/5', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/5$/), type: 'string' },
@@ -54,9 +54,9 @@ test('updates the span when using the back button', async ({ page }) => {
 
   expect(getSpanOp(navigationSpan)).toBe('navigation');
   expect(navigationSpan.attributes).toMatchObject({
-    'sentry.origin': { value: 'auto.navigation.solidstart.solidrouter', type: 'string' },
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.solidstart.solidrouter', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/users/:id', type: 'string' },
     'url.path': { value: '/users/6', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/users\/6$/), type: 'string' },
@@ -71,9 +71,9 @@ test('updates the span when using the back button', async ({ page }) => {
 
   expect(getSpanOp(backNavigationSpan)).toBe('navigation');
   expect(backNavigationSpan.attributes).toMatchObject({
-    'sentry.origin': { value: 'auto.navigation.solidstart.solidrouter', type: 'string' },
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.solidstart.solidrouter', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/back-navigation', type: 'string' },
     'url.path': { value: '/back-navigation', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/back-navigation$/), type: 'string' },

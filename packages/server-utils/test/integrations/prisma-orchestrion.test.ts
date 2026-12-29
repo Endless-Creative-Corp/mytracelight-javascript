@@ -167,8 +167,8 @@ describe('instrumentPrismaV8', () => {
         name: 'prisma:client:operation',
         parentSpan: PARENT_SPAN,
         attributes: {
-          'sentry.origin': 'auto.db.prisma',
-          'sentry.op': 'db',
+          'mytracelight.origin': 'auto.db.prisma',
+          'mytracelight.op': 'db',
           'db.operation.name': 'create',
           'db.collection.name': 'user',
           method: 'create',

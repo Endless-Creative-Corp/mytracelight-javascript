@@ -60,9 +60,9 @@ test('sends spans for MCP 2026-07-28 tool calls', async ({ baseURL }) => {
   // With span streaming, URL-sourced `http.server` spans are named by method only.
   expect(requestSpan.name).toBe('POST');
   expect(requestSpan.status).toBe('ok');
-  expect(requestSpan.attributes['sentry.origin']?.value).toBe('auto.http.cloudflare');
-  expect(requestSpan.attributes['sentry.op']?.value).toBe('http.server');
-  expect(requestSpan.attributes['sentry.segment.name.source']?.value).toBe('url');
+  expect(requestSpan.attributes['mytracelight.origin']?.value).toBe('auto.http.cloudflare');
+  expect(requestSpan.attributes['mytracelight.op']?.value).toBe('http.server');
+  expect(requestSpan.attributes['mytracelight.segment.name.source']?.value).toBe('url');
   expect(requestSpan.attributes['http.request.method']?.value).toBe('POST');
   expect(requestSpan.attributes['url.path']?.value).toBe('/mcp');
   expect(requestSpan.attributes['url.full']?.value).toBe(url);
@@ -81,8 +81,8 @@ test('sends spans for MCP 2026-07-28 tool calls', async ({ baseURL }) => {
   expect(mcpSpan.parent_span_id).toBe(requestSpan.span_id);
   expect(mcpSpan.span_id).not.toBe(requestSpan.span_id);
   expect(mcpSpan.status).toBe('ok');
-  expect(mcpSpan.attributes['sentry.op']?.value).toBe('mcp.server');
-  expect(mcpSpan.attributes['sentry.origin']?.value).toBe('auto.function.mcp_server');
+  expect(mcpSpan.attributes['mytracelight.op']?.value).toBe('mcp.server');
+  expect(mcpSpan.attributes['mytracelight.origin']?.value).toBe('auto.function.mcp_server');
   expect(mcpSpan.attributes['mcp.transport']?.value).toBe('PerRequestHTTPServerTransport');
   expect(mcpSpan.attributes['network.transport']?.value).toBe('tcp');
   expect(mcpSpan.attributes['mcp.protocol.version']?.value).toBe('2026-07-28');

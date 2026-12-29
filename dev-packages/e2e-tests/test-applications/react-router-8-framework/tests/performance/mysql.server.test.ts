@@ -22,7 +22,7 @@ test.describe('server - mysql db spans', () => {
     const firstQuery = dbSpans.find(span => span.attributes['db.query.text']?.value === 'SELECT ? + ? AS solution');
     expect(firstQuery).toBeDefined();
     expect(firstQuery!.name).toBe('SELECT');
-    expect(firstQuery!.attributes['sentry.origin']?.value).toBe('auto.db.mysql');
+    expect(firstQuery!.attributes['mytracelight.origin']?.value).toBe('auto.db.mysql');
     expect(firstQuery!.attributes['db.system.name']?.value).toBe('mysql');
     expect(firstQuery!.attributes['server.address']?.value).toBe('127.0.0.1');
     expect(firstQuery!.attributes['server.port']?.value).toBe(3306);

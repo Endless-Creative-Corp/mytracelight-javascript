@@ -8,14 +8,14 @@ import type {
 import { getAbsoluteUrl, startInactiveSpan, WINDOW } from '@mytracelight/browser';
 import {
   ROUTER_NAVIGATION_ROUTE_ID,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
   URL_FULL,
   URL_PATH,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { ROUTER } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { ROUTER } from '@mytracelight/conventions/op';
 import {
   filterCollectedUrl,
   getCurrentScope,
@@ -77,8 +77,8 @@ export function instrumentEmberAppInstanceForPerformance(
           ? PAGELOAD_SPAN_NAME_FALLBACK
           : url || WINDOW.location.pathname,
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: routeInfo ? 'route' : 'url',
-        [SENTRY_ORIGIN]: 'auto.pageload.ember',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: routeInfo ? 'route' : 'url',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.ember',
         ...(routeInfo?.name && { [ROUTER_NAVIGATION_ROUTE_ID]: routeInfo.name }),
         ...(url ? _getRouteUrlAttributes(client, url, routeInfo?.params) : {}),
         toRoute: routeInfo?.name,
@@ -121,8 +121,8 @@ export function instrumentEmberAppInstanceForPerformance(
         activeRootSpan = startBrowserTracingNavigationSpan(client, {
           name: transactionName,
           attributes: {
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-            [SENTRY_ORIGIN]: 'auto.navigation.ember',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+            [MYTRACELIGHT_ORIGIN]: 'auto.navigation.ember',
             ...(toRoute && { [ROUTER_NAVIGATION_ROUTE_ID]: toRoute }),
             ...urlAttributes,
             fromRoute,
@@ -130,7 +130,7 @@ export function instrumentEmberAppInstanceForPerformance(
           },
         });
       }
-    } else if (activeRootSpan && spanToJSON(activeRootSpan).attributes[SENTRY_SEGMENT_NAME_SOURCE] === 'url') {
+    } else if (activeRootSpan && spanToJSON(activeRootSpan).attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] === 'url') {
       // We make sure to update the pageload span with the current URL, if we couldn't get it before
       // In this case we re-load the router:main reference, as this may change and we may have a stale reference
       const location = getRouterMain(appInstance).location;
@@ -139,7 +139,7 @@ export function instrumentEmberAppInstanceForPerformance(
         const routeInfo = _recognizeURL(routerService, url);
         activeRootSpan.updateName(transactionName);
         activeRootSpan.setAttributes({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           ...(toRoute && { [ROUTER_NAVIGATION_ROUTE_ID]: toRoute }),
           ..._getRouteUrlAttributes(client, url, routeInfo?.params),
           toRoute: toRoute,
@@ -154,8 +154,8 @@ export function instrumentEmberAppInstanceForPerformance(
 
     transitionSpan = startInactiveSpan({
       attributes: {
-        [SENTRY_OP]: ROUTER,
-        [SENTRY_ORIGIN]: 'auto.ui.ember',
+        [MYTRACELIGHT_OP]: ROUTER,
+        [MYTRACELIGHT_ORIGIN]: 'auto.ui.ember',
       },
       // With span streaming, span names have to be low cardinality, and Ember gives us no route
       // template for the transition itself, so it's the fallback.

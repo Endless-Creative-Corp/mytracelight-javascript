@@ -5,7 +5,7 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { addResponseAttributes } from '../../../../src/ai/google-genai/index';
 import { instrumentStream } from '../../../../src/ai/google-genai/streaming';
 import type { ContentPart, GoogleGenAIResponse } from '../../../../src/ai/google-genai/types';

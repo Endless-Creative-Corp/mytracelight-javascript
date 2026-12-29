@@ -29,8 +29,8 @@ test('sends a pageload transaction with component tracking init spans', async ({
         op: 'ui.mount',
         description: '<App>',
         data: {
-          'sentry.op': 'ui.mount',
-          'sentry.origin': 'auto.ui.svelte',
+          'mytracelight.op': 'ui.mount',
+          'mytracelight.origin': 'auto.ui.svelte',
           'ui.component_name': 'App',
         },
       }),
@@ -38,8 +38,8 @@ test('sends a pageload transaction with component tracking init spans', async ({
         op: 'ui.mount',
         description: '<Counter>',
         data: {
-          'sentry.op': 'ui.mount',
-          'sentry.origin': 'auto.ui.svelte',
+          'mytracelight.op': 'ui.mount',
+          'mytracelight.origin': 'auto.ui.svelte',
           'ui.component_name': 'Counter',
         },
       }),

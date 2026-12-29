@@ -10,8 +10,6 @@ export type AttachmentType =
  * An attachment to an event. This is used to upload arbitrary data to MyTraceLight.
  *
  * Please take care to not add sensitive information in attachments.
- *
- * https://develop.sentry.dev/sdk/envelopes/#attachment
  */
 export interface Attachment {
   /**

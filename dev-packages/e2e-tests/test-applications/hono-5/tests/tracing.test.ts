@@ -83,8 +83,8 @@ test('continues the trace of an incoming request', async ({ baseURL }) => {
 
   const response = await fetch(`${baseURL}/test-param/continued`, {
     headers: {
-      'sentry-trace': `${traceId}-${parentSpanId}-1`,
-      baggage: `sentry-trace_id=${traceId},sentry-public_key=username,sentry-sampled=true`,
+      'mytracelight-trace': `${traceId}-${parentSpanId}-1`,
+      baggage: `mytracelight-trace_id=${traceId},mytracelight-public_key=username,mytracelight-sampled=true`,
     },
   });
   expect(response.status).toBe(200);
@@ -111,8 +111,8 @@ test('propagates the trace to an outgoing fetch request', async ({ baseURL }) =>
   expect(fetchSpan.trace_id).toBe(segment.trace_id);
   expect(fetchSpan.parent_span_id).toBe(segment.span_id);
   expect(headers.mytracelightTrace).toBe(`${segment.trace_id}-${fetchSpan.span_id}-1`);
-  expect(headers.baggage).toContain(`sentry-trace_id=${segment.trace_id}`);
-  expect(headers.baggage).toContain('sentry-environment=qa');
+  expect(headers.baggage).toContain(`mytracelight-trace_id=${segment.trace_id}`);
+  expect(headers.baggage).toContain('mytracelight-environment=qa');
 });
 
 test('sends a span for the index route', async ({ baseURL }) => {

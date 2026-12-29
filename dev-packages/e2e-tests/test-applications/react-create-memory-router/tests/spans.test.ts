@@ -16,11 +16,11 @@ test('Captures a pageload span', async ({ page }) => {
   expect(span.trace_id).toMatch(/[a-f0-9]{32}/);
 
   expect(span.attributes).toMatchObject({
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'pageload', type: 'string' },
-    'sentry.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'pageload', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.react.reactrouter_v6', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/user/:id', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -45,11 +45,11 @@ test('Captures a navigation span', async ({ page }) => {
   expect(span.trace_id).toMatch(/[a-f0-9]{32}/);
 
   expect(span.attributes).toMatchObject({
-    'sentry.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
-    'sentry.op': { value: 'navigation', type: 'string' },
-    'sentry.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
-    'sentry.sample_rate': { value: 1, type: 'integer' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.idle_span_finish_reason': { value: 'idleTimeout', type: 'string' },
+    'mytracelight.op': { value: 'navigation', type: 'string' },
+    'mytracelight.origin': { value: 'auto.navigation.react.reactrouter_v6', type: 'string' },
+    'mytracelight.sample_rate': { value: 1, type: 'integer' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.template': { value: '/user/:id', type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
@@ -58,7 +58,7 @@ test('Captures a navigation span', async ({ page }) => {
   expect(span.links).toEqual([
     {
       attributes: {
-        'sentry.link.type': { value: 'previous_trace', type: 'string' },
+        'mytracelight.link.type': { value: 'previous_trace', type: 'string' },
       },
       sampled: true,
       span_id: expect.stringMatching(/[a-f0-9]{16}/),

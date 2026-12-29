@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, HTTP_ROUTE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE, HTTP_ROUTE } from '@mytracelight/conventions/attributes';
 import { getActiveSpan, getCurrentScope, getRootSpan, spanToJSON, updateSpanName } from '@mytracelight/core';
 
 type RouteSegment =
@@ -195,6 +195,6 @@ export function updateSpanWithRouteParametrization(method: string, pathname: str
   const transactionName = `${method} ${matchedPattern}`;
   updateSpanName(rootSpan, transactionName);
   rootSpan.setAttribute(HTTP_ROUTE, matchedPattern);
-  rootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+  rootSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
   getCurrentScope().setTransactionName(transactionName);
 }

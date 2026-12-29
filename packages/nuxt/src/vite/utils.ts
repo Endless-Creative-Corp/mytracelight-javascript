@@ -207,11 +207,11 @@ export function constructFunctionReExport(pathWithQuery: string, entryId: string
     .reduce(
       (functionsCode, currFunctionName) =>
         functionsCode.concat(
-          `async function ${currFunctionName}_sentryWrapped(...args) {\n` +
+          `async function ${currFunctionName}_mytracelightWrapped(...args) {\n` +
             `  const res = await import(${stringifyForCodeInjection(entryId)});\n` +
             `  return res.${currFunctionName}.call(this, ...args);\n` +
             '}\n' +
-            `export { ${currFunctionName}_sentryWrapped as ${currFunctionName} };\n`,
+            `export { ${currFunctionName}_mytracelightWrapped as ${currFunctionName} };\n`,
         ),
       '',
     )

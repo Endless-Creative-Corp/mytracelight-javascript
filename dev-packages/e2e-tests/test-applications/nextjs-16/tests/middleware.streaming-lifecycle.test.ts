@@ -1,5 +1,5 @@
-import { HTTP_ROUTE, SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
-import { MIDDLEWARE } from '@sentry/conventions/op';
+import { HTTP_ROUTE, MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
+import { MIDDLEWARE } from '@mytracelight/conventions/op';
 import { expect, test } from '@playwright/test';
 import {
   collectStreamedSpans,
@@ -31,7 +31,7 @@ test('Should create a span for middleware', async ({ request }) => {
 
   expect(middlewareSpan.status).toBe('ok');
   expect(getSpanOp(middlewareSpan)).toBe('middleware');
-  expect(middlewareSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(middlewareSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 
   expect(middlewareSpan.attributes['http.request.method']?.value).toBe('GET');
   expect(String(middlewareSpan.attributes['http.target']?.value)).toContain('/api/endpoint-behind-middleware');
@@ -76,8 +76,9 @@ for (const incomingTrace of [false, true]) {
     const response = await request.get('/api/endpoint-behind-middleware', {
       headers: incomingTrace
         ? {
-            'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
-            baggage: 'sentry-trace_id=12312012123120121231201212312012,sentry-sampled=true,sentry-sample_rate=1',
+            'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
+            baggage:
+              'mytracelight-trace_id=12312012123120121231201212312012,mytracelight-sampled=true,mytracelight-sample_rate=1',
           }
         : {},
     });
@@ -128,7 +129,7 @@ test('Should name the middleware segment after the route of the request', async 
   const renderSegment = spans.find(span => span.is_segment && span.name === 'GET /page-behind-proxy/[id]')!;
 
   expect(getSpanOp(middlewareSegment)).toBe(MIDDLEWARE);
-  expect(middlewareSegment.attributes[SENTRY_SEGMENT_NAME_SOURCE]?.value).toBe('route');
+  expect(middlewareSegment.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]?.value).toBe('route');
   expect(middlewareSegment.attributes[HTTP_ROUTE]).toBeUndefined();
   expect(renderSegment.trace_id).toBe(middlewareSegment.trace_id);
   expect(renderSegment.parent_span_id).toBe(middlewareSegment.span_id);
@@ -150,7 +151,7 @@ test('Should create a span for middleware inside the request segment of the Work
 
   expect(spans.filter(span => getSpanOp(span) === 'middleware')).toEqual([middlewareSpan]);
   expect(segmentSpan.attributes['url.path']?.value).toBe('/api/endpoint-behind-middleware');
-  expect(segmentSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(segmentSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(segmentSpan.attributes['isolation_scope.is_default']).toEqual({ value: false, type: 'boolean' });
   expect(middlewareSpan.is_segment).toBe(false);
   expect(middlewareSpan.parent_span_id).toBe(segmentSpan.span_id);
@@ -173,7 +174,7 @@ test('Faulty middlewares', async ({ request }) => {
     const middlewareSpan = await middlewareSpanPromise;
     expect(middlewareSpan.status).toBe('error');
     expect(getSpanOp(middlewareSpan)).toBe('middleware');
-    expect(middlewareSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
+    expect(middlewareSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   });
 
   // TODO: proxy errors currently not reported via onRequestError
@@ -200,7 +201,7 @@ test('Faulty middlewares inside the request segment of the Worker', async ({ req
   const middlewareSpan = spans.find(span => !span.is_segment && span.name === 'middleware GET')!;
 
   expect(segmentSpan.status).toBe('error');
-  expect(segmentSpan.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(segmentSpan.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(middlewareSpan.parent_span_id).toBe(segmentSpan.span_id);
   expect(middlewareSpan.status).toBe('error');
   expect(getSpanOp(middlewareSpan)).toBe('middleware');
@@ -225,7 +226,7 @@ test('Should trace outgoing fetch requests inside middleware', async ({ request 
       getSpanOp(span) === 'http.client' &&
       span.name === 'GET localhost' &&
       span.attributes['url.full']?.value === 'http://localhost:3030/' &&
-      span.attributes['sentry.origin']?.value !== 'auto.http.browser'
+      span.attributes['mytracelight.origin']?.value !== 'auto.http.browser'
     );
   });
 
@@ -238,13 +239,13 @@ test('Should trace outgoing fetch requests inside middleware', async ({ request 
   expect(fetchSpan.status).toBe('ok');
   expect(fetchSpan.attributes['http.request.method']?.value).toBe('GET');
   expect(fetchSpan.attributes['http.response.status_code']?.value).toBe(200);
-  expect(fetchSpan.attributes['sentry.op']?.value).toBe('http.client');
-  expect(fetchSpan.attributes['sentry.origin']?.value).toBe(isNode ? 'auto.http.node_fetch' : 'auto.http.fetch');
+  expect(fetchSpan.attributes['mytracelight.op']?.value).toBe('http.client');
+  expect(fetchSpan.attributes['mytracelight.origin']?.value).toBe(isNode ? 'auto.http.node_fetch' : 'auto.http.fetch');
   expect(fetchSpan.attributes['server.address']?.value).toBe('localhost');
   expect(fetchSpan.attributes['server.port']?.value).toBe(3030);
   expect(fetchSpan.attributes['url.domain']?.value).toBe('localhost');
   expect(fetchSpan.attributes['url.full']?.value).toBe('http://localhost:3030/');
-  expect(fetchSpan.attributes['sentry.kind']?.value).toBe('client');
+  expect(fetchSpan.attributes['mytracelight.kind']?.value).toBe('client');
   expect(fetchSpan.attributes['url.path']?.value).toBe('/');
   expect(fetchSpan.attributes['url.scheme']?.value).toBe('http');
 });

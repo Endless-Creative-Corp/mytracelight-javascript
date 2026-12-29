@@ -23,7 +23,7 @@ export function checkAndWarnIfIsEmbeddedBrowserExtension(): boolean {
     if (DEBUG_BUILD) {
       consoleSandbox(() => {
         console.error(
-          '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://docs.mytracelight.my.id/platforms/javascript/best-practices/browser-extensions/',
+          '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://app.mytracelight.my.id/docs/platforms/javascript',
         );
       });
     }
@@ -43,7 +43,6 @@ function _isEmbeddedBrowserExtension(): boolean {
   const _window = WINDOW as typeof WINDOW & ExtensionProperties;
 
   // Running the SDK in NW.js, which appears like a browser extension but isn't, is also fine
-  // see: https://github.com/getsentry/sentry-javascript/issues/12668
   if (_window.nw) {
     return false;
   }

@@ -209,7 +209,7 @@ declare global {
 window.__REACT_ROUTER__ = router;
 // Spans are sent some time after they end, so these let tests check span state in the page directly
 // instead of waiting for (the absence of) a span at the proxy.
-const getSpanOp = (span: MyTraceLight.Span): unknown => MyTraceLight.spanToJSON(span).attributes['sentry.op'];
+const getSpanOp = (span: MyTraceLight.Span): unknown => MyTraceLight.spanToJSON(span).attributes['mytracelight.op'];
 window.__MYTRACELIGHT_ACTIVE_SPAN_OP__ = () => {
   const span = MyTraceLight.getActiveSpan();
   return span && getSpanOp(span);

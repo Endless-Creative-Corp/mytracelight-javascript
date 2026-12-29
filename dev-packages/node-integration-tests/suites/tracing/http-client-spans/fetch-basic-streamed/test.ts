@@ -8,7 +8,7 @@ describe('streamed outgoing fetch spans', () => {
   });
 
   createCjsTests(__dirname, 'scenario.mjs', 'instrument.mjs', (createRunner, test) => {
-    test('infers sentry.op for streamed outgoing fetch spans', async () => {
+    test('infers mytracelight.op for streamed outgoing fetch spans', async () => {
       expect.assertions(4);
 
       const [SERVER_URL, closeTestServer] = await createTestServer()
@@ -23,7 +23,8 @@ describe('streamed outgoing fetch spans', () => {
           span: container => {
             const httpClientSpan = container.items.find(
               item =>
-                item.attributes['sentry.op']?.type === 'string' && item.attributes['sentry.op'].value === 'http.client',
+                item.attributes['mytracelight.op']?.type === 'string' &&
+                item.attributes['mytracelight.op'].value === 'http.client',
             );
 
             expect(httpClientSpan).toBeDefined();

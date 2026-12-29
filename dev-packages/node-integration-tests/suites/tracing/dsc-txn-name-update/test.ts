@@ -4,7 +4,6 @@ import { createRunner } from '../../../utils/runner';
 import { supports } from '../../../utils';
 
 // Bun before 1.4 does not instrument outgoing `node:http` requests.
-// See https://github.com/getsentry/sentry-javascript/issues/23881
 test.runIf(supports({ bunMin: '1.4.0' }))(
   'adds current transaction name to baggage when the txn name is high-quality',
   async () => {
@@ -15,42 +14,42 @@ test.runIf(supports({ bunMin: '1.4.0' }))(
     const [SERVER_URL, closeTestServer] = await createTestServer()
       .get('/api/v0', headers => {
         const baggageItems = getBaggageHeaderItems(headers);
-        traceId = baggageItems.find(item => item.startsWith('sentry-trace_id='))?.split('=')[1] as string;
+        traceId = baggageItems.find(item => item.startsWith('mytracelight-trace_id='))?.split('=')[1] as string;
 
         expect(traceId).toMatch(/^[\da-f]{32}$/);
 
         expect(baggageItems).toEqual([
-          'sentry-environment=production',
-          'sentry-public_key=public',
-          'sentry-release=1.0',
-          expect.stringMatching(/sentry-sample_rand=0\.\d+/),
-          'sentry-sample_rate=1',
-          'sentry-sampled=true',
-          `sentry-trace_id=${traceId}`,
+          'mytracelight-environment=production',
+          'mytracelight-public_key=public',
+          'mytracelight-release=1.0',
+          expect.stringMatching(/mytracelight-sample_rand=0\.\d+/),
+          'mytracelight-sample_rate=1',
+          'mytracelight-sampled=true',
+          `mytracelight-trace_id=${traceId}`,
         ]);
       })
       .get('/api/v1', headers => {
         expect(getBaggageHeaderItems(headers)).toEqual([
-          'sentry-environment=production',
-          'sentry-public_key=public',
-          'sentry-release=1.0',
-          expect.stringMatching(/sentry-sample_rand=0\.\d+/),
-          'sentry-sample_rate=1',
-          'sentry-sampled=true',
-          `sentry-trace_id=${traceId}`,
-          'sentry-transaction=updated-name-1',
+          'mytracelight-environment=production',
+          'mytracelight-public_key=public',
+          'mytracelight-release=1.0',
+          expect.stringMatching(/mytracelight-sample_rand=0\.\d+/),
+          'mytracelight-sample_rate=1',
+          'mytracelight-sampled=true',
+          `mytracelight-trace_id=${traceId}`,
+          'mytracelight-transaction=updated-name-1',
         ]);
       })
       .get('/api/v2', headers => {
         expect(getBaggageHeaderItems(headers)).toEqual([
-          'sentry-environment=production',
-          'sentry-public_key=public',
-          'sentry-release=1.0',
-          expect.stringMatching(/sentry-sample_rand=0\.\d+/),
-          'sentry-sample_rate=1',
-          'sentry-sampled=true',
-          `sentry-trace_id=${traceId}`,
-          'sentry-transaction=updated-name-2',
+          'mytracelight-environment=production',
+          'mytracelight-public_key=public',
+          'mytracelight-release=1.0',
+          expect.stringMatching(/mytracelight-sample_rand=0\.\d+/),
+          'mytracelight-sample_rate=1',
+          'mytracelight-sampled=true',
+          `mytracelight-trace_id=${traceId}`,
+          'mytracelight-transaction=updated-name-2',
         ]);
       })
       .start();

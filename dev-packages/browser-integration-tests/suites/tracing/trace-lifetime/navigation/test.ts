@@ -206,9 +206,9 @@ mytracelightTest(
     const headers = request.headers();
 
     // sampling decision is propagated from active span sampling decision
-    expect(headers['sentry-trace']).toMatch(new RegExp(`^${navigationTraceId}-[0-9a-f]{16}-1$`));
+    expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${navigationTraceId}-[0-9a-f]{16}-1$`));
     expect(headers['baggage']).toEqual(
-      `sentry-environment=production,sentry-public_key=public,sentry-trace_id=${navigationTraceId},sentry-sampled=true,sentry-sample_rand=${sampleRand},sentry-sample_rate=1`,
+      `mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=${navigationTraceId},mytracelight-sampled=true,mytracelight-sample_rand=${sampleRand},mytracelight-sample_rate=1`,
     );
   },
 );
@@ -248,9 +248,9 @@ mytracelightTest(
     const headers = request.headers();
 
     // sampling decision is propagated from active span sampling decision
-    expect(headers['sentry-trace']).toMatch(new RegExp(`^${navigationTraceId}-[0-9a-f]{16}-1$`));
+    expect(headers['mytracelight-trace']).toMatch(new RegExp(`^${navigationTraceId}-[0-9a-f]{16}-1$`));
     expect(headers['baggage']).toEqual(
-      `sentry-environment=production,sentry-public_key=public,sentry-trace_id=${navigationTraceId},sentry-sampled=true,sentry-sample_rand=${sampleRand},sentry-sample_rate=1`,
+      `mytracelight-environment=production,mytracelight-public_key=public,mytracelight-trace_id=${navigationTraceId},mytracelight-sampled=true,mytracelight-sample_rand=${sampleRand},mytracelight-sample_rate=1`,
     );
   },
 );

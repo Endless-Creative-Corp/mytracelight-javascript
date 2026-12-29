@@ -6,7 +6,7 @@ const btnEndSpan = document.getElementById('btnEndSpan');
 
 btnStartSpan.addEventListener('click', () => {
   MyTraceLight.startSpanManual(
-    { name: 'test-root-span', attributes: { ['sentry.segment.name.source']: 'url' } },
+    { name: 'test-root-span', attributes: { ['mytracelight.segment.name.source']: 'url' } },
     async span => {
       window.__traceId = span.spanContext().traceId;
       await new Promise(resolve => {
@@ -22,7 +22,7 @@ btnUpdateName.addEventListener('click', () => {
   const span = MyTraceLight.getActiveSpan();
   const rootSpan = MyTraceLight.getRootSpan(span);
   rootSpan.updateName(`updated-root-span-${++updateCnt}`);
-  rootSpan.setAttribute('sentry.segment.name.source', 'route');
+  rootSpan.setAttribute('mytracelight.segment.name.source', 'route');
 });
 
 btnMakeRequest.addEventListener('click', () => {

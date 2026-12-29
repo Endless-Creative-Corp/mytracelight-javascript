@@ -44,8 +44,8 @@ describe('startFirestoreSpan', () => {
       expect.objectContaining({
         name: 'addDoc cities',
         attributes: expect.objectContaining({
-          'sentry.op': 'db.query',
-          'sentry.origin': 'auto.db.firebase.firestore',
+          'mytracelight.op': 'db.query',
+          'mytracelight.origin': 'auto.db.firebase.firestore',
           'db.operation.name': 'addDoc',
           'db.collection.name': 'cities',
           'db.namespace': '[DEFAULT]',
@@ -65,7 +65,7 @@ describe('startFirestoreSpan', () => {
     expect(startInactiveSpanSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'getDocs cities',
-        attributes: expect.objectContaining({ 'sentry.op': 'db.query' }),
+        attributes: expect.objectContaining({ 'mytracelight.op': 'db.query' }),
       }),
     );
   });
@@ -111,8 +111,8 @@ describe('wrapFunctionsRegistration', () => {
       expect.objectContaining({
         name: 'firebase.function.http.request',
         attributes: expect.objectContaining({
-          'sentry.origin': 'auto.function.firebase',
-          'sentry.op': 'function.gcp',
+          'mytracelight.origin': 'auto.function.firebase',
+          'mytracelight.op': 'function.gcp',
           'faas.trigger': 'http.request',
           'faas.provider': 'firebase',
           'gcp.function.context.type': 'firebase.function.http.request',

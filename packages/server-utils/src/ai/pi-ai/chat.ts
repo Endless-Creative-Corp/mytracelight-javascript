@@ -23,11 +23,11 @@ import {
   GEN_AI_RESPONSE_STREAMING,
   GEN_AI_SYSTEM_INSTRUCTIONS,
   GEN_AI_TOOL_DEFINITIONS,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT } from '@mytracelight/conventions/op';
 import { recordTimeToFirstChunk } from '../core/time-to-first-chunk';
 import { PI_AI_ORIGIN } from './constants';
 import type { PiAiContext } from './messages';
@@ -60,7 +60,7 @@ export function getPiAiChatSpanOptions(request: PiAiChatRequest): StartSpanOptio
     name: model.id ? `chat ${model.id}` : 'chat',
     op: GEN_AI_CHAT,
     attributes: {
-      [SENTRY_ORIGIN]: PI_AI_ORIGIN,
+      [MYTRACELIGHT_ORIGIN]: PI_AI_ORIGIN,
       [GEN_AI_OPERATION_NAME]: 'chat',
       [GEN_AI_PROVIDER_NAME]: model.provider,
       [GEN_AI_REQUEST_MODEL]: model.id,

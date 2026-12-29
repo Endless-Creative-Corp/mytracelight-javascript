@@ -1,4 +1,4 @@
-import { FAAS_CRON, FAAS_TRIGGER, HTTP_RESPONSE_STATUS_CODE } from '@sentry/conventions/attributes';
+import { FAAS_CRON, FAAS_TRIGGER, HTTP_RESPONSE_STATUS_CODE } from '@mytracelight/conventions/attributes';
 import type { IntegrationFn, MonitorConfig, RequestEventData, Scope, Span } from '@mytracelight/core';
 import {
   _INTERNAL_safeDateNow,
@@ -21,7 +21,7 @@ export const MAX_RUNTIME_MINUTES = 60 * 12;
 
 type GlobalWithVercelCrons = typeof GLOBAL_OBJ & {
   /** The JSON of the `crons` array of `vercel.json`. The SDK build plugins set it at build time. */
-  _sentryVercelCronsConfig?: string;
+  _mytracelightVercelCronsConfig?: string;
 };
 
 type MonitoredCron = {
@@ -96,7 +96,7 @@ const _vercelCronsIntegration = (() => {
 export const vercelCronsIntegration = defineIntegration(_vercelCronsIntegration);
 
 function getInjectedVercelCrons(): MonitoredCron[] {
-  const cronsJson = (GLOBAL_OBJ as GlobalWithVercelCrons)._sentryVercelCronsConfig;
+  const cronsJson = (GLOBAL_OBJ as GlobalWithVercelCrons)._mytracelightVercelCronsConfig;
   if (!cronsJson) {
     return [];
   }

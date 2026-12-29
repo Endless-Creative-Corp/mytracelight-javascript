@@ -8,8 +8,8 @@ import {
   GEN_AI_PROVIDER_NAME,
   GEN_AI_SYSTEM_INSTRUCTIONS,
   GEN_AI_TOOL_DEFINITIONS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import type { InstrumentedMethodEntry } from '../core/utils';
 import {
@@ -52,7 +52,7 @@ export function extractRequestAttributes(
   const attributes: Record<string, unknown> = {
     [GEN_AI_PROVIDER_NAME]: MISTRAL_PROVIDER_NAME,
     [GEN_AI_OPERATION_NAME]: operationName,
-    [SENTRY_ORIGIN]: MISTRAL_ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: MISTRAL_ORIGIN,
     [GEN_AI_REQUEST_STREAM_ATTRIBUTE]: streaming,
   };
 
@@ -101,7 +101,7 @@ export function addRequestAttributes(span: Span, params: Record<string, unknown>
 
 /**
  * Instrument a single Mistral SDK method with a gen_ai span.
- * @see https://docs.mytracelight.my.id/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
+ * @see https://app.mytracelight.my.id/docs/platforms/javascript
  */
 function instrumentMethod<T extends unknown[], R>(
   originalMethod: (...args: T) => Promise<R>,

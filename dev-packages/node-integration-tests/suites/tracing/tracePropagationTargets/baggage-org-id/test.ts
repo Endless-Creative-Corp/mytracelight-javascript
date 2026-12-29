@@ -8,7 +8,6 @@ afterAll(() => {
 });
 
 // Bun before 1.4 does not instrument outgoing `node:http` requests.
-// See https://github.com/getsentry/sentry-javascript/issues/23881
 describe.runIf(supports({ bunMin: '1.4.0' }))('baggage org_id', () => {
   test('should include explicitly set org_id in the baggage header', async () => {
     const runner = createRunner(__dirname, 'server.ts').start();
@@ -17,7 +16,7 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('baggage org_id', () => {
     expect(response).toBeDefined();
 
     const baggage = response?.test_data.baggage;
-    expect(baggage).toContain('sentry-org_id=01234987');
+    expect(baggage).toContain('mytracelight-org_id=01234987');
   });
 
   test('should extract org_id from DSN host when not explicitly set', async () => {
@@ -27,7 +26,7 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('baggage org_id', () => {
     expect(response).toBeDefined();
 
     const baggage = response?.test_data.baggage;
-    expect(baggage).toContain('sentry-org_id=01234987');
+    expect(baggage).toContain('mytracelight-org_id=01234987');
   });
 
   test('should set undefined org_id when it cannot be extracted', async () => {
@@ -37,6 +36,6 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('baggage org_id', () => {
     expect(response).toBeDefined();
 
     const baggage = response?.test_data.baggage;
-    expect(baggage).not.toContain('sentry-org_id');
+    expect(baggage).not.toContain('mytracelight-org_id');
   });
 });

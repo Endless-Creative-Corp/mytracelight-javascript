@@ -11,8 +11,8 @@ test('Sends a pageload span to MyTraceLight', async ({ page }) => {
   const span = await spanPromise;
 
   expect(span.attributes).toMatchObject({
-    'sentry.origin': { value: 'auto.pageload.remix', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.origin': { value: 'auto.pageload.remix', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/$/), type: 'string' },
     'url.path': { value: '/', type: 'string' },
     'url.template': { value: '/', type: 'string' },
@@ -32,17 +32,17 @@ test('Sends a navigation span to MyTraceLight', async ({ page }) => {
   const span = await spanPromise;
 
   expect(span.attributes).toMatchObject({
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/user\/5$/), type: 'string' },
     'url.path': { value: '/user/5', type: 'string' },
     'url.template': { value: '/user/:id', type: 'string' },
   });
 });
 
-test('Renders `sentry-trace` and `baggage` meta tags for the root route', async ({ page }) => {
+test('Renders `mytracelight-trace` and `baggage` meta tags for the root route', async ({ page }) => {
   await page.goto('/');
 
-  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="mytracelight-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {
@@ -53,10 +53,10 @@ test('Renders `sentry-trace` and `baggage` meta tags for the root route', async 
   expect(baggageMetaTag).toBeTruthy();
 });
 
-test('Renders `sentry-trace` and `baggage` meta tags for a sub-route', async ({ page }) => {
+test('Renders `mytracelight-trace` and `baggage` meta tags for a sub-route', async ({ page }) => {
   await page.goto('/user/123');
 
-  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="mytracelight-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {
@@ -68,13 +68,13 @@ test('Renders `sentry-trace` and `baggage` meta tags for a sub-route', async ({ 
 });
 
 async function extractTraceAndBaggageFromMeta(page: import('@playwright/test').Page) {
-  const mytracelightTrace = await page.$('meta[name="sentry-trace"]').then(t => t?.getAttribute('content'));
+  const mytracelightTrace = await page.$('meta[name="mytracelight-trace"]').then(t => t?.getAttribute('content'));
   const baggage = await page.$('meta[name="baggage"]').then(t => t?.getAttribute('content'));
   return { mytracelightTrace, baggage };
 }
 
 for (const type of ['empty', 'plain', 'json', 'defer', 'null', 'undefined'] as const) {
-  test(`Injects sentry-trace and baggage meta tags with ${type} root loader`, async ({ page }) => {
+  test(`Injects mytracelight-trace and baggage meta tags with ${type} root loader`, async ({ page }) => {
     await page.goto(`/?type=${type}`);
     const { mytracelightTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
 
@@ -83,7 +83,7 @@ for (const type of ['empty', 'plain', 'json', 'defer', 'null', 'undefined'] as c
   });
 }
 
-test('Injects sentry-trace and baggage meta tags after a thrown internal redirect', async ({ page }) => {
+test('Injects mytracelight-trace and baggage meta tags after a thrown internal redirect', async ({ page }) => {
   await page.goto('/?type=throwRedirect');
 
   expect(page.url()).toEqual(expect.stringContaining('/?type=plain'));
@@ -94,7 +94,10 @@ test('Injects sentry-trace and baggage meta tags after a thrown internal redirec
   expect(baggage).toMatch(/.+/);
 });
 
-test('Injects sentry-trace and baggage meta tags after a returned internal redirect', async ({ page, baseURL }) => {
+test('Injects mytracelight-trace and baggage meta tags after a returned internal redirect', async ({
+  page,
+  baseURL,
+}) => {
   await page.goto(`${baseURL}/?type=returnRedirect`);
 
   expect(page.url()).toEqual(expect.stringContaining('/?type=plain'));
@@ -105,10 +108,13 @@ test('Injects sentry-trace and baggage meta tags after a returned internal redir
   expect(baggage).toMatch(/.+/);
 });
 
-test('Does not inject sentry-trace and baggage when returning an external redirect', async ({ page, baseURL }) => {
+test('Does not inject mytracelight-trace and baggage when returning an external redirect', async ({
+  page,
+  baseURL,
+}) => {
   await page.goto(`${baseURL}/?type=returnRedirectToExternal`);
 
-  expect(page.url()).toEqual(expect.stringContaining('docs.mytracelight.my.id'));
+  expect(page.url()).toEqual(expect.stringContaining('app.mytracelight.my.id/docs'));
 
   const { mytracelightTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
 
@@ -116,10 +122,10 @@ test('Does not inject sentry-trace and baggage when returning an external redire
   expect(baggage).toBeFalsy();
 });
 
-test('Does not inject sentry-trace and baggage when throwing an external redirect', async ({ page, baseURL }) => {
+test('Does not inject mytracelight-trace and baggage when throwing an external redirect', async ({ page, baseURL }) => {
   await page.goto(`${baseURL}/?type=throwRedirectToExternal`);
 
-  expect(page.url()).toEqual(expect.stringContaining('docs.mytracelight.my.id'));
+  expect(page.url()).toEqual(expect.stringContaining('app.mytracelight.my.id/docs'));
 
   const { mytracelightTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
 
@@ -136,7 +142,7 @@ test('Pageload span is parameterized for a dynamic route', async ({ page }) => {
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Pageload span is parameterized for a 2-level nested route', async ({ page }) => {
@@ -148,7 +154,7 @@ test('Pageload span is parameterized for a 2-level nested route', async ({ page 
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Pageload span is parameterized for a deeply nested route', async ({ page }) => {
@@ -160,7 +166,7 @@ test('Pageload span is parameterized for a deeply nested route', async ({ page }
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Pageload span is parameterized for a flat dot-notation route', async ({ page }) => {
@@ -172,7 +178,7 @@ test('Pageload span is parameterized for a flat dot-notation route', async ({ pa
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Reports a manually created span', async ({ page }) => {
@@ -184,7 +190,7 @@ test('Reports a manually created span', async ({ page }) => {
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.sdk.name']?.value).toBe('mytracelight.javascript.remix');
+  expect(span.attributes['mytracelight.sdk.name']?.value).toBe('mytracelight.javascript.remix');
   expect(span.start_timestamp).toBeDefined();
   expect(span.end_timestamp).toBeDefined();
 });

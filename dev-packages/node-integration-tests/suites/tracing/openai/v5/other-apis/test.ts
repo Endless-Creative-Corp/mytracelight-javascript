@@ -16,9 +16,9 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import {
   GEN_AI_REQUEST_DIMENSIONS_ATTRIBUTE,
   GEN_AI_REQUEST_ENCODING_FORMAT_ATTRIBUTE,
@@ -45,7 +45,7 @@ describe('OpenAI integration', () => {
         .start()
         .completed();
 
-      const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.openai');
+      const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.openai');
       expect(spans).toHaveLength(4);
       const singleEmbeddingSpan = spans.find(
         span =>
@@ -57,11 +57,11 @@ describe('OpenAI integration', () => {
         type: 'string',
         value: 'embeddings',
       });
-      expect(singleEmbeddingSpan!.attributes[SENTRY_OP]).toEqual({
+      expect(singleEmbeddingSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
         type: 'string',
         value: 'gen_ai.embeddings',
       });
-      expect(singleEmbeddingSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+      expect(singleEmbeddingSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
         type: 'string',
         value: 'auto.ai.openai',
       });
@@ -100,11 +100,11 @@ describe('OpenAI integration', () => {
         type: 'string',
         value: 'embeddings',
       });
-      expect(errorEmbeddingSpan!.attributes[SENTRY_OP]).toEqual({
+      expect(errorEmbeddingSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
         type: 'string',
         value: 'gen_ai.embeddings',
       });
-      expect(errorEmbeddingSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+      expect(errorEmbeddingSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
         type: 'string',
         value: 'auto.ai.openai',
       });
@@ -127,11 +127,11 @@ describe('OpenAI integration', () => {
         type: 'string',
         value: 'embeddings',
       });
-      expect(multiEmbeddingSpan!.attributes[SENTRY_OP]).toEqual({
+      expect(multiEmbeddingSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
         type: 'string',
         value: 'gen_ai.embeddings',
       });
-      expect(multiEmbeddingSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+      expect(multiEmbeddingSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
         type: 'string',
         value: 'auto.ai.openai',
       });
@@ -172,11 +172,11 @@ describe('OpenAI integration', () => {
         type: 'string',
         value: 'embeddings',
       });
-      expect(rawEmbeddingSpan!.attributes[SENTRY_OP]).toEqual({
+      expect(rawEmbeddingSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
         type: 'string',
         value: 'gen_ai.embeddings',
       });
-      expect(rawEmbeddingSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+      expect(rawEmbeddingSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
         type: 'string',
         value: 'auto.ai.openai',
       });
@@ -212,7 +212,7 @@ describe('OpenAI integration', () => {
           .start()
           .completed();
 
-        const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.openai');
+        const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.openai');
         expect(spans).toHaveLength(4);
         const singleEmbeddingSpan = spans.find(
           span => span.attributes[GEN_AI_EMBEDDINGS_INPUT]?.value === 'Embedding test!',
@@ -223,11 +223,11 @@ describe('OpenAI integration', () => {
           type: 'string',
           value: 'embeddings',
         });
-        expect(singleEmbeddingSpan!.attributes[SENTRY_OP]).toEqual({
+        expect(singleEmbeddingSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
           type: 'string',
           value: 'gen_ai.embeddings',
         });
-        expect(singleEmbeddingSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(singleEmbeddingSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -273,11 +273,11 @@ describe('OpenAI integration', () => {
           type: 'string',
           value: 'embeddings',
         });
-        expect(errorEmbeddingSpan!.attributes[SENTRY_OP]).toEqual({
+        expect(errorEmbeddingSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
           type: 'string',
           value: 'gen_ai.embeddings',
         });
-        expect(errorEmbeddingSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(errorEmbeddingSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -305,11 +305,11 @@ describe('OpenAI integration', () => {
           type: 'string',
           value: 'embeddings',
         });
-        expect(multiEmbeddingSpan!.attributes[SENTRY_OP]).toEqual({
+        expect(multiEmbeddingSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
           type: 'string',
           value: 'gen_ai.embeddings',
         });
-        expect(multiEmbeddingSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(multiEmbeddingSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -344,11 +344,11 @@ describe('OpenAI integration', () => {
           type: 'string',
           value: 'embeddings',
         });
-        expect(rawEmbeddingSpan!.attributes[SENTRY_OP]).toEqual({
+        expect(rawEmbeddingSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
           type: 'string',
           value: 'gen_ai.embeddings',
         });
-        expect(rawEmbeddingSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(rawEmbeddingSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -389,8 +389,8 @@ describe('OpenAI integration', () => {
       expect(segment?.span_id).toEqual(expect.any(String));
       expect(segment?.trace_id).toEqual(expect.any(String));
       expect(segment?.attributes[GEN_AI_OPERATION_NAME]).toEqual({ value: 'chat', type: 'string' });
-      expect(segment?.attributes[SENTRY_OP]).toEqual({ value: 'gen_ai.chat', type: 'string' });
-      expect(segment?.attributes[SENTRY_ORIGIN]).toEqual({ value: 'auto.ai.openai', type: 'string' });
+      expect(segment?.attributes[MYTRACELIGHT_OP]).toEqual({ value: 'gen_ai.chat', type: 'string' });
+      expect(segment?.attributes[MYTRACELIGHT_ORIGIN]).toEqual({ value: 'auto.ai.openai', type: 'string' });
       expect(segment?.attributes[GEN_AI_PROVIDER_NAME]).toEqual({ value: 'openai', type: 'string' });
       expect(segment?.attributes[GEN_AI_REQUEST_MODEL]).toEqual({ value: 'gpt-3.5-turbo', type: 'string' });
       expect(segment?.attributes[GEN_AI_REQUEST_TEMPERATURE]).toEqual({ value: 0.7, type: 'double' });
@@ -422,7 +422,7 @@ describe('OpenAI integration', () => {
           .start()
           .completed();
 
-        const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.openai');
+        const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.openai');
         expect(spans).toHaveLength(5);
         const conversationCreateSpan = spans.find(
           span => span.name === 'chat' && span.attributes[GEN_AI_RESPONSE_ID] !== undefined,
@@ -432,11 +432,11 @@ describe('OpenAI integration', () => {
           type: 'string',
           value: 'chat',
         });
-        expect(conversationCreateSpan!.attributes[SENTRY_OP]).toEqual({
+        expect(conversationCreateSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
           type: 'string',
           value: 'gen_ai.chat',
         });
-        expect(conversationCreateSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(conversationCreateSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -460,11 +460,11 @@ describe('OpenAI integration', () => {
           type: 'string',
           value: 'chat',
         });
-        expect(conversationResponseSpan!.attributes[SENTRY_OP]).toEqual({
+        expect(conversationResponseSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
           type: 'string',
           value: 'gen_ai.chat',
         });
-        expect(conversationResponseSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(conversationResponseSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -485,7 +485,7 @@ describe('OpenAI integration', () => {
         // a response id names one response, not the thread, so chaining does not group spans.
         const unlinkedResponseSpans = spans.filter(
           span =>
-            span.attributes[SENTRY_OP]?.value === 'gen_ai.chat' &&
+            span.attributes[MYTRACELIGHT_OP]?.value === 'gen_ai.chat' &&
             span.attributes[GEN_AI_REQUEST_MODEL]?.value === 'gpt-4' &&
             span.attributes[GEN_AI_CONVERSATION_ID] === undefined,
         );
@@ -504,11 +504,11 @@ describe('OpenAI integration', () => {
           type: 'string',
           value: 'chat',
         });
-        expect(rawConversationSpan!.attributes[SENTRY_OP]).toEqual({
+        expect(rawConversationSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
           type: 'string',
           value: 'gen_ai.chat',
         });
-        expect(rawConversationSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(rawConversationSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -541,7 +541,7 @@ describe('OpenAI integration', () => {
           .start()
           .completed();
 
-        const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.openai');
+        const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.openai');
         expect(spans).toHaveLength(3);
 
         // All three chat completion spans should have the same manually-set conversation ID
@@ -555,7 +555,7 @@ describe('OpenAI integration', () => {
           expect(span!.attributes[GEN_AI_PROVIDER_NAME]).toEqual({ type: 'string', value: 'openai' });
           expect(span!.attributes[GEN_AI_REQUEST_MODEL]).toEqual({ type: 'string', value: 'gpt-4' });
           expect(span!.attributes[GEN_AI_OPERATION_NAME]).toEqual({ type: 'string', value: 'chat' });
-          expect(span!.attributes[SENTRY_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
+          expect(span!.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
         }
       });
     },
@@ -581,7 +581,7 @@ describe('OpenAI integration', () => {
           .start()
           .completed();
 
-        const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.openai');
+        const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.openai');
         expect(spans).toHaveLength(2);
 
         // Both chat completion spans should have the expected conversation ID
@@ -594,7 +594,7 @@ describe('OpenAI integration', () => {
           });
           expect(span!.attributes[GEN_AI_PROVIDER_NAME]).toEqual({ type: 'string', value: 'openai' });
           expect(span!.attributes[GEN_AI_REQUEST_MODEL]).toEqual({ type: 'string', value: 'gpt-4' });
-          expect(span!.attributes[SENTRY_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
+          expect(span!.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
         }
       });
     },
@@ -620,7 +620,7 @@ describe('OpenAI integration', () => {
           .start()
           .completed();
 
-        const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.openai');
+        const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.openai');
         expect(spans).toHaveLength(2);
 
         // Both chat completion spans should have the expected conversation ID
@@ -633,7 +633,7 @@ describe('OpenAI integration', () => {
           });
           expect(span!.attributes[GEN_AI_PROVIDER_NAME]).toEqual({ type: 'string', value: 'openai' });
           expect(span!.attributes[GEN_AI_REQUEST_MODEL]).toEqual({ type: 'string', value: 'gpt-4' });
-          expect(span!.attributes[SENTRY_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
+          expect(span!.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: 'gen_ai.chat' });
         }
       });
     },
@@ -657,7 +657,7 @@ describe('OpenAI integration', () => {
           .start()
           .completed();
 
-        const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.openai');
+        const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.openai');
         expect(spans).toHaveLength(1);
         const [firstSpan] = spans;
 

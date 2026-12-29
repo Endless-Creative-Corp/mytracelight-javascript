@@ -1,4 +1,4 @@
-import { HTTP_RESPONSE_STATUS_CODE, HTTP_STATUS_CODE } from '@sentry/conventions/attributes';
+import { HTTP_RESPONSE_STATUS_CODE, HTTP_STATUS_CODE } from '@mytracelight/conventions/attributes';
 import type { Span } from '@mytracelight/core';
 import { getSpanStatusFromHttpCode, SPAN_STATUS_OK, spanToStaticSpanJSON } from '@mytracelight/core';
 

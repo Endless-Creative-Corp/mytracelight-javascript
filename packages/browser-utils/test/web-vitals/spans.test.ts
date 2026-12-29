@@ -81,7 +81,7 @@ describe('_emitWebVitalSpan', () => {
     vi.mocked(MyTraceLightCore.spanToJSON).mockImplementation(
       (span: any) =>
         (span === bfcacheNavigationSpan
-          ? { attributes: { 'sentry.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
+          ? { attributes: { 'mytracelight.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
           : { attributes: {} }) as any,
     );
     // A root span is its own root, which is what the web vital spans are parented to.
@@ -109,12 +109,12 @@ describe('_emitWebVitalSpan', () => {
     expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith({
       name: 'Test Vital',
       attributes: {
-        'sentry.origin': 'auto.ui.browser.lcp',
-        'sentry.op': 'ui.webvital.lcp',
-        'sentry.exclusive_time': 0,
+        'mytracelight.origin': 'auto.ui.browser.lcp',
+        'mytracelight.op': 'ui.webvital.lcp',
+        'mytracelight.exclusive_time': 0,
         'browser.web_vital.lcp.value': 100,
-        'sentry.transaction': 'test-transaction',
-        'sentry.segment.name': 'test-transaction',
+        'mytracelight.transaction': 'test-transaction',
+        'mytracelight.segment.name': 'test-transaction',
         'user_agent.original': 'test-user-agent',
       },
       startTime: 1.5,
@@ -128,7 +128,7 @@ describe('_emitWebVitalSpan', () => {
     expect(mockSpan.end).toHaveBeenCalledWith(1.5);
   });
 
-  it("takes 'sentry.segment.name' from the span it is parented to, not from the scope", () => {
+  it("takes 'mytracelight.segment.name' from the span it is parented to, not from the scope", () => {
     const parentSpan = { spanContext: () => ({ spanId: 'pageload-1' }) } as any;
     vi.mocked(MyTraceLightCore.getRootSpan).mockReturnValue(parentSpan);
     vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({ name: 'Pageload', attributes: {} } as any);
@@ -146,8 +146,8 @@ describe('_emitWebVitalSpan', () => {
     expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.segment.name': 'Pageload',
-          'sentry.transaction': 'Pageload',
+          'mytracelight.segment.name': 'Pageload',
+          'mytracelight.transaction': 'Pageload',
         }),
       }),
     );
@@ -187,8 +187,8 @@ describe('_emitWebVitalSpan', () => {
     expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.replay_id': 'replay-123',
-          'sentry._internal.replay_is_buffering': undefined,
+          'mytracelight.replay_id': 'replay-123',
+          'mytracelight._internal.replay_is_buffering': undefined,
         }),
       }),
     );
@@ -211,7 +211,7 @@ describe('_emitWebVitalSpan', () => {
 
     expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
-        attributes: expect.objectContaining({ 'sentry._internal.replay_is_buffering': true }),
+        attributes: expect.objectContaining({ 'mytracelight._internal.replay_is_buffering': true }),
       }),
     );
   });
@@ -231,7 +231,7 @@ describe('_emitWebVitalSpan', () => {
     });
 
     const attributes = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0].attributes!;
-    expect(attributes['sentry.replay_id']).toBeUndefined();
+    expect(attributes['mytracelight.replay_id']).toBeUndefined();
   });
 
   it('includes pageload span id when parentSpan is a pageload span', () => {
@@ -239,7 +239,7 @@ describe('_emitWebVitalSpan', () => {
     vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
       // The web vital span takes its segment name off the pageload span it is parented to.
       name: 'test-route',
-      attributes: { 'sentry.op': 'pageload' },
+      attributes: { 'mytracelight.op': 'pageload' },
     } as any);
 
     _emitWebVitalSpan({
@@ -255,7 +255,7 @@ describe('_emitWebVitalSpan', () => {
     expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.pageload.span_id': 'abc123',
+          'mytracelight.pageload.span_id': 'abc123',
         }),
         parentSpan: mockPageloadSpan,
       }),
@@ -265,7 +265,7 @@ describe('_emitWebVitalSpan', () => {
   it('does not include pageload span id when parentSpan is not a pageload span', () => {
     const mockNonPageloadSpan = createMockPageloadSpan('xyz789');
     vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
-      attributes: { 'sentry.op': 'ui.interaction.click' },
+      attributes: { 'mytracelight.op': 'ui.interaction.click' },
     } as any);
 
     _emitWebVitalSpan({
@@ -281,7 +281,7 @@ describe('_emitWebVitalSpan', () => {
     expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.not.objectContaining({
-          'sentry.pageload.span_id': expect.anything(),
+          'mytracelight.pageload.span_id': expect.anything(),
         }),
       }),
     );
@@ -388,7 +388,7 @@ describe('_sendLcpSpan', () => {
     vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
       // The web vital span takes its segment name off the pageload span it is parented to.
       name: 'test-route',
-      attributes: { 'sentry.op': 'pageload' },
+      attributes: { 'mytracelight.op': 'pageload' },
     } as any);
     vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'static' }),
@@ -420,18 +420,18 @@ describe('_sendLcpSpan', () => {
       expect.objectContaining({
         name: '<img>',
         attributes: expect.objectContaining({
-          'sentry.origin': 'auto.ui.browser.lcp',
-          'sentry.op': 'ui.webvital.lcp',
-          'sentry.exclusive_time': 0,
-          'sentry.pageload.span_id': 'pageload-123',
+          'mytracelight.origin': 'auto.ui.browser.lcp',
+          'mytracelight.op': 'ui.webvital.lcp',
+          'mytracelight.exclusive_time': 0,
+          'mytracelight.pageload.span_id': 'pageload-123',
           'browser.web_vital.lcp.element': '<img>',
           'browser.web_vital.lcp.id': 'hero',
           'browser.web_vital.lcp.url': 'https://example.com/hero.jpg?token=[Filtered]&size=2',
           'browser.web_vital.lcp.load_time': 100,
           'browser.web_vital.lcp.render_time': 150,
           'browser.web_vital.lcp.size': 50000,
-          'sentry.transaction': 'test-route',
-          'sentry.segment.name': 'test-route',
+          'mytracelight.transaction': 'test-route',
+          'mytracelight.segment.name': 'test-route',
         }),
         startTime: 1, // timeOrigin: 1000 / 1000
         parentSpan: mockPageloadSpan,
@@ -645,7 +645,7 @@ describe('_sendClsSpan', () => {
     vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
       // The web vital span takes its segment name off the pageload span it is parented to.
       name: 'test-route',
-      attributes: { 'sentry.op': 'pageload' },
+      attributes: { 'mytracelight.op': 'pageload' },
     } as any);
     vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'static' }),
@@ -687,13 +687,13 @@ describe('_sendClsSpan', () => {
       expect.objectContaining({
         name: '<div>',
         attributes: expect.objectContaining({
-          'sentry.origin': 'auto.ui.browser.cls',
-          'sentry.op': 'ui.webvital.cls',
-          'sentry.pageload.span_id': 'pageload-789',
+          'mytracelight.origin': 'auto.ui.browser.cls',
+          'mytracelight.op': 'ui.webvital.cls',
+          'mytracelight.pageload.span_id': 'pageload-789',
           'browser.web_vital.cls.source.1': '<div>',
           'browser.web_vital.cls.source.2': '<span>',
-          'sentry.transaction': 'test-route',
-          'sentry.segment.name': 'test-route',
+          'mytracelight.transaction': 'test-route',
+          'mytracelight.segment.name': 'test-route',
         }),
         parentSpan: mockPageloadSpan,
       }),
@@ -762,7 +762,7 @@ describe('_sendInpSpan', () => {
     vi.mocked(MyTraceLightCore.spanToJSON).mockImplementation(
       (span: any) =>
         (span === bfcacheNavigationSpan
-          ? { attributes: { 'sentry.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
+          ? { attributes: { 'mytracelight.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
           : { attributes: {} }) as any,
     );
     // A root span is its own root, which is what the web vital spans are parented to.
@@ -796,12 +796,12 @@ describe('_sendInpSpan', () => {
         name: '<button>',
         startTime: 1.5,
         attributes: expect.objectContaining({
-          'sentry.origin': 'auto.ui.browser.inp',
-          'sentry.op': 'ui.interaction.click',
-          'sentry.exclusive_time': 120,
+          'mytracelight.origin': 'auto.ui.browser.inp',
+          'mytracelight.op': 'ui.interaction.click',
+          'mytracelight.exclusive_time': 120,
           'browser.web_vital.inp.target': '<button>',
-          'sentry.transaction': 'test-route',
-          'sentry.segment.name': 'test-route',
+          'mytracelight.transaction': 'test-route',
+          'mytracelight.segment.name': 'test-route',
           'browser.web_vital.inp.interaction_type': 'click',
         }),
       }),
@@ -906,7 +906,7 @@ describe('_sendInpSpan', () => {
     expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.op': 'ui.interaction.press',
+          'mytracelight.op': 'ui.interaction.press',
         }),
       }),
     );
@@ -940,7 +940,7 @@ describe('_sendInpSpan', () => {
     const mockRootSpan = createMockPageloadSpan('span-42');
     vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
       name: 'cached-route',
-      attributes: { 'sentry.op': 'navigation' },
+      attributes: { 'mytracelight.op': 'navigation' },
     } as any);
     vi.spyOn(inpModule, 'getCachedInteractionContext').mockReturnValue({
       elementName: 'body > CachedButton',
@@ -965,8 +965,8 @@ describe('_sendInpSpan', () => {
       expect.objectContaining({
         name: 'body > CachedButton',
         attributes: expect.objectContaining({
-          'sentry.transaction': 'cached-route',
-          'sentry.segment.name': 'cached-route',
+          'mytracelight.transaction': 'cached-route',
+          'mytracelight.segment.name': 'cached-route',
         }),
         parentSpan: mockRootSpan,
       }),
@@ -991,7 +991,7 @@ describe('_sendInpSpan', () => {
     expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Interaction to next paint',
-        attributes: expect.objectContaining({ 'sentry.op': 'ui.interaction.click' }),
+        attributes: expect.objectContaining({ 'mytracelight.op': 'ui.interaction.click' }),
       }),
     );
     const attributes = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0].attributes!;
@@ -1024,7 +1024,7 @@ describe('trackInpAsSpan', () => {
     vi.mocked(MyTraceLightCore.spanToJSON).mockImplementation(
       (span: any) =>
         (span === bfcacheNavigationSpan
-          ? { attributes: { 'sentry.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
+          ? { attributes: { 'mytracelight.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
           : { attributes: {} }) as any,
     );
     // A root span is its own root, which is what the web vital spans are parented to.
@@ -1051,7 +1051,7 @@ describe('trackInpAsSpan', () => {
 
     const call = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0];
     expect(call.experimental).toBeUndefined();
-    expect(call.attributes?.['sentry.op']).toBe('ui.interaction.click');
+    expect(call.attributes?.['mytracelight.op']).toBe('ui.interaction.click');
   });
 
   it('emits INP as a standalone span when span streaming is disabled', () => {
@@ -1084,7 +1084,7 @@ describe('trackInpAsSpan', () => {
     expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          'sentry.op': 'ui.interaction.click',
+          'mytracelight.op': 'ui.interaction.click',
           'browser.web_vital.inp.value': 120,
         }),
       }),
@@ -1122,9 +1122,9 @@ describe('soft navigation web vitals', () => {
     vi.mocked(MyTraceLightCore.spanToJSON).mockImplementation(
       (span: any) =>
         (span === bfcacheNavigationSpan
-          ? { attributes: { 'sentry.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
+          ? { attributes: { 'mytracelight.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
           : span === bfcacheVitalSpan
-            ? { attributes: { 'sentry.op': 'ui.webvital.lcp', 'browser.navigation.type': 'back-forward-cache' } }
+            ? { attributes: { 'mytracelight.op': 'ui.webvital.lcp', 'browser.navigation.type': 'back-forward-cache' } }
             : { attributes: {} }) as any,
     );
     vi.mocked(htmlTreeAsString).mockReturnValue('<div>');
@@ -1369,7 +1369,7 @@ describe('soft navigation web vitals', () => {
     expect(call.name).toBe('Interaction to next paint');
     // No entry means no interaction type. The op still has to stay inside `ui.interaction.*` so
     // these fast navigations are not excluded from INP aggregations.
-    expect(call.attributes?.['sentry.op']).toBe('ui.interaction.click');
+    expect(call.attributes?.['mytracelight.op']).toBe('ui.interaction.click');
     expect(call.attributes?.['browser.web_vital.inp.value']).toBe(8);
     expect(call.attributes?.['browser.navigation.id']).toBe(2);
     expect(call.parentSpan).toBe(navigationSpan);

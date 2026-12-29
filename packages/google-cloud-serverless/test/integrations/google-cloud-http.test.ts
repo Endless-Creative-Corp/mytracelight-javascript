@@ -1,13 +1,13 @@
 import { BigQuery } from '@google-cloud/bigquery';
 import {
   HTTP_REQUEST_METHOD,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   URL_DOMAIN,
   URL_FULL,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import { createTransport, NodeClient, setCurrentClient } from '@mytracelight/node';
 import * as fs from 'fs';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -98,8 +98,8 @@ describe('GoogleCloudHttp tracing', () => {
         name: 'POST bigquery.googleapis.com',
         onlyIfParent: true,
         attributes: {
-          [SENTRY_OP]: HTTP_CLIENT,
-          [SENTRY_ORIGIN]: 'auto.http.serverless',
+          [MYTRACELIGHT_OP]: HTTP_CLIENT,
+          [MYTRACELIGHT_ORIGIN]: 'auto.http.serverless',
           [HTTP_REQUEST_METHOD]: 'POST',
           [SERVER_ADDRESS]: 'bigquery.googleapis.com',
           [URL_DOMAIN]: 'bigquery.googleapis.com',
@@ -110,8 +110,8 @@ describe('GoogleCloudHttp tracing', () => {
         name: 'GET bigquery.googleapis.com',
         onlyIfParent: true,
         attributes: {
-          [SENTRY_OP]: HTTP_CLIENT,
-          [SENTRY_ORIGIN]: 'auto.http.serverless',
+          [MYTRACELIGHT_OP]: HTTP_CLIENT,
+          [MYTRACELIGHT_ORIGIN]: 'auto.http.serverless',
           [HTTP_REQUEST_METHOD]: 'GET',
           [SERVER_ADDRESS]: 'bigquery.googleapis.com',
           [URL_DOMAIN]: 'bigquery.googleapis.com',

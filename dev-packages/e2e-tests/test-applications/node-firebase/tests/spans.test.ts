@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
-// The orchestrion spans are MyTraceLight-native, so they carry no span-kind attribute (`sentry.kind`).
+// The orchestrion spans are MyTraceLight-native, so they carry no span-kind attribute (`mytracelight.kind`).
 const origin = 'auto.db.firebase.firestore';
 
 function firestoreSpan(operation: string): unknown {
@@ -23,8 +23,8 @@ function firestoreSpan(operation: string): unknown {
       'firebase.firestore.type': { value: 'collection', type: 'string' },
       'server.address': { value: '127.0.0.1', type: 'string' },
       'server.port': { value: 8080, type: 'integer' },
-      'sentry.origin': { value: origin, type: 'string' },
-      'sentry.op': { value: 'db.query', type: 'string' },
+      'mytracelight.origin': { value: origin, type: 'string' },
+      'mytracelight.op': { value: 'db.query', type: 'string' },
     }),
   });
 }
@@ -44,7 +44,7 @@ test('should add, set, get and delete document', async ({ baseURL }) => {
 
   expect(segmentEvent.name).toEqual('Test Transaction');
   const children = segmentEventSpans.filter(
-    span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segmentEvent.span_id,
+    span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segmentEvent.span_id,
   );
   expect(children).toHaveLength(4);
   expect(children).toEqual(expect.arrayContaining([spanAddDoc, spanSetDocs, spanGetDocs, spanDeleteDoc]));

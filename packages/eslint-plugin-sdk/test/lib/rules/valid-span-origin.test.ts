@@ -15,14 +15,14 @@ describe('valid-span-origin', () => {
       valid: [
         { code: "({ [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN]: 'auto.queue.kafkajs.producer' });" },
         { code: "({ [MYTRACELIGHT_ORIGIN]: 'auto.http.node' });" },
-        { code: "({ 'sentry.origin': 'manual' });" },
+        { code: "({ 'mytracelight.origin': 'manual' });" },
         { code: "span.setAttribute(SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN, 'auto.db.pg');" },
         { code: '({ [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN]: origin });' },
         { code: "({ origin: 'not.checked' });" },
         { code: "span.setAttribute('other', 'a-b');" },
         { code: "const ORIGIN = 'auto.cache.cloudflare.kv';" },
         { code: "const OPENAI_ORIGIN = 'auto.ai.openai';" },
-        { code: "const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN = 'sentry.origin';" },
+        { code: "const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN = 'mytracelight.origin';" },
         { code: "const ORIGINAL_ENTRY_QUERY = '?mytracelight-cloudflare-original';" },
         { code: 'const ORIGIN = `auto.${op}.angular`;' },
       ],
@@ -36,11 +36,11 @@ describe('valid-span-origin', () => {
           errors: [{ messageId: 'badFormat' }],
         },
         {
-          code: "({ 'sentry.origin': 'node.http' });",
+          code: "({ 'mytracelight.origin': 'node.http' });",
           errors: [{ messageId: 'badFormat' }],
         },
         {
-          code: "span.setAttribute('sentry.origin', 'auto.http..node');",
+          code: "span.setAttribute('mytracelight.origin', 'auto.http..node');",
           errors: [{ messageId: 'badFormat' }],
         },
         {

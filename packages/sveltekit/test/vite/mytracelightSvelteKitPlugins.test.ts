@@ -24,7 +24,8 @@ vi.mock('fs', async () => {
 // Stub the orchestrion plugin so these stay pure wiring tests (no apm code transformer pulled in).
 // Mirror the real plugin's contract: `buildTimeInstrumentation: false` yields the inert variant.
 const orchestrionVite = vi.fn((options?: { buildTimeInstrumentation?: boolean }) => ({
-  name: options?.buildTimeInstrumentation === false ? 'mytracelight-orchestrion-disabled' : 'mytracelight-orchestrion-vite',
+  name:
+    options?.buildTimeInstrumentation === false ? 'mytracelight-orchestrion-disabled' : 'mytracelight-orchestrion-vite',
 }));
 vi.mock('@mytracelight/server-utils/orchestrion/vite', () => ({
   mytracelightOrchestrionPlugin: (options?: { buildTimeInstrumentation?: boolean }) => orchestrionVite(options),
@@ -44,15 +45,15 @@ function getMyTraceLightSvelteKitPlugins(options?: Parameters<typeof mytraceligh
 }
 
 describe('mytracelightSvelteKit()', () => {
-  it('warns when the removed `unstable_sentryVitePluginOptions` is still set', async () => {
+  it('warns when the removed `unstable_mytracelightVitePluginOptions` is still set', async () => {
     consoleWarnSpy.mockClear();
 
     await getMyTraceLightSvelteKitPlugins({
-      // @ts-expect-error - removed in v11, but JS configs get no type checking
-      unstable_sentryVitePluginOptions: { org: 'other-org' },
+      // @ts-expect-error - not an option, but JS configs get no type checking
+      unstable_mytracelightVitePluginOptions: { org: 'other-org' },
     });
 
-    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_sentryVitePluginOptions'));
+    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_mytracelightVitePluginOptions'));
   });
 
   // Asserts on the message rather than the call count: SvelteKit emits unrelated build warnings.
@@ -490,7 +491,11 @@ describe('generateVitePluginOptions', () => {
     const originalEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production'; // Ensure we're not in development mode
 
-    const options: MyTraceLightSvelteKitPluginOptions = { autoUploadSourceMaps: true, autoInstrument: true, debug: false };
+    const options: MyTraceLightSvelteKitPluginOptions = {
+      autoUploadSourceMaps: true,
+      autoInstrument: true,
+      debug: false,
+    };
     const expected: CustomMyTraceLightVitePluginOptions = {
       autoInstrument: true,
       debug: false,

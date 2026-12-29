@@ -1,4 +1,4 @@
-import { NAVIGATION } from '@sentry/conventions/op';
+import { NAVIGATION } from '@mytracelight/conventions/op';
 import { expect } from '@playwright/test';
 import type { Event } from '@mytracelight/core';
 import { mytracelightTest } from '../../../../utils/fixtures';

@@ -52,13 +52,13 @@ mytracelightTest('updates the DSC when the txn name is updated and high-quality'
   // 2
   const baggageItems = await makeRequestAndGetBaggageItems(page);
   expect(baggageItems).toEqual([
-    'sentry-environment=production',
-    'sentry-public_key=public',
-    'sentry-release=1.1.1',
-    expect.stringMatching(/sentry-sample_rand=0\.\d+/),
-    'sentry-sample_rate=1',
-    'sentry-sampled=true',
-    `sentry-trace_id=${traceId}`,
+    'mytracelight-environment=production',
+    'mytracelight-public_key=public',
+    'mytracelight-release=1.1.1',
+    expect.stringMatching(/mytracelight-sample_rand=0\.\d+/),
+    'mytracelight-sample_rate=1',
+    'mytracelight-sampled=true',
+    `mytracelight-trace_id=${traceId}`,
   ]);
 
   // 3
@@ -79,14 +79,14 @@ mytracelightTest('updates the DSC when the txn name is updated and high-quality'
   // 5
   const baggageItemsAfterUpdate = await makeRequestAndGetBaggageItems(page);
   expect(baggageItemsAfterUpdate).toEqual([
-    'sentry-environment=production',
-    'sentry-public_key=public',
-    'sentry-release=1.1.1',
-    expect.stringMatching(/sentry-sample_rand=0\.\d+/),
-    'sentry-sample_rate=1',
-    'sentry-sampled=true',
-    `sentry-trace_id=${traceId}`,
-    'sentry-transaction=updated-root-span-1',
+    'mytracelight-environment=production',
+    'mytracelight-public_key=public',
+    'mytracelight-release=1.1.1',
+    expect.stringMatching(/mytracelight-sample_rand=0\.\d+/),
+    'mytracelight-sample_rate=1',
+    'mytracelight-sampled=true',
+    `mytracelight-trace_id=${traceId}`,
+    'mytracelight-transaction=updated-root-span-1',
   ]);
 
   // 6
@@ -108,14 +108,14 @@ mytracelightTest('updates the DSC when the txn name is updated and high-quality'
   // 8
   const baggageItemsAfterSecondUpdate = await makeRequestAndGetBaggageItems(page);
   expect(baggageItemsAfterSecondUpdate).toEqual([
-    'sentry-environment=production',
-    'sentry-public_key=public',
-    'sentry-release=1.1.1',
-    expect.stringMatching(/sentry-sample_rand=0\.\d+/),
-    'sentry-sample_rate=1',
-    'sentry-sampled=true',
-    `sentry-trace_id=${traceId}`,
-    'sentry-transaction=updated-root-span-2',
+    'mytracelight-environment=production',
+    'mytracelight-public_key=public',
+    'mytracelight-release=1.1.1',
+    expect.stringMatching(/mytracelight-sample_rand=0\.\d+/),
+    'mytracelight-sample_rate=1',
+    'mytracelight-sampled=true',
+    `mytracelight-trace_id=${traceId}`,
+    'mytracelight-transaction=updated-root-span-2',
   ]);
 
   // 9
@@ -155,14 +155,14 @@ mytracelightTest('updates the DSC when the txn name is updated and high-quality'
   );
   const baggageItemsAfterEnd = await makeRequestAndGetBaggageItems(page);
   expect(baggageItemsAfterEnd).toEqual([
-    'sentry-environment=production',
-    'sentry-public_key=public',
-    'sentry-release=1.1.1',
-    expect.stringMatching(/sentry-sample_rand=0\.\d+/),
-    'sentry-sample_rate=1',
-    'sentry-sampled=true',
-    `sentry-trace_id=${traceId}`,
-    'sentry-transaction=GET%20sentry-test-site.example',
+    'mytracelight-environment=production',
+    'mytracelight-public_key=public',
+    'mytracelight-release=1.1.1',
+    expect.stringMatching(/mytracelight-sample_rand=0\.\d+/),
+    'mytracelight-sample_rate=1',
+    'mytracelight-sampled=true',
+    `mytracelight-trace_id=${traceId}`,
+    'mytracelight-transaction=GET%20mytracelight-test-site.example',
   ]);
   const [requestSpan] = await requestSpanPromise;
   expect(requestSpan.trace_id).toBe(traceId);

@@ -1,6 +1,6 @@
 // This file configures the initialization of MyTraceLight on the server.
 // The config you add here will be used whenever the server handles a request.
-// https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/
+// https://app.mytracelight.my.id/docs/platforms/nextjs
 
 import * as MyTraceLight from '@mytracelight/nextjs';
 

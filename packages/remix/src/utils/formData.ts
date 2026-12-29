@@ -1,4 +1,4 @@
-import { REMIX_ACTION_FORM_DATA_KEY_BASE } from '@sentry/conventions/attributes';
+import { REMIX_ACTION_FORM_DATA_KEY_BASE } from '@mytracelight/conventions/attributes';
 import type { Client, Span } from '@mytracelight/core';
 import { _INTERNAL_filterKeyValueData } from '@mytracelight/core';
 import type { RemixOptions } from './remixOptions';

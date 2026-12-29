@@ -168,8 +168,6 @@ export function createMockSseTransport() {
  * onmessage, onclose, onerror via getters/setters, while send delegates to the inner transport.
  * This causes the MyTraceLight instrumentation to see different `this` values in onmessage vs send,
  * which is the bug we're testing the fix for.
- *
- * @see https://github.com/getsentry/sentry-mcp/issues/767
  */
 export function createMockWrapperTransport(sessionId = 'wrapper-session-123') {
   // Inner transport (simulates WebStandardStreamableHTTPServerTransport)

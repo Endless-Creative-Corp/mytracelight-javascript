@@ -1,11 +1,11 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-} from '@sentry/conventions/attributes';
-import { MIDDLEWARE } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { MIDDLEWARE } from '@mytracelight/conventions/op';
 import {
   captureException,
   debug,
@@ -139,7 +139,7 @@ function withSpan<TResult>(
         captureException(error, {
           mechanism: {
             handled: false,
-            type: attributes[SENTRY_ORIGIN],
+            type: attributes[MYTRACELIGHT_ORIGIN],
           },
         });
 
@@ -169,9 +169,9 @@ function getSpanAttributes(
   index?: number,
 ): SpanAttributes {
   const attributes: SpanAttributes = {
-    [SENTRY_OP]: MIDDLEWARE,
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
-    [SENTRY_ORIGIN]: 'auto.middleware.nuxt',
+    [MYTRACELIGHT_OP]: MIDDLEWARE,
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
+    [MYTRACELIGHT_ORIGIN]: 'auto.middleware.nuxt',
     'nuxt.middleware.name': middlewareName,
     'nuxt.middleware.hook.name': hookName ?? 'handler',
   };

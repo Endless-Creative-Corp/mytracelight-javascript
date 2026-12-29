@@ -1,4 +1,8 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, HTTP_ROUTE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  HTTP_ROUTE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { getActiveSpan, getCurrentScope, getRootSpan, updateSpanName } from '@mytracelight/core';
 import { flushIfServerless } from '@mytracelight/core/server';
 import type { AppLoadContext, EntryContext, RouterContextProvider } from 'react-router';
@@ -83,13 +87,13 @@ export function wrapMyTraceLightHandleRequest(
       if (isInstrumentationApiUsed()) {
         rootSpan.setAttributes({
           [HTTP_ROUTE]: routeName,
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         });
       } else {
         rootSpan.setAttributes({
           [HTTP_ROUTE]: routeName,
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-          [SENTRY_ORIGIN]: 'auto.http.react_router.request_handler',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_ORIGIN]: 'auto.http.react_router.request_handler',
         });
       }
     }

@@ -1,11 +1,17 @@
 import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BrowserClient, setCurrentClient, resolveCurrentRoute, resolveRoute, setRouteProvider } from '@mytracelight/react';
+import {
+  BrowserClient,
+  setCurrentClient,
+  resolveCurrentRoute,
+  resolveRoute,
+  setRouteProvider,
+} from '@mytracelight/react';
 import { createNextRouteProvider } from '../../src/client/routing/routeProvider';
 
 const globalWithManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRouteManifest?: string;
-  _sentryBasePath?: string;
+  _mytracelightRouteManifest?: string;
+  _mytracelightBasePath?: string;
   __BUILD_MANIFEST?: { sortedPages?: string[] };
 };
 
@@ -32,7 +38,7 @@ function makeClient(): BrowserClient {
 
 describe('createNextRouteProvider', () => {
   beforeEach(() => {
-    globalWithManifest._sentryRouteManifest = MANIFEST;
+    globalWithManifest._mytracelightRouteManifest = MANIFEST;
     originalDocument = (GLOBAL_OBJ as { document?: unknown }).document;
     // `getLocationHref()` reads `document.location.href`; the listener stubs are only here so
     // `client.init()` does not trip over the stand-in.
@@ -44,8 +50,8 @@ describe('createNextRouteProvider', () => {
   });
 
   afterEach(() => {
-    delete globalWithManifest._sentryRouteManifest;
-    delete globalWithManifest._sentryBasePath;
+    delete globalWithManifest._mytracelightRouteManifest;
+    delete globalWithManifest._mytracelightBasePath;
     delete globalWithManifest.__BUILD_MANIFEST;
     (GLOBAL_OBJ as { document?: unknown }).document = originalDocument;
   });
@@ -85,7 +91,7 @@ describe('createNextRouteProvider', () => {
     });
 
     it('strips `basePath` before matching, since Pages Router routes are generated without it', () => {
-      globalWithManifest._sentryBasePath = '/docs';
+      globalWithManifest._mytracelightBasePath = '/docs';
       const client = makeClient();
       setRouteProvider(createNextRouteProvider(), client);
 

@@ -169,7 +169,7 @@ test.describe('middleware errors', () => {
         !!segment.name?.includes('/test-errors/middleware-http-exception'),
     )!;
     const middlewareSpan = segmentSpans
-      .filter(span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id)
+      .filter(span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id)
       .find(s => getSpanOp(s) === 'middleware');
     expect(middlewareSpan?.status).toBe('error');
   });

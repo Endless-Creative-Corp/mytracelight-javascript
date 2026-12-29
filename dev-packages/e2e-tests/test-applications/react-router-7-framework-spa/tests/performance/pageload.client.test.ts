@@ -23,13 +23,13 @@ test.describe('client - pageload performance', () => {
     });
 
     expect(span.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.pageload.react_router', type: 'string' },
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.react-router', type: 'string' },
-      'sentry.sdk.version': { value: expect.any(String), type: 'string' },
-      'sentry.sdk.integrations': { value: expect.arrayContaining([expect.any(String)]), type: 'array' },
+      'mytracelight.origin': { value: 'auto.pageload.react_router', type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.react-router', type: 'string' },
+      'mytracelight.sdk.version': { value: expect.any(String), type: 'string' },
+      'mytracelight.sdk.integrations': { value: expect.arrayContaining([expect.any(String)]), type: 'array' },
       'url.template': { value: '/performance', type: 'string' },
       'url.path': { value: '/performance', type: 'string' },
       'url.full': { value: expect.stringMatching(/^https?:\/\/localhost:\d+\/performance$/), type: 'string' },
@@ -47,11 +47,11 @@ test.describe('client - pageload performance', () => {
     const span = await spanPromise;
 
     expect(span.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.pageload.react_router', type: 'string' },
-      'sentry.op': { value: 'pageload', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'mytracelight.javascript.react-router', type: 'string' },
+      'mytracelight.origin': { value: 'auto.pageload.react_router', type: 'string' },
+      'mytracelight.op': { value: 'pageload', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.environment': { value: 'qa', type: 'string' },
+      'mytracelight.sdk.name': { value: 'mytracelight.javascript.react-router', type: 'string' },
       'url.template': { value: '/performance/with/:param', type: 'string' },
       'url.path': { value: '/performance/with/mytracelight', type: 'string' },
       'url.full': {

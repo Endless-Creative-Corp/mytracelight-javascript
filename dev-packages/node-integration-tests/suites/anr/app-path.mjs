@@ -3,7 +3,7 @@ import * as path from 'path';
 import * as url from 'url';
 import { waitForDebuggerReady } from '@mytracelight-internal/test-utils';
 
-global._sentryDebugIds = { [new Error().stack]: 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaa' };
+global._mytracelightDebugIds = { [new Error().stack]: 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaa' };
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 

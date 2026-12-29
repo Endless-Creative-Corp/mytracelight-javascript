@@ -16,7 +16,7 @@ export const FLUE_ORIGIN = 'auto.ai.flue';
  * production, and in dev disposes the previous registration and swaps in the new one, which is what
  * stops `vite dev` from stacking observers across reloads.
  */
-export const FLUE_INSTRUMENTATION_KEY = Symbol.for('sentry.flue.instrumentation');
+export const FLUE_INSTRUMENTATION_KEY = Symbol.for('mytracelight.flue.instrumentation');
 
 /**
  * The Flue execution operations we act on.

@@ -1,4 +1,4 @@
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../../spanUtils';

@@ -34,18 +34,21 @@ describe('injectDebugIdSnippet', () => {
   it('puts the snippet on the first line', () => {
     const output = injectDebugIdSnippet('export const a = 1;', debugId);
 
-    expect(output.split('\n')).toEqual([expect.stringContaining(`sentry-dbid-${debugId}`), 'export const a = 1;']);
+    expect(output.split('\n')).toEqual([
+      expect.stringContaining(`mytracelight-dbid-${debugId}`),
+      'export const a = 1;',
+    ]);
   });
 
-  it('registers the ID in `_sentryDebugIds` keyed by the stack', () => {
-    const globalObject = globalThis as { _sentryDebugIds?: Record<string, string> };
-    delete globalObject._sentryDebugIds;
+  it('registers the ID in `_mytracelightDebugIds` keyed by the stack', () => {
+    const globalObject = globalThis as { _mytracelightDebugIds?: Record<string, string> };
+    delete globalObject._mytracelightDebugIds;
 
     // oxlint-disable-next-line typescript/no-implied-eval
     new Function(injectDebugIdSnippet('', debugId))();
 
-    expect(Object.values(globalObject._sentryDebugIds ?? {})).toEqual([debugId]);
-    delete globalObject._sentryDebugIds;
+    expect(Object.values(globalObject._mytracelightDebugIds ?? {})).toEqual([debugId]);
+    delete globalObject._mytracelightDebugIds;
   });
 
   it('returns a source map that shifts the incoming positions down one line', () => {

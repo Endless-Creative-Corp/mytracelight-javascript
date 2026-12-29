@@ -1,7 +1,7 @@
 import { createTestServer } from '@mytracelight-internal/test-utils';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 
 describe('ignoring a child of a continued server segment', () => {
   afterAll(() => {
@@ -12,10 +12,10 @@ describe('ignoring a child of a continued server segment', () => {
     const testPropagation = async (path: string): Promise<void> => {
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/outgoing', headers => {
-          expect(headers['sentry-trace']).toMatch(/^12345678901234567890123456789012-[\da-f]{16}-1$/);
+          expect(headers['mytracelight-trace']).toMatch(/^12345678901234567890123456789012-[\da-f]{16}-1$/);
 
           expect(headers['baggage']).toBe(
-            'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=true,sentry-public_key=public,sentry-sample_rand=0.5',
+            'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rate=1,mytracelight-sampled=true,mytracelight-public_key=public,mytracelight-sample_rand=0.5',
           );
         })
         .start();
@@ -30,7 +30,9 @@ describe('ignoring a child of a continued server segment', () => {
         })
         .expect({
           span: container => {
-            const httpServerSpan = container.items.find(item => item.attributes[SENTRY_OP]?.value === 'http.server');
+            const httpServerSpan = container.items.find(
+              item => item.attributes[MYTRACELIGHT_OP]?.value === 'http.server',
+            );
 
             expect(httpServerSpan?.is_segment).toBe(true);
             expect(httpServerSpan?.trace_id).toBe('12345678901234567890123456789012');
@@ -42,9 +44,9 @@ describe('ignoring a child of a continued server segment', () => {
       try {
         const response = await runner.makeRequest<{ status: string }>('get', path, {
           headers: {
-            'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+            'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
             baggage:
-              'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=true,sentry-public_key=public,sentry-sample_rand=0.5',
+              'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rate=1,mytracelight-sampled=true,mytracelight-public_key=public,mytracelight-sample_rand=0.5',
           },
         });
 

@@ -96,7 +96,7 @@ function countMatchFields(match: OutputMatch): number {
   return MATCH_KEYS.filter(key => match[key] !== undefined).length;
 }
 
-const DEBUG_ID_PATTERN = /sentry-dbid-([0-9a-f-]{36})|\/\/# debugId=([0-9a-f-]{36})/i;
+const DEBUG_ID_PATTERN = /mytracelight-dbid-([0-9a-f-]{36})|\/\/# debugId=([0-9a-f-]{36})/i;
 
 /** Identifies the chunks of a bundle by name and debug ID, so a staging can be matched to its write. */
 function getBundleSignature(bundle: OutputBundle): string {
@@ -148,7 +148,9 @@ export type SourceMapHandling = {
  * because one instance can serve several outputs, and watch mode or several `write()` calls
  * rebuild the same one. Outputs that share a directory are told apart by `OutputMatch`.
  */
-export function createSourceMapHandling(mytracelightBuildPluginManager: MyTraceLightBuildPluginManager): SourceMapHandling {
+export function createSourceMapHandling(
+  mytracelightBuildPluginManager: MyTraceLightBuildPluginManager,
+): SourceMapHandling {
   const decisions = new Map<string, DecisionRecord[]>();
   const pendingStagings = new Map<string, PendingStaging[]>();
 

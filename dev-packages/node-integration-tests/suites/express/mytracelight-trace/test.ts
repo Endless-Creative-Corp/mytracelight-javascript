@@ -4,21 +4,21 @@ import { cleanupChildProcesses, createCjsTests } from '../../../utils/runner';
 
 const LIFECYCLES = ['stream', 'static'] as const;
 
-type TestAPIResponse = { test_data: { host: string; 'sentry-trace': string; baggage: string } };
+type TestAPIResponse = { test_data: { host: string; 'mytracelight-trace': string; baggage: string } };
 
-describe('express sentry-trace', () => {
+describe('express mytracelight-trace', () => {
   afterAll(() => {
     cleanupChildProcesses();
   });
 
   createCjsTests(__dirname, 'scenario.mjs', 'instrument.mjs', (createRunner, test) => {
     describe('baggage header assignment', () => {
-      test('Should overwrite baggage if the incoming request already has MyTraceLight baggage data but no sentry-trace', async () => {
+      test('Should overwrite baggage if the incoming request already has MyTraceLight baggage data but no mytracelight-trace', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
           headers: {
-            baggage: 'sentry-release=2.0.0,sentry-environment=myEnv',
+            baggage: 'mytracelight-release=2.0.0,mytracelight-environment=myEnv',
           },
         });
 
@@ -26,7 +26,7 @@ describe('express sentry-trace', () => {
         expect(response).not.toMatchObject({
           test_data: {
             host: 'somewhere.not.mytracelight',
-            baggage: 'sentry-release=2.0.0,sentry-environment=myEnv',
+            baggage: 'mytracelight-release=2.0.0,mytracelight-environment=myEnv',
           },
         });
       });
@@ -36,8 +36,9 @@ describe('express sentry-trace', () => {
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
           headers: {
-            'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
-            baggage: 'sentry-release=2.0.0,sentry-environment=myEnv,dogs=great,sentry-sample_rand=0.42',
+            'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
+            baggage:
+              'mytracelight-release=2.0.0,mytracelight-environment=myEnv,dogs=great,mytracelight-sample_rand=0.42',
           },
         });
 
@@ -45,18 +46,18 @@ describe('express sentry-trace', () => {
         expect(response).toMatchObject({
           test_data: {
             host: 'somewhere.not.mytracelight',
-            baggage: 'sentry-release=2.0.0,sentry-environment=myEnv,sentry-sample_rand=0.42',
+            baggage: 'mytracelight-release=2.0.0,mytracelight-environment=myEnv,mytracelight-sample_rand=0.42',
           },
         });
       });
 
-      test('Should not propagate baggage data from an incoming to an outgoing request if sentry-trace is faulty.', async () => {
+      test('Should not propagate baggage data from an incoming to an outgoing request if mytracelight-trace is faulty.', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
           headers: {
-            'sentry-trace': '',
-            baggage: 'sentry-release=2.0.0,sentry-environment=myEnv,dogs=great',
+            'mytracelight-trace': '',
+            baggage: 'mytracelight-release=2.0.0,mytracelight-environment=myEnv,dogs=great',
           },
         });
 
@@ -64,65 +65,69 @@ describe('express sentry-trace', () => {
         expect(response).not.toMatchObject({
           test_data: {
             host: 'somewhere.not.mytracelight',
-            baggage: 'sentry-release=2.0.0,sentry-environment=myEnv',
+            baggage: 'mytracelight-release=2.0.0,mytracelight-environment=myEnv',
           },
         });
       });
 
       test.each(LIFECYCLES)(
-        'Should populate and propagate mytracelight baggage if sentry-trace header is present in incoming request but no baggage header (traceLifecycle: %s)',
+        'Should populate and propagate mytracelight baggage if mytracelight-trace header is present in incoming request but no baggage header (traceLifecycle: %s)',
         async lifecycle => {
           const runner = createRunner().withEnv({ TRACE_LIFECYCLE: lifecycle }).start();
 
           const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
             headers: {
-              'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
+              'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
             },
           });
 
           expect(response?.test_data.host).toBe('somewhere.not.mytracelight');
-          expect(response?.test_data['sentry-trace']).toMatch(/^12312012123120121231201212312012-[a-f0-9]{16}-1$/);
+          expect(response?.test_data['mytracelight-trace']).toMatch(
+            /^12312012123120121231201212312012-[a-f0-9]{16}-1$/,
+          );
           expect(parseBaggageHeader(response?.test_data.baggage)).toStrictEqual({
-            'sentry-environment': 'prod',
-            'sentry-release': '1.0',
-            'sentry-public_key': 'public',
-            'sentry-trace_id': '12312012123120121231201212312012',
-            'sentry-sample_rand': expect.stringMatching(/^0\.\d+$/),
-            'sentry-sample_rate': '1',
-            'sentry-sampled': 'true',
-            'sentry-transaction': 'GET /test/express',
+            'mytracelight-environment': 'prod',
+            'mytracelight-release': '1.0',
+            'mytracelight-public_key': 'public',
+            'mytracelight-trace_id': '12312012123120121231201212312012',
+            'mytracelight-sample_rand': expect.stringMatching(/^0\.\d+$/),
+            'mytracelight-sample_rate': '1',
+            'mytracelight-sampled': 'true',
+            'mytracelight-transaction': 'GET /test/express',
           });
         },
       );
 
       test.each(LIFECYCLES)(
-        'Should populate mytracelight baggage and ignore original 3rd party baggage entries if sentry-trace header is present (traceLifecycle: %s)',
+        'Should populate mytracelight baggage and ignore original 3rd party baggage entries if mytracelight-trace header is present (traceLifecycle: %s)',
         async lifecycle => {
           const runner = createRunner().withEnv({ TRACE_LIFECYCLE: lifecycle }).start();
 
           const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
             headers: {
-              'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
+              'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
               baggage: 'foo=bar',
             },
           });
 
           expect(response?.test_data.host).toBe('somewhere.not.mytracelight');
-          expect(response?.test_data['sentry-trace']).toMatch(/^12312012123120121231201212312012-[a-f0-9]{16}-1$/);
+          expect(response?.test_data['mytracelight-trace']).toMatch(
+            /^12312012123120121231201212312012-[a-f0-9]{16}-1$/,
+          );
           expect(parseBaggageHeader(response?.test_data.baggage)).toStrictEqual({
-            'sentry-environment': 'prod',
-            'sentry-release': '1.0',
-            'sentry-public_key': 'public',
-            'sentry-trace_id': '12312012123120121231201212312012',
-            'sentry-sample_rand': expect.stringMatching(/^0\.\d+$/),
-            'sentry-sample_rate': '1',
-            'sentry-sampled': 'true',
-            'sentry-transaction': 'GET /test/express',
+            'mytracelight-environment': 'prod',
+            'mytracelight-release': '1.0',
+            'mytracelight-public_key': 'public',
+            'mytracelight-trace_id': '12312012123120121231201212312012',
+            'mytracelight-sample_rand': expect.stringMatching(/^0\.\d+$/),
+            'mytracelight-sample_rate': '1',
+            'mytracelight-sampled': 'true',
+            'mytracelight-transaction': 'GET /test/express',
           });
         },
       );
 
-      test('Should populate and propagate mytracelight baggage if sentry-trace header does not exist', async () => {
+      test('Should populate and propagate mytracelight baggage if mytracelight-trace header does not exist', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express');
@@ -133,19 +138,19 @@ describe('express sentry-trace', () => {
 
         expect(response?.test_data.host).toBe('somewhere.not.mytracelight');
         expect(parsedBaggage).toStrictEqual({
-          'sentry-environment': 'prod',
-          'sentry-release': '1.0',
-          'sentry-public_key': 'public',
+          'mytracelight-environment': 'prod',
+          'mytracelight-release': '1.0',
+          'mytracelight-public_key': 'public',
           // TraceId changes, hence we only expect that the string contains the traceid key
-          'sentry-trace_id': expect.stringMatching(/\S*/),
-          'sentry-sample_rand': expect.stringMatching(/\S*/),
-          'sentry-sample_rate': '1',
-          'sentry-sampled': 'true',
-          'sentry-transaction': 'GET /test/express',
+          'mytracelight-trace_id': expect.stringMatching(/\S*/),
+          'mytracelight-sample_rand': expect.stringMatching(/\S*/),
+          'mytracelight-sample_rate': '1',
+          'mytracelight-sampled': 'true',
+          'mytracelight-transaction': 'GET /test/express',
         });
       });
 
-      test('Should populate MyTraceLight and ignore 3rd party content if sentry-trace header does not exist', async () => {
+      test('Should populate MyTraceLight and ignore 3rd party content if mytracelight-trace header does not exist', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
@@ -159,15 +164,15 @@ describe('express sentry-trace', () => {
 
         const parsedBaggage = parseBaggageHeader(response?.test_data.baggage);
         expect(parsedBaggage).toStrictEqual({
-          'sentry-environment': 'prod',
-          'sentry-release': '1.0',
-          'sentry-public_key': 'public',
+          'mytracelight-environment': 'prod',
+          'mytracelight-release': '1.0',
+          'mytracelight-public_key': 'public',
           // TraceId changes, hence we only expect that the string contains the traceid key
-          'sentry-trace_id': expect.stringMatching(/\S*/),
-          'sentry-sample_rand': expect.stringMatching(/\S*/),
-          'sentry-sample_rate': '1',
-          'sentry-sampled': 'true',
-          'sentry-transaction': 'GET /test/express',
+          'mytracelight-trace_id': expect.stringMatching(/\S*/),
+          'mytracelight-sample_rand': expect.stringMatching(/\S*/),
+          'mytracelight-sample_rate': '1',
+          'mytracelight-sampled': 'true',
+          'mytracelight-transaction': 'GET /test/express',
         });
       });
     });
@@ -182,14 +187,14 @@ describe('express sentry-trace', () => {
       const baggage = response?.test_data.baggage?.split(',');
 
       [
-        'sentry-environment=prod',
-        'sentry-public_key=public',
-        'sentry-release=1.0',
-        'sentry-sample_rate=1',
-        'sentry-sampled=true',
-        'sentry-trace_id=__MYTRACELIGHT_TRACE_ID__',
-        'sentry-transaction=GET%20%2Ftest%2Fexpress-replace-trace-id',
-        expect.stringMatching(/sentry-sample_rand=0\.\d+/),
+        'mytracelight-environment=prod',
+        'mytracelight-public_key=public',
+        'mytracelight-release=1.0',
+        'mytracelight-sample_rate=1',
+        'mytracelight-sampled=true',
+        'mytracelight-trace_id=__MYTRACELIGHT_TRACE_ID__',
+        'mytracelight-transaction=GET%20%2Ftest%2Fexpress-replace-trace-id',
+        expect.stringMatching(/mytracelight-sample_rand=0\.\d+/),
       ].forEach(item => {
         expect(baggage).toContainEqual(item);
       });
@@ -206,8 +211,8 @@ describe('express sentry-trace', () => {
 
       const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express-third-party-baggage', {
         headers: {
-          'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
-          baggage: 'sentry-release=2.0.0,sentry-environment=myEnv,sentry-sample_rand=0.42',
+          'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
+          baggage: 'mytracelight-release=2.0.0,mytracelight-environment=myEnv,mytracelight-sample_rand=0.42',
         },
       });
 
@@ -216,7 +221,7 @@ describe('express sentry-trace', () => {
         test_data: {
           host: 'somewhere.not.mytracelight',
           baggage:
-            'other=vendor,foo=bar,third=party,sentry-release=2.0.0,sentry-environment=myEnv,sentry-sample_rand=0.42',
+            'other=vendor,foo=bar,third=party,mytracelight-release=2.0.0,mytracelight-environment=myEnv,mytracelight-sample_rand=0.42',
         },
       });
     });
@@ -230,8 +235,8 @@ describe('express sentry-trace', () => {
           '/test/express-third-party-baggage-with-mytracelight',
           {
             headers: {
-              'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
-              baggage: 'sentry-release=2.1.0,sentry-environment=myEnv',
+              'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
+              baggage: 'mytracelight-release=2.1.0,mytracelight-environment=myEnv',
             },
           },
         );
@@ -250,9 +255,9 @@ describe('express sentry-trace', () => {
           'foo=bar',
           'last=item',
           'other=vendor',
-          'sentry-environment=myEnv',
-          'sentry-release=2.1.0',
-          expect.stringMatching(/sentry-sample_rand=\d+/),
+          'mytracelight-environment=myEnv',
+          'mytracelight-release=2.1.0',
+          expect.stringMatching(/mytracelight-sample_rand=\d+/),
           'third=party',
         ]);
       });
@@ -268,7 +273,7 @@ describe('express sentry-trace', () => {
         expect(response).toBeDefined();
 
         const baggage = response?.test_data.baggage?.split(',').sort();
-        const mytracelightTraceHeader = response?.test_data['sentry-trace'];
+        const mytracelightTraceHeader = response?.test_data['mytracelight-trace'];
 
         const mytracelightTrace = extractTraceparentData(mytracelightTraceHeader);
 
@@ -284,14 +289,14 @@ describe('express sentry-trace', () => {
           'foo=bar',
           'last=item',
           'other=vendor',
-          'sentry-environment=prod',
-          'sentry-public_key=public',
-          'sentry-release=1.0',
-          expect.stringMatching(/sentry-sample_rand=\d+/),
-          'sentry-sample_rate=1',
-          'sentry-sampled=true',
-          `sentry-trace_id=${mytracelightTrace?.traceId}`,
-          'sentry-transaction=GET%20%2Ftest%2Fexpress-third-party-baggage-with-mytracelight',
+          'mytracelight-environment=prod',
+          'mytracelight-public_key=public',
+          'mytracelight-release=1.0',
+          expect.stringMatching(/mytracelight-sample_rand=\d+/),
+          'mytracelight-sample_rate=1',
+          'mytracelight-sampled=true',
+          `mytracelight-trace_id=${mytracelightTrace?.traceId}`,
+          'mytracelight-transaction=GET%20%2Ftest%2Fexpress-third-party-baggage-with-mytracelight',
           'third=party',
         ]);
       });
@@ -303,7 +308,7 @@ describe('express sentry-trace', () => {
       // W3C spec example: https://www.w3.org/TR/baggage/#example
       const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express-property-values', {
         headers: {
-          'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
+          'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
           baggage: 'key1=value1;property1;property2,key2=value2,key3=value3; propertyKey=propertyValue',
         },
       });
@@ -327,39 +332,39 @@ describe('express sentry-trace', () => {
       expect(response).toMatchObject({
         test_data: {
           host: 'somewhere.not.mytracelight',
-          baggage: expect.stringContaining('sentry-transaction=GET%20%2Ftest%2Fexpress'),
+          baggage: expect.stringContaining('mytracelight-transaction=GET%20%2Ftest%2Fexpress'),
         },
       });
     });
 
     test.each(LIFECYCLES)(
-      'Should assign `sentry-trace` header which sets parent trace id of an outgoing request. (traceLifecycle: %s)',
+      'Should assign `mytracelight-trace` header which sets parent trace id of an outgoing request. (traceLifecycle: %s)',
       async lifecycle => {
         const runner = createRunner().withEnv({ TRACE_LIFECYCLE: lifecycle }).start();
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
           headers: {
-            'sentry-trace': '12312012123120121231201212312012-1121201211212012-0',
+            'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-0',
           },
         });
 
         expect(response?.test_data.host).toBe('somewhere.not.mytracelight');
-        expect(response?.test_data['sentry-trace']).toMatch(/^12312012123120121231201212312012-[a-f0-9]{16}-0$/);
-        expect(TRACEPARENT_REGEXP.test(response?.test_data['sentry-trace'] || '')).toBe(true);
+        expect(response?.test_data['mytracelight-trace']).toMatch(/^12312012123120121231201212312012-[a-f0-9]{16}-0$/);
+        expect(TRACEPARENT_REGEXP.test(response?.test_data['mytracelight-trace'] || '')).toBe(true);
         expect(parseBaggageHeader(response?.test_data.baggage)).toStrictEqual({
-          'sentry-environment': 'prod',
-          'sentry-release': '1.0',
-          'sentry-public_key': 'public',
-          'sentry-trace_id': '12312012123120121231201212312012',
-          'sentry-sample_rand': expect.stringMatching(/^0\.\d+$/),
-          'sentry-sample_rate': '0',
-          'sentry-sampled': 'false',
-          'sentry-transaction': 'GET /test/express',
+          'mytracelight-environment': 'prod',
+          'mytracelight-release': '1.0',
+          'mytracelight-public_key': 'public',
+          'mytracelight-trace_id': '12312012123120121231201212312012',
+          'mytracelight-sample_rand': expect.stringMatching(/^0\.\d+$/),
+          'mytracelight-sample_rate': '0',
+          'mytracelight-sampled': 'false',
+          'mytracelight-transaction': 'GET /test/express',
         });
       },
     );
 
-    test('should attach a `sentry-trace` header to an outgoing request.', async () => {
+    test('should attach a `mytracelight-trace` header to an outgoing request.', async () => {
       const runner = createRunner().start();
 
       const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express');
@@ -368,11 +373,11 @@ describe('express sentry-trace', () => {
       expect(response).toMatchObject({
         test_data: {
           host: 'somewhere.not.mytracelight',
-          'sentry-trace': expect.any(String),
+          'mytracelight-trace': expect.any(String),
         },
       });
 
-      expect(TRACEPARENT_REGEXP.test(response?.test_data['sentry-trace'] || '')).toBe(true);
+      expect(TRACEPARENT_REGEXP.test(response?.test_data['mytracelight-trace'] || '')).toBe(true);
     });
   });
 });

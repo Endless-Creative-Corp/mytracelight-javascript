@@ -1,5 +1,5 @@
 import type { MonitorConfig } from '@mytracelight/core';
-import { CODE_FUNCTION_NAME, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { CODE_FUNCTION_NAME, MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { captureException, debug } from '@mytracelight/core';
 import * as MyTraceLight from '@mytracelight/node';
 import { startSpan } from '@mytracelight/node';
@@ -163,8 +163,8 @@ export function MyTraceLightTraced(op: string = 'function') {
           op: op,
           name: propertyKey,
           attributes: {
-            [SENTRY_ORIGIN]: 'auto.function.nestjs.sentry_traced',
-            [SENTRY_OP]: op,
+            [MYTRACELIGHT_ORIGIN]: 'auto.function.nestjs.mytracelight_traced',
+            [MYTRACELIGHT_OP]: op,
             [CODE_FUNCTION_NAME]: propertyKey,
           },
         },

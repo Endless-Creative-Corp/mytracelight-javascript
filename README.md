@@ -9,7 +9,7 @@ convenient interface and improved consistency between various JavaScript environ
 
 ## Links
 
-- [![Documentation](https://img.shields.io/badge/documentation-mytracelight.my.id-green.svg)](https://docs.mytracelight.my.id/quickstart/)
+- [![Documentation](https://img.shields.io/badge/documentation-mytracelight.my.id-green.svg)](https://app.mytracelight.my.id/docs)
 
 ## Contents
 
@@ -92,7 +92,8 @@ below:
   Provides the integration for Session Replay.
 - [`@mytracelight/core`](https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/core): The base for all
   JavaScript SDKs with interfaces, type definitions and base classes.
-
+- [`@mytracelight/conventions`](https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/conventions):
+  Attribute, span op and metric names that the SDKs send.
 
 ## Contributors
 
@@ -101,3 +102,5 @@ Thanks to everyone who contributed to the MyTraceLight JavaScript SDK!
 <a href="https://github.com/Endless-Creative-Corp/mytracelight-javascript/graphs/contributors">
   <img src="https://contributors-img.web.app/image?repo=Endless-Creative-Corp/mytracelight-javascript" />
 </a>
+
+Licensed under the MIT License. See LICENSE for copyright notices.

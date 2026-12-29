@@ -1,6 +1,6 @@
 import { GLOBAL_OBJ } from '@mytracelight/core';
 
-const MYTRACELIGHT_SERVER_INSTRUMENTATION_FLAG = '__sentryReactRouterServerInstrumentationUsed';
+const MYTRACELIGHT_SERVER_INSTRUMENTATION_FLAG = '__mytracelightReactRouterServerInstrumentationUsed';
 
 type GlobalObjWithFlag = typeof GLOBAL_OBJ & {
   [MYTRACELIGHT_SERVER_INSTRUMENTATION_FLAG]?: boolean;

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { PAGE_SERVER_RENDERING_AGE, SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { PAGE_SERVER_RENDERING_AGE, MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 const APP = 'nextjs-16-cacheComponents';
@@ -16,9 +16,9 @@ function expectedRenderAge(pageloadStart: number, renderStart: number): number {
 // A self-hosted server sends the trace of the request in a `Server-Timing` header of a document
 // that renders for the request, which reaches the browser before any HTML, so the pageload continues
 // it right away. A document that a shared cache may store gets no header, as a CDN would replay it.
-// The server only writes `sentry-trace` meta tags for a render that happened for the current request,
+// The server only writes `mytracelight-trace` meta tags for a render that happened for the current request,
 // never while it prerenders a shell. A shell prerendered at runtime carries a `mytracelight-cache-origin`
-// tag instead, which links the prerender and, together with a late `sentry-trace` tag, marks the
+// tag instead, which links the prerender and, together with a late `mytracelight-trace` tag, marks the
 // pageload as partially static.
 
 test('connects the pageload trace to the runtime server request', async ({ page }) => {
@@ -47,7 +47,7 @@ test('connects the pageload trace to the runtime server request', async ({ page 
   // nothing is prerendered, so the tag is in <head> from the start and wins over the header.
   const serverSpanIds = [serverTx.contexts?.trace?.span_id, ...(serverTx.spans ?? []).map(span => span.span_id)];
   const [, headerSpanId] =
-    new RegExp(`sentry-trace;desc="${serverTx.contexts?.trace?.trace_id}-([a-f0-9]{16})-1"`).exec(
+    new RegExp(`mytracelight-trace;desc="${serverTx.contexts?.trace?.trace_id}-([a-f0-9]{16})-1"`).exec(
       response?.headers()['server-timing'] ?? '',
     ) ?? [];
   expect(serverSpanIds).toContain(headerSpanId);
@@ -103,11 +103,11 @@ test('does not share a trace between visitors of a shell generated at request ti
 
     const response = await page.goto(`/${id}`);
     await expect(page.locator('#result')).toHaveText(`Hello, ${id}!`);
-    expect(await page.locator('meta[name="sentry-trace"]').count()).toBe(0);
+    expect(await page.locator('meta[name="mytracelight-trace"]').count()).toBe(0);
     expect(await page.locator('meta[name="mytracelight-cache-origin"]').count()).toBe(1);
     expect(await page.locator('meta[name="mytracelight-render-start"]').count()).toBe(1);
     const renderStart = await getRenderStart(page);
-    expect(response?.headers()['server-timing'] ?? '').not.toContain('sentry-trace');
+    expect(response?.headers()['server-timing'] ?? '').not.toContain('mytracelight-trace');
 
     const pageloadTx = await pageloadTxPromise;
     await context.close();
@@ -136,7 +136,7 @@ test('does not share a trace between visitors of a shell generated at request ti
   // client cannot tell the first visit from later ones, so that pageload starts a fresh trace too.
   const linkOf = (links: unknown): { trace_id: string; attributes?: Record<string, unknown> } => {
     const link = (links as Array<{ trace_id: string; attributes?: Record<string, unknown> }>)[0];
-    expect(link?.attributes?.[SENTRY_LINK_TYPE]).toBe('cache_origin');
+    expect(link?.attributes?.[MYTRACELIGHT_LINK_TYPE]).toBe('cache_origin');
     return link!;
   };
   expect(linkOf(first.links).trace_id).toBe(linkOf(second.links).trace_id);
@@ -176,7 +176,7 @@ test('continues the request trace on a shell prerendered at runtime and links th
 
   await page.goto('/runtime-shell?visit=last');
   await expect(page.locator('#request-content')).toHaveText('Rendered for this request');
-  const [requestTraceId] = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))!.split('-');
+  const [requestTraceId] = (await page.locator('meta[name="mytracelight-trace"]').getAttribute('content'))!.split('-');
   const [prerenderTraceId, prerenderSpanId] = (await page
     .locator('meta[name="mytracelight-cache-origin"]')
     .getAttribute('content'))!.split('-');
@@ -196,7 +196,7 @@ test('continues the request trace on a shell prerendered at runtime and links th
       trace_id: prerenderTraceId,
       span_id: prerenderSpanId,
       sampled: true,
-      attributes: { [SENTRY_LINK_TYPE]: 'cache_origin' },
+      attributes: { [MYTRACELIGHT_LINK_TYPE]: 'cache_origin' },
     },
   ]);
   expect(prerenderTraceId).not.toBe(requestTraceId);
@@ -217,10 +217,10 @@ test('starts a fresh trace on a fully static page', async ({ page }) => {
 
   // A build-time shell carries no trace context and no marker, the SDK does not run during the build.
   // The response is cacheable, so the request that serves it sends no trace header either.
-  expect(await page.locator('meta[name="sentry-trace"]').count()).toBe(0);
+  expect(await page.locator('meta[name="mytracelight-trace"]').count()).toBe(0);
   expect(await page.locator('meta[name="mytracelight-cache-origin"]').count()).toBe(0);
   expect(await page.locator('meta[name="mytracelight-render-start"]').count()).toBe(0);
-  expect(response?.headers()['server-timing'] ?? '').not.toContain('sentry-trace');
+  expect(response?.headers()['server-timing'] ?? '').not.toContain('mytracelight-trace');
   expect(pageloadTx.contexts?.trace?.trace_id).toBeTruthy();
   expect(pageloadTx.contexts?.trace?.links).toBeUndefined();
   expect(pageloadTx.contexts?.trace?.data?.['page.server_rendering.type']).toBeUndefined();
@@ -246,7 +246,7 @@ test('keeps a navigation that starts while the document still streams', async ({
 
   // The resumed part, which carries the tag, has not arrived yet. The header already connected the pageload.
   await expect(page.locator('#slow-fallback')).toBeVisible();
-  expect(await page.locator('meta[name="sentry-trace"]').count()).toBe(0);
+  expect(await page.locator('meta[name="mytracelight-trace"]').count()).toBe(0);
 
   await page.locator('#navigate').click();
   await expect(page.locator('#static-shell')).toHaveText('Static shell');
@@ -254,8 +254,8 @@ test('keeps a navigation that starts while the document still streams', async ({
   const [pageloadTx, navigationTx] = await Promise.all([pageloadTxPromise, navigationTxPromise]);
 
   // The navigation ends the pageload like any pageload it interrupts, and runs to its own idle timeout.
-  expect(pageloadTx.contexts?.trace?.data?.['sentry.idle_span_finish_reason']).toBe('cancelled');
-  expect(navigationTx.contexts?.trace?.data?.['sentry.idle_span_finish_reason']).toBe('idleTimeout');
+  expect(pageloadTx.contexts?.trace?.data?.['mytracelight.idle_span_finish_reason']).toBe('cancelled');
+  expect(navigationTx.contexts?.trace?.data?.['mytracelight.idle_span_finish_reason']).toBe('idleTimeout');
 });
 
 test('continues the header trace without a link when the trace meta tag arrives late', async ({ page }) => {
@@ -268,7 +268,7 @@ test('continues the header trace without a link when the trace meta tag arrives 
 
   await page.goto('/slow-stream', { waitUntil: 'commit' });
   await expect(page.locator('#slow-content')).toBeVisible({ timeout: 20_000 });
-  const [requestTraceId] = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))!.split('-');
+  const [requestTraceId] = (await page.locator('meta[name="mytracelight-trace"]').getAttribute('content'))!.split('-');
 
   const pageloadTx = await pageloadTxPromise;
 

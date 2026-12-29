@@ -14,7 +14,7 @@ import { extractTraceparentData, mytracelightTraceFromTraceparent, shouldContinu
 import type { JsonRpcNotification, JsonRpcRequest } from './types';
 
 function getMyTraceLightTraceFromMeta(meta: Record<PropertyKey, unknown>): string | undefined {
-  const mytracelightTrace = meta['sentry-trace'];
+  const mytracelightTrace = meta['mytracelight-trace'];
   if (typeof mytracelightTrace === 'string') {
     return mytracelightTrace;
   }
@@ -64,13 +64,13 @@ export function injectMcpTraceContext<M extends JsonRpcRequest | JsonRpcNotifica
   const meta = message.params?._meta;
   if (
     meta !== undefined &&
-    (!isObjectLike(meta) || meta['sentry-trace'] !== undefined || meta.traceparent !== undefined)
+    (!isObjectLike(meta) || meta['mytracelight-trace'] !== undefined || meta.traceparent !== undefined)
   ) {
     return message;
   }
 
   const {
-    'sentry-trace': mytracelightTrace,
+    'mytracelight-trace': mytracelightTrace,
     baggage,
     traceparent,
   } = getTraceData({
@@ -88,7 +88,7 @@ export function injectMcpTraceContext<M extends JsonRpcRequest | JsonRpcNotifica
       ...message.params,
       _meta: {
         ...meta,
-        'sentry-trace': mytracelightTrace,
+        'mytracelight-trace': mytracelightTrace,
         ...(traceparent && { traceparent }),
         ...(baggage && { baggage: mergeBaggageHeaders(existingBaggage, baggage) }),
       },

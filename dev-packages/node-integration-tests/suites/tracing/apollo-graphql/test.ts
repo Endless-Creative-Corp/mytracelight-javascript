@@ -22,16 +22,16 @@ describe('GraphQL/Apollo Tests', () => {
           expect(spans.find(span => span.is_segment && span.name === 'Test Server Start')).toBeDefined();
           const segment = spans.find(span => span.is_segment && span.name === 'Test Transaction');
           const children = spans.filter(
-            span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment?.span_id,
+            span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment?.span_id,
           );
 
-          expect(segment?.attributes['sentry.graphql.operation']).toEqual({ value: 'query', type: 'string' });
+          expect(segment?.attributes['mytracelight.graphql.operation']).toEqual({ value: 'query', type: 'string' });
           const executeSpan = children.find(span => span.attributes['graphql.processing.type']?.value === 'execute');
           expect(executeSpan?.name).toBe('GraphQL query');
           expect(executeSpan?.status).toBe('ok');
           expect(executeSpan?.attributes['graphql.operation.type']).toEqual({ value: 'query', type: 'string' });
           expect(executeSpan?.attributes['graphql.document']).toEqual({ value: '{hello}', type: 'string' });
-          expect(executeSpan?.attributes['sentry.origin']).toEqual({
+          expect(executeSpan?.attributes['mytracelight.origin']).toEqual({
             value: 'auto.graphql.graphql',
             type: 'string',
           });
@@ -57,10 +57,10 @@ describe('GraphQL/Apollo Tests', () => {
           expect(spans.find(span => span.is_segment && span.name === 'Test Server Start')).toBeDefined();
           const segment = spans.find(span => span.is_segment && span.name === 'Test Transaction');
           const children = spans.filter(
-            span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment?.span_id,
+            span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment?.span_id,
           );
 
-          expect(segment?.attributes['sentry.graphql.operation']).toEqual({
+          expect(segment?.attributes['mytracelight.graphql.operation']).toEqual({
             value: 'mutation Mutation',
             type: 'string',
           });
@@ -83,7 +83,7 @@ describe('GraphQL/Apollo Tests', () => {
             value: 'mutation Mutation($email: String) {\n  login(email: $email)\n}',
             type: 'string',
           });
-          expect(mutationSpan?.attributes['sentry.origin']).toEqual({
+          expect(mutationSpan?.attributes['mytracelight.origin']).toEqual({
             value: 'auto.graphql.graphql',
             type: 'string',
           });
@@ -109,10 +109,10 @@ describe('GraphQL/Apollo Tests', () => {
           expect(spans.find(span => span.is_segment && span.name === 'Test Server Start')).toBeDefined();
           const segment = spans.find(span => span.is_segment && span.name === 'Test Transaction');
           const children = spans.filter(
-            span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment?.span_id,
+            span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment?.span_id,
           );
 
-          expect(segment?.attributes['sentry.graphql.operation']).toEqual({ value: 'mutation', type: 'string' });
+          expect(segment?.attributes['mytracelight.graphql.operation']).toEqual({ value: 'mutation', type: 'string' });
           const executeSpan = children.find(span => span.attributes['graphql.processing.type']?.value === 'execute');
           expect(executeSpan?.name).toBe('GraphQL mutation');
           expect(executeSpan?.status).toBe('ok');
@@ -124,7 +124,7 @@ describe('GraphQL/Apollo Tests', () => {
             value: expect.stringContaining('login(email: "*")'),
             type: 'string',
           });
-          expect(executeSpan?.attributes['sentry.origin']).toEqual({
+          expect(executeSpan?.attributes['mytracelight.origin']).toEqual({
             value: 'auto.graphql.graphql',
             type: 'string',
           });
@@ -150,10 +150,10 @@ describe('GraphQL/Apollo Tests', () => {
           expect(spans.find(span => span.is_segment && span.name === 'Test Server Start')).toBeDefined();
           const segment = spans.find(span => span.is_segment && span.name === 'Test Transaction');
           const children = spans.filter(
-            span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment?.span_id,
+            span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment?.span_id,
           );
 
-          expect(segment?.attributes['sentry.graphql.operation']).toEqual({
+          expect(segment?.attributes['mytracelight.graphql.operation']).toEqual({
             value: 'mutation Mutation',
             type: 'string',
           });
@@ -164,7 +164,7 @@ describe('GraphQL/Apollo Tests', () => {
           );
           expect(mutationSpan?.name).toBe('GraphQL mutation');
           expect(mutationSpan?.status).toBe('error');
-          expect(mutationSpan?.attributes['sentry.status.message']).toEqual({
+          expect(mutationSpan?.attributes['mytracelight.status.message']).toEqual({
             value: 'internal_error',
             type: 'string',
           });
@@ -180,7 +180,7 @@ describe('GraphQL/Apollo Tests', () => {
             value: 'mutation Mutation($email: String) {\n  login(email: $email)\n}',
             type: 'string',
           });
-          expect(mutationSpan?.attributes['sentry.origin']).toEqual({
+          expect(mutationSpan?.attributes['mytracelight.origin']).toEqual({
             value: 'auto.graphql.graphql',
             type: 'string',
           });

@@ -4,7 +4,7 @@ import * as path from 'path';
 import { findSubresourceIntegrityMismatches } from '@mytracelight-internal/test-utils';
 
 const CLIENT_DIR = 'build/client';
-const DEBUG_ID_ASSIGNMENT = /_sentryDebugIds\[[^\]]+\]\s*=\s*"[\da-f-]{36}"/i;
+const DEBUG_ID_ASSIGNMENT = /_mytracelightDebugIds\[[^\]]+\]\s*=\s*"[\da-f-]{36}"/i;
 
 /**
  * React Router writes the SRI hashes of the client files into the server build. They must match

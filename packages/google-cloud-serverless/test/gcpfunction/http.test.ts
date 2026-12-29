@@ -1,13 +1,13 @@
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   FAAS_NAME,
   FAAS_TRIGGER,
   HTTP_REQUEST_METHOD,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_PATH,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION_GCP } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION_GCP } from '@mytracelight/conventions/op';
 import type { Client, Integration } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK } from '@mytracelight/core';
@@ -104,11 +104,11 @@ describe('GCPFunction', () => {
       const fakeTransactionContext = {
         name: 'POST /path',
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: undefined,
           [FAAS_TRIGGER]: 'http',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_http',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_http',
           [HTTP_REQUEST_METHOD]: 'POST',
           [URL_PATH]: '/path',
         },
@@ -131,11 +131,11 @@ describe('GCPFunction', () => {
       const fakeTransactionContext = {
         name: 'POST /path',
         attributes: {
-          [SENTRY_OP]: FUNCTION_GCP,
+          [MYTRACELIGHT_OP]: FUNCTION_GCP,
           [FAAS_NAME]: undefined,
           [FAAS_TRIGGER]: 'http',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
-          [SENTRY_ORIGIN]: 'auto.function.serverless.gcp_http',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_ORIGIN]: 'auto.function.serverless.gcp_http',
           [HTTP_REQUEST_METHOD]: 'POST',
           [URL_PATH]: '/path',
         },
@@ -216,7 +216,7 @@ describe('GCPFunction', () => {
             // The method and path stay on the span even though they are no longer the name.
             [HTTP_REQUEST_METHOD]: 'POST',
             [URL_PATH]: '/path',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
           }),
         }),
         expect.any(Function),
@@ -237,7 +237,7 @@ describe('GCPFunction', () => {
           name: 'my-cloud-run-service',
           attributes: expect.objectContaining({
             [FAAS_NAME]: 'my-cloud-run-service',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
           }),
         }),
         expect.any(Function),
@@ -256,7 +256,10 @@ describe('GCPFunction', () => {
       expect(mockStartSpanManual).toBeCalledWith(
         expect.objectContaining({
           name: SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK,
-          attributes: expect.objectContaining({ [FAAS_NAME]: undefined, [SENTRY_SEGMENT_NAME_SOURCE]: 'component' }),
+          attributes: expect.objectContaining({
+            [FAAS_NAME]: undefined,
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
+          }),
         }),
         expect.any(Function),
       );
@@ -290,7 +293,7 @@ describe('GCPFunction', () => {
           name: 'POST /path',
           attributes: expect.objectContaining({
             [FAAS_NAME]: 'myCloudFunction',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           }),
         }),
         expect.any(Function),

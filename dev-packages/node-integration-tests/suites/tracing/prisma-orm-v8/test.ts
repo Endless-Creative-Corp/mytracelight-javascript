@@ -15,20 +15,20 @@ function getSegment(container: SerializedStreamedSpanContainer): SerializedStrea
 
 function getQuerySpans(container: SerializedStreamedSpanContainer): SerializedStreamedSpan[] {
   const querySpans = container.items.filter(
-    item => item.attributes['sentry.op']?.value === 'db' && item.attributes['db.query.text']?.value,
+    item => item.attributes['mytracelight.op']?.value === 'db' && item.attributes['db.query.text']?.value,
   );
   expect(querySpans.map(span => span.name)).toEqual(
     expect.arrayContaining(['INSERT "public"."User"', 'SELECT "public"."User"', 'DELETE "public"."User"']),
   );
   querySpans.forEach(span => {
-    expect(span.attributes['sentry.origin']?.value).toBe('auto.db.postgres');
+    expect(span.attributes['mytracelight.origin']?.value).toBe('auto.db.postgres');
     expect(span.attributes['db.system.name']?.value).toBe('postgresql');
   });
   return querySpans;
 }
 
 function getOperationSpans(container: SerializedStreamedSpanContainer): SerializedStreamedSpan[] {
-  return container.items.filter(item => item.attributes['sentry.origin']?.value === 'auto.db.prisma');
+  return container.items.filter(item => item.attributes['mytracelight.origin']?.value === 'auto.db.prisma');
 }
 
 // Prisma 8 has no tracing surface: the operation spans come from the orchestrion channels the runtime hook
@@ -66,8 +66,8 @@ describe.runIf(supports({ min: 22 }))('Prisma ORM v8 Tests', () => {
                     const method = span.attributes['method']?.value;
                     expect(span.parent_span_id).toBe(segment.span_id);
                     expect(span.attributes).toMatchObject({
-                      'sentry.origin': { value: 'auto.db.prisma', type: 'string' },
-                      'sentry.op': { value: 'db', type: 'string' },
+                      'mytracelight.origin': { value: 'auto.db.prisma', type: 'string' },
+                      'mytracelight.op': { value: 'db', type: 'string' },
                       'db.operation.name': { value: method, type: 'string' },
                       'db.collection.name': { value: 'User', type: 'string' },
                       model: { value: 'User', type: 'string' },

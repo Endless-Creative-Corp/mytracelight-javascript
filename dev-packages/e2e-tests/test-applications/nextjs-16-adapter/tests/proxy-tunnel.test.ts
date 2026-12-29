@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HTTP_TARGET } from '@sentry/conventions/attributes';
+import { HTTP_TARGET } from '@mytracelight/conventions/attributes';
 import { waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 import { getTunnelPath } from '@mytracelight/nextjs';
 

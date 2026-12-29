@@ -17,7 +17,7 @@ function recordChunksWithoutSourceMap() {
         if (output.type !== 'chunk' || bundle[`${output.fileName}.map`]) {
           continue;
         }
-        for (const match of output.code.matchAll(/sentry-dbid-([\da-f-]{36})/gi)) {
+        for (const match of output.code.matchAll(/mytracelight-dbid-([\da-f-]{36})/gi)) {
           fs.appendFileSync('.tmp_debug_ids_without_source_map', `${match[1].toLowerCase()}\n`);
         }
       }

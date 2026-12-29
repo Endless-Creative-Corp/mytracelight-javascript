@@ -3,7 +3,7 @@ import { thirdPartyErrorFilterIntegration } from '@mytracelight/browser';
 import { wasmIntegration } from '@mytracelight/wasm';
 
 // Simulate what the bundler plugin would inject to mark JS code as first-party
-var _sentryModuleMetadataGlobal =
+var _mytracelightModuleMetadataGlobal =
   typeof window !== 'undefined'
     ? window
     : typeof global !== 'undefined'
@@ -12,13 +12,14 @@ var _sentryModuleMetadataGlobal =
         ? self
         : {};
 
-_sentryModuleMetadataGlobal._sentryModuleMetadata = _sentryModuleMetadataGlobal._sentryModuleMetadata || {};
+_mytracelightModuleMetadataGlobal._mytracelightModuleMetadata =
+  _mytracelightModuleMetadataGlobal._mytracelightModuleMetadata || {};
 
-_sentryModuleMetadataGlobal._sentryModuleMetadata[new Error().stack] = Object.assign(
+_mytracelightModuleMetadataGlobal._mytracelightModuleMetadata[new Error().stack] = Object.assign(
   {},
-  _sentryModuleMetadataGlobal._sentryModuleMetadata[new Error().stack],
+  _mytracelightModuleMetadataGlobal._mytracelightModuleMetadata[new Error().stack],
   {
-    '_sentryBundlerPluginAppKey:wasm-test-app': true,
+    '_mytracelightBundlerPluginAppKey:wasm-test-app': true,
   },
 );
 

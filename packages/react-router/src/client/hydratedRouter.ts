@@ -22,13 +22,13 @@ import {
   updateSpanWithParameterizedRoute,
 } from './utils';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
   URL_PATH,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { NAVIGATION } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION } from '@mytracelight/conventions/op';
 
 const GLOBAL_OBJ_WITH_DATA_ROUTER = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
   __reactRouterDataRouter?: DataRouter;
@@ -63,7 +63,7 @@ export function instrumentHydratedRouter(): void {
           // this event is for the currently active pageload
           normalizePathname(router.state.location.pathname) === normalizePathname(pageloadPath)
         ) {
-          pageloadSpan.setAttribute(SENTRY_ORIGIN, 'auto.pageload.react_router');
+          pageloadSpan.setAttribute(MYTRACELIGHT_ORIGIN, 'auto.pageload.react_router');
           updateSpanWithParameterizedRoute(pageloadSpan, router.state);
         }
       }
@@ -134,9 +134,9 @@ export function instrumentHydratedRouter(): void {
         // When the instrumentation API is active, navigation roots are parameterized
         // by the native route hooks
         if (
-          rootSpanAttributes[SENTRY_OP] === 'navigation' &&
+          rootSpanAttributes[MYTRACELIGHT_OP] === 'navigation' &&
           isClientInstrumentationApiUsed() &&
-          rootSpanAttributes[SENTRY_SEGMENT_NAME_SOURCE] === 'route'
+          rootSpanAttributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] === 'route'
         ) {
           return;
         }
@@ -190,9 +190,9 @@ function maybeCreateNavigationTransaction(name: string, url: string, source: 'ur
       // The route is resolved once the router settles, which updates the span name then.
       name: source === 'route' || !hasSpanStreamingEnabled(client) ? name : NAVIGATION_SPAN_NAME_FALLBACK,
       attributes: {
-        [SENTRY_SEGMENT_NAME_SOURCE]: source,
-        [SENTRY_OP]: NAVIGATION,
-        [SENTRY_ORIGIN]: 'auto.navigation.react_router',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
+        [MYTRACELIGHT_OP]: NAVIGATION,
+        [MYTRACELIGHT_ORIGIN]: 'auto.navigation.react_router',
         ...(source === 'route' ? { [URL_TEMPLATE]: name } : {}),
       },
     },
@@ -208,7 +208,7 @@ function getActiveRootSpan(): Span | undefined {
 
   const rootSpan = getRootSpan(activeSpan);
 
-  const op = spanToJSON(rootSpan).attributes[SENTRY_OP];
+  const op = spanToJSON(rootSpan).attributes[MYTRACELIGHT_OP];
 
   // Only use this root span if it is a pageload or navigation span
   return op === 'navigation' || op === 'pageload' ? rootSpan : undefined;

@@ -203,13 +203,13 @@ describe('makeAddMyTraceLightVitePluginSolidStart2()', () => {
     );
   });
 
-  it('warns when the removed `unstable_sentryVitePluginOptions` is still set', () => {
+  it('warns when the removed `unstable_mytracelightVitePluginOptions` is still set', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    // @ts-expect-error - removed in v11, but JS configs get no type checking
-    mytracelightSolidStart({ unstable_sentryVitePluginOptions: { org: 'other-org' } });
+    // @ts-expect-error - not an option, but JS configs get no type checking
+    mytracelightSolidStart({ unstable_mytracelightVitePluginOptions: { org: 'other-org' } });
 
-    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_sentryVitePluginOptions'));
+    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_mytracelightVitePluginOptions'));
 
     consoleWarnSpy.mockRestore();
   });
@@ -234,7 +234,9 @@ describe('release injection when the server adds the release to the page', () =>
     expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({ release: { name: 'my-release', inject: false } }),
     );
-    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ release: { name: 'my-release' } }));
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ release: { name: 'my-release' } }),
+    );
     expect(applies(clientPlugin!, { router: { target: 'browser' } } as UserConfig)).toBe(true);
     expect(applies(clientPlugin!, { router: { target: 'server' } } as UserConfig)).toBe(false);
     expect(applies(serverPlugin!, { router: { target: 'server' } } as UserConfig)).toBe(true);
@@ -370,7 +372,10 @@ it('makeAddMyTraceLightVitePlugin() asks for deletion when only the upload is di
 });
 
 it('makeAddMyTraceLightVitePluginSolidStart2() keeps the source maps when only the upload is disabled', () => {
-  makeAddMyTraceLightVitePluginSolidStart2({ sourcemaps: { disable: 'disable-upload' } }, { sdkEnabledSourceMaps: true });
+  makeAddMyTraceLightVitePluginSolidStart2(
+    { sourcemaps: { disable: 'disable-upload' } },
+    { sdkEnabledSourceMaps: true },
+  );
 
   expect(getDeleteOption()).toBeUndefined();
 });
@@ -451,7 +456,9 @@ describe('getUpdatedSourceMapSettings', () => {
       expect(result).toBe(expected);
       // eslint-disable-next-line no-console
       expect(console.log).toHaveBeenCalledWith(
-        expect.stringContaining(`[MyTraceLight] We discovered \`vite.build.sourcemap\` is set to \`${input.toString()}\``),
+        expect.stringContaining(
+          `[MyTraceLight] We discovered \`vite.build.sourcemap\` is set to \`${input.toString()}\``,
+        ),
       );
     });
   });

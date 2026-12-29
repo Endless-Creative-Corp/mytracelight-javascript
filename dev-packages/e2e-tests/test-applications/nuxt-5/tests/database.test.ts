@@ -1,5 +1,5 @@
-import { URL_PATH } from '@sentry/conventions/attributes';
-import { DB_QUERY } from '@sentry/conventions/op';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
+import { DB_QUERY } from '@mytracelight/conventions/op';
 import { expect, test } from '@playwright/test';
 import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { DB_ORIGIN, DB_SYSTEM_NAME, RUNTIME } from './runtime';
@@ -44,8 +44,8 @@ test.describe('database integration', () => {
       'db.query.text': { type: 'string', value: 'SELECT * FROM users WHERE id = ?' },
       'db.system.name': { type: 'string', value: DB_SYSTEM_NAME },
       ...(RUNTIME !== 'cloudflare' && { 'db.namespace': { type: 'string', value: 'db.sqlite' } }),
-      'sentry.op': { type: 'string', value: 'db.query' },
-      'sentry.origin': { type: 'string', value: DB_ORIGIN },
+      'mytracelight.op': { type: 'string', value: 'db.query' },
+      'mytracelight.origin': { type: 'string', value: DB_ORIGIN },
     });
   });
 
@@ -61,7 +61,7 @@ test.describe('database integration', () => {
       'db.query.summary': { type: 'string', value: 'SELECT products' },
       'db.query.text': { type: 'string', value: 'SELECT * FROM products WHERE price > ?' },
       'db.system.name': { type: 'string', value: DB_SYSTEM_NAME },
-      'sentry.origin': { type: 'string', value: DB_ORIGIN },
+      'mytracelight.origin': { type: 'string', value: DB_ORIGIN },
     });
   });
 
@@ -77,7 +77,7 @@ test.describe('database integration', () => {
       'db.query.summary': { type: 'string', value: 'INSERT orders' },
       'db.query.text': { type: 'string', value: 'INSERT INTO orders (customer, amount) VALUES (?, ?)' },
       'db.system.name': { type: 'string', value: DB_SYSTEM_NAME },
-      'sentry.origin': { type: 'string', value: DB_ORIGIN },
+      'mytracelight.origin': { type: 'string', value: DB_ORIGIN },
     });
   });
 
@@ -93,7 +93,7 @@ test.describe('database integration', () => {
       'db.query.summary': { type: 'string', value: 'SELECT items' },
       'db.query.text': { type: 'string', value: 'SELECT * FROM items WHERE category = ?' },
       'db.system.name': { type: 'string', value: DB_SYSTEM_NAME },
-      'sentry.origin': { type: 'string', value: DB_ORIGIN },
+      'mytracelight.origin': { type: 'string', value: DB_ORIGIN },
     });
   });
 
@@ -112,7 +112,7 @@ test.describe('database integration', () => {
         value: 'INSERT INTO messages (content, created_at) VALUES (?, ?)',
       },
       'db.system.name': { type: 'string', value: DB_SYSTEM_NAME },
-      'sentry.origin': { type: 'string', value: DB_ORIGIN },
+      'mytracelight.origin': { type: 'string', value: DB_ORIGIN },
     });
   });
 
@@ -129,7 +129,7 @@ test.describe('database integration', () => {
       'db.query.summary': { type: 'string', value: 'INSERT exec_logs' },
       'db.query.text': { type: 'string', value: `INSERT INTO exec_logs (message, level) VALUES (?, ?)` },
       'db.system.name': { type: 'string', value: DB_SYSTEM_NAME },
-      'sentry.origin': { type: 'string', value: DB_ORIGIN },
+      'mytracelight.origin': { type: 'string', value: DB_ORIGIN },
     });
 
     // DDL statements are summarized as `{operation} {table}` as well, with the statement on the attribute
@@ -173,7 +173,7 @@ test.describe('database integration', () => {
       'db.query.summary': { type: 'string', value: 'SELECT nonexistent_table' },
       'db.query.text': { type: 'string', value: 'SELECT * FROM nonexistent_table WHERE invalid_column = ?' },
       'db.system.name': { type: 'string', value: DB_SYSTEM_NAME },
-      'sentry.origin': { type: 'string', value: DB_ORIGIN },
+      'mytracelight.origin': { type: 'string', value: DB_ORIGIN },
     });
   });
 

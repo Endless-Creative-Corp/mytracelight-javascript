@@ -7,7 +7,7 @@ import {
 import * as path from 'path';
 
 const globalWithInjectedValues = global as typeof global & {
-  _sentryRewriteFramesDistDir?: string;
+  _mytracelightRewriteFramesDistDir?: string;
 };
 
 type StackFrameIteratee = (frame: StackFrame) => StackFrame;
@@ -20,7 +20,8 @@ interface RewriteFramesOptions {
 export const customRewriteFramesIntegration = ((options?: RewriteFramesOptions) => {
   // This value is injected at build time, based on the output directory specified in the build config. Though a default
   // is set there, we set it here as well, just in case something has gone wrong with the injection.
-  const distDirName = process.env._sentryRewriteFramesDistDir || globalWithInjectedValues._sentryRewriteFramesDistDir;
+  const distDirName =
+    process.env._mytracelightRewriteFramesDistDir || globalWithInjectedValues._mytracelightRewriteFramesDistDir;
 
   if (distDirName) {
     // nextjs always puts the build directory at the project root level, which is also where you run `next start` from, so

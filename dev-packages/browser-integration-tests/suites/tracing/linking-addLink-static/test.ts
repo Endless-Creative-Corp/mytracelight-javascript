@@ -1,4 +1,4 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import type { SpanJSON, TransactionEvent } from '@mytracelight/core';
 import { mytracelightTest } from '../../../utils/fixtures';
@@ -27,7 +27,7 @@ mytracelightTest('should link spans with addLink() in trace context', async ({ g
 
   expect(rootSpan2.contexts?.trace?.links?.length).toBe(1);
   expect(rootSpan2.contexts?.trace?.links?.[0]).toMatchObject({
-    attributes: { [SENTRY_LINK_TYPE]: 'previous_trace' },
+    attributes: { [MYTRACELIGHT_LINK_TYPE]: 'previous_trace' },
     sampled: true,
     span_id: rootSpan1_spanId,
     trace_id: rootSpan1_traceId,
@@ -56,7 +56,7 @@ mytracelightTest('should link spans with addLink() in nested startSpan() calls',
   expect(childSpan_3_1.description).toBe('childSpan3.1');
   expect(childSpan_3_1.links?.length).toBe(1);
   expect(childSpan_3_1.links?.[0]).toMatchObject({
-    attributes: { [SENTRY_LINK_TYPE]: 'previous_trace' },
+    attributes: { [MYTRACELIGHT_LINK_TYPE]: 'previous_trace' },
     sampled: true,
     span_id: rootSpan1_spanId,
     trace_id: rootSpan1_traceId,

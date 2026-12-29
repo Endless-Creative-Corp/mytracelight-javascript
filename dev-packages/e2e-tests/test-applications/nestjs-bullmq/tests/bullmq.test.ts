@@ -61,7 +61,7 @@ test('Creates a segment span for successful job processing', async ({ baseURL })
   // Streamed messaging spans are named `<operation> <destination>`, the other way around from the
   // transaction name.
   expect(span.name).toBe('process test-queue');
-  expect(span.attributes['sentry.origin']).toEqual({ value: 'auto.queue.nestjs.bullmq', type: 'string' });
+  expect(span.attributes['mytracelight.origin']).toEqual({ value: 'auto.queue.nestjs.bullmq', type: 'string' });
 });
 
 test('BullMQ processor breadcrumbs do not leak into subsequent HTTP requests', async ({ baseURL }) => {

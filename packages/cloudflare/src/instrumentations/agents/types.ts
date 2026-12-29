@@ -1,4 +1,4 @@
-import { GEN_AI_AGENT_NAME } from '@sentry/conventions/attributes';
+import { GEN_AI_AGENT_NAME } from '@mytracelight/conventions/attributes';
 import type { DurableObjectStorage } from '@cloudflare/workers-types';
 import { debug, getCurrentScope, getIsolationScope, uuid4 } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';

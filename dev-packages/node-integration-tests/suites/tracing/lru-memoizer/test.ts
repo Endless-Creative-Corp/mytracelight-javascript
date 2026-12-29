@@ -15,8 +15,8 @@ describe('lru-memoizer', () => {
             expect(container.items.find(item => item.is_segment)).toMatchObject({
               name: 'test-name',
               attributes: expect.objectContaining({
-                'sentry.op': { type: 'string', value: 'run' },
-                'sentry.origin': { type: 'string', value: 'manual' },
+                'mytracelight.op': { type: 'string', value: 'run' },
+                'mytracelight.origin': { type: 'string', value: 'manual' },
                 'memoized.context_preserved': { type: 'boolean', value: true },
               }),
             });
@@ -27,7 +27,7 @@ describe('lru-memoizer', () => {
     });
   });
 
-  // CJS-only: the parallel scenario is flaky in ESM (see #21729).
+  // CJS-only: the parallel scenario is flaky in ESM.
   createCjsTests(__dirname, 'scenario-parallel.mjs', 'instrument.mjs', (createTestRunner, test) => {
     test('keeps each span context across parallel memoized requests', async () => {
       // Both root spans share the isolation scope's trace, so they are flushed in one envelope.
@@ -36,7 +36,10 @@ describe('lru-memoizer', () => {
         .expect({
           span: container => {
             const segmentSpans = container.items.filter(item => item.is_segment);
-            expect(segmentSpans.map(span => span.attributes['sentry.op']?.value).sort()).toEqual(['first', 'second']);
+            expect(segmentSpans.map(span => span.attributes['mytracelight.op']?.value).sort()).toEqual([
+              'first',
+              'second',
+            ]);
             for (const span of segmentSpans) {
               expect(span.attributes['memoized.context_preserved']).toEqual({ type: 'boolean', value: true });
             }

@@ -62,7 +62,7 @@ function connectToSpotlight(client: Client, options: Required<SpotlightConnectio
           hostname: spotlightUrl.hostname,
           port: spotlightUrl.port,
           headers: {
-            'Content-Type': 'application/x-sentry-envelope',
+            'Content-Type': 'application/x-mytracelight-envelope',
           },
         },
         res => {

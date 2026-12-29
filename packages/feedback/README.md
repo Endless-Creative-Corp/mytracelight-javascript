@@ -13,14 +13,15 @@ at any time. Please reach out on [GitHub](https://github.com/Endless-Creative-Co
 any feedback/concerns.
 
 To view Feedback in MyTraceLight, your
-[MyTraceLight organization must be an early adopter](https://docs.mytracelight.my.id/product/accounts/early-adopter-features/).
+[MyTraceLight organization must be an early adopter](https://app.mytracelight.my.id/docs).
 
 ## Documentation
 
-- [Getting started](https://docs.mytracelight.my.id/platforms/javascript/user-feedback/)
-- [Configuration](https://docs.mytracelight.my.id/platforms/javascript/user-feedback/configuration/)
+- [Getting started](https://app.mytracelight.my.id/docs/platforms/javascript)
 
 ## Support
 
 - [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
 - [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+
+Licensed under the MIT License. See LICENSE for copyright notices.

@@ -9,7 +9,12 @@ import {
   startBrowserTracingNavigationSpan,
   WINDOW,
 } from '@mytracelight/browser';
-import { SENTRY_OP, SENTRY_ORIGIN, SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+} from '@mytracelight/conventions/attributes';
 import {
   defineIntegration,
   addFetchInstrumentationHandler,
@@ -68,7 +73,7 @@ function nameActivePageLoadSpan(client: Client): void {
   }
 
   const rootSpan = getRootSpan(activeSpan);
-  if (spanToJSON(rootSpan).attributes[SENTRY_OP] !== 'pageload') {
+  if (spanToJSON(rootSpan).attributes[MYTRACELIGHT_OP] !== 'pageload') {
     return;
   }
 
@@ -110,9 +115,9 @@ function instrumentNavigationApi(client: Client): void {
       {
         name: route ?? (hasSpanStreamingEnabled(client) ? NAVIGATION_SPAN_NAME_FALLBACK : pathname),
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: route ? 'route' : 'url',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: route ? 'route' : 'url',
           [URL_TEMPLATE]: route,
-          [SENTRY_ORIGIN]: 'auto.navigation.remix_v3',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.remix_v3',
         },
       },
       // The span needs the destination: `location` still points at the previous page until the
@@ -163,7 +168,7 @@ function recordRoute(client: Client, pathname: string | undefined, route: string
  */
 function applyRoute(span: Span, route: string): void {
   span.updateName(route);
-  span.setAttributes({ [SENTRY_SEGMENT_NAME_SOURCE]: 'route', [URL_TEMPLATE]: route });
+  span.setAttributes({ [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route', [URL_TEMPLATE]: route });
   const activeSpan = getActiveSpan();
   if (activeSpan && getRootSpan(activeSpan) === span) {
     getCurrentScope().setTransactionName(route);

@@ -44,7 +44,7 @@ describe('getRequestUrl', () => {
       'data:text/plain;hello, world!',
     ],
     // Paths starting with `//` are valid (e.g. S3 object keys) but would otherwise be
-    // parsed as protocol-relative URLs. See #21627.
+    // parsed as protocol-relative URLs.
     [
       { protocol: 'https:', hostname: 'my-bucket.s3.us-east-1.amazonaws.com', port: 443, path: '//test.html' },
       'https://my-bucket.s3.us-east-1.amazonaws.com//test.html',

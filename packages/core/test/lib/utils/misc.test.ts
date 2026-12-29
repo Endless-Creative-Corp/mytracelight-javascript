@@ -335,7 +335,7 @@ describe('checkOrSetAlreadyCaught()', () => {
 
   it("recognizes exceptions it's seen before", () => {
     // `exception` can be any object - an `Error`, a class instance, or a plain object
-    const exception = { message: 'Oh, no! Charlie ate the flip-flops! :-(', __sentry_captured__: true };
+    const exception = { message: 'Oh, no! Charlie ate the flip-flops! :-(', __mytracelight_captured__: true };
 
     expect(checkOrSetAlreadyCaught(exception)).toBe(true);
   });
@@ -344,7 +344,7 @@ describe('checkOrSetAlreadyCaught()', () => {
     const exception = { message: 'Oh, no! Charlie ate the flip-flops! :-(' };
 
     expect(checkOrSetAlreadyCaught(exception)).toBe(false);
-    expect((exception as any).__sentry_captured__).toBe(true);
+    expect((exception as any).__mytracelight_captured__).toBe(true);
   });
 });
 

@@ -4,7 +4,7 @@ import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-util
 test('Sends a pageload span to MyTraceLight', async ({ page }) => {
   const requestStart = Number(process.hrtime.bigint());
   await page.goto('/');
-  const traceId = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))?.split('-')[0];
+  const traceId = (await page.locator('meta[name="mytracelight-trace"]').getAttribute('content'))?.split('-')[0];
 
   const spanPromise = waitForStreamedSpan(
     'hydrogen-react-router-7',
@@ -20,7 +20,7 @@ test('Sends a pageload span to MyTraceLight', async ({ page }) => {
 test('Sends a navigation span to MyTraceLight', async ({ page }) => {
   const requestStart = Number(process.hrtime.bigint());
   await page.goto('/');
-  const traceId = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))?.split('-')[0];
+  const traceId = (await page.locator('meta[name="mytracelight-trace"]').getAttribute('content'))?.split('-')[0];
 
   // Wait for the initial pageload span first. This ensures the client SDK and router are fully
   // hydrated before we click the link. Clicking before hydration completes makes the `<Link>` behave
@@ -48,10 +48,10 @@ test('Sends a navigation span to MyTraceLight', async ({ page }) => {
   expect(span.name).toBe('/user/:id');
 });
 
-test('Renders `sentry-trace` and `baggage` meta tags for the root route', async ({ page }) => {
+test('Renders `mytracelight-trace` and `baggage` meta tags for the root route', async ({ page }) => {
   await page.goto('/');
 
-  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="mytracelight-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {
@@ -62,10 +62,10 @@ test('Renders `sentry-trace` and `baggage` meta tags for the root route', async 
   expect(baggageMetaTag).toBeTruthy();
 });
 
-test('Renders `sentry-trace` and `baggage` meta tags for a sub-route', async ({ page }) => {
+test('Renders `mytracelight-trace` and `baggage` meta tags for a sub-route', async ({ page }) => {
   await page.goto('/user/123');
 
-  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="mytracelight-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {

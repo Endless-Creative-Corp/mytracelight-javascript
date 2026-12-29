@@ -1,13 +1,13 @@
 import {
-  SENTRY_ENVIRONMENT,
-  SENTRY_RELEASE,
-  SENTRY_REPLAY_ID,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_REPLAY_ID,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
   USER_EMAIL,
   USER_ID,
   USER_NAME,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { addScopeAttributes, type RawAttributes, serializeAttributes } from '../attributes';
 import { getGlobalSingleton } from '../carrier';
 import type { Client } from '../client';
@@ -85,7 +85,7 @@ export function bufferSerializedMetric(client: Client, serializedMetric: Seriali
 /**
  * @deprecated Use `bufferSerializedMetric` instead.
  */
-// TODO(v12): Remove once the Electron SDK no longer uses it.
+// TODO(v2): Remove once the Electron SDK no longer uses it.
 export const _INTERNAL_captureSerializedMetric = bufferSerializedMetric;
 
 /**
@@ -124,13 +124,13 @@ function _enrichMetricAttributes(
   setMetricAttribute(processedMetricAttributes, USER_NAME, user.username, false);
 
   // Add MyTraceLight metadata
-  setMetricAttribute(processedMetricAttributes, SENTRY_RELEASE, release);
-  setMetricAttribute(processedMetricAttributes, SENTRY_ENVIRONMENT, environment);
+  setMetricAttribute(processedMetricAttributes, MYTRACELIGHT_RELEASE, release);
+  setMetricAttribute(processedMetricAttributes, MYTRACELIGHT_ENVIRONMENT, environment);
 
   // Add SDK metadata
   const { name, version } = client.getSdkMetadata()?.sdk ?? {};
-  setMetricAttribute(processedMetricAttributes, SENTRY_SDK_NAME, name);
-  setMetricAttribute(processedMetricAttributes, SENTRY_SDK_VERSION, version);
+  setMetricAttribute(processedMetricAttributes, MYTRACELIGHT_SDK_NAME, name);
+  setMetricAttribute(processedMetricAttributes, MYTRACELIGHT_SDK_VERSION, version);
 
   // Add replay metadata
   const replay = client.getIntegrationByName<
@@ -141,10 +141,10 @@ function _enrichMetricAttributes(
   >('Replay');
 
   const replayId = replay?.getReplayId(true);
-  setMetricAttribute(processedMetricAttributes, SENTRY_REPLAY_ID, replayId);
+  setMetricAttribute(processedMetricAttributes, MYTRACELIGHT_REPLAY_ID, replayId);
 
   if (replayId && replay?.getRecordingMode() === 'buffer') {
-    setMetricAttribute(processedMetricAttributes, 'sentry._internal.replay_is_buffering', true);
+    setMetricAttribute(processedMetricAttributes, 'mytracelight._internal.replay_is_buffering', true);
   }
 
   addScopeAttributes(processedMetricAttributes, scopeAttributes);
@@ -240,7 +240,7 @@ export function captureMetricEvent(beforeMetric: Metric, options?: InternalCaptu
 /**
  * @deprecated Use `captureMetricEvent` instead.
  */
-// TODO(v12): Remove once the Electron SDK no longer uses it.
+// TODO(v2): Remove once the Electron SDK no longer uses it.
 export const _INTERNAL_captureMetric = captureMetricEvent;
 
 /**
@@ -280,7 +280,7 @@ export function flushMetricsBuffer(client: Client, maybeMetricBuffer?: Array<Ser
 /**
  * @deprecated Use `flushMetricsBuffer` instead.
  */
-// TODO(v12): Remove.
+// TODO(v2): Remove.
 export const _INTERNAL_flushMetricsBuffer = flushMetricsBuffer;
 
 /**

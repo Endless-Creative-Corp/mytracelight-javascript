@@ -19,8 +19,8 @@ test('Instruments pg calls made during server-side rendering of a page', async (
       name: 'SELECT',
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'db', type: 'string' },
-        'sentry.origin': { value: 'auto.db.postgres', type: 'string' },
+        'mytracelight.op': { value: 'db', type: 'string' },
+        'mytracelight.origin': { value: 'auto.db.postgres', type: 'string' },
         'db.system.name': { value: 'postgresql', type: 'string' },
         'db.query.text': { value: 'SELECT ? + ? AS answer', type: 'string' },
       }),
@@ -45,8 +45,8 @@ test('Instruments ioredis calls made during server-side rendering of a page', as
       name: 'set localhost:6379',
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'db.query', type: 'string' },
-        'sentry.origin': { value: 'auto.db.redis', type: 'string' },
+        'mytracelight.op': { value: 'db.query', type: 'string' },
+        'mytracelight.origin': { value: 'auto.db.redis', type: 'string' },
         'db.system.name': { value: 'redis', type: 'string' },
         'db.operation.name': { value: 'set', type: 'string' },
         'db.query.text': { value: 'set page-key [1 other arguments]', type: 'string' },
@@ -58,8 +58,8 @@ test('Instruments ioredis calls made during server-side rendering of a page', as
       name: 'get localhost:6379',
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'db.query', type: 'string' },
-        'sentry.origin': { value: 'auto.db.redis', type: 'string' },
+        'mytracelight.op': { value: 'db.query', type: 'string' },
+        'mytracelight.origin': { value: 'auto.db.redis', type: 'string' },
         'db.system.name': { value: 'redis', type: 'string' },
         'db.operation.name': { value: 'get', type: 'string' },
         'db.query.text': { value: 'get page-key', type: 'string' },

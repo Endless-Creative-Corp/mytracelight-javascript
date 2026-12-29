@@ -66,7 +66,6 @@ const NO_FETCH_INSTRUMENTATION = [
 // Before Bun 1.4.6, `bun run` cannot inject the diagnostics channels into libraries, so framework,
 // database and AI instrumentation creates no spans. Apps must be built with `@mytracelight/bun/plugin`.
 // The `node-suites-bun-build` and `node-suites-bun-run` projects run these suites.
-// See https://github.com/getsentry/sentry-javascript/issues/23882
 export const NO_AUTO_INSTRUMENTATION = [
   'suites/cron/cron-integration/test.ts',
   'suites/cron/node-cron/integration/test.ts',
@@ -169,7 +168,6 @@ const HTTP_SERVER_SPANS_DIFFER = [
 
 // With `@mytracelight/bun`, these suites fail only because they need Express spans or route names,
 // which `bun run` does not create.
-// See https://github.com/getsentry/sentry-javascript/issues/23882
 const NO_EXPRESS_INSTRUMENTATION = [
   'suites/sessions/crashed-session-aggregate/test.ts',
   'suites/sessions/errored-session-aggregate/test.ts',
@@ -201,7 +199,7 @@ const BUN_DROPS_PIPELINED_REQUESTS = ['suites/tunnel/hardening/test.ts'];
 // Excluded in `node-suites-mytracelight-bun` only before Bun 1.4.
 // - `proxy`: `require('../package.json')` in an ES module fails with `Cannot find module
 //   '../package.json' from ''` when `alias-mytracelight-bun.ts` wraps `Module._resolveFilename`.
-// - The other two make an outgoing `node:http` request, which gets no `sentry-trace` or `baggage`
+// - The other two make an outgoing `node:http` request, which gets no `mytracelight-trace` or `baggage`
 //   header before Bun 1.4 (see `BUN_1_3_NO_HTTP_CLIENT_CHANNEL`).
 export const MYTRACELIGHT_BUN_BEFORE_1_4_EXCLUDE = [
   'suites/proxy/test.ts',
@@ -262,9 +260,11 @@ const HONO_NODE_SDK = ['suites/hono-sdk/test.ts'];
 
 // Before Bun 1.4, Bun does not publish `http.client.request.created`, and `@mytracelight/node` picks the
 // channel from the Node version that Bun reports. So outgoing `node:http` requests get no
-// `sentry-trace` or `baggage` header.
-// See https://github.com/getsentry/sentry-javascript/issues/26614
-const BUN_1_3_NO_HTTP_CLIENT_CHANNEL = ['suites/express/sentry-trace/test.ts', 'suites/express/with-http/base/test.ts'];
+// `mytracelight-trace` or `baggage` header.
+const BUN_1_3_NO_HTTP_CLIENT_CHANNEL = [
+  'suites/express/mytracelight-trace/test.ts',
+  'suites/express/with-http/base/test.ts',
+];
 
 // Bun 1.3 bundles these CommonJS scenarios into code that calls a `require_*` helper before it is
 // defined, so the scenario throws `require_ai is not a function`. The ESM tests still pass.

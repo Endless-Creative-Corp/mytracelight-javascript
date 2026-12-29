@@ -75,7 +75,7 @@ const ProjectsRoutes = () => (
 
 // Descendant <Routes> whose matched route (`:id` via its index) sits above further non-wildcard nested
 // child routes (`:sub`). The nested subtree must not steal the transaction name from the `child/*`
-// parent - the pageload/navigation name should stay `/child/:id`, not `/:id/:sub` (see issue #22194).
+// parent - the pageload/navigation name should stay `/child/:id`, not `/:id/:sub`.
 const ChildRoutes = () => (
   <MyTraceLightRoutes>
     <Route path=":id">
@@ -104,7 +104,7 @@ const DeepTeamRoutes = () => (
 // Two independent descendant <MyTraceLightRoutes> trees that each contribute a single-segment param leaf
 // (`:fooId` / `:barId`). Because `allRoutes` is a shared module-level set, once both have mounted a
 // navigation into one can pick up the param name from the other, yielding a hybrid name like
-// `/bar/:fooId` instead of `/bar/:barId` (see issue #22782).
+// `/bar/:fooId` instead of `/bar/:barId`.
 const FooRoutes = () => (
   <MyTraceLightRoutes>
     <Route path=":fooId" element={<div id="foo">Foo</div>} />

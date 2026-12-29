@@ -13,7 +13,7 @@ import type { RewriteSourcesHook } from '../../src/core/types';
 import type { Logger } from '../../src/core';
 
 const debugIdSnippet = (debugId: string): string =>
-  `;!function(){try{var e="undefined"!=typeof window?window:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="${debugId}",e._sentryDebugIdIdentifier="sentry-dbid-${debugId}")}catch(e){}}();`;
+  `;!function(){try{var e="undefined"!=typeof window?window:{},n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="${debugId}",e._mytracelightDebugIdIdentifier="mytracelight-dbid-${debugId}")}catch(e){}}();`;
 
 const makeLogger = (): Logger =>
   ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }) as unknown as Logger;
@@ -42,7 +42,7 @@ describe('prepareBundleForDebugIdUpload', () => {
     // Bundle with debug ID snippet and sourceMappingURL
     fs.writeFileSync(
       bundlePath,
-      `"use strict";\n// some code\n;!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="${debugId}",e._sentryDebugIdIdentifier="sentry-dbid-${debugId}")}catch(e){}}();\n//# sourceMappingURL=bundle.js.map`,
+      `"use strict";\n// some code\n;!function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="${debugId}",e._mytracelightDebugIdIdentifier="mytracelight-dbid-${debugId}")}catch(e){}}();\n//# sourceMappingURL=bundle.js.map`,
     );
 
     // Source map file

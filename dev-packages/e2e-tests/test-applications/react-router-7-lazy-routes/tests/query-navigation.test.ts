@@ -35,7 +35,7 @@ test('Creates navigation span when navigating with query parameters from home to
   // Query parameters don't affect the transaction name (still /delayed-lazy/:id)
   expect(navigationEvent.name).toBe('/delayed-lazy/:id');
   expect(getSpanOp(navigationEvent)).toBe('navigation');
-  expect(navigationEvent.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(navigationEvent.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(navigationEvent.status).toBe('ok');
 });
 
@@ -64,7 +64,7 @@ test('Creates separate navigation spans for multiple query parameter changes', a
 
   await expect(page.locator('id=delayed-lazy-search')).toHaveText('?view=detailed');
   await expect(page.locator('id=delayed-lazy-view')).toHaveText('View: detailed');
-  expect(firstNavigationEvent.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(firstNavigationEvent.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(firstNavigationEvent.status).toBe('ok');
 
   // Second query change: /delayed-lazy/123?view=detailed -> /delayed-lazy/123?view=list
@@ -123,7 +123,7 @@ test('Creates separate navigation spans for multiple hash changes', async ({ pag
   const firstTraceId = firstNavigationEvent.trace_id;
 
   await expect(page.locator('id=delayed-lazy-hash')).toHaveText('#section1');
-  expect(firstNavigationEvent.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(firstNavigationEvent.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(firstNavigationEvent.status).toBe('ok');
 
   // Second hash change: /delayed-lazy/123#section1 -> /delayed-lazy/123#section2
@@ -190,7 +190,7 @@ test('Creates navigation span when changing both query and hash on same route', 
   // Combined query + hash navigation should create a navigation transaction
   expect(navigationEvent.name).toBe('/delayed-lazy/:id');
   expect(getSpanOp(navigationEvent)).toBe('navigation');
-  expect(navigationEvent.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(navigationEvent.attributes['mytracelight.segment.name.source']?.value).toBe('route');
   expect(navigationEvent.status).toBe('ok');
 });
 

@@ -128,50 +128,50 @@ describe('addInstrumentationFileToBuild()', () => {
 
   it('does not copy release injection file source map file', async () => {
     fsExistsSyncMock.mockReturnValue(true);
-    fsReaddirMock.mockResolvedValueOnce(['_sentry-release-injection-file-test.js.map']);
+    fsReaddirMock.mockResolvedValueOnce(['_mytracelight-release-injection-file-test.js.map']);
     fsCopyFileMock.mockResolvedValueOnce(true);
     await addInstrumentationFileToBuild(nitroOptions);
 
     await callNitroCloseHook();
 
     expect(fsCopyFileMock).not.toHaveBeenCalledWith(
-      '/path/to/buildDir/build/ssr/assets/_sentry-release-injection-file-test.js.map',
-      '/path/to/serverDir/assets/_sentry-release-injection-file-test.js.map',
+      '/path/to/buildDir/build/ssr/assets/_mytracelight-release-injection-file-test.js.map',
+      '/path/to/serverDir/assets/_mytracelight-release-injection-file-test.js.map',
     );
     expect(consoleLogSpy).not.toHaveBeenCalledWith(
-      '[MyTraceLight SolidStart withMyTraceLight] Successfully created /path/to/serverDir/assets/_sentry-release-injection-file-test.js.map.',
+      '[MyTraceLight SolidStart withMyTraceLight] Successfully created /path/to/serverDir/assets/_mytracelight-release-injection-file-test.js.map.',
     );
   });
 
   it('copies release injection file if available', async () => {
     fsExistsSyncMock.mockReturnValue(true);
-    fsReaddirMock.mockResolvedValueOnce(['_sentry-release-injection-file-test.js']);
+    fsReaddirMock.mockResolvedValueOnce(['_mytracelight-release-injection-file-test.js']);
     fsCopyFileMock.mockResolvedValueOnce(true);
     await addInstrumentationFileToBuild(nitroOptions);
 
     await callNitroCloseHook();
 
     expect(fsCopyFileMock).toHaveBeenCalledWith(
-      '/path/to/buildDir/build/ssr/assets/_sentry-release-injection-file-test.js',
-      '/path/to/serverDir/assets/_sentry-release-injection-file-test.js',
+      '/path/to/buildDir/build/ssr/assets/_mytracelight-release-injection-file-test.js',
+      '/path/to/serverDir/assets/_mytracelight-release-injection-file-test.js',
     );
     expect(consoleLogSpy).toHaveBeenCalledWith(
-      '[MyTraceLight SolidStart withMyTraceLight] Successfully created /path/to/serverDir/assets/_sentry-release-injection-file-test.js.',
+      '[MyTraceLight SolidStart withMyTraceLight] Successfully created /path/to/serverDir/assets/_mytracelight-release-injection-file-test.js.',
     );
   });
 
   it('warns when release injection file cannot be copied', async () => {
     const error = new Error('Failed to copy release injection file.');
     fsExistsSyncMock.mockReturnValue(true);
-    fsReaddirMock.mockResolvedValueOnce(['_sentry-release-injection-file-test.js']);
+    fsReaddirMock.mockResolvedValueOnce(['_mytracelight-release-injection-file-test.js']);
     fsCopyFileMock.mockRejectedValueOnce(error);
     await addInstrumentationFileToBuild(nitroOptions);
 
     await callNitroCloseHook();
 
     expect(fsCopyFileMock).toHaveBeenCalledWith(
-      '/path/to/buildDir/build/ssr/assets/_sentry-release-injection-file-test.js',
-      '/path/to/serverDir/assets/_sentry-release-injection-file-test.js',
+      '/path/to/buildDir/build/ssr/assets/_mytracelight-release-injection-file-test.js',
+      '/path/to/serverDir/assets/_mytracelight-release-injection-file-test.js',
     );
     expect(consoleWarnSpy).toHaveBeenCalledWith(
       '[MyTraceLight SolidStart withMyTraceLight] Failed to copy release injection file.',
@@ -187,7 +187,7 @@ describe('addInstrumentationFileToBuild()', () => {
     await callNitroCloseHook();
 
     expect(fsCopyFileMock).not.toHaveBeenCalledWith(
-      expect.stringContaining('_sentry-release-injection-file-'),
+      expect.stringContaining('_mytracelight-release-injection-file-'),
       expect.any(String),
     );
   });

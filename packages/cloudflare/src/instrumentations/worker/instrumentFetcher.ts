@@ -3,7 +3,7 @@ import { _INTERNAL_getTracingHeadersForFetchRequest } from '@mytracelight/core';
 
 /**
  * Wraps a fetch-like function to create a span and propagate trace headers
- * (`sentry-trace` and `baggage`) on the outgoing request.
+ * (`mytracelight-trace` and `baggage`) on the outgoing request.
  *
  * Useful for instrumenting Cloudflare bindings that expose a `fetch` method
  * (e.g. Durable Object stubs, Service bindings).

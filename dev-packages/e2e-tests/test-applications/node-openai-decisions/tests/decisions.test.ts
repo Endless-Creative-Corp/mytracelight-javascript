@@ -9,9 +9,9 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE, HTTP_SERVER } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE, HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
@@ -23,7 +23,7 @@ const MODEL = 'gpt-6-luna';
 const attr = (span: SerializedStreamedSpan, key: string): unknown => span.attributes?.[key]?.value;
 
 const isDecideSpan = (span: SerializedStreamedSpan, origin: string): boolean =>
-  getSpanOp(span) === GEN_AI_DECIDE && attr(span, SENTRY_ORIGIN) === origin;
+  getSpanOp(span) === GEN_AI_DECIDE && attr(span, MYTRACELIGHT_ORIGIN) === origin;
 
 /**
  * Calls `path` and returns its decide span once the request span (the segment) has arrived as well. The

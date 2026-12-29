@@ -3,11 +3,11 @@ import {
   DB_QUERY_TEXT,
   DB_STATEMENT,
   DB_SYSTEM,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { supports } from '../../../utils';
@@ -43,7 +43,7 @@ function expectPrismaV5Spans(container: SerializedStreamedSpanContainer): void {
 
   // The db-query spans are materialized from the raw engine event; assert they nest inside the
   // transaction rather than dangling as orphans.
-  const dbSpans = spans.filter(s => s.attributes[SENTRY_OP]?.value === DB);
+  const dbSpans = spans.filter(s => s.attributes[MYTRACELIGHT_OP]?.value === DB);
   expect(dbSpans.length).toBeGreaterThanOrEqual(1);
   dbSpans.forEach(dbSpan => {
     expect(validParentIds.has(dbSpan.parent_span_id)).toBe(true);
@@ -59,7 +59,7 @@ function expectPrismaV5Spans(container: SerializedStreamedSpanContainer): void {
           method: { type: 'string', value: 'create' },
           model: { type: 'string', value: 'User' },
           name: { type: 'string', value: 'User.create' },
-          [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
         }),
         name: 'prisma:client:operation',
         status: 'ok',
@@ -69,21 +69,21 @@ function expectPrismaV5Spans(container: SerializedStreamedSpanContainer): void {
           method: { type: 'string', value: 'findMany' },
           model: { type: 'string', value: 'User' },
           name: { type: 'string', value: 'User.findMany' },
-          [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
         }),
         name: 'prisma:client:operation',
         status: 'ok',
       }),
       expect.objectContaining({
         attributes: expect.objectContaining({
-          [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
         }),
         name: 'prisma:client:serialize',
         status: 'ok',
       }),
       expect.objectContaining({
         attributes: expect.objectContaining({
-          [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
         }),
         name: 'prisma:client:connect',
         status: 'ok',
@@ -94,9 +94,9 @@ function expectPrismaV5Spans(container: SerializedStreamedSpanContainer): void {
           [DB_QUERY_TEXT]: { type: 'string', value: INSERT_USER_QUERY_TEXT },
           [DB_QUERY_SUMMARY]: { type: 'string', value: 'INSERT "public"."User"' },
           [DB_SYSTEM]: { type: 'string', value: 'postgresql' },
-          [SENTRY_KIND]: { type: 'string', value: 'client' },
-          [SENTRY_OP]: { type: 'string', value: DB },
-          [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
+          [MYTRACELIGHT_KIND]: { type: 'string', value: 'client' },
+          [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
         }),
         name: 'INSERT "public"."User"',
         status: 'ok',
@@ -107,9 +107,9 @@ function expectPrismaV5Spans(container: SerializedStreamedSpanContainer): void {
           [DB_QUERY_TEXT]: { type: 'string', value: SELECT_USER_QUERY_TEXT },
           [DB_QUERY_SUMMARY]: { type: 'string', value: 'SELECT "public"."User"' },
           [DB_SYSTEM]: { type: 'string', value: 'postgresql' },
-          [SENTRY_KIND]: { type: 'string', value: 'client' },
-          [SENTRY_OP]: { type: 'string', value: DB },
-          [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
+          [MYTRACELIGHT_KIND]: { type: 'string', value: 'client' },
+          [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
         }),
         name: 'SELECT "public"."User"',
         status: 'ok',
@@ -120,9 +120,9 @@ function expectPrismaV5Spans(container: SerializedStreamedSpanContainer): void {
           [DB_QUERY_TEXT]: { type: 'string', value: DELETE_USER_QUERY_TEXT },
           [DB_QUERY_SUMMARY]: { type: 'string', value: 'DELETE "public"."User"' },
           [DB_SYSTEM]: { type: 'string', value: 'postgresql' },
-          [SENTRY_KIND]: { type: 'string', value: 'client' },
-          [SENTRY_OP]: { type: 'string', value: DB },
-          [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
+          [MYTRACELIGHT_KIND]: { type: 'string', value: 'client' },
+          [MYTRACELIGHT_OP]: { type: 'string', value: DB },
+          [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.prisma' },
         }),
         name: 'DELETE "public"."User"',
         status: 'ok',

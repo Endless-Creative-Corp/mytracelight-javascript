@@ -37,14 +37,14 @@ import { getTracePropagationData, sendErrorToMyTraceLight } from './utils';
 import {
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_FULL,
   URL_PATH,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_ORIGIN,
   SVELTEKIT_TRACING_ORIGINAL_NAME,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 
 export type MyTraceLightHandleOptions = {
   /**
@@ -75,8 +75,8 @@ export type MyTraceLightHandleOptions = {
 export const FETCH_PROXY_SCRIPT = `
     const f = window.fetch;
     if(f){
-      window._sentryFetchProxy = function(...a){return f(...a)}
-      window.fetch = function(...a){return window._sentryFetchProxy(...a)}
+      window._mytracelightFetchProxy = function(...a){return f(...a)}
+      window.fetch = function(...a){return window._mytracelightFetchProxy(...a)}
     }
 `;
 /**
@@ -108,7 +108,7 @@ export function addMyTraceLightCodeToPage(options: {
  * fallback pages get it too.
  */
 function getReleaseMetaTag(): string {
-  const release = (GLOBAL_OBJ as GlobalWithMyTraceLightValues).__sentry_sveltekit_release;
+  const release = (GLOBAL_OBJ as GlobalWithMyTraceLightValues).__mytracelight_sveltekit_release;
   return release ? renderReleaseMetaTag(release) : '';
 }
 
@@ -230,8 +230,6 @@ async function instrumentHandle(
       getCurrentScope().setSDKProcessingMetadata({
         // We specifically avoid cloning the request here to avoid double read errors.
         // We only read request headers so we're not consuming the body anyway.
-        // Note to future readers: This sounds counter-intuitive but please read
-        // https://github.com/getsentry/sentry-javascript/issues/14583
         normalizedRequest: winterCGRequestToRequestData(event.request),
       });
       const kitRootSpan = event.tracing?.enabled ? event.tracing?.root : undefined;
@@ -256,9 +254,9 @@ async function instrumentHandle(
         }
 
         kitRootSpan.setAttributes({
-          [SENTRY_OP]: HTTP_SERVER,
-          [SENTRY_ORIGIN]: 'auto.http.sveltekit',
-          [SENTRY_SEGMENT_NAME_SOURCE]: routeName ? 'route' : 'url',
+          [MYTRACELIGHT_OP]: HTTP_SERVER,
+          [MYTRACELIGHT_ORIGIN]: 'auto.http.sveltekit',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: routeName ? 'route' : 'url',
           [SVELTEKIT_TRACING_ORIGINAL_NAME]: originalName,
           [URL_FULL]: kitRootSpanAttributes[URL_FULL] ?? filterCollectedUrl(event.url.href),
           [URL_PATH]: kitRootSpanAttributes[URL_PATH] ?? event.url.pathname,
@@ -293,9 +291,9 @@ async function instrumentHandle(
       : await startSpan(
           {
             attributes: {
-              [SENTRY_OP]: HTTP_SERVER,
-              [SENTRY_ORIGIN]: 'auto.http.sveltekit',
-              [SENTRY_SEGMENT_NAME_SOURCE]: routeId ? 'route' : 'url',
+              [MYTRACELIGHT_OP]: HTTP_SERVER,
+              [MYTRACELIGHT_ORIGIN]: 'auto.http.sveltekit',
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: routeId ? 'route' : 'url',
               [HTTP_REQUEST_METHOD]: event.request.method,
               [URL_FULL]: filterCollectedUrl(event.url.href),
               [URL_PATH]: event.url.pathname,
@@ -360,8 +358,8 @@ export function mytracelightHandle(handlerOptions?: MyTraceLightHandleOptions): 
 
     // Escape hatch to suppress request isolation and trace continuation (see initCloudflareMyTraceLightHandle)
     const skipIsolation =
-      '_sentrySkipRequestIsolation' in backwardsForwardsCompatibleEvent.locals &&
-      backwardsForwardsCompatibleEvent.locals._sentrySkipRequestIsolation;
+      '_mytracelightSkipRequestIsolation' in backwardsForwardsCompatibleEvent.locals &&
+      backwardsForwardsCompatibleEvent.locals._mytracelightSkipRequestIsolation;
 
     // In case of a same-origin `fetch` call within a server`load` function,
     // SvelteKit will actually just re-enter the `handle` function and set `isSubRequest`
@@ -381,8 +379,6 @@ export function mytracelightHandle(handlerOptions?: MyTraceLightHandleOptions): 
       isolationScope.setSDKProcessingMetadata({
         // We specifically avoid cloning the request here to avoid double read errors.
         // We only read request headers so we're not consuming the body anyway.
-        // Note to future readers: This sounds counter-intuitive but please read
-        // https://github.com/getsentry/sentry-javascript/issues/14583
         normalizedRequest: winterCGRequestToRequestData(input.event.request),
       });
 

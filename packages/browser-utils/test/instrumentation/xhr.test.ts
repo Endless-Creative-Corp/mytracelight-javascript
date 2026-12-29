@@ -6,7 +6,7 @@ import { WINDOW } from '../../src/types';
 const win = WINDOW as typeof WINDOW & { XMLHttpRequest?: typeof XMLHttpRequest };
 const originalXMLHttpRequest = win.XMLHttpRequest;
 
-function openWithUrl(url: unknown): MyTraceLightWrappedXMLHttpRequest['__sentry_xhr_v3__'] {
+function openWithUrl(url: unknown): MyTraceLightWrappedXMLHttpRequest['__mytracelight_xhr_v3__'] {
   class MockXMLHttpRequest {
     public addEventListener(): void {}
     public removeEventListener(): void {}
@@ -20,7 +20,7 @@ function openWithUrl(url: unknown): MyTraceLightWrappedXMLHttpRequest['__sentry_
 
   const xhr = new MockXMLHttpRequest();
   xhr.open('GET', url as string);
-  return (xhr as unknown as MyTraceLightWrappedXMLHttpRequest).__sentry_xhr_v3__;
+  return (xhr as unknown as MyTraceLightWrappedXMLHttpRequest).__mytracelight_xhr_v3__;
 }
 
 describe('instrumentXHR', () => {

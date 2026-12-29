@@ -175,7 +175,7 @@ let _reportBfcache = false;
  * receives is already the final one for its navigation. That only holds because soft navigations
  * are limited to span streaming, where CLS and LCP are sent as their own spans - the static
  * lifecycle instead writes them onto the pageload span as it ends, which is what `reportAllChanges`
- * was originally added for (#11934, #12360).
+ * was originally added for.
  *
  * Each observer is instrumented lazily, on its first handler, and web-vitals takes its options at
  * that point only. So this has to be called before any of the `add*InstrumentationHandler`
@@ -324,7 +324,7 @@ function unlessBfcacheDisabled(callback: (metric: Metric) => void): (metric: Met
 function instrumentCls(): StopListening {
   // web-vitals' CLS code calls `Array.prototype.at`, which Chromium only ships from 92. Chromium 80-91
   // still emits layout shifts, so web-vitals would throw an uncaught TypeError on every one of them.
-  // TODO(v12): Remove this check if the minimum supported Chromium version is raised to 92 or higher.
+  // TODO(v2): Remove this check if the minimum supported Chromium version is raised to 92 or higher.
   if (!('at' in Array.prototype)) {
     return;
   }

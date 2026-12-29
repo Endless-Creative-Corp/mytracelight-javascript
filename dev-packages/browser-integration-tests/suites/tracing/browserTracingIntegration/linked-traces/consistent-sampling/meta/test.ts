@@ -61,7 +61,9 @@ mytracelightTest.describe('When `consistentTraceSampling` is `true` and page con
       expect(span.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]).toBeUndefined();
 
       // but we need to set this attribute to still be able to correctly add the sample rate to the DSC (checked above in trace header)
-      expect(span.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE]?.value).toBe(metaTagSampleRate);
+      expect(span.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE]?.value).toBe(
+        metaTagSampleRate,
+      );
 
       return span;
     });
@@ -90,7 +92,9 @@ mytracelightTest.describe('When `consistentTraceSampling` is `true` and page con
       expect(navSpan.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]).toBeUndefined();
 
       // but we need to set this attribute to still be able to correctly add the sample rate to the DSC (checked above in trace header)
-      expect(navSpan.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE]?.value).toBe(metaTagSampleRate);
+      expect(navSpan.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE]?.value).toBe(
+        metaTagSampleRate,
+      );
     });
   });
 
@@ -156,13 +160,13 @@ mytracelightTest.describe('When `consistentTraceSampling` is `true` and page con
         });
 
         expect(parseBaggageHeader(baggage)).toEqual({
-          'sentry-environment': 'production',
-          'sentry-public_key': 'public',
-          'sentry-sample_rand': `${metaTagSampleRand}`,
-          'sentry-sample_rate': `${metaTagSampleRate}`,
-          'sentry-sampled': 'true',
-          'sentry-trace_id': fetchTraceSpan.trace_id,
-          'sentry-transaction': 'custom root span 2',
+          'mytracelight-environment': 'production',
+          'mytracelight-public_key': 'public',
+          'mytracelight-sample_rand': `${metaTagSampleRand}`,
+          'mytracelight-sample_rate': `${metaTagSampleRate}`,
+          'mytracelight-sampled': 'true',
+          'mytracelight-trace_id': fetchTraceSpan.trace_id,
+          'mytracelight-transaction': 'custom root span 2',
         });
       });
     },

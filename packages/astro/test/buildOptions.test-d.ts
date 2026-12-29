@@ -110,10 +110,10 @@ describe('MyTraceLight Astro build-time options type', () => {
     expectTypeOf(baseOptions).toEqualTypeOf<MyTraceLightOptions>();
   });
 
-  it('rejects the removed `unstable_sentryVitePluginOptions`', () => {
+  it('rejects the removed `unstable_mytracelightVitePluginOptions`', () => {
     const options: MyTraceLightOptions = {
-      // @ts-expect-error - removed in v11, use the top-level build options instead
-      unstable_sentryVitePluginOptions: {
+      // @ts-expect-error - not an option, use the top-level build options instead
+      unstable_mytracelightVitePluginOptions: {
         sourcemaps: { assets: './dist/**/*' },
       },
     };
@@ -123,7 +123,7 @@ describe('MyTraceLight Astro build-time options type', () => {
 
   it('rejects the removed `sourceMapsUploadOptions`', () => {
     const options: MyTraceLightOptions = {
-      // @ts-expect-error - removed in v11, use the top-level build options instead
+      // @ts-expect-error - not an option, use the top-level build options instead
       sourceMapsUploadOptions: {
         org: 'my-org',
         project: 'my-project',

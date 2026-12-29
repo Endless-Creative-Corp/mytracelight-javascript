@@ -7,28 +7,28 @@ describe('getTraceMetaTags', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders baggage and sentry-trace values to stringified Html meta tags', () => {
+  it('renders baggage and mytracelight-trace values to stringified Html meta tags', () => {
     vi.spyOn(TraceDataModule, 'getTraceData').mockReturnValueOnce({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-      baggage: 'sentry-environment=production',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+      baggage: 'mytracelight-environment=production',
     });
 
     expect(getTraceMetaTags()).toBe(
-      '<meta name="sentry-trace" content="12345678901234567890123456789012-1234567890123456-1"/><meta name="baggage" content="sentry-environment=production"/>',
+      '<meta name="mytracelight-trace" content="12345678901234567890123456789012-1234567890123456-1"/><meta name="baggage" content="mytracelight-environment=production"/>',
     );
   });
 
-  it('renders just sentry-trace values to stringified Html meta tags', () => {
+  it('renders just mytracelight-trace values to stringified Html meta tags', () => {
     vi.spyOn(TraceDataModule, 'getTraceData').mockReturnValueOnce({
-      'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+      'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
     });
 
     expect(getTraceMetaTags()).toBe(
-      '<meta name="sentry-trace" content="12345678901234567890123456789012-1234567890123456-1"/>',
+      '<meta name="mytracelight-trace" content="12345678901234567890123456789012-1234567890123456-1"/>',
     );
   });
 
-  it('returns an empty string if neither sentry-trace nor baggage values are available', () => {
+  it('returns an empty string if neither mytracelight-trace nor baggage values are available', () => {
     vi.spyOn(TraceDataModule, 'getTraceData').mockReturnValueOnce({});
 
     expect(getTraceMetaTags()).toBe('');
@@ -38,13 +38,13 @@ describe('getTraceMetaTags', () => {
     const getTraceDataSpy = vi.spyOn(TraceDataModule, 'getTraceData');
 
     const customTraceData = {
-      'sentry-trace': 'ab12345678901234567890123456789012-1234567890abcdef-1',
+      'mytracelight-trace': 'ab12345678901234567890123456789012-1234567890abcdef-1',
       baggage:
-        'sentry-environment=test,sentry-public_key=public12345,sentry-trace_id=ab12345678901234567890123456789012,sentry-sample_rate=0.5',
+        'mytracelight-environment=test,mytracelight-public_key=public12345,mytracelight-trace_id=ab12345678901234567890123456789012,mytracelight-sample_rate=0.5',
     };
 
     expect(getTraceMetaTags(customTraceData)).toBe(
-      '<meta name="sentry-trace" content="ab12345678901234567890123456789012-1234567890abcdef-1"/><meta name="baggage" content="sentry-environment=test,sentry-public_key=public12345,sentry-trace_id=ab12345678901234567890123456789012,sentry-sample_rate=0.5"/>',
+      '<meta name="mytracelight-trace" content="ab12345678901234567890123456789012-1234567890abcdef-1"/><meta name="baggage" content="mytracelight-environment=test,mytracelight-public_key=public12345,mytracelight-trace_id=ab12345678901234567890123456789012,mytracelight-sample_rate=0.5"/>',
     );
 
     expect(getTraceDataSpy).not.toHaveBeenCalled();
@@ -52,11 +52,11 @@ describe('getTraceMetaTags', () => {
 });
 
 describe('getReleaseMetaTag', () => {
-  it('renders the release as a `sentry-release` meta tag', () => {
-    expect(getReleaseMetaTag('1.2.3')).toBe('<meta name="sentry-release" content="1.2.3"/>');
+  it('renders the release as a `mytracelight-release` meta tag', () => {
+    expect(getReleaseMetaTag('1.2.3')).toBe('<meta name="mytracelight-release" content="1.2.3"/>');
   });
 
   it('escapes the release so it cannot end the attribute or the tag', () => {
-    expect(getReleaseMetaTag('a"b<c>&d')).toBe('<meta name="sentry-release" content="a&quot;b&lt;c&gt;&amp;d"/>');
+    expect(getReleaseMetaTag('a"b<c>&d')).toBe('<meta name="mytracelight-release" content="a&quot;b&lt;c&gt;&amp;d"/>');
   });
 });

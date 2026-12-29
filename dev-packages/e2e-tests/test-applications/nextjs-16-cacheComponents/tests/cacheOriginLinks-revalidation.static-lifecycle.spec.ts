@@ -66,7 +66,7 @@ test('runs background revalidation in its own trace linked to the triggering req
       trace_id: fillTx.contexts?.trace?.trace_id,
       span_id: fillPutSpan!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 
@@ -80,7 +80,7 @@ test('runs background revalidation in its own trace linked to the triggering req
       span_id: expect.stringMatching(/^[0-9a-f]{16}$/),
       sampled: true,
       // No link type for cache spans specced yet, so assert only the link target.
-      attributes: { 'sentry.link.type': expect.any(String) },
+      attributes: { 'mytracelight.link.type': expect.any(String) },
     },
   ]);
 
@@ -107,7 +107,7 @@ test('runs background revalidation in its own trace linked to the triggering req
       trace_id: revalidationTx.contexts?.trace?.trace_id,
       span_id: revalidationPutSpan!.span_id,
       sampled: true,
-      attributes: { 'sentry.link.type': 'cache_origin' },
+      attributes: { 'mytracelight.link.type': 'cache_origin' },
     },
   ]);
 });

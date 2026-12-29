@@ -5,7 +5,7 @@ import { createRemixRouteManifest } from '../config/createRemixRouteManifest';
 import type { MyTraceLightRemixVitePluginOptions } from './types';
 
 // Global variable key used to store the route manifest
-const MANIFEST_GLOBAL_KEY = '_sentryRemixRouteManifest' as const;
+const MANIFEST_GLOBAL_KEY = '_mytracelightRemixRouteManifest' as const;
 
 /**
  * Vite plugin to inject Remix route manifest for MyTraceLight client-side route parameterization.

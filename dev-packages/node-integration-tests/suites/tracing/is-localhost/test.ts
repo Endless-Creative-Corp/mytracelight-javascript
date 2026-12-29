@@ -1,7 +1,7 @@
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
-describe('sentry.is_localhost', () => {
+describe('mytracelight.is_localhost', () => {
   afterAll(() => {
     cleanupChildProcesses();
   });
@@ -21,7 +21,7 @@ describe('sentry.is_localhost', () => {
             expect(childSpan).toBeDefined();
 
             for (const span of container.items) {
-              expect(span.attributes['sentry.is_localhost']).toEqual({ type: 'boolean', value: true });
+              expect(span.attributes['mytracelight.is_localhost']).toEqual({ type: 'boolean', value: true });
             }
           },
         })

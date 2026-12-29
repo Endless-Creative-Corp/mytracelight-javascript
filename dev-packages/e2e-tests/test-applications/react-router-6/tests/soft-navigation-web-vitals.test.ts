@@ -38,5 +38,5 @@ test('attributes soft navigation web vitals to the navigation span they were mea
     'browser.navigation.type': { value: 'soft-navigation', type: 'string' },
   });
   expect(clsSpan.parent_span_id).toBe(navigationSpan.span_id);
-  expect(clsSpan.attributes['sentry.pageload.span_id']).toBeUndefined();
+  expect(clsSpan.attributes['mytracelight.pageload.span_id']).toBeUndefined();
 });

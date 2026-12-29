@@ -9,7 +9,7 @@ test.skip(getRuntime() !== 'cloudflare', 'Checks the worker bundle of OpenNext')
 
 /**
  * The orchestrion bundler plugins are build-time-only, and their module-scope side effects break
- * on Workers (an unawaited `WebAssembly.compile()` crashed every cold start, issue #22794). The
+ * on Workers (an unawaited `WebAssembly.compile()` crashed every cold start). The
  * worker bundle OpenNext produces must therefore never contain them: importing `@mytracelight/nextjs`
  * on the server has to keep the plugin graph out of the deployed artifact.
  */

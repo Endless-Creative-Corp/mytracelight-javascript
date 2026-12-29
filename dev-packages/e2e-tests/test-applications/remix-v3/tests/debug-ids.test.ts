@@ -25,7 +25,7 @@ test('every served browser module carries a debug ID', async ({ page, baseURL })
     const debugId = getDebugId(code);
 
     expect(debugId, `${url} has no debugId comment`).toBeDefined();
-    expect(code).toContain(`sentry-dbid-${debugId}`);
+    expect(code).toContain(`mytracelight-dbid-${debugId}`);
   }
 });
 

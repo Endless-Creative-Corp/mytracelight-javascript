@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -21,20 +21,26 @@ mytracelightTest(
     expect(measures).toHaveLength(3);
     measures.forEach(span => {
       expect(span.parent_span_id).toBe(pageload.span_id);
-      expect(span.attributes[SENTRY_ORIGIN]).toEqual({ type: 'string', value: 'auto.browser.user_timing.measure' });
+      expect(span.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
+        type: 'string',
+        value: 'auto.browser.user_timing.measure',
+      });
     });
     const restricted = measures.find(span => span.name === 'restricted-test-measure')!;
     expect(Object.keys(restricted.attributes).filter(key => key.includes('detail'))).toHaveLength(0);
 
     const normal = measures.find(span => span.name === 'normal-measure')!;
-    expect(normal.attributes['sentry.browser.measure.detail']).toEqual({ type: 'string', value: 'this-should-work' });
+    expect(normal.attributes['mytracelight.browser.measure.detail']).toEqual({
+      type: 'string',
+      value: 'this-should-work',
+    });
 
     const complex = measures.find(span => span.name === 'complex-detail-measure')!;
-    expect(complex.attributes['sentry.browser.measure.detail.nested']).toEqual({
+    expect(complex.attributes['mytracelight.browser.measure.detail.nested']).toEqual({
       type: 'string',
       value: JSON.stringify({ array: [1, 2, 3], object: { key: 'value' } }),
     });
-    expect(complex.attributes['sentry.browser.measure.detail.metadata']).toEqual({
+    expect(complex.attributes['mytracelight.browser.measure.detail.metadata']).toEqual({
       type: 'string',
       value: JSON.stringify({ type: 'test', version: '1.0', tags: ['complex', 'nested', 'object'] }),
     });

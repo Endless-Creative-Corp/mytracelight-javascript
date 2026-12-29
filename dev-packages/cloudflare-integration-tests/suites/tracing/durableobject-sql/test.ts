@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { Envelope } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
@@ -23,7 +23,7 @@ it('instruments SQL exec operations on Durable Object storage', async ({ signal 
       expect(segmentSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/exec' });
 
       const sqlSpans = spans.filter(
-        span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.db.cloudflare.durable_object_sql',
+        span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.db.cloudflare.durable_object_sql',
       );
 
       expect(sqlSpans).toHaveLength(3);
@@ -32,8 +32,8 @@ it('instruments SQL exec operations on Durable Object storage', async ({ signal 
           expect.objectContaining({
             name: 'CREATE TABLE users',
             attributes: expect.objectContaining({
-              [SENTRY_OP]: { type: 'string', value: 'db.query' },
-              [SENTRY_ORIGIN]: { type: 'string', value: 'auto.db.cloudflare.durable_object_sql' },
+              [MYTRACELIGHT_OP]: { type: 'string', value: 'db.query' },
+              [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.db.cloudflare.durable_object_sql' },
               'db.system.name': { type: 'string', value: 'cloudflare-durable-object-sql' },
               'db.operation.name': { type: 'string', value: 'exec' },
               'db.query.text': {

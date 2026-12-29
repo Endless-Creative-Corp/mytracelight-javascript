@@ -1,4 +1,4 @@
-import { URL_PATH, SENTRY_SEGMENT_ID } from '@sentry/conventions/attributes';
+import { URL_PATH, MYTRACELIGHT_SEGMENT_ID } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
@@ -44,7 +44,7 @@ mytracelightTest(
     expect(navigationSpan.attributes[URL_PATH]?.value).toEqual('/sub-page');
 
     const redirectSpans = allSpans
-      .filter(span => span.attributes[SENTRY_SEGMENT_ID]?.value === navigationSpan.span_id)
+      .filter(span => span.attributes[MYTRACELIGHT_SEGMENT_ID]?.value === navigationSpan.span_id)
       .filter(span => getSpanOp(span) === 'navigation.redirect');
     expect(redirectSpans).toHaveLength(1);
 
@@ -56,7 +56,7 @@ mytracelightTest(
     expect(navigationSpan2.attributes[URL_PATH]?.value).toEqual('/sub-page-2');
 
     const redirectSpans2 = allSpans
-      .filter(span => span.attributes[SENTRY_SEGMENT_ID]?.value === navigationSpan2.span_id)
+      .filter(span => span.attributes[MYTRACELIGHT_SEGMENT_ID]?.value === navigationSpan2.span_id)
       .filter(span => getSpanOp(span) === 'navigation.redirect');
     expect(redirectSpans2).toHaveLength(0);
   },

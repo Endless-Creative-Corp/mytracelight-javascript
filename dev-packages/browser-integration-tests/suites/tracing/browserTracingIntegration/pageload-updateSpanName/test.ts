@@ -1,4 +1,8 @@
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/browser';
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME } from '@mytracelight/core';
@@ -26,10 +30,10 @@ mytracelightTest(
     expect(attributes).toBeDefined();
 
     expect(pageloadSpan.attributes).toMatchObject({
-      [SENTRY_ORIGIN]: { type: 'string', value: 'auto.pageload.browser' },
+      [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.pageload.browser' },
       [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
-      [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
-      [SENTRY_OP]: { type: 'string', value: 'pageload' },
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'custom' },
+      [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' },
     });
 
     expect(attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME]).toBeUndefined();
@@ -38,6 +42,6 @@ mytracelightTest(
 
     expect(getSpanOp(pageloadSpan)).toBe('pageload');
     expect(spans.filter(span => !span.is_segment).length).toBeGreaterThan(0);
-    expect(pageloadSpan.attributes[SENTRY_SEGMENT_NAME_SOURCE]?.value).toEqual('custom');
+    expect(pageloadSpan.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]?.value).toEqual('custom');
   },
 );

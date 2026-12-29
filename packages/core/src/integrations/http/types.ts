@@ -150,7 +150,7 @@ export interface HttpInstrumentationOptions {
 
   /**
    * Whether to inject distributed trace propagation headers
-   * (`sentry-trace`, `baggage`, `traceparent`) into outgoing requests.
+   * (`mytracelight-trace`, `baggage`, `traceparent`) into outgoing requests.
    * @default false
    */
   tracePropagation?: boolean;
@@ -220,8 +220,8 @@ export interface HttpInstrumentationOptions {
   ignoreRequestBody?: (url: string, request: HttpIncomingMessage) => boolean;
 
   /**
-   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
-   * Read more about Release Health: https://docs.mytracelight.my.id/product/releases/health/
+   * Whether the integration should create [Sessions](https://app.mytracelight.my.id/docs) for incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
+   * Read more about Release Health: https://app.mytracelight.my.id/docs
    *
    * Defaults to `true`.
    */

@@ -8,7 +8,7 @@ import { freezeDscOnSpan, getDynamicSamplingContextFromSpan } from '../dynamicSa
 import type { SerializedStreamedSpanWithSegmentSpan } from './captureSpan';
 import { createStreamedSpanEnvelope } from './envelope';
 import { estimateSerializedSpanSizeInBytes } from './estimateSize';
-import { SENTRY_SEGMENT_NAME } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME } from '@mytracelight/conventions/attributes';
 
 /**
  * We must not send more than 1000 spans in one envelope.
@@ -222,13 +222,13 @@ function refreshSegmentName(
   segmentNameAtCapture: string | undefined,
   getCurrentSegmentName: () => string,
 ): void {
-  const segmentNameAttribute = spanJSON.attributes[SENTRY_SEGMENT_NAME];
+  const segmentNameAttribute = spanJSON.attributes[MYTRACELIGHT_SEGMENT_NAME];
   if (segmentNameAtCapture === undefined || segmentNameAttribute?.value !== segmentNameAtCapture) {
     return;
   }
 
   const currentSegmentName = getCurrentSegmentName();
   if (currentSegmentName !== segmentNameAtCapture) {
-    spanJSON.attributes[SENTRY_SEGMENT_NAME] = { ...segmentNameAttribute, value: currentSegmentName };
+    spanJSON.attributes[MYTRACELIGHT_SEGMENT_NAME] = { ...segmentNameAttribute, value: currentSegmentName };
   }
 }

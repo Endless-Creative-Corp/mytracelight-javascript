@@ -16,7 +16,7 @@ test.describe('server - orchestrion db instrumentation', () => {
     // The server segment must come from the native instrumentation API (not the legacy handler),
     // proving the orchestrion-injected db spans share context with the React Router server span.
     expect(getSpanOp(segmentSpan)).toBe('http.server');
-    expect(segmentSpan.attributes['sentry.origin']?.value).toBe('auto.http.react_router.instrumentation_api');
+    expect(segmentSpan.attributes['mytracelight.origin']?.value).toBe('auto.http.react_router.instrumentation_api');
 
     const childSpans = spans.filter(span => !span.is_segment);
 
@@ -28,8 +28,8 @@ test.describe('server - orchestrion db instrumentation', () => {
         name: 'set localhost:6379',
         status: 'ok',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'db.query', type: 'string' },
-          'sentry.origin': { value: 'auto.db.redis', type: 'string' },
+          'mytracelight.op': { value: 'db.query', type: 'string' },
+          'mytracelight.origin': { value: 'auto.db.redis', type: 'string' },
           'db.system.name': { value: 'redis', type: 'string' },
           'db.operation.name': { value: 'set', type: 'string' },
           'db.query.text': { value: 'set test-key [1 other arguments]', type: 'string' },
@@ -43,8 +43,8 @@ test.describe('server - orchestrion db instrumentation', () => {
         name: 'get localhost:6379',
         status: 'ok',
         attributes: expect.objectContaining({
-          'sentry.op': { value: 'db.query', type: 'string' },
-          'sentry.origin': { value: 'auto.db.redis', type: 'string' },
+          'mytracelight.op': { value: 'db.query', type: 'string' },
+          'mytracelight.origin': { value: 'auto.db.redis', type: 'string' },
           'db.system.name': { value: 'redis', type: 'string' },
           'db.operation.name': { value: 'get', type: 'string' },
           'db.query.text': { value: 'get test-key', type: 'string' },
@@ -62,7 +62,7 @@ test.describe('server - orchestrion db instrumentation', () => {
 
     // Every db span nests under the native instrumentation-API http.server segment.
     const spanIds = new Set(spans.filter(span => span.trace_id === segmentSpan.trace_id).map(span => span.span_id));
-    const dbSpans = spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.db.redis');
+    const dbSpans = spans.filter(span => span.attributes['mytracelight.origin']?.value === 'auto.db.redis');
     expect(dbSpans.every(span => typeof span.parent_span_id === 'string' && spanIds.has(span.parent_span_id))).toBe(
       true,
     );
@@ -83,8 +83,8 @@ test.describe('server - orchestrion db instrumentation', () => {
           name: 'SELECT',
           status: 'ok',
           attributes: expect.objectContaining({
-            'sentry.op': { value: 'db', type: 'string' },
-            'sentry.origin': { value: 'auto.db.mysql', type: 'string' },
+            'mytracelight.op': { value: 'db', type: 'string' },
+            'mytracelight.origin': { value: 'auto.db.mysql', type: 'string' },
             'db.system.name': { value: 'mysql', type: 'string' },
             'db.query.text': { value: queryText, type: 'string' },
             'db.user': { value: 'root', type: 'string' },

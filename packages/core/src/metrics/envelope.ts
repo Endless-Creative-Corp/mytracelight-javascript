@@ -23,7 +23,7 @@ export function createMetricContainerEnvelopeItem(
     {
       type: 'trace_metric',
       item_count: items.length,
-      content_type: 'application/vnd.sentry.items.trace-metric+json',
+      content_type: 'application/vnd.mytracelight.items.trace-metric+json',
     },
     {
       version: 2,

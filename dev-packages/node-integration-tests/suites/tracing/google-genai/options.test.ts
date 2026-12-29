@@ -4,8 +4,8 @@ import {
   GEN_AI_OPERATION_NAME,
   GEN_AI_REQUEST_MODEL,
   GEN_AI_RESPONSE_TEXT,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
 const EXPECTED_ORIGIN = 'auto.ai.google_genai';
@@ -22,7 +22,7 @@ describe('Google GenAI integration', () => {
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
             const spans = container.items.filter(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.google_genai',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.google_genai',
             );
             expect(spans).toHaveLength(3);
             expect(spans.map(span => span.name).sort()).toEqual([
@@ -57,7 +57,9 @@ describe('Google GenAI integration', () => {
         await createRunner()
           .expect({
             span: container => {
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === EXPECTED_ORIGIN);
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === EXPECTED_ORIGIN,
+              );
               const recordedByModel = Object.fromEntries(
                 spans.map(span => [
                   span.attributes[GEN_AI_REQUEST_MODEL]?.value,
@@ -89,7 +91,9 @@ describe('Google GenAI integration', () => {
         await createRunner()
           .expect({
             span: container => {
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === EXPECTED_ORIGIN);
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === EXPECTED_ORIGIN,
+              );
               const hooksByKey = Object.fromEntries(
                 spans.map(span => [
                   span.attributes[GEN_AI_REQUEST_MODEL]?.value,

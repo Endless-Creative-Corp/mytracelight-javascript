@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { instrumentEnv } from '../../src/instrumentations/worker/instrumentEnv';
@@ -41,7 +41,10 @@ describe('instrumentEnv', () => {
     await db.prepare('SELECT 1').first();
 
     expect(startSpanSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'SELECT ?', attributes: expect.objectContaining({ 'sentry.op': 'db.query' }) }),
+      expect.objectContaining({
+        name: 'SELECT ?',
+        attributes: expect.objectContaining({ 'mytracelight.op': 'db.query' }),
+      }),
       expect.any(Function),
     );
   });
@@ -225,8 +228,8 @@ describe('instrumentEnv', () => {
 
   it('propagates Queue trace context only to the configured bindings', async () => {
     vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-      'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
-      baggage: 'sentry-release=1.0.0',
+      'mytracelight-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+      baggage: 'mytracelight-release=1.0.0',
     });
     const billingSend = vi.fn().mockResolvedValue(undefined);
     const otherSend = vi.fn().mockResolvedValue(undefined);
@@ -244,7 +247,7 @@ describe('instrumentEnv', () => {
     expect(billingSend).toHaveBeenCalledExactlyOnceWith(
       {
         invoiceId: 'inv_123',
-        __sentry_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
+        __mytracelight_queue_trace__: '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       },
       undefined,
     );
@@ -295,12 +298,16 @@ describe('instrumentEnv', () => {
 
     expect(startSpanSpy).toHaveBeenNthCalledWith(
       1,
-      expect.objectContaining({ attributes: expect.objectContaining({ [SENTRY_ORIGIN]: 'auto.cache.cloudflare.kv' }) }),
+      expect.objectContaining({
+        attributes: expect.objectContaining({ [MYTRACELIGHT_ORIGIN]: 'auto.cache.cloudflare.kv' }),
+      }),
       expect.any(Function),
     );
     expect(startSpanSpy).toHaveBeenNthCalledWith(
       2,
-      expect.objectContaining({ attributes: expect.objectContaining({ [SENTRY_ORIGIN]: 'auto.faas.cloudflare.r2' }) }),
+      expect.objectContaining({
+        attributes: expect.objectContaining({ [MYTRACELIGHT_ORIGIN]: 'auto.faas.cloudflare.r2' }),
+      }),
       expect.any(Function),
     );
   });
@@ -390,7 +397,7 @@ describe('instrumentEnv', () => {
 
     it('instruments mTLS Fetcher fetch when rpcTracePropagationBindings is empty', async () => {
       vi.spyOn(MyTraceLightCore, '_INTERNAL_getTracingHeadersForFetchRequest').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
       });
 
       const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -403,7 +410,7 @@ describe('instrumentEnv', () => {
       await instrumented.MY_CERT.fetch('https://example.com/api');
 
       const [, init] = mockFetch.mock.calls[0]!;
-      expect(new Headers(init?.headers).get('sentry-trace')).toBe(
+      expect(new Headers(init?.headers).get('mytracelight-trace')).toBe(
         '12345678901234567890123456789012-1234567890123456-1',
       );
     });
@@ -411,8 +418,8 @@ describe('instrumentEnv', () => {
     it('preserves existing headers and response on mTLS Fetcher fetch', async () => {
       vi.spyOn(MyTraceLightCore, '_INTERNAL_getTracingHeadersForFetchRequest').mockReturnValue({
         Authorization: 'Bearer client-cert-token',
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const mockFetch = vi.fn().mockResolvedValue(new Response('mtls-response'));
@@ -429,7 +436,7 @@ describe('instrumentEnv', () => {
 
       expect(instrumented.MY_CERT).not.toBe(mtlsFetcher);
       expect(headers.get('Authorization')).toBe('Bearer client-cert-token');
-      expect(headers.get('sentry-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
+      expect(headers.get('mytracelight-trace')).toBe('12345678901234567890123456789012-1234567890123456-1');
       expect(await response.text()).toBe('mtls-response');
     });
   });
@@ -437,8 +444,8 @@ describe('instrumentEnv', () => {
   describe('JSRPC RPC method instrumentation', () => {
     it('does not inject MyTraceLight RPC meta by default (rpcTracePropagationBindings not set)', () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const rpcMethod = vi.fn().mockReturnValue('result');
@@ -464,8 +471,8 @@ describe('instrumentEnv', () => {
 
     it('injects MyTraceLight RPC meta when rpcTracePropagationBindings matches', () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const rpcMethod = vi.fn().mockReturnValue('result');
@@ -486,9 +493,9 @@ describe('instrumentEnv', () => {
       instrumented.SERVICE.myRpcMethod('arg1', 42);
 
       expect(rpcMethod).toHaveBeenCalledWith('arg1', 42, {
-        __sentry_rpc_meta__: {
-          'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-          baggage: 'sentry-environment=production',
+        __mytracelight_rpc_meta__: {
+          'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+          baggage: 'mytracelight-environment=production',
         },
       });
     });
@@ -519,8 +526,8 @@ describe('instrumentEnv', () => {
 
     it('does not inject meta into JSRPC fetch calls', () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': 'abc-def-1',
-        baggage: 'sentry-baggage=value',
+        'mytracelight-trace': 'abc-def-1',
+        baggage: 'mytracelight-baggage=value',
       });
 
       const mockFetch = vi.fn().mockResolvedValue(new Response('ok'));
@@ -542,7 +549,7 @@ describe('instrumentEnv', () => {
 
       // fetch should use HTTP header injection, not trailing arg
       const callArgs = mockFetch.mock.calls[0];
-      expect(callArgs).not.toContainEqual(expect.objectContaining({ __sentry: expect.anything() }));
+      expect(callArgs).not.toContainEqual(expect.objectContaining({ __mytracelight: expect.anything() }));
     });
 
     it('does not inject meta into JSRPC RPC calls when no active trace', () => {
@@ -570,11 +577,10 @@ describe('instrumentEnv', () => {
 
     // A receiver without MyTraceLight never strips the trailing metadata argument, so a caller has to be
     // able to limit propagation to the bindings it knows are instrumented.
-    // See https://github.com/getsentry/sentry-javascript/issues/23233.
     it('injects meta only into JSRPC calls on allowlisted bindings', () => {
       vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
-        'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-        baggage: 'sentry-environment=production',
+        'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+        baggage: 'mytracelight-environment=production',
       });
 
       const allowedMethod = vi.fn();
@@ -599,9 +605,9 @@ describe('instrumentEnv', () => {
       instrumented.EXTERNAL.myRpcMethod('first');
 
       expect(allowedMethod).toHaveBeenCalledWith('first', {
-        __sentry_rpc_meta__: {
-          'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
-          baggage: 'sentry-environment=production',
+        __mytracelight_rpc_meta__: {
+          'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
+          baggage: 'mytracelight-environment=production',
         },
       });
       expect(deniedMethod).toHaveBeenCalledWith('first');

@@ -214,7 +214,6 @@ mytracelightTest('captures non-text response body', async ({ getLocalTestUrl, pa
 });
 
 // This test is flaky
-// See: https://github.com/getsentry/sentry-javascript/issues/11136
 mytracelightTest.skip('does not capture response body when URL does not match', async ({ getLocalTestUrl, page }) => {
   if (shouldSkipReplayTest()) {
     mytracelightTest.skip();

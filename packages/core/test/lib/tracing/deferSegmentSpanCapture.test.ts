@@ -97,7 +97,7 @@ describe('deferred segment-span capture', () => {
 
     expect(transactions).toHaveLength(2);
     expect(transactions[1]!.transaction).toBe('child');
-    expect(transactions[1]!.contexts?.trace?.data?.['sentry.parent_span_already_sent']).toBe(true);
+    expect(transactions[1]!.contexts?.trace?.data?.['mytracelight.parent_span_already_sent']).toBe(true);
   });
 
   it('does not record a span outcome for a child that is later sent as an orphan transaction', () => {
@@ -208,7 +208,7 @@ describe('deferred segment-span capture', () => {
 
     expect(orphanTransactions).toHaveLength(1);
     expect(orphanTransactions[0]!.transaction).toBe('child');
-    expect(orphanTransactions[0]!.contexts?.trace?.data?.['sentry.parent_span_already_sent']).toBe(true);
+    expect(orphanTransactions[0]!.contexts?.trace?.data?.['mytracelight.parent_span_already_sent']).toBe(true);
   });
 
   it('binds the capturing client at span end, ignoring later reassignment of the scope client', () => {

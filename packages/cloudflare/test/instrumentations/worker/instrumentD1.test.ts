@@ -1,4 +1,4 @@
-import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
+import { DB_RESPONSE_RETURNED_ROWS } from '@mytracelight/conventions/attributes';
 import type { D1Database, D1DatabaseSession, D1PreparedStatement } from '@cloudflare/workers-types';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -76,12 +76,12 @@ describe('instrumentD1', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         {
           attributes: {
-            'sentry.op': 'db.query',
+            'mytracelight.op': 'db.query',
             'db.system.name': 'cloudflare-d1',
             'db.operation.name': 'first',
             'db.query.text': 'SELECT * FROM users',
             'db.query.summary': 'SELECT users',
-            'sentry.origin': 'auto.db.cloudflare.d1',
+            'mytracelight.origin': 'auto.db.cloudflare.d1',
           },
           name: 'SELECT * FROM users',
         },
@@ -178,12 +178,12 @@ describe('instrumentD1', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         {
           attributes: {
-            'sentry.op': 'db.query',
+            'mytracelight.op': 'db.query',
             'db.system.name': 'cloudflare-d1',
             'db.operation.name': 'run',
             'db.query.text': 'INSERT INTO users (name) VALUES (?)',
             'db.query.summary': 'INSERT users',
-            'sentry.origin': 'auto.db.cloudflare.d1',
+            'mytracelight.origin': 'auto.db.cloudflare.d1',
           },
           name: 'INSERT INTO users (name) VALUES (?)',
         },
@@ -232,12 +232,12 @@ describe('instrumentD1', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         {
           attributes: {
-            'sentry.op': 'db.query',
+            'mytracelight.op': 'db.query',
             'db.system.name': 'cloudflare-d1',
             'db.operation.name': 'all',
             'db.query.text': 'INSERT INTO users (name) VALUES (?)',
             'db.query.summary': 'INSERT users',
-            'sentry.origin': 'auto.db.cloudflare.d1',
+            'mytracelight.origin': 'auto.db.cloudflare.d1',
           },
           name: 'INSERT INTO users (name) VALUES (?)',
         },
@@ -286,12 +286,12 @@ describe('instrumentD1', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         {
           attributes: {
-            'sentry.op': 'db.query',
+            'mytracelight.op': 'db.query',
             'db.system.name': 'cloudflare-d1',
             'db.operation.name': 'raw',
             'db.query.text': 'SELECT * FROM users',
             'db.query.summary': 'SELECT users',
-            'sentry.origin': 'auto.db.cloudflare.d1',
+            'mytracelight.origin': 'auto.db.cloudflare.d1',
           },
           name: 'SELECT * FROM users',
         },
@@ -337,12 +337,12 @@ describe('instrumentD1', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         {
           attributes: {
-            'sentry.op': 'db.query',
+            'mytracelight.op': 'db.query',
             'db.system.name': 'cloudflare-d1',
             'db.operation.name': 'batch',
             'db.query.text': 'SELECT ?\nSELECT ?',
             'db.operation.batch.size': 2,
-            'sentry.origin': 'auto.db.cloudflare.d1',
+            'mytracelight.origin': 'auto.db.cloudflare.d1',
           },
           name: 'D1 batch',
         },
@@ -376,12 +376,12 @@ describe('instrumentD1', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         {
           attributes: {
-            'sentry.op': 'db.query',
+            'mytracelight.op': 'db.query',
             'db.system.name': 'cloudflare-d1',
             'db.operation.name': 'batch',
             'db.query.text': undefined,
             'db.operation.batch.size': 2,
-            'sentry.origin': 'auto.db.cloudflare.d1',
+            'mytracelight.origin': 'auto.db.cloudflare.d1',
           },
           name: 'D1 batch',
         },
@@ -405,12 +405,12 @@ describe('instrumentD1', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         {
           attributes: {
-            'sentry.op': 'db.query',
+            'mytracelight.op': 'db.query',
             'db.system.name': 'cloudflare-d1',
             'db.operation.name': 'exec',
             'db.query.text': 'CREATE TABLE users (id INTEGER PRIMARY KEY)',
             'db.query.summary': 'CREATE TABLE users',
-            'sentry.origin': 'auto.db.cloudflare.d1',
+            'mytracelight.origin': 'auto.db.cloudflare.d1',
           },
           name: 'CREATE TABLE users (id INTEGER PRIMARY KEY)',
         },
@@ -443,12 +443,12 @@ describe('instrumentD1', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         {
           attributes: {
-            'sentry.op': 'db.query',
+            'mytracelight.op': 'db.query',
             'db.system.name': 'cloudflare-d1',
             'db.operation.name': 'first',
             'db.query.text': 'SELECT * FROM users',
             'db.query.summary': 'SELECT users',
-            'sentry.origin': 'auto.db.cloudflare.d1',
+            'mytracelight.origin': 'auto.db.cloudflare.d1',
           },
           name: 'SELECT * FROM users',
         },
@@ -480,12 +480,12 @@ describe('instrumentD1', () => {
       expect(startSpanSpy).toHaveBeenLastCalledWith(
         {
           attributes: {
-            'sentry.op': 'db.query',
+            'mytracelight.op': 'db.query',
             'db.system.name': 'cloudflare-d1',
             'db.operation.name': 'batch',
             'db.query.text': 'SELECT ?\nSELECT ?',
             'db.operation.batch.size': 2,
-            'sentry.origin': 'auto.db.cloudflare.d1',
+            'mytracelight.origin': 'auto.db.cloudflare.d1',
           },
           name: 'D1 batch',
         },
@@ -513,7 +513,11 @@ describe('instrumentD1', () => {
     const MOCK_D1_RESULT = { ...MOCK_D1_RESPONSE, results: [{ id: 1 }, { id: 2 }] };
 
     function spyOnSpan(): MyTraceLightCore.Span {
-      const span = { setAttribute: vi.fn(), setAttributes: vi.fn(), setStatus: vi.fn() } as unknown as MyTraceLightCore.Span;
+      const span = {
+        setAttribute: vi.fn(),
+        setAttributes: vi.fn(),
+        setStatus: vi.fn(),
+      } as unknown as MyTraceLightCore.Span;
       startSpanSpy.mockImplementationOnce((_options, callback) => callback(span));
       return span;
     }

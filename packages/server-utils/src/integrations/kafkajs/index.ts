@@ -19,7 +19,7 @@ interface SendBatchChannelContext extends OrchestrionChannelContext {
   // `arguments[0]` is the `{ topicMessages }` batch (kafkajs normalizes `send` into `sendBatch`).
   arguments: [ProducerBatch?, ...unknown[]];
   // The producer spans opened at `start`, ended on `asyncEnd` (and marked errored on `error`).
-  _sentrySpans?: Span[];
+  _mytracelightSpans?: Span[];
 }
 
 /** The tracing-channel context the transform attaches around `consumer/index.js`'s `run`. */
@@ -42,16 +42,16 @@ function subscribeToProducer(): void {
           spans.push(startProducerSpan(topicMessage.topic, message));
         });
       });
-      ctx._sentrySpans = spans;
+      ctx._mytracelightSpans = spans;
     },
     error(ctx) {
-      if (ctx._sentrySpans) {
-        applyErrorToSpans(ctx._sentrySpans, ctx.error);
+      if (ctx._mytracelightSpans) {
+        applyErrorToSpans(ctx._mytracelightSpans, ctx.error);
       }
     },
     asyncEnd(ctx) {
       // `asyncEnd` fires on both success and failure; `error` (above) has already set the status.
-      ctx._sentrySpans?.forEach(span => span.end());
+      ctx._mytracelightSpans?.forEach(span => span.end());
     },
   };
   channel.subscribe(subscribers as TracingChannelSubscribers<SendBatchChannelContext>);

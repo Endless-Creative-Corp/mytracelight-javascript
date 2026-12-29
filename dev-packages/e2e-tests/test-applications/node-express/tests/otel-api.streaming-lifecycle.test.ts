@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { collectStreamedSpansUntilSegment, getSpanOp } from '@mytracelight-internal/test-utils';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 
 test.skip(process.env.E2E_TEST_OTEL_SETUP !== 'true', 'Only runs in the tracer provider variant');
 
@@ -22,7 +22,7 @@ test('Captures spans started via @opentelemetry/api as children of the request s
       trace_id: segmentSpan.trace_id,
       is_segment: false,
       attributes: expect.objectContaining({
-        'sentry.segment.id': { value: segmentSpan.span_id, type: 'string' },
+        'mytracelight.segment.id': { value: segmentSpan.span_id, type: 'string' },
       }),
     }),
   );

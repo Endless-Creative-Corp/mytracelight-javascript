@@ -18,14 +18,14 @@ describe('errors in TwP mode have same trace in trace context and getTraceData()
 
           const traceData = contexts?.traceData || {};
 
-          expect(traceData['sentry-trace']).toEqual(`${trace_id}-${span_id}`);
+          expect(traceData['mytracelight-trace']).toEqual(`${trace_id}-${span_id}`);
 
-          expect(traceData.baggage).toContain(`sentry-trace_id=${trace_id}`);
-          expect(traceData.baggage).not.toContain('sentry-sampled=');
+          expect(traceData.baggage).toContain(`mytracelight-trace_id=${trace_id}`);
+          expect(traceData.baggage).not.toContain('mytracelight-sampled=');
 
-          expect(traceData.metaTags).toContain(`<meta name="sentry-trace" content="${trace_id}-${span_id}"/>`);
-          expect(traceData.metaTags).toContain(`sentry-trace_id=${trace_id}`);
-          expect(traceData.metaTags).not.toContain('sentry-sampled=');
+          expect(traceData.metaTags).toContain(`<meta name="mytracelight-trace" content="${trace_id}-${span_id}"/>`);
+          expect(traceData.metaTags).toContain(`mytracelight-trace_id=${trace_id}`);
+          expect(traceData.metaTags).not.toContain('mytracelight-sampled=');
         },
       })
       .start();
@@ -45,20 +45,20 @@ describe('errors in TwP mode have same trace in trace context and getTraceData()
 
           const traceData = contexts?.traceData || {};
 
-          expect(traceData['sentry-trace']).toMatch(/^[a-f\d]{32}-[a-f\d]{16}$/);
-          expect(traceData['sentry-trace']).toContain(`${trace_id}-`);
+          expect(traceData['mytracelight-trace']).toMatch(/^[a-f\d]{32}-[a-f\d]{16}$/);
+          expect(traceData['mytracelight-trace']).toContain(`${trace_id}-`);
           // span_id is a random span ID
-          expect(traceData['sentry-trace']).not.toContain(span_id);
+          expect(traceData['mytracelight-trace']).not.toContain(span_id);
 
-          expect(traceData.baggage).toContain(`sentry-trace_id=${trace_id}`);
-          expect(traceData.baggage).not.toContain('sentry-sampled=');
+          expect(traceData.baggage).toContain(`mytracelight-trace_id=${trace_id}`);
+          expect(traceData.baggage).not.toContain('mytracelight-sampled=');
 
-          expect(traceData.metaTags).toMatch(/<meta name="sentry-trace" content="[a-f\d]{32}-[a-f\d]{16}"\/>/);
-          expect(traceData.metaTags).toContain(`<meta name="sentry-trace" content="${trace_id}-`);
+          expect(traceData.metaTags).toMatch(/<meta name="mytracelight-trace" content="[a-f\d]{32}-[a-f\d]{16}"\/>/);
+          expect(traceData.metaTags).toContain(`<meta name="mytracelight-trace" content="${trace_id}-`);
           // span_id is a random span ID
           expect(traceData.metaTags).not.toContain(span_id);
-          expect(traceData.metaTags).toContain(`sentry-trace_id=${trace_id}`);
-          expect(traceData.metaTags).not.toContain('sentry-sampled=');
+          expect(traceData.metaTags).toContain(`mytracelight-trace_id=${trace_id}`);
+          expect(traceData.metaTags).not.toContain('mytracelight-sampled=');
         },
       })
       .start()

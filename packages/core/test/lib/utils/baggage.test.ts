@@ -21,23 +21,23 @@ vi.mock('../../../src/utils/debug-logger', () => ({
 test.each([
   ['', undefined],
   ['     ', undefined],
-  ['sentry-environment=production,sentry-release=10.0.2', { environment: 'production', release: '10.0.2' }],
+  ['mytracelight-environment=production,mytracelight-release=10.0.2', { environment: 'production', release: '10.0.2' }],
   [
-    'userId=alice,serverNode=DF%2028,isProduction=false,sentry-environment=production,sentry-release=10.0.2',
+    'userId=alice,serverNode=DF%2028,isProduction=false,mytracelight-environment=production,mytracelight-release=10.0.2',
     { environment: 'production', release: '10.0.2' },
   ],
   ['userId=alice,serverNode=DF%2028,isProduction=false', undefined],
   [
-    'userId=alice,    serverNode=DF%2028   , isProduction=false,   ,,sentry-environment=production,,sentry-release=10.0.2',
+    'userId=alice,    serverNode=DF%2028   , isProduction=false,   ,,mytracelight-environment=production,,mytracelight-release=10.0.2',
     { environment: 'production', release: '10.0.2' },
   ],
-  [['userId=alice', 'sentry-environment=production', 'foo=bar'], { environment: 'production' }],
+  [['userId=alice', 'mytracelight-environment=production', 'foo=bar'], { environment: 'production' }],
   [
-    ['userId=alice,   userName=bob', 'sentry-environment=production,sentry-release=1.0.1', 'foo=bar'],
+    ['userId=alice,   userName=bob', 'mytracelight-environment=production,mytracelight-release=1.0.1', 'foo=bar'],
     { environment: 'production', release: '1.0.1' },
   ],
   [
-    ['', 'sentry-environment=production,sentry-release=1.0.1', '    ', 'foo=bar'],
+    ['', 'mytracelight-environment=production,mytracelight-release=1.0.1', '    ', 'foo=bar'],
     { environment: 'production', release: '1.0.1' },
   ],
   [42, undefined],
@@ -48,11 +48,11 @@ test.each([
 test.each([
   [undefined, undefined],
   [{}, undefined],
-  [{ release: 'abcdf' }, 'sentry-release=abcdf'],
-  [{ release: 'abcdf', environment: '1234' }, 'sentry-release=abcdf,sentry-environment=1234'],
+  [{ release: 'abcdf' }, 'mytracelight-release=abcdf'],
+  [{ release: 'abcdf', environment: '1234' }, 'mytracelight-release=abcdf,mytracelight-environment=1234'],
   [
     { release: 'abcdf', environment: '1234', someRandomKey: 'foo' },
-    'sentry-release=abcdf,sentry-environment=1234,sentry-someRandomKey=foo',
+    'mytracelight-release=abcdf,mytracelight-environment=1234,mytracelight-someRandomKey=foo',
   ],
 ])('dynamicSamplingContextToMyTraceLightBaggageHeader(%j) should return %j', (input, expectedOutput) => {
   expect(dynamicSamplingContextToMyTraceLightBaggageHeader(input)).toStrictEqual(expectedOutput);
@@ -71,12 +71,12 @@ describe('parseBaggageHeader', () => {
     ['', undefined],
     ['foo', {}],
     [
-      'sentry-environment=production,sentry-release=10.0.2,foo=bar',
-      { 'sentry-environment': 'production', 'sentry-release': '10.0.2', foo: 'bar' },
+      'mytracelight-environment=production,mytracelight-release=10.0.2,foo=bar',
+      { 'mytracelight-environment': 'production', 'mytracelight-release': '10.0.2', foo: 'bar' },
     ],
     [
-      ['sentry-environment=production,sentry-release=10.0.2,foo=bar', 'foo2=bar2'],
-      { 'sentry-environment': 'production', 'sentry-release': '10.0.2', foo: 'bar', foo2: 'bar2' },
+      ['mytracelight-environment=production,mytracelight-release=10.0.2,foo=bar', 'foo2=bar2'],
+      { 'mytracelight-environment': 'production', 'mytracelight-release': '10.0.2', foo: 'bar', foo2: 'bar2' },
     ],
     // ignores malformed baggage entries
     ['foo=bar,foo2=%3G', { foo: 'bar' }],
@@ -131,8 +131,8 @@ describe('mergeBaggageHeaders', () => {
   });
 
   it('handles empty existing baggage', () => {
-    const result = mergeBaggageHeaders('', 'foo=bar,sentry-release=1.0.0');
-    expect(result).toBe('foo=bar,sentry-release=1.0.0');
+    const result = mergeBaggageHeaders('', 'foo=bar,mytracelight-release=1.0.0');
+    expect(result).toBe('foo=bar,mytracelight-release=1.0.0');
   });
 
   it('preserves existing non-MyTraceLight entries', () => {
@@ -147,32 +147,35 @@ describe('mergeBaggageHeaders', () => {
 
   it('overwrites existing MyTraceLight entries with new ones', () => {
     const result = mergeBaggageHeaders(
-      'sentry-release=1.0.0,sentry-environment=prod',
-      'sentry-release=2.0.0,sentry-environment=staging',
+      'mytracelight-release=1.0.0,mytracelight-environment=prod',
+      'mytracelight-release=2.0.0,mytracelight-environment=staging',
     );
 
     const entries = result?.split(',');
-    expect(entries).toContain('sentry-release=2.0.0');
-    expect(entries).toContain('sentry-environment=staging');
-    expect(entries).not.toContain('sentry-release=1.0.0');
-    expect(entries).not.toContain('sentry-environment=prod');
+    expect(entries).toContain('mytracelight-release=2.0.0');
+    expect(entries).toContain('mytracelight-environment=staging');
+    expect(entries).not.toContain('mytracelight-release=1.0.0');
+    expect(entries).not.toContain('mytracelight-environment=prod');
   });
 
   it('merges MyTraceLight and non-MyTraceLight entries correctly', () => {
-    const result = mergeBaggageHeaders('foo=bar,sentry-release=1.0.0,other=vendor', 'sentry-release=2.0.0,third=party');
+    const result = mergeBaggageHeaders(
+      'foo=bar,mytracelight-release=1.0.0,other=vendor',
+      'mytracelight-release=2.0.0,third=party',
+    );
 
     const entries = result?.split(',');
     expect(entries).toContain('foo=bar');
     expect(entries).toContain('other=vendor');
     expect(entries).toContain('third=party');
-    expect(entries).toContain('sentry-release=2.0.0');
-    expect(entries).not.toContain('sentry-release=1.0.0');
+    expect(entries).toContain('mytracelight-release=2.0.0');
+    expect(entries).not.toContain('mytracelight-release=1.0.0');
   });
 
   it('handles third-party baggage with MyTraceLight entries', () => {
     const result = mergeBaggageHeaders(
-      'other=vendor,foo=bar,third=party,sentry-release=9.9.9,sentry-environment=staging,sentry-sample_rate=0.54,last=item',
-      'sentry-release=2.1.0,sentry-environment=myEnv',
+      'other=vendor,foo=bar,third=party,mytracelight-release=9.9.9,mytracelight-environment=staging,mytracelight-sample_rate=0.54,last=item',
+      'mytracelight-release=2.1.0,mytracelight-environment=myEnv',
     );
 
     const entries = result?.split(',');
@@ -180,29 +183,32 @@ describe('mergeBaggageHeaders', () => {
     expect(entries).toContain('last=item');
     expect(entries).toContain('other=vendor');
     expect(entries).toContain('third=party');
-    expect(entries).toContain('sentry-environment=myEnv');
-    expect(entries).toContain('sentry-release=2.1.0');
-    expect(entries).not.toContain('sentry-environment=staging');
-    expect(entries).not.toContain('sentry-release=9.9.9');
+    expect(entries).toContain('mytracelight-environment=myEnv');
+    expect(entries).toContain('mytracelight-release=2.1.0');
+    expect(entries).not.toContain('mytracelight-environment=staging');
+    expect(entries).not.toContain('mytracelight-release=9.9.9');
   });
 
   it('adds new MyTraceLight entries when they do not exist', () => {
-    const result = mergeBaggageHeaders('foo=bar,other=vendor', 'sentry-release=1.0.0,sentry-environment=prod');
+    const result = mergeBaggageHeaders(
+      'foo=bar,other=vendor',
+      'mytracelight-release=1.0.0,mytracelight-environment=prod',
+    );
 
     const entries = result?.split(',');
     expect(entries).toContain('foo=bar');
     expect(entries).toContain('other=vendor');
-    expect(entries).toContain('sentry-release=1.0.0');
-    expect(entries).toContain('sentry-environment=prod');
+    expect(entries).toContain('mytracelight-release=1.0.0');
+    expect(entries).toContain('mytracelight-environment=prod');
   });
 
   it('handles array-type existing baggage', () => {
-    const result = mergeBaggageHeaders(['foo=bar', 'other=vendor'], 'sentry-release=1.0.0');
+    const result = mergeBaggageHeaders(['foo=bar', 'other=vendor'], 'mytracelight-release=1.0.0');
 
     const entries = (result as string)?.split(',');
     expect(entries).toContain('foo=bar');
     expect(entries).toContain('other=vendor');
-    expect(entries).toContain('sentry-release=1.0.0');
+    expect(entries).toContain('mytracelight-release=1.0.0');
   });
 
   it('preserves order of existing entries', () => {
@@ -212,69 +218,69 @@ describe('mergeBaggageHeaders', () => {
 
   it('handles complex scenario with multiple MyTraceLight keys', () => {
     const result = mergeBaggageHeaders(
-      'foo=bar,sentry-release=old,sentry-environment=old,other=vendor',
-      'sentry-release=new,sentry-environment=new,sentry-transaction=test,new=entry',
+      'foo=bar,mytracelight-release=old,mytracelight-environment=old,other=vendor',
+      'mytracelight-release=new,mytracelight-environment=new,mytracelight-transaction=test,new=entry',
     );
 
     const entries = result?.split(',');
     expect(entries).toContain('foo=bar');
     expect(entries).toContain('other=vendor');
-    expect(entries).toContain('sentry-release=new');
-    expect(entries).toContain('sentry-environment=new');
-    expect(entries).toContain('sentry-transaction=test');
+    expect(entries).toContain('mytracelight-release=new');
+    expect(entries).toContain('mytracelight-environment=new');
+    expect(entries).toContain('mytracelight-transaction=test');
     expect(entries).toContain('new=entry');
-    expect(entries).not.toContain('sentry-release=old');
-    expect(entries).not.toContain('sentry-environment=old');
+    expect(entries).not.toContain('mytracelight-release=old');
+    expect(entries).not.toContain('mytracelight-environment=old');
   });
 
   it('overwrites existing MyTraceLight entries with new SDK values', () => {
     const result = mergeBaggageHeaders(
-      'sentry-trace_id=abc123,sentry-sampled=false,non-mytracelight=keep',
-      'sentry-trace_id=xyz789,sentry-sampled=true',
+      'mytracelight-trace_id=abc123,mytracelight-sampled=false,non-mytracelight=keep',
+      'mytracelight-trace_id=xyz789,mytracelight-sampled=true',
     );
 
     const entries = result?.split(',');
-    expect(entries).toContain('sentry-trace_id=xyz789');
-    expect(entries).toContain('sentry-sampled=true');
+    expect(entries).toContain('mytracelight-trace_id=xyz789');
+    expect(entries).toContain('mytracelight-sampled=true');
     expect(entries).toContain('non-mytracelight=keep');
-    expect(entries).not.toContain('sentry-trace_id=abc123');
-    expect(entries).not.toContain('sentry-sampled=false');
+    expect(entries).not.toContain('mytracelight-trace_id=abc123');
+    expect(entries).not.toContain('mytracelight-sampled=false');
   });
 
   it('merges non-conflicting baggage entries', () => {
     const existing = 'custom-key=value';
-    const newBaggage = 'sentry-environment=production';
+    const newBaggage = 'mytracelight-environment=production';
     const result = mergeBaggageHeaders(existing, newBaggage);
-    expect(result).toBe('custom-key=value,sentry-environment=production');
+    expect(result).toBe('custom-key=value,mytracelight-environment=production');
   });
 
   it('overwrites existing MyTraceLight entries when keys conflict', () => {
-    const existing = 'sentry-environment=staging';
-    const newBaggage = 'sentry-environment=production';
+    const existing = 'mytracelight-environment=staging';
+    const newBaggage = 'mytracelight-environment=production';
     const result = mergeBaggageHeaders(existing, newBaggage);
-    expect(result).toBe('sentry-environment=production');
+    expect(result).toBe('mytracelight-environment=production');
   });
 
   it('handles multiple entries with MyTraceLight conflicts', () => {
-    const existing = 'custom-key=value1,sentry-environment=staging';
-    const newBaggage = 'sentry-environment=production,sentry-trace_id=123';
+    const existing = 'custom-key=value1,mytracelight-environment=staging';
+    const newBaggage = 'mytracelight-environment=production,mytracelight-trace_id=123';
     const result = mergeBaggageHeaders(existing, newBaggage);
     expect(result).toContain('custom-key=value1');
-    expect(result).toContain('sentry-environment=production');
-    expect(result).toContain('sentry-trace_id=123');
-    expect(result).not.toContain('sentry-environment=staging');
+    expect(result).toContain('mytracelight-environment=production');
+    expect(result).toContain('mytracelight-trace_id=123');
+    expect(result).not.toContain('mytracelight-environment=staging');
   });
 
-  it('removes all sentry- values from old baggage and only adds new ones (if at least one new sentry- value is present)', () => {
-    const existing = 'sentry-trace_id=old,sentry-sampled=false,non-mytracelight=keep';
-    const newBaggage = 'sentry-trace_id=new,sentry-environment=new';
+  it('removes all mytracelight- values from old baggage and only adds new ones (if at least one new mytracelight- value is present)', () => {
+    const existing = 'mytracelight-trace_id=old,mytracelight-sampled=false,non-mytracelight=keep';
+    const newBaggage = 'mytracelight-trace_id=new,mytracelight-environment=new';
     const result = mergeBaggageHeaders(existing, newBaggage);
-    expect(result).toBe('non-mytracelight=keep,sentry-trace_id=new,sentry-environment=new');
+    expect(result).toBe('non-mytracelight=keep,mytracelight-trace_id=new,mytracelight-environment=new');
   });
 
   it('preserves existing mytracelight entries when new baggage has no mytracelight entries', () => {
-    const result = mergeBaggageHeaders('sentry-release=1.0.0,foo=bar', 'baz=qux');
+    const result = mergeBaggageHeaders('mytracelight-release=1.0.0,foo=bar', 'baz=qux');
 
-    expect(result).toBe('sentry-release=1.0.0,foo=bar,baz=qux');
+    expect(result).toBe('mytracelight-release=1.0.0,foo=bar,baz=qux');
   });
 });

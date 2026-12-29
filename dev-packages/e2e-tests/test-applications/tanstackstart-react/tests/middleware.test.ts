@@ -29,26 +29,27 @@ test('Sends spans for multiple middlewares and verifies they are siblings under 
 
   const serverFnMiddlewareSpan = spans.find(
     span =>
-      span.name === 'serverFnMiddleware' && span.attributes['sentry.origin']?.value === 'auto.middleware.tanstackstart',
+      span.name === 'serverFnMiddleware' &&
+      span.attributes['mytracelight.origin']?.value === 'auto.middleware.tanstackstart',
   );
   const globalFunctionMiddlewareSpan = spans.find(
     span =>
       span.name === 'globalFunctionMiddleware' &&
-      span.attributes['sentry.origin']?.value === 'auto.middleware.tanstackstart',
+      span.attributes['mytracelight.origin']?.value === 'auto.middleware.tanstackstart',
   );
 
   expect(serverFnMiddlewareSpan).toMatchObject({
     name: 'serverFnMiddleware',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'middleware' },
-      'sentry.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
+      'mytracelight.op': { type: 'string', value: 'middleware' },
+      'mytracelight.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
     }),
   });
   expect(globalFunctionMiddlewareSpan).toMatchObject({
     name: 'globalFunctionMiddleware',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'middleware' },
-      'sentry.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
+      'mytracelight.op': { type: 'string', value: 'middleware' },
+      'mytracelight.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
     }),
   });
 
@@ -75,8 +76,8 @@ test('Sends spans for global function middleware', async ({ page }) => {
       expect.objectContaining({
         name: 'globalFunctionMiddleware',
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'middleware' },
-          'sentry.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
+          'mytracelight.op': { type: 'string', value: 'middleware' },
+          'mytracelight.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
         }),
       }),
     ]),
@@ -100,8 +101,8 @@ test('Sends spans for global request middleware', async ({ page }) => {
       expect.objectContaining({
         name: 'globalRequestMiddleware',
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'middleware' },
-          'sentry.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
+          'mytracelight.op': { type: 'string', value: 'middleware' },
+          'mytracelight.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
         }),
       }),
     ]),
@@ -125,8 +126,8 @@ test('Sends spans for server route request middleware', async ({ page }) => {
       expect.objectContaining({
         name: 'serverRouteRequestMiddleware',
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'middleware' },
-          'sentry.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
+          'mytracelight.op': { type: 'string', value: 'middleware' },
+          'mytracelight.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
         }),
       }),
     ]),
@@ -153,8 +154,8 @@ test('Sends span for middleware that returns early without calling next()', asyn
       expect.objectContaining({
         name: 'earlyReturnMiddleware',
         attributes: expect.objectContaining({
-          'sentry.op': { type: 'string', value: 'middleware' },
-          'sentry.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
+          'mytracelight.op': { type: 'string', value: 'middleware' },
+          'mytracelight.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
         }),
       }),
     ]),
@@ -181,7 +182,7 @@ test('Sends span for middleware that throws an error', async ({ page }) => {
       expect.objectContaining({
         name: 'errorMiddleware',
         attributes: expect.objectContaining({
-          'sentry.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
+          'mytracelight.origin': { type: 'string', value: 'auto.middleware.tanstackstart' },
         }),
       }),
     ]),

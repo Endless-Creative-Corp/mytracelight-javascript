@@ -16,10 +16,10 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE } from '@mytracelight/conventions/op';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 import { supports } from '../../../../utils/index';
 
@@ -45,7 +45,7 @@ describe.runIf(supports({ min: 22 }))('OpenAI integration (V7)', () => {
         await runner.start().completed();
 
         const allSpans = await spansPromise;
-        const spans = allSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.openai');
+        const spans = allSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.openai');
         expect(spans).toHaveLength(6);
 
         const chatCompletionSpan = spans.find(
@@ -53,11 +53,11 @@ describe.runIf(supports({ min: 22 }))('OpenAI integration (V7)', () => {
         );
         expect(chatCompletionSpan!.name).toBe('chat gpt-3.5-turbo');
         expect(chatCompletionSpan!.status).toBe('ok');
-        expect(chatCompletionSpan!.attributes[SENTRY_OP]).toEqual({
+        expect(chatCompletionSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
           type: 'string',
           value: 'gen_ai.chat',
         });
-        expect(chatCompletionSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(chatCompletionSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -98,7 +98,7 @@ describe.runIf(supports({ min: 22 }))('OpenAI integration (V7)', () => {
         expect(streamingSpan!.attributes[GEN_AI_USAGE_TOTAL_TOKENS]).toEqual({ type: 'integer', value: 30 });
 
         const errorSpan = spans.find(span => span.name === 'chat error-model' && span.status !== 'ok');
-        expect(errorSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(errorSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -133,18 +133,18 @@ describe.runIf(supports({ min: 22 }))('OpenAI integration (V7)', () => {
           .start()
           .completed();
 
-        const spans = receivedSpans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.openai');
+        const spans = receivedSpans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.openai');
         const embeddingSpans = spans.filter(span => span.attributes[GEN_AI_OPERATION_NAME]?.value === 'embeddings');
         expect(embeddingSpans).toHaveLength(3);
 
         const singleEmbeddingSpan = embeddingSpans.find(
           span => span.name === 'embeddings text-embedding-3-small' && span.status === 'ok',
         );
-        expect(singleEmbeddingSpan!.attributes[SENTRY_OP]).toEqual({
+        expect(singleEmbeddingSpan!.attributes[MYTRACELIGHT_OP]).toEqual({
           type: 'string',
           value: 'gen_ai.embeddings',
         });
-        expect(singleEmbeddingSpan!.attributes[SENTRY_ORIGIN]).toEqual({
+        expect(singleEmbeddingSpan!.attributes[MYTRACELIGHT_ORIGIN]).toEqual({
           type: 'string',
           value: 'auto.ai.openai',
         });
@@ -177,7 +177,7 @@ describe.runIf(supports({ min: 22 }))('OpenAI integration (V7)', () => {
 
         await runner.start().completed();
 
-        const spans = (await spansPromise).filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE);
+        const spans = (await spansPromise).filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE);
         expect(spans).toHaveLength(3);
 
         // Both successful spans are named `decide gpt-6-luna` and may arrive in any order, so match on the input.
@@ -186,7 +186,7 @@ describe.runIf(supports({ min: 22 }))('OpenAI integration (V7)', () => {
         const imageSpan = spans.find(span => inputOf(span).includes('package damaged'));
         expect(textSpan!.name).toBe('decide gpt-6-luna');
         expect(textSpan!.attributes).toMatchObject({
-          [SENTRY_ORIGIN]: { value: 'auto.ai.openai' },
+          [MYTRACELIGHT_ORIGIN]: { value: 'auto.ai.openai' },
           [GEN_AI_OPERATION_NAME]: { value: 'decide' },
           [GEN_AI_PROVIDER_NAME]: { value: 'openai' },
           [GEN_AI_REQUEST_MODEL]: { value: 'gpt-6-luna' },

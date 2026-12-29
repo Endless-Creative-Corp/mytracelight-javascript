@@ -57,7 +57,7 @@ test.describe('client - instrumentation API fetcher', () => {
     const spans = await spansPromise;
     const fetcherSpan = spans.find(span => span.attributes['code.function.name']?.value === 'fetcher')!;
 
-    expect(fetcherSpan.attributes['sentry.origin']?.value).toBe('auto.function.react_router.instrumentation_api');
+    expect(fetcherSpan.attributes['mytracelight.origin']?.value).toBe('auto.function.react_router.instrumentation_api');
 
     // The fetcher span nests the client action span and the http.client span(s) for the underlying
     // `.data` request(s) - i.e. the browser fetch span is parented by the fetcher span, not emitted
@@ -85,7 +85,9 @@ test.describe('client - instrumentation API fetcher', () => {
     const serverActionSpan = await serverActionPromise;
 
     expect(serverActionSpan.name).toBe('POST /performance/fetcher-test');
-    expect(serverActionSpan.attributes['sentry.origin']?.value).toBe('auto.http.react_router.instrumentation_api');
+    expect(serverActionSpan.attributes['mytracelight.origin']?.value).toBe(
+      'auto.http.react_router.instrumentation_api',
+    );
 
     // Verify fetcher result is displayed
     await expect(page.locator('#fetcher-result')).toHaveText('Fetcher result: test-value');

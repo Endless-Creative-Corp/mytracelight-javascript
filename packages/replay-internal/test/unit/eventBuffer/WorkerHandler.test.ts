@@ -84,7 +84,7 @@ const makeHandler = () => {
 };
 
 describe('Unit | eventBuffer | WorkerHandler', () => {
-  it('does not attach a new message listener per postMessage call (regression: #20547)', async () => {
+  it('does not attach a new message listener per postMessage call', async () => {
     const { worker, handler } = makeHandler();
 
     // One listener is attached at construction time.

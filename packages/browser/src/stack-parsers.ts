@@ -69,7 +69,6 @@ const chromeDataUriRegex = /at (.+?) ?\(data:(.+?),/;
 
 // Chromium based browsers: Chrome, Brave, new Opera, new Edge
 // We cannot call this variable `chrome` because it can conflict with global `chrome` variable in certain environments
-// See: https://github.com/getsentry/sentry-javascript/issues/6880
 const chromeStackParserFn: StackLineParserFn = line => {
   const dataUriMatch = line.match(chromeDataUriRegex);
   if (dataUriMatch) {

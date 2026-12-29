@@ -5,7 +5,7 @@ import * as esbuild from 'esbuild';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mytracelightEsbuildPlugin } from '../../src/esbuild';
 
-const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
+const DEBUG_ID_MARKER = /mytracelight-dbid-([0-9a-f-]{36})/;
 
 describe('sourcemaps.disable: "disable-upload"', () => {
   let tmpDir: string;

@@ -1,4 +1,4 @@
-import { HTTP_REQUEST_METHOD, URL_FRAGMENT, URL_QUERY } from '@sentry/conventions/attributes';
+import { HTTP_REQUEST_METHOD, URL_FRAGMENT, URL_QUERY } from '@mytracelight/conventions/attributes';
 import type { LRUMap, SanitizedRequestData, Span } from '@mytracelight/core';
 import {
   filterCollectedUrlFragment,
@@ -19,20 +19,20 @@ import {
 } from '@mytracelight/core';
 import type { UndiciRequest, UndiciResponse } from '../integrations/node-fetch/types';
 import { debug } from '@mytracelight/core';
-const MYTRACELIGHT_TRACE_HEADER = 'sentry-trace';
+const MYTRACELIGHT_TRACE_HEADER = 'mytracelight-trace';
 const MYTRACELIGHT_BAGGAGE_HEADER = 'baggage';
 const W3C_TRACEPARENT_HEADER = 'traceparent';
 /**
  * Add trace propagation headers to an outgoing fetch/undici request.
  *
  * Checks if the request URL matches trace propagation targets,
- * then injects sentry-trace, traceparent, and baggage headers.
+ * then injects mytracelight-trace, traceparent, and baggage headers.
  *
  * When a `span` is passed (the outgoing `http.client` span), its trace data is propagated so downstream
  * services are parented to that span. Without a span, the active scope's trace data is used.
  *
  * Existing trace headers (e.g. set manually by the user via `getTraceData()`) always take precedence and
- * are de-duplicated rather than overwritten, so we never emit two `sentry-trace`/`baggage` entries.
+ * are de-duplicated rather than overwritten, so we never emit two `mytracelight-trace`/`baggage` entries.
  */
 // eslint-disable-next-line complexity
 export function addTracePropagationHeadersToFetchRequest(
@@ -63,7 +63,7 @@ export function addTracePropagationHeadersToFetchRequest(
     return;
   }
 
-  const { 'sentry-trace': mytracelightTrace, baggage, traceparent } = addedHeaders;
+  const { 'mytracelight-trace': mytracelightTrace, baggage, traceparent } = addedHeaders;
 
   // Undici can expose headers either as a raw string (v5-style) or as a flat array of pairs (v6-style).
   // In the array form, even indices are header names and odd indices are values; in undici v6 a value
@@ -75,7 +75,7 @@ export function addTracePropagationHeadersToFetchRequest(
 
   // OTel's UndiciInstrumentation calls propagation.inject() which unconditionally
   // appends headers to the request. When the user also sets headers via getTraceData(),
-  // this results in duplicate sentry-trace and baggage (and optionally traceparent) entries.
+  // this results in duplicate mytracelight-trace and baggage (and optionally traceparent) entries.
   // We clean these up before applying our own logic.
   _deduplicateArrayHeader(requestHeaders, MYTRACELIGHT_TRACE_HEADER);
   _deduplicateArrayHeader(requestHeaders, MYTRACELIGHT_BAGGAGE_HEADER);
@@ -88,8 +88,8 @@ export function addTracePropagationHeadersToFetchRequest(
   // We do not want to add any then
   const hasExistingMyTraceLightTraceHeader = _findExistingHeaderIndex(requestHeaders, MYTRACELIGHT_TRACE_HEADER) !== -1;
 
-  // We do not want to set any headers if we already have an existing sentry-trace header.
-  // sentry-trace is still the source of truth, otherwise we risk mixing up baggage and sentry-trace values.
+  // We do not want to set any headers if we already have an existing mytracelight-trace header.
+  // mytracelight-trace is still the source of truth, otherwise we risk mixing up baggage and mytracelight-trace values.
   if (!hasExistingMyTraceLightTraceHeader) {
     if (mytracelightTrace) {
       requestHeaders.push(MYTRACELIGHT_TRACE_HEADER, mytracelightTrace);
@@ -188,7 +188,7 @@ function arrayToStringHeaders(headers: string[]): string {
 /**
  * For a given header name, if there are multiple entries in the [key, value, key, value, ...] array,
  * keep the first entry and remove the rest.
- * For baggage, values are merged to preserve all entries but to dedupe sentry- values, and always
+ * For baggage, values are merged to preserve all entries but to dedupe mytracelight- values, and always
  * keep the first occurrence of them
  */
 function _deduplicateArrayHeader(headers: string[], headerName: string): void {
@@ -205,9 +205,9 @@ function _deduplicateArrayHeader(headers: string[], headerName: string): void {
 
     const firstHeaderValue = headers[firstIndex + 1];
     if (headerName === MYTRACELIGHT_BAGGAGE_HEADER && firstHeaderValue) {
-      // mergeBaggageHeaders always takes sentry- values from the new baggage (2nd param) and merges
+      // mergeBaggageHeaders always takes mytracelight- values from the new baggage (2nd param) and merges
       // it with the existing one (1st param). Here, we want to keep the first header's existing
-      // sentry- values in favor of the new ones. Hence we swap the parameters.
+      // mytracelight- values in favor of the new ones. Hence we swap the parameters.
       const merged = mergeBaggageHeaders(headers[i + 1], firstHeaderValue);
       if (merged) {
         headers[firstIndex + 1] = merged;

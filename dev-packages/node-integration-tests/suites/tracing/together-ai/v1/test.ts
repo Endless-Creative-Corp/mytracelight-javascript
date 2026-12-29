@@ -4,10 +4,10 @@ import {
   GEN_AI_RESPONSE_ID,
   GEN_AI_RESPONSE_STREAMING,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_EMBEDDINGS } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_EMBEDDINGS } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 
@@ -32,7 +32,7 @@ describe('Together integration (1.x)', () => {
 
         await runner.start().completed();
 
-        const spans = (await spansPromise).filter(span => span.attributes[SENTRY_ORIGIN]?.value === ORIGIN);
+        const spans = (await spansPromise).filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === ORIGIN);
         expect(spans.map(span => span.name).sort()).toEqual([
           'chat error-model',
           'chat meta-llama/Llama-3.1-8B-Instruct-Turbo',
@@ -45,7 +45,7 @@ describe('Together integration (1.x)', () => {
 
         const chatSpan = spans.find(span => span.attributes[GEN_AI_RESPONSE_ID]?.value === 'chatcmpl-mock123');
         expect(chatSpan!.status).toBe('ok');
-        expect(chatSpan!.attributes[SENTRY_OP]?.value).toBe(GEN_AI_CHAT);
+        expect(chatSpan!.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_CHAT);
         expect(chatSpan!.attributes[GEN_AI_USAGE_TOTAL_TOKENS]?.value).toBe(25);
 
         const errorSpan = spans.find(span => span.name === 'chat error-model');
@@ -56,7 +56,7 @@ describe('Together integration (1.x)', () => {
         expect(streamSpan!.attributes[GEN_AI_USAGE_TOTAL_TOKENS]?.value).toBe(30);
 
         const embeddingsSpan = spans.find(span => span.attributes[GEN_AI_RESPONSE_ID]?.value === 'embd-mock123');
-        expect(embeddingsSpan!.attributes[SENTRY_OP]?.value).toBe(GEN_AI_EMBEDDINGS);
+        expect(embeddingsSpan!.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_EMBEDDINGS);
         expect(embeddingsSpan!.attributes[GEN_AI_OPERATION_NAME]?.value).toBe('embeddings');
       });
     },

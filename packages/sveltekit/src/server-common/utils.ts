@@ -51,12 +51,12 @@ export function getCloudflareExecutionContext(platform: unknown): MinimalCloudfl
 
 /**
  * Takes a request event and extracts traceparent and DSC data
- * from the `sentry-trace` and `baggage` DSC headers.
+ * from the `mytracelight-trace` and `baggage` DSC headers.
  *
  * Sets propagation context as a side effect.
  */
 export function getTracePropagationData(event: RequestEvent): { mytracelightTrace: string; baggage: string | null } {
-  const mytracelightTrace = event.request.headers.get('sentry-trace') || '';
+  const mytracelightTrace = event.request.headers.get('mytracelight-trace') || '';
   const baggage = event.request.headers.get('baggage');
 
   return { mytracelightTrace, baggage };

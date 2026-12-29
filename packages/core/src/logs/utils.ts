@@ -1,4 +1,4 @@
-import { SENTRY_MESSAGE_TEMPLATE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_MESSAGE_TEMPLATE } from '@mytracelight/conventions/attributes';
 import { isPrimitive } from '../utils/is';
 import { normalize } from '../utils/normalize';
 import { GLOBAL_OBJ } from '../utils/worldwide';
@@ -61,11 +61,11 @@ export function createConsoleTemplateAttributes(firstArg: unknown, followingArgs
 
   // Create template with placeholders for each argument
   const template = new Array(followingArgs.length).fill('{}').join(' ');
-  attributes[SENTRY_MESSAGE_TEMPLATE] = `${firstArg} ${template}`;
+  attributes[MYTRACELIGHT_MESSAGE_TEMPLATE] = `${firstArg} ${template}`;
 
   // Add each argument as a parameter
   followingArgs.forEach((arg, index) => {
-    attributes[`sentry.message.parameter.${index}`] = arg;
+    attributes[`mytracelight.message.parameter.${index}`] = arg;
   });
 
   return attributes;

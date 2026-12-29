@@ -1,4 +1,4 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -45,7 +45,7 @@ mytracelightTest('should call onRequestSpanEnd hook', async ({ browserName, getL
   expect(spans).toContainEqual(
     expect.objectContaining({
       attributes: expect.objectContaining({
-        [SENTRY_OP]: { type: 'string', value: 'http.client' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: 'http.client' },
         type: { type: 'string', value: 'xhr' },
         'hook.called.response-type': { type: 'string', value: 'xhr' },
       }),
@@ -55,7 +55,7 @@ mytracelightTest('should call onRequestSpanEnd hook', async ({ browserName, getL
   expect(spans).toContainEqual(
     expect.objectContaining({
       attributes: expect.objectContaining({
-        [SENTRY_OP]: { type: 'string', value: 'http.client' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: 'http.client' },
         type: { type: 'string', value: 'fetch' },
         'hook.called.response-type': { type: 'string', value: 'fetch' },
       }),

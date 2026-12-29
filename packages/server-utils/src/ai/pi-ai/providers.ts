@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { _INTERNAL_shouldSkipAiProviderWrapping, getActiveSpan, spanToJSON } from '@mytracelight/core';
 import { TANSTACK_AI_ORIGIN } from '../tanstack-ai/constants';
 import { getGenAiSpanOp } from '../core/utils';
@@ -10,7 +10,7 @@ import { PI_AI_ORIGIN } from './constants';
  */
 export function isInsidePiAiSpan(): boolean {
   const span = getActiveSpan();
-  return !!span && spanToJSON(span).attributes[SENTRY_ORIGIN] === PI_AI_ORIGIN;
+  return !!span && spanToJSON(span).attributes[MYTRACELIGHT_ORIGIN] === PI_AI_ORIGIN;
 }
 
 /**
@@ -24,7 +24,10 @@ function isInsideTanstackAIModelSpan(): boolean {
     return false;
   }
   const { attributes } = spanToJSON(span);
-  return attributes[SENTRY_ORIGIN] === TANSTACK_AI_ORIGIN && attributes[SENTRY_OP] !== getGenAiSpanOp('execute_tool');
+  return (
+    attributes[MYTRACELIGHT_ORIGIN] === TANSTACK_AI_ORIGIN &&
+    attributes[MYTRACELIGHT_OP] !== getGenAiSpanOp('execute_tool')
+  );
 }
 
 /**

@@ -109,7 +109,7 @@ it('cacheClient: true - detached work events ARE captured', async ({ signal }) =
   await runner.completed();
 });
 
-it('cacheClient: false - repro #22545: detached work events are silently dropped', async ({ signal }) => {
+it('cacheClient: false - detached work events are silently dropped', async ({ signal }) => {
   const runner = createRunner(__dirname).ignore('span').start(signal);
 
   // Make the request that spawns detached work
@@ -255,7 +255,7 @@ describe('durable object storage spans', () => {
   }
 });
 
-// The worker-side half of #22545: work registered via ctx.waitUntil finishes after
+// The worker-side half: work registered via ctx.waitUntil finishes after
 // the response and after the invocation's flush point, so the spans/log/metric/error
 // are only delivered because the cached client drains them eagerly.
 it('cacheClient: true - post-response waitUntil work delivers spans, log, metric and error', async ({ signal }) => {
@@ -295,7 +295,7 @@ it('cacheClient: true - burst DO RPC spans share the worker request trace', asyn
     expect(echoSpans.length).toBeGreaterThan(0);
 
     for (const span of echoSpans) {
-      expect(span.attributes?.['sentry.op']?.value).toBe('rpc');
+      expect(span.attributes?.['mytracelight.op']?.value).toBe('rpc');
       expect(span.trace_id).toBeDefined();
       echoTraceIds.add(span.trace_id!);
       echoSpanCount++;
@@ -312,7 +312,7 @@ it('cacheClient: true - burst DO RPC spans share the worker request trace', asyn
   const started = runner
     .expect((envelope: Envelope) => {
       const payload = envelope[1]?.[0]?.[1] as SpanV2Payload;
-      const root = payload.items?.find(span => span.attributes?.['sentry.op']?.value === 'http.server');
+      const root = payload.items?.find(span => span.attributes?.['mytracelight.op']?.value === 'http.server');
       expect(root).toBeDefined();
       // `/burst` resolves no route, so with span streaming the name is the request method.
       expect(root?.name).toBe('GET');

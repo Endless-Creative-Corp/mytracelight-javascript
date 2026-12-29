@@ -13,7 +13,7 @@ test('withStaticSpan applies changes to child spans', async () => {
 
         const childSpan = event.spans![0]!;
         expect(childSpan.description).toBe('customChildSpanName');
-        expect(childSpan.data['sentry.custom_attribute']).toBe('customAttributeValue');
+        expect(childSpan.data['mytracelight.custom_attribute']).toBe('customAttributeValue');
       },
     })
     .start()
@@ -25,7 +25,7 @@ test('withStaticSpan applies changes to the root span', async () => {
     .expect({
       transaction: event => {
         expect(event.transaction).toBe('customRootSpanName');
-        expect(event.contexts?.trace?.data?.['sentry.custom_root_attribute']).toBe('customRootAttributeValue');
+        expect(event.contexts?.trace?.data?.['mytracelight.custom_root_attribute']).toBe('customRootAttributeValue');
       },
     })
     .start()

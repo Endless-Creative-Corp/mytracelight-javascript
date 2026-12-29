@@ -1,4 +1,4 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -34,7 +34,7 @@ mytracelightTest('should capture long task.', async ({ browserName, getLocalTest
   const [longTaskSpan] = [...uiSpans].sort((a, b) => getDuration(b) - getDuration(a));
   expect(longTaskSpan).toEqual(
     expect.objectContaining({
-      attributes: expect.objectContaining({ [SENTRY_OP]: { type: 'string', value: 'ui.long_task' } }),
+      attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: { type: 'string', value: 'ui.long_task' } }),
       name: 'Main UI thread blocked',
       parent_span_id: pageloadSpan.span_id,
     }),

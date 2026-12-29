@@ -3,7 +3,7 @@ import type * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Trace data as the SDK would produce it for the active request; empty when nothing is active.
-const getTraceData = vi.hoisted(() => vi.fn<() => { 'sentry-trace'?: string; baggage?: string }>(() => ({})));
+const getTraceData = vi.hoisted(() => vi.fn<() => { 'mytracelight-trace'?: string; baggage?: string }>(() => ({})));
 
 const handleServedTunnelRequest = vi.hoisted(() =>
   vi.fn<(request: Request) => Promise<Response> | undefined>(() => undefined),
@@ -54,7 +54,7 @@ describe('mytracelightRemixMiddleware', () => {
   });
 
   it('propagates the trace to HTML responses through Server-Timing, ahead of the route', async () => {
-    getTraceData.mockReturnValue({ 'sentry-trace': 'abc-def-1', baggage: 'sentry-trace_id=abc' });
+    getTraceData.mockReturnValue({ 'mytracelight-trace': 'abc-def-1', baggage: 'mytracelight-trace_id=abc' });
     const middleware = mytracelightRemixMiddleware(matcherFor('/users/:id'));
 
     const response = await middleware(
@@ -63,12 +63,12 @@ describe('mytracelightRemixMiddleware', () => {
     );
 
     expect(response.headers.get('server-timing')).toBe(
-      'sentry-trace;desc="abc-def-1", baggage;desc="sentry-trace_id=abc", mytracelight-route;desc="/users/:id"',
+      'mytracelight-trace;desc="abc-def-1", baggage;desc="mytracelight-trace_id=abc", mytracelight-route;desc="/users/:id"',
     );
   });
 
   it('propagates the trace even when no route matched', async () => {
-    getTraceData.mockReturnValue({ 'sentry-trace': 'abc-def-1' });
+    getTraceData.mockReturnValue({ 'mytracelight-trace': 'abc-def-1' });
     const middleware = mytracelightRemixMiddleware(matcherFor(undefined));
 
     const response = await middleware(
@@ -76,7 +76,7 @@ describe('mytracelightRemixMiddleware', () => {
       async () => new Response(''),
     );
 
-    expect(response.headers.get('server-timing')).toBe('sentry-trace;desc="abc-def-1"');
+    expect(response.headers.get('server-timing')).toBe('mytracelight-trace;desc="abc-def-1"');
   });
 
   it.each([
@@ -84,7 +84,7 @@ describe('mytracelightRemixMiddleware', () => {
     ['s-maxage', 's-maxage=300'],
     ['max-age', 'max-age=60'],
   ])('leaves the trace off a response a shared cache may store (%s), keeping the route', async (_why, cacheControl) => {
-    getTraceData.mockReturnValue({ 'sentry-trace': 'abc-def-1', baggage: 'sentry-trace_id=abc' });
+    getTraceData.mockReturnValue({ 'mytracelight-trace': 'abc-def-1', baggage: 'mytracelight-trace_id=abc' });
     const middleware = mytracelightRemixMiddleware(matcherFor('/'));
 
     const response = await middleware(
@@ -109,7 +109,7 @@ describe('mytracelightRemixMiddleware', () => {
     ['Cloudflare-CDN-Cache-Control', { 'cloudflare-cdn-cache-control': 'public, max-age=60' }],
     ['Surrogate-Control', { 'surrogate-control': 'max-age=3600' }],
   ])('leaves the trace off a response a CDN or stale-serving cache may reuse (%s)', async (_why, headers) => {
-    getTraceData.mockReturnValue({ 'sentry-trace': 'abc-def-1' });
+    getTraceData.mockReturnValue({ 'mytracelight-trace': 'abc-def-1' });
     const middleware = mytracelightRemixMiddleware(matcherFor('/'));
 
     const response = await middleware(
@@ -121,7 +121,7 @@ describe('mytracelightRemixMiddleware', () => {
   });
 
   it('propagates the trace when the CDN field forbids caching and nothing else allows it', async () => {
-    getTraceData.mockReturnValue({ 'sentry-trace': 'abc-def-1' });
+    getTraceData.mockReturnValue({ 'mytracelight-trace': 'abc-def-1' });
     const middleware = mytracelightRemixMiddleware(matcherFor('/'));
 
     const response = await middleware(
@@ -129,11 +129,11 @@ describe('mytracelightRemixMiddleware', () => {
       async () => new Response('', { headers: { 'cdn-cache-control': 'max-age=0' } }),
     );
 
-    expect(response.headers.get('server-timing')).toContain('sentry-trace;desc="abc-def-1"');
+    expect(response.headers.get('server-timing')).toContain('mytracelight-trace;desc="abc-def-1"');
   });
 
   it('leaves the trace off a response with a future Expires and no Cache-Control', async () => {
-    getTraceData.mockReturnValue({ 'sentry-trace': 'abc-def-1' });
+    getTraceData.mockReturnValue({ 'mytracelight-trace': 'abc-def-1' });
     const middleware = mytracelightRemixMiddleware(matcherFor('/'));
 
     const response = await middleware(
@@ -145,7 +145,7 @@ describe('mytracelightRemixMiddleware', () => {
   });
 
   it('propagates the trace when max-age=0 overrides a future Expires', async () => {
-    getTraceData.mockReturnValue({ 'sentry-trace': 'abc-def-1' });
+    getTraceData.mockReturnValue({ 'mytracelight-trace': 'abc-def-1' });
     const middleware = mytracelightRemixMiddleware(matcherFor('/'));
 
     const response = await middleware(
@@ -156,11 +156,11 @@ describe('mytracelightRemixMiddleware', () => {
         }),
     );
 
-    expect(response.headers.get('server-timing')).toContain('sentry-trace;desc="abc-def-1"');
+    expect(response.headers.get('server-timing')).toContain('mytracelight-trace;desc="abc-def-1"');
   });
 
   it('propagates the trace when Expires is in the past', async () => {
-    getTraceData.mockReturnValue({ 'sentry-trace': 'abc-def-1' });
+    getTraceData.mockReturnValue({ 'mytracelight-trace': 'abc-def-1' });
     const middleware = mytracelightRemixMiddleware(matcherFor('/'));
 
     const response = await middleware(
@@ -168,7 +168,7 @@ describe('mytracelightRemixMiddleware', () => {
       async () => new Response('', { headers: { expires: 'Thu, 01 Jan 1970 00:00:00 GMT' } }),
     );
 
-    expect(response.headers.get('server-timing')).toContain('sentry-trace;desc="abc-def-1"');
+    expect(response.headers.get('server-timing')).toContain('mytracelight-trace;desc="abc-def-1"');
   });
 
   it.each([
@@ -178,7 +178,7 @@ describe('mytracelightRemixMiddleware', () => {
     ['s-maxage=0', 'max-age=3600, s-maxage=0'],
     ['no cache header', undefined],
   ])('propagates the trace on a response only this user can get back (%s)', async (_why, cacheControl) => {
-    getTraceData.mockReturnValue({ 'sentry-trace': 'abc-def-1' });
+    getTraceData.mockReturnValue({ 'mytracelight-trace': 'abc-def-1' });
     const middleware = mytracelightRemixMiddleware(matcherFor('/'));
 
     const response = await middleware(
@@ -186,7 +186,7 @@ describe('mytracelightRemixMiddleware', () => {
       async () => new Response('', { headers: cacheControl ? { 'cache-control': cacheControl } : {} }),
     );
 
-    expect(response.headers.get('server-timing')).toContain('sentry-trace;desc="abc-def-1"');
+    expect(response.headers.get('server-timing')).toContain('mytracelight-trace;desc="abc-def-1"');
   });
 
   it('reports the route on HTML responses through Server-Timing', async () => {

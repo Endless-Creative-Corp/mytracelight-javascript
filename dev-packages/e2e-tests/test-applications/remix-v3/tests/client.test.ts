@@ -11,8 +11,8 @@ test('sends a pageload span', async ({ page }) => {
   const span = await spanPromise;
   // Started by the upstream integration, then named after the route the server reported.
   expect(span.name).toBe('/');
-  expect(span.attributes?.['sentry.origin']?.value).toBe('auto.pageload.browser');
-  expect(span.attributes?.['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes?.['mytracelight.origin']?.value).toBe('auto.pageload.browser');
+  expect(span.attributes?.['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('continues the server trace on a page load', async ({ page }) => {
@@ -42,7 +42,7 @@ test('parameterizes a page load on a route with params', async ({ page }) => {
   const span = await spanPromise;
   expect(span.name).toBe('/users/:id');
   expect(span.name).not.toContain('12345');
-  expect(span.attributes?.['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes?.['mytracelight.segment.name.source']?.value).toBe('route');
   expect(span.attributes?.['url.template']?.value).toBe('/users/:id');
 });
 
@@ -54,7 +54,8 @@ test('sends a navigation span for a link the runtime intercepts', async ({ page 
   const spanPromise = waitForStreamedSpan(
     APP_NAME,
     span =>
-      getSpanOp(span) === 'navigation' && span.attributes?.['sentry.origin']?.value === 'auto.navigation.remix_v3',
+      getSpanOp(span) === 'navigation' &&
+      span.attributes?.['mytracelight.origin']?.value === 'auto.navigation.remix_v3',
   );
 
   await page.locator('#to-user').click();
@@ -65,7 +66,7 @@ test('sends a navigation span for a link the runtime intercepts', async ({ page 
   // The pattern, not the path: an id in the name would make every navigation its own transaction.
   expect(span.name).toBe('/users/:id');
   expect(span.name).not.toContain('12345');
-  expect(span.attributes?.['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes?.['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 // The span is named by the navigation's own fetch, not the earlier prefetch.
@@ -86,7 +87,7 @@ for (const mode of ['intent', 'viewport'] as const) {
       APP_NAME,
       span =>
         getSpanOp(span) === 'navigation' &&
-        span.attributes?.['sentry.origin']?.value === 'auto.navigation.remix_v3' &&
+        span.attributes?.['mytracelight.origin']?.value === 'auto.navigation.remix_v3' &&
         span.attributes?.['url.path']?.value === `/users/${mode}`,
     );
 
@@ -95,7 +96,7 @@ for (const mode of ['intent', 'viewport'] as const) {
 
     const span = await spanPromise;
     expect(span.name).toBe('/users/:id');
-    expect(span.attributes?.['sentry.segment.name.source']?.value).toBe('route');
+    expect(span.attributes?.['mytracelight.segment.name.source']?.value).toBe('route');
   });
 }
 
@@ -113,7 +114,7 @@ test('names a navigation to a route it loaded before right at the start', async 
     APP_NAME,
     span =>
       getSpanOp(span) === 'navigation' &&
-      span.attributes?.['sentry.origin']?.value === 'auto.navigation.remix_v3' &&
+      span.attributes?.['mytracelight.origin']?.value === 'auto.navigation.remix_v3' &&
       span.attributes?.['url.path']?.value === '/users/12345',
   );
 

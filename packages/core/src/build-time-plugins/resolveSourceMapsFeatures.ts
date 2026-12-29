@@ -21,7 +21,7 @@ export interface SourceMapsFeatures {
  * @internal Only meant for MyTraceLight-internal SDK usage.
  * @hidden
  */
-// TODO(v12): Remove the `disable` handling along with `sourcemaps.disable`.
+// TODO(v2): Remove the `disable` handling along with `sourcemaps.disable`.
 export function resolveSourceMapsFeatures(
   sourcemaps: { upload?: boolean; injectDebugIds?: boolean; disable?: boolean | 'disable-upload' } | undefined,
 ): SourceMapsFeatures {

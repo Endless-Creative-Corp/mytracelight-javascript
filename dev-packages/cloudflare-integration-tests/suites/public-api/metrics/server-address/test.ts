@@ -19,23 +19,23 @@ it('should add server.address attribute to metrics when serverName is set', asyn
               type: 'string',
               value: '/api/test',
             },
-            'sentry.environment': {
+            'mytracelight.environment': {
               type: 'string',
               value: 'test',
             },
-            'sentry.release': {
+            'mytracelight.release': {
               type: 'string',
               value: expect.any(String),
             },
-            'sentry.sdk.name': {
+            'mytracelight.sdk.name': {
               type: 'string',
               value: 'mytracelight.javascript.cloudflare',
             },
-            'sentry.sdk.version': {
+            'mytracelight.sdk.version': {
               type: 'string',
               value: expect.any(String),
             },
-            'sentry.timestamp.sequence': {
+            'mytracelight.timestamp.sequence': {
               type: 'integer',
               value: expect.any(Number),
             },

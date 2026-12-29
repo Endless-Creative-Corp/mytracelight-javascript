@@ -1,4 +1,4 @@
-import { HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
+import { HTTP_CLIENT, HTTP_SERVER } from '@mytracelight/conventions/op';
 import { createTestServer } from '@mytracelight-internal/test-utils';
 import {
   CLIENT_ADDRESS,
@@ -14,19 +14,19 @@ import {
   NETWORK_PROTOCOL_NAME,
   NETWORK_PROTOCOL_VERSION,
   NETWORK_TRANSPORT,
-  SENTRY_ENVIRONMENT,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_RELEASE,
-  SENTRY_SDK_INTEGRATIONS,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_INTEGRATIONS,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_FULL,
@@ -34,7 +34,7 @@ import {
   URL_SCHEME,
   USER_AGENT_ORIGINAL,
   USER_IP_ADDRESS,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests, createRunner } from '../../../utils/runner';
@@ -100,20 +100,20 @@ describe('httpIntegration', () => {
                 'onSpanCreated.resMethod': { type: 'string', value: 'GET' },
                 'onSpanEnd.reqUrl': { type: 'string', value: '/test' },
                 'onSpanEnd.resStatusCode': { type: 'integer', value: 200 },
-                [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.http_server' },
-                [SENTRY_KIND]: { type: 'string', value: 'server' },
-                [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan!.span_id },
-                [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'GET /test' },
-                [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
-                [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.http_server' },
+                [MYTRACELIGHT_KIND]: { type: 'string', value: 'server' },
+                [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: segmentSpan!.span_id },
+                [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: 'GET /test' },
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
+                [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
                 [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
-                [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: true },
-                [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
-                [SENTRY_RELEASE]: { type: 'string', value: '1.0' },
-                [SENTRY_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
-                [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
-                [SENTRY_SDK_INTEGRATIONS]: { type: 'array', value: expect.arrayContaining(['Http']) },
+                [MYTRACELIGHT_IS_LOCALHOST]: { type: 'boolean', value: true },
+                [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
+                [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0' },
+                [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
+                [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
+                [MYTRACELIGHT_SDK_INTEGRATIONS]: { type: 'array', value: expect.arrayContaining(['Http']) },
                 [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
                 [HTTP_ROUTE]: { type: 'string', value: '/test' },
                 [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
@@ -167,7 +167,7 @@ describe('httpIntegration', () => {
                   attributes: expect.objectContaining({
                     [URL_FULL]: { type: 'string', value: expect.stringMatching(/\/test$/) },
                     [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                    [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                    [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                   }),
                 }),
               ]),
@@ -192,7 +192,7 @@ describe('httpIntegration', () => {
         .withEnv({ SERVER_URL })
         .expect({
           span: container => {
-            const clientSpans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === HTTP_CLIENT);
+            const clientSpans = container.items.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === HTTP_CLIENT);
             expect(clientSpans).toHaveLength(1);
 
             // All three hooks run before the span ends, so every attribute has to survive to the envelope.
@@ -236,11 +236,11 @@ describe('httpIntegration', () => {
                 'network.protocol.name': 'http',
                 'network.protocol.version': '1.1',
                 'network.transport': 'tcp',
-                'sentry.kind': 'server',
-                'sentry.op': 'http.server',
-                'sentry.origin': 'auto.http.http_server',
-                'sentry.sample_rate': 1,
-                'sentry.segment.name.source': 'route',
+                'mytracelight.kind': 'server',
+                'mytracelight.op': 'http.server',
+                'mytracelight.origin': 'auto.http.http_server',
+                'mytracelight.sample_rate': 1,
+                'mytracelight.segment.name.source': 'route',
                 [URL_FULL]: `http://localhost:${port}/test?a=1&b=2`,
                 [URL_PATH]: '/test',
                 ...getCommonHttpRequestHeaders(),
@@ -279,11 +279,11 @@ describe('httpIntegration', () => {
                 'network.protocol.name': 'http',
                 'network.protocol.version': '1.1',
                 'network.transport': 'tcp',
-                'sentry.kind': 'server',
-                'sentry.op': 'http.server',
-                'sentry.origin': 'auto.http.http_server',
-                'sentry.sample_rate': 1,
-                'sentry.segment.name.source': 'route',
+                'mytracelight.kind': 'server',
+                'mytracelight.op': 'http.server',
+                'mytracelight.origin': 'auto.http.http_server',
+                'mytracelight.sample_rate': 1,
+                'mytracelight.segment.name.source': 'route',
                 [URL_FULL]: `http://localhost:${port}/test?a=1&b=2`,
                 [URL_PATH]: '/test',
                 'http.request.header.content-length': ['9'],
@@ -339,7 +339,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test1' },
                       },
                     },
@@ -356,7 +356,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test2' },
                       },
                     },
@@ -373,7 +373,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test3' },
                       },
                     },
@@ -400,7 +400,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test1-proxy' },
                       },
                     },
@@ -417,7 +417,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test2-proxy' },
                       },
                     },
@@ -434,7 +434,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: expect.objectContaining({
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test3-proxy' },
                       }),
                     }),
@@ -461,7 +461,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test1-original' },
                       },
                     },
@@ -478,7 +478,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test2-original' },
                       },
                     },
@@ -495,7 +495,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test3-original' },
                       },
                     },
@@ -522,7 +522,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test1-proxy-original' },
                       },
                     },
@@ -539,7 +539,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test2-proxy-original' },
                       },
                     },
@@ -556,7 +556,7 @@ describe('httpIntegration', () => {
                       trace_id: expect.stringMatching(/[a-f\d]{32}/),
                       attributes: {
                         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                        [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                        [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                         [URL_PATH]: { type: 'string', value: '/test3-proxy-original' },
                       },
                     },
@@ -590,7 +590,7 @@ describe('httpIntegration', () => {
                 attributes: expect.objectContaining({
                   [URL_FULL]: { type: 'string', value: expect.stringMatching(/\/test$/) },
                   [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                  [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                 }),
               }),
             ]),
@@ -619,7 +619,7 @@ describe('httpIntegration', () => {
                 attributes: expect.objectContaining({
                   [URL_FULL]: { type: 'string', value: expect.stringMatching(/\/test$/) },
                   [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
-                  [SENTRY_OP]: { type: 'string', value: HTTP_SERVER },
+                  [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_SERVER },
                 }),
               }),
             ]),
@@ -655,7 +655,9 @@ describe('httpIntegration', () => {
           span: container => {
             expect(container.items.find(span => span.is_segment)?.name).toBe('GET /testUrl');
 
-            const requestSpans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === HTTP_CLIENT);
+            const requestSpans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_OP]?.value === HTTP_CLIENT,
+            );
             expect(requestSpans).toHaveLength(1);
             expect(requestSpans[0]?.name).toBe('GET localhost');
             expect(requestSpans[0]?.attributes[URL_FULL]).toEqual({ type: 'string', value: `${SERVER_URL}/pass` });
@@ -686,7 +688,9 @@ describe('httpIntegration', () => {
           span: container => {
             expect(container.items.find(span => span.is_segment)?.name).toBe('GET /testRequest');
 
-            const requestSpans = container.items.filter(span => span.attributes[SENTRY_OP]?.value === HTTP_CLIENT);
+            const requestSpans = container.items.filter(
+              span => span.attributes[MYTRACELIGHT_OP]?.value === HTTP_CLIENT,
+            );
             expect(requestSpans).toHaveLength(1);
             expect(requestSpans[0]?.name).toBe('GET localhost');
             expect(requestSpans[0]?.attributes[URL_FULL]).toEqual({ type: 'string', value: `${SERVER_URL}/pass` });
@@ -707,7 +711,7 @@ describe('httpIntegration', () => {
           const segment = container.items.find(span => span.is_segment);
           expect(segment?.name).toBe('GET /test');
           expect(segment?.attributes[URL_FULL]?.value).toMatch(/\/test$/);
-          expect(segment?.attributes[SENTRY_OP]).toEqual({ type: 'string', value: HTTP_SERVER });
+          expect(segment?.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: HTTP_SERVER });
           expect(segment?.status).toBe('ok');
         },
       })
@@ -734,7 +738,7 @@ describe('httpIntegration', () => {
           const segment = container.items.find(span => span.is_segment);
           expect(segment?.name).toBe('GET /favicon.ico');
           expect(segment?.attributes[URL_FULL]?.value).toMatch(/\/favicon.ico$/);
-          expect(segment?.attributes[SENTRY_OP]).toEqual({ type: 'string', value: HTTP_SERVER });
+          expect(segment?.attributes[MYTRACELIGHT_OP]).toEqual({ type: 'string', value: HTTP_SERVER });
           expect(segment?.status).toBe('ok');
         },
       })

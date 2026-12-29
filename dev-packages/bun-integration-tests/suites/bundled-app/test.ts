@@ -12,7 +12,7 @@ afterAll(() => {
 });
 
 // Without `node_modules`, a module lookup starts Bun's auto-install, which exits the process when it
-// cannot create its cache: https://github.com/getsentry/sentry-javascript/issues/25540
+// cannot create its cache.
 test('a bundled app initializes when Bun cannot create its package cache', () => {
   const app = join(runDir, 'app.mjs');
   execFileSync('bun', ['build', join(__dirname, 'index.ts'), '--target=bun', '--format=esm', `--outfile=${app}`]);

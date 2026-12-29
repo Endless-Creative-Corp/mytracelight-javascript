@@ -1,8 +1,8 @@
 fetchPojo.addEventListener('click', () => {
   const fetchOptions = {
     headers: {
-      'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
-      baggage: 'sentry-release=4.2.0',
+      'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
+      baggage: 'mytracelight-release=4.2.0',
     },
   };
 
@@ -21,8 +21,8 @@ fetchPojo.addEventListener('click', () => {
 fetchArray.addEventListener('click', () => {
   const fetchOptions = {
     headers: [
-      ['sentry-trace', '12312012123120121231201212312012-1121201211212012-1'],
-      ['baggage', 'sentry-release=4.2.0'],
+      ['mytracelight-trace', '12312012123120121231201212312012-1121201211212012-1'],
+      ['baggage', 'mytracelight-release=4.2.0'],
     ],
   };
 
@@ -41,8 +41,8 @@ fetchArray.addEventListener('click', () => {
 fetchHeaders.addEventListener('click', () => {
   const fetchOptions = {
     headers: new Headers({
-      'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
-      baggage: 'sentry-release=4.2.0',
+      'mytracelight-trace': '12312012123120121231201212312012-1121201211212012-1',
+      baggage: 'mytracelight-release=4.2.0',
     }),
   };
 

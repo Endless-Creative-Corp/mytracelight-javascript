@@ -4,19 +4,19 @@ import { maybeParameterizeRemixRoute } from '../../src/client/remixRouteParamete
 import type { RouteManifest } from '../../src/config/remixRouteManifest';
 
 const globalWithInjectedManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryRemixRouteManifest: string | undefined;
+  _mytracelightRemixRouteManifest: string | undefined;
 };
 
 describe('maybeParameterizeRemixRoute', () => {
-  const originalManifest = globalWithInjectedManifest._sentryRemixRouteManifest;
+  const originalManifest = globalWithInjectedManifest._mytracelightRemixRouteManifest;
 
   afterEach(() => {
-    globalWithInjectedManifest._sentryRemixRouteManifest = originalManifest;
+    globalWithInjectedManifest._mytracelightRemixRouteManifest = originalManifest;
   });
 
   describe('when no manifest is available', () => {
     it('should return undefined', () => {
-      globalWithInjectedManifest._sentryRemixRouteManifest = undefined;
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = undefined;
 
       expect(maybeParameterizeRemixRoute('/users/123')).toBeUndefined();
       expect(maybeParameterizeRemixRoute('/blog/my-post')).toBeUndefined();
@@ -30,7 +30,7 @@ describe('maybeParameterizeRemixRoute', () => {
         staticRoutes: [{ path: '/' }, { path: '/about' }, { path: '/contact' }, { path: '/blog/posts' }],
         dynamicRoutes: [],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/')).toBe('/');
       expect(maybeParameterizeRemixRoute('/about')).toBe('/about');
@@ -61,7 +61,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/users/123')).toBe('/users/:id');
       expect(maybeParameterizeRemixRoute('/users/john-doe')).toBe('/users/:id');
@@ -82,7 +82,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/')).toBe('/');
       expect(maybeParameterizeRemixRoute('/about')).toBe('/about');
@@ -104,7 +104,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/docs/intro')).toBe('/docs/:*');
       expect(maybeParameterizeRemixRoute('/docs/guide/getting-started')).toBe('/docs/:*');
@@ -122,7 +122,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/users/user-with-dashes/settings')).toBe('/users/:id/settings');
       expect(maybeParameterizeRemixRoute('/users/user_with_underscores/settings')).toBe('/users/:id/settings');
@@ -145,7 +145,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       // Should prefer more specific route over catch-all
       expect(maybeParameterizeRemixRoute('/users/123')).toBe('/users/:id');
@@ -162,7 +162,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/users/123')).toBeUndefined();
     });
@@ -178,7 +178,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/users/123')).toBeUndefined();
     });
@@ -196,7 +196,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/unknown')).toBeUndefined();
       expect(maybeParameterizeRemixRoute('/posts/123')).toBeUndefined();
@@ -210,7 +210,7 @@ describe('maybeParameterizeRemixRoute', () => {
         staticRoutes: [],
         dynamicRoutes: [],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('')).toBeUndefined();
     });
@@ -220,7 +220,7 @@ describe('maybeParameterizeRemixRoute', () => {
         staticRoutes: [{ path: '/' }],
         dynamicRoutes: [],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/')).toBe('/');
     });
@@ -236,7 +236,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/api/v1/users/123/posts/456/comments/789')).toBe(
         '/api/v1/users/:id/posts/:postId/comments/:commentId',
@@ -289,7 +289,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       if (expectedRoute === undefined) {
         expect(maybeParameterizeRemixRoute(inputRoute)).toBeUndefined();
@@ -316,7 +316,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       // Single segment should match the specific route, not the catch-all
       expect(maybeParameterizeRemixRoute('/123')).toBe('/:parameter');
@@ -347,7 +347,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       // More specific route with static segments should win
       expect(maybeParameterizeRemixRoute('/api/users/123')).toBe('/api/users/:id');
@@ -375,7 +375,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       expect(maybeParameterizeRemixRoute('/fr/guides/renting/foo')).toBe('/:lang/guides/:category/:*');
 
@@ -396,7 +396,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest);
 
       const result1 = maybeParameterizeRemixRoute('/users/123');
       const result2 = maybeParameterizeRemixRoute('/users/123');
@@ -416,7 +416,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest1);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest1);
 
       expect(maybeParameterizeRemixRoute('/users/123')).toBe('/users/:id');
 
@@ -431,7 +431,7 @@ describe('maybeParameterizeRemixRoute', () => {
           },
         ],
       };
-      globalWithInjectedManifest._sentryRemixRouteManifest = JSON.stringify(manifest2);
+      globalWithInjectedManifest._mytracelightRemixRouteManifest = JSON.stringify(manifest2);
 
       expect(maybeParameterizeRemixRoute('/users/123')).toBeUndefined();
       expect(maybeParameterizeRemixRoute('/members/123')).toBe('/members/:id');

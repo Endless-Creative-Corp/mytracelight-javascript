@@ -4,13 +4,13 @@ import {
   DB_OPERATION_NAME,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-  SENTRY_KIND,
+  MYTRACELIGHT_KIND,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { DB_QUERY, DB } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { DB_QUERY, DB } from '@mytracelight/conventions/op';
 import type { IntegrationFn, Span, SpanAttributes } from '@mytracelight/core';
 import {
   isObjectLike,
@@ -98,7 +98,7 @@ function nodeRedisAttributes(options: NodeRedisClientOptions | undefined): SpanA
     [DB_SYSTEM_NAME]: DB_SYSTEM_VALUE_REDIS,
     [SERVER_ADDRESS]: host,
     ...(port != null ? { [SERVER_PORT]: port } : {}),
-    [SENTRY_ORIGIN]: ORIGIN,
+    [MYTRACELIGHT_ORIGIN]: ORIGIN,
   };
 }
 
@@ -118,9 +118,9 @@ function startCommandSpan(
   return startInactiveSpan({
     name: cacheProperties?.name ?? streamedName ?? (dbStatement || `redis-${commandName}`),
     attributes: {
-      [SENTRY_KIND]: 'client',
+      [MYTRACELIGHT_KIND]: 'client',
       ...attributes,
-      [SENTRY_OP]: DB_QUERY,
+      [MYTRACELIGHT_OP]: DB_QUERY,
       [DB_OPERATION_NAME]: commandName,
       ...namingAttributes,
       [DB_QUERY_TEXT]: dbStatement,
@@ -154,7 +154,7 @@ function subscribeLegacyRedisCommand(cacheOptions: RedisCacheOptions): void {
       const client = data.self as LegacyRedisClient | undefined;
       const attributes: SpanAttributes = {
         [DB_SYSTEM_NAME]: DB_SYSTEM_VALUE_REDIS,
-        [SENTRY_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
       };
 
       if (client?.connection_options?.host != null) {
@@ -164,7 +164,7 @@ function subscribeLegacyRedisCommand(cacheOptions: RedisCacheOptions): void {
         attributes[SERVER_PORT] = client.connection_options.port;
       }
       const span = startCommandSpan(command.command, command.args ?? [], attributes, cacheOptions);
-      (data as OrchestrionChannelContext & { _sentrySpan?: Span })._sentrySpan = span;
+      (data as OrchestrionChannelContext & { _mytracelightSpan?: Span })._mytracelightSpan = span;
 
       const parentSpan = getActiveSpan();
       command.callback = function (this: unknown, err: Error | null | undefined, reply: unknown) {
@@ -179,7 +179,7 @@ function subscribeLegacyRedisCommand(cacheOptions: RedisCacheOptions): void {
     },
     error(data) {
       // Synchronous throw: the wrapped callback never fires, so end here instead.
-      const span = (data as OrchestrionChannelContext & { _sentrySpan?: Span })._sentrySpan;
+      const span = (data as OrchestrionChannelContext & { _mytracelightSpan?: Span })._mytracelightSpan;
       if (span) {
         endSpan(span, data.error);
       }
@@ -246,9 +246,9 @@ function bindNodeRedisConnectChannel(): void {
     return startInactiveSpan({
       name: 'redis-connect',
       attributes: {
-        [SENTRY_KIND]: 'client',
+        [MYTRACELIGHT_KIND]: 'client',
         ...nodeRedisAttributes(options),
-        [SENTRY_OP]: DB,
+        [MYTRACELIGHT_OP]: DB,
       },
     });
   });
@@ -270,9 +270,9 @@ function bindNodeRedisBatchChannel(
     return startInactiveSpan({
       name: operation,
       attributes: {
-        [SENTRY_KIND]: 'client',
+        [MYTRACELIGHT_KIND]: 'client',
         ...nodeRedisAttributes(options),
-        [SENTRY_OP]: DB_QUERY,
+        [MYTRACELIGHT_OP]: DB_QUERY,
         [DB_OPERATION_NAME]: operation,
         ...(size && size > 1 ? { [DB_OPERATION_BATCH_SIZE]: size } : {}),
       },

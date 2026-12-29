@@ -12,10 +12,10 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_DECIDE, GEN_AI_EMBEDDINGS, GEN_AI_GENERATE_CONTENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_DECIDE, GEN_AI_EMBEDDINGS, GEN_AI_GENERATE_CONTENT } from '@mytracelight/conventions/op';
 import { supports } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 import { expectInteractionSpans } from '../google-genai/interactions-assertions';
@@ -40,7 +40,9 @@ describe.runIf(supports({ min: 22 }))('Google GenAI integration (v3)', () => {
 
         await runner.start().completed();
 
-        const spans = (await spansPromise).filter(span => span.attributes[SENTRY_ORIGIN]?.value === EXPECTED_ORIGIN);
+        const spans = (await spansPromise).filter(
+          span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === EXPECTED_ORIGIN,
+        );
         expect(spans).toHaveLength(3);
         expect(spans.map(span => span.name).sort()).toEqual([
           'chat gemini-1.5-pro',
@@ -50,9 +52,9 @@ describe.runIf(supports({ min: 22 }))('Google GenAI integration (v3)', () => {
 
         const chatSpan = spans.find(span => span.name === 'chat gemini-1.5-pro');
         expect(chatSpan!.status).toBe('ok');
-        expect(chatSpan!.attributes[SENTRY_OP].value).toBe(GEN_AI_CHAT);
+        expect(chatSpan!.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_CHAT);
         expect(chatSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('chat');
-        expect(chatSpan!.attributes[SENTRY_ORIGIN].value).toBe(EXPECTED_ORIGIN);
+        expect(chatSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe(EXPECTED_ORIGIN);
         expect(chatSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('google_genai');
         expect(chatSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('gemini-1.5-pro');
         expect(chatSpan!.attributes[GEN_AI_USAGE_INPUT_TOKENS].value).toBe(8);
@@ -61,9 +63,9 @@ describe.runIf(supports({ min: 22 }))('Google GenAI integration (v3)', () => {
 
         const generateContentSpan = spans.find(span => span.name === 'generate_content gemini-1.5-flash');
         expect(generateContentSpan!.status).toBe('ok');
-        expect(generateContentSpan!.attributes[SENTRY_OP].value).toBe(GEN_AI_GENERATE_CONTENT);
+        expect(generateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_GENERATE_CONTENT);
         expect(generateContentSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('generate_content');
-        expect(generateContentSpan!.attributes[SENTRY_ORIGIN].value).toBe(EXPECTED_ORIGIN);
+        expect(generateContentSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe(EXPECTED_ORIGIN);
         expect(generateContentSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('google_genai');
         expect(generateContentSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('gemini-1.5-flash');
         expect(generateContentSpan!.attributes[GEN_AI_REQUEST_TEMPERATURE].value).toBe(0.7);
@@ -75,7 +77,7 @@ describe.runIf(supports({ min: 22 }))('Google GenAI integration (v3)', () => {
 
         const errorSpan = spans.find(span => span.name === 'generate_content error-model');
         expect(errorSpan!.status).toBe('error');
-        expect(errorSpan!.attributes[SENTRY_OP].value).toBe(GEN_AI_GENERATE_CONTENT);
+        expect(errorSpan!.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_GENERATE_CONTENT);
         expect(errorSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('generate_content');
         expect(errorSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('error-model');
       });
@@ -94,7 +96,9 @@ describe.runIf(supports({ min: 22 }))('Google GenAI integration (v3)', () => {
 
         await runner.start().completed();
 
-        const spans = (await spansPromise).filter(span => span.attributes[SENTRY_ORIGIN]?.value === EXPECTED_ORIGIN);
+        const spans = (await spansPromise).filter(
+          span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === EXPECTED_ORIGIN,
+        );
         expect(spans).toHaveLength(3);
         expect(spans.map(span => span.name).sort()).toEqual([
           'embeddings error-model',
@@ -107,16 +111,16 @@ describe.runIf(supports({ min: 22 }))('Google GenAI integration (v3)', () => {
         );
         expect(successfulSpans).toHaveLength(2);
         for (const span of successfulSpans) {
-          expect(span.attributes[SENTRY_OP].value).toBe(GEN_AI_EMBEDDINGS);
+          expect(span.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_EMBEDDINGS);
           expect(span.attributes[GEN_AI_OPERATION_NAME].value).toBe('embeddings');
-          expect(span.attributes[SENTRY_ORIGIN].value).toBe(EXPECTED_ORIGIN);
+          expect(span.attributes[MYTRACELIGHT_ORIGIN].value).toBe(EXPECTED_ORIGIN);
           expect(span.attributes[GEN_AI_PROVIDER_NAME].value).toBe('google_genai');
           expect(span.attributes[GEN_AI_REQUEST_MODEL].value).toBe('text-embedding-004');
         }
 
         const errorSpan = spans.find(span => span.name === 'embeddings error-model');
         expect(errorSpan!.status).toBe('error');
-        expect(errorSpan!.attributes[SENTRY_OP].value).toBe(GEN_AI_EMBEDDINGS);
+        expect(errorSpan!.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_EMBEDDINGS);
         expect(errorSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('embeddings');
       });
     },
@@ -136,7 +140,7 @@ describe.runIf(supports({ min: 22 }))('Google GenAI integration (v3)', () => {
 
         const allSpans = await spansPromise;
         const mainSpan = allSpans.find(span => span.name === 'main');
-        const spans = allSpans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_DECIDE);
+        const spans = allSpans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_DECIDE);
         expect(spans).toHaveLength(3);
         for (const span of spans) {
           expect(span.parent_span_id).toBe(mainSpan!.span_id);
@@ -150,7 +154,7 @@ describe.runIf(supports({ min: 22 }))('Google GenAI integration (v3)', () => {
         expect(textSpan!.name).toBe('decide models/gemini-3-flash');
         expect(textSpan!.status).toBe('ok');
         expect(textSpan!.attributes).toMatchObject({
-          [SENTRY_ORIGIN]: { value: EXPECTED_ORIGIN },
+          [MYTRACELIGHT_ORIGIN]: { value: EXPECTED_ORIGIN },
           [GEN_AI_OPERATION_NAME]: { value: 'decide' },
           [GEN_AI_PROVIDER_NAME]: { value: 'google_genai' },
           [GEN_AI_REQUEST_MODEL]: { value: 'models/gemini-3-flash' },

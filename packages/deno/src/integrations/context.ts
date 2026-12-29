@@ -6,7 +6,7 @@ import {
   OS_VERSION,
   PROCESS_RUNTIME_ENGINE_NAME,
   PROCESS_RUNTIME_ENGINE_VERSION,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { IntegrationFn } from '@mytracelight/core';
 import { defineIntegration, safeSetSpanJSONAttributes } from '@mytracelight/core';
 

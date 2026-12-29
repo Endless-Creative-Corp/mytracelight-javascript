@@ -5,10 +5,10 @@ import {
   HTTP_RESPONSE_BODY_SIZE,
   HTTP_RESPONSE_STATUS_CODE,
   REACT_VERSION,
-  SENTRY_PROFILER_ID,
-  SENTRY_PROFILE_ID,
+  MYTRACELIGHT_PROFILER_ID,
+  MYTRACELIGHT_PROFILE_ID,
   STATE_TYPE,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Contexts } from '../../types/context';
 
 /**
@@ -33,10 +33,10 @@ export function scopeContextsToSpanAttributes(contexts: Contexts): Record<string
 
   if (profile) {
     if (profile.profile_id) {
-      attrs[SENTRY_PROFILE_ID] = profile.profile_id;
+      attrs[MYTRACELIGHT_PROFILE_ID] = profile.profile_id;
     }
     if (profile.profiler_id) {
-      attrs[SENTRY_PROFILER_ID] = profile.profiler_id;
+      attrs[MYTRACELIGHT_PROFILER_ID] = profile.profiler_id;
     }
   }
 

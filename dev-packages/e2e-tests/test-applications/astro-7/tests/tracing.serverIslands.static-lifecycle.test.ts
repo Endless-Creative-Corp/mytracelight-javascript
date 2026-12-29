@@ -17,7 +17,7 @@ test.describe('tracing in static routes with server islands', () => {
     const clientPageloadTraceId = clientPageloadTxn.contexts?.trace?.trace_id;
     const clientPageloadParentSpanId = clientPageloadTxn.contexts?.trace?.parent_span_id;
 
-    const mytracelightTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
+    const mytracelightTraceMetaTags = await page.locator('meta[name="mytracelight-trace"]').count();
     expect(mytracelightTraceMetaTags).toBe(0);
 
     const baggageMetaTags = await page.locator('meta[name="baggage"]').count();
@@ -30,9 +30,9 @@ test.describe('tracing in static routes with server islands', () => {
       contexts: {
         trace: {
           data: expect.objectContaining({
-            'sentry.op': 'pageload',
-            'sentry.origin': 'auto.pageload.astro',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.op': 'pageload',
+            'mytracelight.origin': 'auto.pageload.astro',
+            'mytracelight.segment.name.source': 'route',
           }),
           op: 'pageload',
           origin: 'auto.pageload.astro',
@@ -67,9 +67,9 @@ test.describe('tracing in static routes with server islands', () => {
       contexts: {
         trace: {
           data: expect.objectContaining({
-            'sentry.op': 'http.server',
-            'sentry.origin': 'auto.http.astro',
-            'sentry.segment.name.source': 'route',
+            'mytracelight.op': 'http.server',
+            'mytracelight.origin': 'auto.http.astro',
+            'mytracelight.segment.name.source': 'route',
             'http.request.header.accept': [expect.any(String)],
             'http.request.header.accept-encoding': ['gzip, deflate, br, zstd'],
             'http.request.header.accept-language': ['en-US'],

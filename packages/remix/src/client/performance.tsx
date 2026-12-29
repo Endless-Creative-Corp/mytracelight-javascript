@@ -9,13 +9,26 @@ import {
   PAGELOAD_SPAN_NAME_FALLBACK,
 } from '@mytracelight/core';
 import { isNodeEnv } from '@mytracelight/core/server';
-import type { BrowserClient, browserTracingIntegration as originalBrowserTracingIntegration } from '@mytracelight/react';
-import { getClient, startBrowserTracingNavigationSpan, startBrowserTracingPageLoadSpan, WINDOW } from '@mytracelight/react';
+import type {
+  BrowserClient,
+  browserTracingIntegration as originalBrowserTracingIntegration,
+} from '@mytracelight/react';
+import {
+  getClient,
+  startBrowserTracingNavigationSpan,
+  startBrowserTracingPageLoadSpan,
+  WINDOW,
+} from '@mytracelight/react';
 import * as React from 'react';
 import { DEBUG_BUILD } from '../utils/debug-build';
 import { hasManifest, maybeParameterizeRemixRoute } from './remixRouteParameterization';
-import { SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION, PAGELOAD } from '@mytracelight/conventions/op';
 
 export type Params<Key extends string = string> = {
   readonly [key in Key]: string | undefined;
@@ -102,9 +115,9 @@ export function startPageloadSpan(client: Client): void {
     // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
     name: source === 'route' || !hasSpanStreamingEnabled(client) ? spanName : PAGELOAD_SPAN_NAME_FALLBACK,
     attributes: {
-      [SENTRY_OP]: PAGELOAD,
-      [SENTRY_ORIGIN]: 'auto.pageload.remix',
-      [SENTRY_SEGMENT_NAME_SOURCE]: source,
+      [MYTRACELIGHT_OP]: PAGELOAD,
+      [MYTRACELIGHT_ORIGIN]: 'auto.pageload.remix',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
       ...(source === 'route' && { [URL_TEMPLATE]: spanName }),
     },
   };
@@ -127,9 +140,9 @@ function startNavigationSpan(matches: RouteMatch<string>[], location: ReturnType
     // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
     name: source === 'route' || !hasSpanStreamingEnabled(client) ? name : NAVIGATION_SPAN_NAME_FALLBACK,
     attributes: {
-      [SENTRY_OP]: NAVIGATION,
-      [SENTRY_ORIGIN]: 'auto.navigation.remix',
-      [SENTRY_SEGMENT_NAME_SOURCE]: source,
+      [MYTRACELIGHT_OP]: NAVIGATION,
+      [MYTRACELIGHT_ORIGIN]: 'auto.navigation.remix',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
       ...(source === 'route' && { [URL_TEMPLATE]: name }),
     },
   };
@@ -190,7 +203,7 @@ export function withMyTraceLight<P extends Record<string, unknown>, R extends Re
             const client = getClient();
             const isUnparameterizedStreamedPageload = source !== 'route' && !!client && hasSpanStreamingEnabled(client);
             transaction.updateName(isUnparameterizedStreamedPageload ? PAGELOAD_SPAN_NAME_FALLBACK : name);
-            transaction.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source);
+            transaction.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source);
             if (source === 'route') {
               transaction.setAttribute(URL_TEMPLATE, name);
             }

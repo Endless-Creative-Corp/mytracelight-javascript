@@ -1,4 +1,4 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import type { SpanJSON, StreamedSpanJSON, TransactionEvent } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import {
@@ -47,8 +47,8 @@ describe('svelteKitSpansIntegration', () => {
     expect(event.spans).toHaveLength(1);
     expect(event.spans?.[0]?.op).toBe('function');
     expect(event.spans?.[0]?.origin).toBe('auto.http.sveltekit');
-    expect(event.spans?.[0]?.data[SENTRY_OP]).toBe('function');
-    expect(event.spans?.[0]?.data[SENTRY_ORIGIN]).toBe('auto.http.sveltekit');
+    expect(event.spans?.[0]?.data[MYTRACELIGHT_OP]).toBe('function');
+    expect(event.spans?.[0]?.data[MYTRACELIGHT_ORIGIN]).toBe('auto.http.sveltekit');
   });
 
   describe('_enhanceKitSpan', () => {
@@ -75,8 +75,8 @@ describe('svelteKitSpansIntegration', () => {
 
       expect(span.op).toBe(op);
       expect(span.origin).toBe(origin);
-      expect(span.data[SENTRY_OP]).toBe(op);
-      expect(span.data[SENTRY_ORIGIN]).toBe(origin);
+      expect(span.data[MYTRACELIGHT_OP]).toBe(op);
+      expect(span.data[MYTRACELIGHT_ORIGIN]).toBe(origin);
     });
 
     it("doesn't change spans from other origins", () => {
@@ -89,8 +89,8 @@ describe('svelteKitSpansIntegration', () => {
 
       expect(span.op).toBeUndefined();
       expect(span.origin).toBeUndefined();
-      expect(span.data[SENTRY_OP]).toBeUndefined();
-      expect(span.data[SENTRY_ORIGIN]).toBeUndefined();
+      expect(span.data[MYTRACELIGHT_OP]).toBeUndefined();
+      expect(span.data[MYTRACELIGHT_ORIGIN]).toBeUndefined();
     });
 
     it("doesn't overwrite the sveltekit.handle.root span", () => {
@@ -99,8 +99,8 @@ describe('svelteKitSpansIntegration', () => {
         op: 'http.server',
         origin: 'auto.http.sveltekit',
         data: {
-          [SENTRY_OP]: 'http.server',
-          [SENTRY_ORIGIN]: 'auto.http.sveltekit',
+          [MYTRACELIGHT_OP]: 'http.server',
+          [MYTRACELIGHT_ORIGIN]: 'auto.http.sveltekit',
         },
         span_id: '123',
         trace_id: 'abc',
@@ -109,8 +109,8 @@ describe('svelteKitSpansIntegration', () => {
 
       _enhanceKitSpan(rootHandleSpan);
 
-      expect(rootHandleSpan.data[SENTRY_OP]).toBe('http.server');
-      expect(rootHandleSpan.data[SENTRY_ORIGIN]).toBe('auto.http.sveltekit');
+      expect(rootHandleSpan.data[MYTRACELIGHT_OP]).toBe('http.server');
+      expect(rootHandleSpan.data[MYTRACELIGHT_ORIGIN]).toBe('auto.http.sveltekit');
       expect(rootHandleSpan.op).toBe('http.server');
       expect(rootHandleSpan.origin).toBe('auto.http.sveltekit');
     });
@@ -119,8 +119,8 @@ describe('svelteKitSpansIntegration', () => {
       const span = {
         description: 'someOtherSpan',
         data: {
-          [SENTRY_OP]: 'db',
-          [SENTRY_ORIGIN]: 'auto.db.pg',
+          [MYTRACELIGHT_OP]: 'db',
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.pg',
         },
         op: 'db',
         origin: 'auto.db.pg',
@@ -133,8 +133,8 @@ describe('svelteKitSpansIntegration', () => {
 
       expect(span.op).toBe('db');
       expect(span.origin).toBe('auto.db.pg');
-      expect(span.data[SENTRY_OP]).toBe('db');
-      expect(span.data[SENTRY_ORIGIN]).toBe('auto.db.pg');
+      expect(span.data[MYTRACELIGHT_OP]).toBe('db');
+      expect(span.data[MYTRACELIGHT_ORIGIN]).toBe('auto.db.pg');
     });
 
     it("doesn't overwrite already set ops or origins on sveltekit spans", () => {
@@ -143,7 +143,7 @@ describe('svelteKitSpansIntegration', () => {
         description: 'sveltekit.resolve',
         origin: 'auto.custom.origin',
         data: {
-          [SENTRY_OP]: 'custom.op',
+          [MYTRACELIGHT_OP]: 'custom.op',
         },
         span_id: '123',
         trace_id: 'abc',
@@ -153,7 +153,7 @@ describe('svelteKitSpansIntegration', () => {
       _enhanceKitSpan(span);
 
       expect(span.origin).toBe('auto.custom.origin');
-      expect(span.data[SENTRY_OP]).toBe('custom.op');
+      expect(span.data[MYTRACELIGHT_OP]).toBe('custom.op');
     });
 
     it('overwrites previously set "manual" origins on sveltekit spans', () => {
@@ -162,7 +162,7 @@ describe('svelteKitSpansIntegration', () => {
         description: 'sveltekit.resolve',
         origin: 'manual',
         data: {
-          [SENTRY_OP]: 'custom.op',
+          [MYTRACELIGHT_OP]: 'custom.op',
         },
         span_id: '123',
         trace_id: 'abc',
@@ -172,7 +172,7 @@ describe('svelteKitSpansIntegration', () => {
       _enhanceKitSpan(span);
 
       expect(span.origin).toBe('auto.http.sveltekit');
-      expect(span.data[SENTRY_OP]).toBe('custom.op');
+      expect(span.data[MYTRACELIGHT_OP]).toBe('custom.op');
     });
   });
 
@@ -204,9 +204,9 @@ describe('svelteKitSpansIntegration', () => {
 
       _enhanceKitSpanStreamed(span);
 
-      expect(span.attributes?.[SENTRY_OP]).toBe(op);
-      expect(span.attributes?.[SENTRY_ORIGIN]).toBe(origin);
-      expect(span.attributes?.['sentry.description']).toBe(spanName);
+      expect(span.attributes?.[MYTRACELIGHT_OP]).toBe(op);
+      expect(span.attributes?.[MYTRACELIGHT_ORIGIN]).toBe(origin);
+      expect(span.attributes?.['mytracelight.description']).toBe(spanName);
     });
 
     it("doesn't change spans from other origins", () => {
@@ -214,39 +214,39 @@ describe('svelteKitSpansIntegration', () => {
 
       _enhanceKitSpanStreamed(span);
 
-      expect(span.attributes?.[SENTRY_OP]).toBeUndefined();
-      expect(span.attributes?.[SENTRY_ORIGIN]).toBeUndefined();
-      expect(span.attributes?.['sentry.description']).toBeUndefined();
+      expect(span.attributes?.[MYTRACELIGHT_OP]).toBeUndefined();
+      expect(span.attributes?.[MYTRACELIGHT_ORIGIN]).toBeUndefined();
+      expect(span.attributes?.['mytracelight.description']).toBeUndefined();
     });
 
     it("doesn't overwrite the sveltekit.handle.root span", () => {
       const rootHandleSpan = makeStreamedSpan({
         name: 'sveltekit.handle.root',
         attributes: {
-          [SENTRY_OP]: 'http.server',
-          [SENTRY_ORIGIN]: 'auto.http.sveltekit',
+          [MYTRACELIGHT_OP]: 'http.server',
+          [MYTRACELIGHT_ORIGIN]: 'auto.http.sveltekit',
         },
       });
 
       _enhanceKitSpanStreamed(rootHandleSpan);
 
-      expect(rootHandleSpan.attributes?.[SENTRY_OP]).toBe('http.server');
-      expect(rootHandleSpan.attributes?.[SENTRY_ORIGIN]).toBe('auto.http.sveltekit');
+      expect(rootHandleSpan.attributes?.[MYTRACELIGHT_OP]).toBe('http.server');
+      expect(rootHandleSpan.attributes?.[MYTRACELIGHT_ORIGIN]).toBe('auto.http.sveltekit');
     });
 
     it("doesn't enhance unrelated spans", () => {
       const span = makeStreamedSpan({
         name: 'someOtherSpan',
         attributes: {
-          [SENTRY_OP]: 'db',
-          [SENTRY_ORIGIN]: 'auto.db.pg',
+          [MYTRACELIGHT_OP]: 'db',
+          [MYTRACELIGHT_ORIGIN]: 'auto.db.pg',
         },
       });
 
       _enhanceKitSpanStreamed(span);
 
-      expect(span.attributes?.[SENTRY_OP]).toBe('db');
-      expect(span.attributes?.[SENTRY_ORIGIN]).toBe('auto.db.pg');
+      expect(span.attributes?.[MYTRACELIGHT_OP]).toBe('db');
+      expect(span.attributes?.[MYTRACELIGHT_ORIGIN]).toBe('auto.db.pg');
     });
 
     it("doesn't overwrite already set ops or origins on sveltekit spans", () => {
@@ -254,41 +254,41 @@ describe('svelteKitSpansIntegration', () => {
       const span = makeStreamedSpan({
         name: 'sveltekit.resolve',
         attributes: {
-          [SENTRY_OP]: 'custom.op',
-          [SENTRY_ORIGIN]: 'auto.custom.origin',
+          [MYTRACELIGHT_OP]: 'custom.op',
+          [MYTRACELIGHT_ORIGIN]: 'auto.custom.origin',
         },
       });
 
       _enhanceKitSpanStreamed(span);
 
-      expect(span.attributes?.[SENTRY_OP]).toBe('custom.op');
-      expect(span.attributes?.[SENTRY_ORIGIN]).toBe('auto.custom.origin');
+      expect(span.attributes?.[MYTRACELIGHT_OP]).toBe('custom.op');
+      expect(span.attributes?.[MYTRACELIGHT_ORIGIN]).toBe('auto.custom.origin');
     });
 
     it("doesn't overwrite an already set description", () => {
       const span = makeStreamedSpan({
         name: 'sveltekit.load',
-        attributes: { 'sentry.description': 'my custom description' },
+        attributes: { 'mytracelight.description': 'my custom description' },
       });
 
       _enhanceKitSpanStreamed(span);
 
-      expect(span.attributes?.['sentry.description']).toBe('my custom description');
+      expect(span.attributes?.['mytracelight.description']).toBe('my custom description');
     });
 
     it('overwrites previously set "manual" origins on sveltekit spans', () => {
       const span = makeStreamedSpan({
         name: 'sveltekit.resolve',
         attributes: {
-          [SENTRY_OP]: 'custom.op',
-          [SENTRY_ORIGIN]: 'manual',
+          [MYTRACELIGHT_OP]: 'custom.op',
+          [MYTRACELIGHT_ORIGIN]: 'manual',
         },
       });
 
       _enhanceKitSpanStreamed(span);
 
-      expect(span.attributes?.[SENTRY_OP]).toBe('custom.op');
-      expect(span.attributes?.[SENTRY_ORIGIN]).toBe('auto.http.sveltekit');
+      expect(span.attributes?.[MYTRACELIGHT_OP]).toBe('custom.op');
+      expect(span.attributes?.[MYTRACELIGHT_ORIGIN]).toBe('auto.http.sveltekit');
     });
   });
 });

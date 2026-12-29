@@ -5,16 +5,16 @@ test.describe('Trace propagation', () => {
   test('should inject metatags in ssr pageload', async ({ page }) => {
     await page.goto('/');
 
-    const mytracelightTraceContent = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+    const mytracelightTraceContent = await page.getAttribute('meta[name="mytracelight-trace"]', 'content');
     expect(mytracelightTraceContent).toBeDefined();
     expect(mytracelightTraceContent).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-[01]$/);
 
     const baggageContent = await page.getAttribute('meta[name="baggage"]', 'content');
     expect(baggageContent).toBeDefined();
-    expect(baggageContent).toContain('sentry-environment=qa');
-    expect(baggageContent).toContain('sentry-public_key=');
-    expect(baggageContent).toContain('sentry-trace_id=');
-    expect(baggageContent).toContain('sentry-sampled=');
+    expect(baggageContent).toContain('mytracelight-environment=qa');
+    expect(baggageContent).toContain('mytracelight-public_key=');
+    expect(baggageContent).toContain('mytracelight-trace_id=');
+    expect(baggageContent).toContain('mytracelight-sampled=');
   });
 
   test('should have trace connection between server and client', async ({ page }) => {

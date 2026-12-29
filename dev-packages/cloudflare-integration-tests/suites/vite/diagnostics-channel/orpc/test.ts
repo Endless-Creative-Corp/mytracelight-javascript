@@ -1,5 +1,5 @@
-import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { RPC } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { RPC } from '@mytracelight/conventions/op';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
 
@@ -21,13 +21,13 @@ it('records one span for a procedure call and names the transaction after the pr
 
   const spans = await spansPromise;
   expect(spans.find(span => span.is_segment)?.name).toBe('POST planet/find');
-  expect(spans.filter(span => span.attributes?.[SENTRY_ORIGIN]?.value === ORIGIN.value)).toEqual([
+  expect(spans.filter(span => span.attributes?.[MYTRACELIGHT_ORIGIN]?.value === ORIGIN.value)).toEqual([
     expect.objectContaining({
       name: 'planet/find',
       is_segment: false,
       attributes: expect.objectContaining({
-        [SENTRY_OP]: { type: 'string', value: RPC },
-        [SENTRY_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: { type: 'string', value: RPC },
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
         'rpc.method': { type: 'string', value: 'planet/find' },
       }),
     }),

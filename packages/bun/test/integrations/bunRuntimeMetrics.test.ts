@@ -67,9 +67,9 @@ describe('bunRuntimeMetricsIntegration', () => {
     });
   });
 
-  const ORIGIN = { attributes: { 'sentry.origin': 'auto.bun.runtime_metrics' } };
-  const BYTE = { unit: 'byte', attributes: { 'sentry.origin': 'auto.bun.runtime_metrics' } };
-  const SECOND = { unit: 'second', attributes: { 'sentry.origin': 'auto.bun.runtime_metrics' } };
+  const ORIGIN = { attributes: { 'mytracelight.origin': 'auto.bun.runtime_metrics' } };
+  const BYTE = { unit: 'byte', attributes: { 'mytracelight.origin': 'auto.bun.runtime_metrics' } };
+  const SECOND = { unit: 'second', attributes: { 'mytracelight.origin': 'auto.bun.runtime_metrics' } };
 
   describe('metric collection — defaults', () => {
     it('emits cpu utilization (default on)', () => {

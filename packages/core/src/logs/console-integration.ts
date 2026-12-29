@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { getClient } from '../currentScopes';
 import { addConsoleInstrumentationHandler } from '../instrument/console';
 import { defineIntegration } from '../integration';
@@ -17,7 +17,7 @@ interface CaptureConsoleOptions {
 const INTEGRATION_NAME = 'ConsoleLogs' as const;
 
 const DEFAULT_ATTRIBUTES = {
-  [SENTRY_ORIGIN]: 'auto.log.console',
+  [MYTRACELIGHT_ORIGIN]: 'auto.log.console',
 };
 
 const _consoleLoggingIntegration = ((options: Partial<CaptureConsoleOptions> = {}) => {
@@ -59,7 +59,7 @@ const _consoleLoggingIntegration = ((options: Partial<CaptureConsoleOptions> = {
           const remainingArgs = args.slice(remainingArgsStartIndex);
 
           remainingArgs.forEach((arg, index) => {
-            attributes[`sentry.message.parameter.${index}`] = normalize(arg, normalizeDepth, normalizeMaxBreadth);
+            attributes[`mytracelight.message.parameter.${index}`] = normalize(arg, normalizeDepth, normalizeMaxBreadth);
           });
         } else {
           // Fallback: template + parameters when first arg is a string without substitutions
@@ -69,7 +69,7 @@ const _consoleLoggingIntegration = ((options: Partial<CaptureConsoleOptions> = {
           if (shouldGenerateTemplate) {
             const templateAttrs = createConsoleTemplateAttributes(firstArg, followingArgs);
             for (const [key, value] of Object.entries(templateAttrs)) {
-              attributes[key] = key.startsWith('sentry.message.parameter.')
+              attributes[key] = key.startsWith('mytracelight.message.parameter.')
                 ? normalize(value, normalizeDepth, normalizeMaxBreadth)
                 : value;
             }

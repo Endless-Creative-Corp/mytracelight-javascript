@@ -6,13 +6,13 @@ import {
   DB_QUERY_SUMMARY,
   DB_SYSTEM_NAME,
   DB_USER,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB } from '@mytracelight/conventions/op';
 import type { IntegrationFn, SpanAttributes } from '@mytracelight/core';
 import { defineIntegration, startInactiveSpan } from '@mytracelight/core';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
@@ -95,9 +95,9 @@ function instrumentClickhouse(): void {
       }
 
       const attributes: SpanAttributes = {
-        [SENTRY_OP]: DB,
-        [SENTRY_KIND]: 'client',
-        [SENTRY_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: DB,
+        [MYTRACELIGHT_KIND]: 'client',
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
         ...getConnectionAttributes(data.self?.connectionParams, params),
         ...(method === 'insert'
           ? getInsertAttributes(params)

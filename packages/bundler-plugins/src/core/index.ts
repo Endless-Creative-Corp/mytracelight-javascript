@@ -14,7 +14,6 @@ export function isJsFile(fileName: string): boolean {
  *
  * This is necessary to handle Vite's MPA (multi-page application) mode where
  * HTML entry points create "facade" chunks that should not contain injected code.
- * See: https://github.com/Endless-Creative-Corp/mytracelight-javascript-bundler-plugins/issues/829
  *
  * However, in SPA mode, the main bundle also has an HTML facade but contains
  * substantial application code. We should NOT skip injection for these bundles.
@@ -96,7 +95,7 @@ export { createComponentNameAnnotateHooks } from './component-annotate-hooks';
 
 export function getDebugIdSnippet(debugId: string): CodeInjection {
   return new CodeInjection(
-    `var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="${debugId}",e._sentryDebugIdIdentifier="sentry-dbid-${debugId}");`,
+    `var n=(new e.Error).stack;n&&(e._mytracelightDebugIds=e._mytracelightDebugIds||{},e._mytracelightDebugIds[n]="${debugId}",e._mytracelightDebugIdIdentifier="mytracelight-dbid-${debugId}");`,
   );
 }
 

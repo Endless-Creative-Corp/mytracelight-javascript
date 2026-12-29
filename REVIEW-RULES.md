@@ -21,12 +21,12 @@ These sections of the root `AGENTS.md` are checks: "Architecture", "Coding Stand
 
 - `sdk/require-exception-mechanism` checks that `mechanism.handled` and `mechanism.type` are set. Check that the `type` value follows the rule in `sdk-rules.md`.
 - Flag a direct `console.*` call in SDK source. Use `DEBUG_BUILD && debug.*` for SDK diagnostics, and `consoleSandbox(() => console.warn(...))` for a warning that the user must see.
-- Automatic structured logs set `sentry.origin` with an origin that follows the span origin rule.
+- Automatic structured logs set `mytracelight.origin` with an origin that follows the span origin rule.
 
 **Spans and attributes**
 
-- Flag a hard-coded attribute name or span op when `@sentry/conventions` exports a constant for it. Use the constant from `@sentry/conventions/attributes` or `@sentry/conventions/op`. The same rule for tests is under "Tests".
-- A new attribute or op that is not in `@sentry/conventions` needs a link to the conventions PR that adds it. Ask for the link.
+- Flag a hard-coded attribute name or span op when `@mytracelight/conventions` exports a constant for it. Use the constant from `@mytracelight/conventions/attributes` or `@mytracelight/conventions/op`. The same rule for tests is under "Tests".
+- A new attribute or op that is not in `@mytracelight/conventions` belongs in `packages/conventions`. Ask for it to be added there.
 - Flag `span.setAttribute(s)` right after the span starts when the value was known at the start. Pass it in the `attributes` option of `startSpan`, `startSpanManual`, `startInactiveSpan`, or `startIdleSpan`, because `tracesSampler` and `ignoreSpans` see only the start attributes.
 
 **Platform-safe code**
@@ -47,7 +47,7 @@ These sections of the root `AGENTS.md` are checks: "Architecture", "Coding Stand
 
 These rules apply to each test file: unit tests, and each test and test app in `dev-packages/`.
 
-- Flag a hard-coded attribute name or span op when `@sentry/conventions` exports a constant for it, also in an E2E test or a test app. Use the constant from `@sentry/conventions/attributes` or `@sentry/conventions/op`.
+- Flag a hard-coded attribute name or span op when `@mytracelight/conventions` exports a constant for it, also in an E2E test or a test app. Use the constant from `@mytracelight/conventions/attributes` or `@mytracelight/conventions/op`.
 - A `fix` PR has a unit, integration, or E2E test that fails without the fix. A `feat` PR has at least one integration or E2E test.
 - Flag a test that passes without the change: it asserts only that nothing threw, or it checks a payload with `expect.objectContaining` and has no assertion for the data that the change adds or removes.
 - Flag a test that waits for a request only after the action that sends it, or that depends on the order of envelopes that can arrive in any order, or that sleeps for a fixed time. Start the wait before the action, and wait on a concrete event. A short fixed wait that proves that something did not happen is fine.

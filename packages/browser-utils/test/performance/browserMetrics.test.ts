@@ -1,4 +1,8 @@
-import { _HTTP_RESPONSE_DELIVERY_TYPE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  _HTTP_RESPONSE_DELIVERY_TYPE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import { getClient, getMainCarrier, MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -238,8 +242,8 @@ describe('_addResourceSpans', () => {
         start_timestamp: startTimestamp,
         end_timestamp: startTimestamp + duration,
         attributes: {
-          [SENTRY_OP]: 'resource.css',
-          [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
+          [MYTRACELIGHT_OP]: 'resource.css',
+          [MYTRACELIGHT_ORIGIN]: 'auto.resource.browser.metrics',
           ['http.response.body.decoded_size']: entry.decodedBodySize,
           ['http.response.body.size']: entry.encodedBodySize,
           ['http.response.size']: entry.transferSize,
@@ -368,7 +372,7 @@ describe('_addResourceSpans', () => {
       _addResourceSpans(span, entry, 'https://example.com/assets/to/me', 123, 234);
 
       expect(spans).toHaveLength(i + 1);
-      expect(spanToJSON(spans[i]!).attributes).toEqual(expect.objectContaining({ [SENTRY_OP]: op }));
+      expect(spanToJSON(spans[i]!).attributes).toEqual(expect.objectContaining({ [MYTRACELIGHT_OP]: op }));
     }
   });
 
@@ -413,7 +417,7 @@ describe('_addResourceSpans', () => {
     expect(spans).toHaveLength(table.length - ignoredResourceSpans.length);
     const spanOps = new Set(
       spans.map(s => {
-        return spanToJSON(s).attributes['sentry.op'];
+        return spanToJSON(s).attributes['mytracelight.op'];
       }),
     );
     expect(spanOps).toEqual(new Set(['resource.css', 'resource.image']));
@@ -441,8 +445,8 @@ describe('_addResourceSpans', () => {
     expect(spanToJSON(spans[0]!)).toEqual(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          [SENTRY_OP]: 'resource.css',
-          [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
+          [MYTRACELIGHT_OP]: 'resource.css',
+          [MYTRACELIGHT_ORIGIN]: 'auto.resource.browser.metrics',
           ['http.response.body.decoded_size']: entry.decodedBodySize,
           ['http.response.body.size']: entry.encodedBodySize,
           ['http.response.size']: entry.transferSize,
@@ -480,8 +484,8 @@ describe('_addResourceSpans', () => {
     expect(spanToJSON(spans[0]!)).toEqual(
       expect.objectContaining({
         attributes: expect.objectContaining({
-          [SENTRY_OP]: 'resource.css',
-          [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
+          [MYTRACELIGHT_OP]: 'resource.css',
+          [MYTRACELIGHT_ORIGIN]: 'auto.resource.browser.metrics',
           'server.address': 'example.com',
           'url.domain': 'example.com',
           'http.request.same_origin': true,
@@ -498,7 +502,6 @@ describe('_addResourceSpans', () => {
   });
 
   // resource sizes can be set as null on some browsers
-  // https://github.com/getsentry/sentry/pull/60601
   it('does not attach null resource sizes', () => {
     const spans: Span[] = [];
 
@@ -532,8 +535,8 @@ describe('_addResourceSpans', () => {
     expect(spanToJSON(spans[0]!)).toEqual(
       expect.objectContaining({
         attributes: {
-          [SENTRY_OP]: 'resource.css',
-          [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
+          [MYTRACELIGHT_OP]: 'resource.css',
+          [MYTRACELIGHT_ORIGIN]: 'auto.resource.browser.metrics',
           'server.address': 'example.com',
           'url.domain': 'example.com',
           'http.request.same_origin': true,
@@ -717,8 +720,8 @@ describe('_addNavigationSpans', () => {
       expect.arrayContaining([
         expect.objectContaining({
           attributes: {
-            'sentry.op': 'browser.dom_content_loaded_event',
-            'sentry.origin': 'auto.ui.browser.metrics',
+            'mytracelight.op': 'browser.dom_content_loaded_event',
+            'mytracelight.origin': 'auto.ui.browser.metrics',
             'url.full': 'https://santry.com/test?q=secret#frag',
           },
           name: 'https://santry.com/test?q=secret#frag',
@@ -727,8 +730,8 @@ describe('_addNavigationSpans', () => {
         }),
         expect.objectContaining({
           attributes: {
-            'sentry.op': 'browser.load_event',
-            'sentry.origin': 'auto.ui.browser.metrics',
+            'mytracelight.op': 'browser.load_event',
+            'mytracelight.origin': 'auto.ui.browser.metrics',
             'url.full': 'https://santry.com/test?q=secret#frag',
           },
           name: 'https://santry.com/test?q=secret#frag',
@@ -737,8 +740,8 @@ describe('_addNavigationSpans', () => {
         }),
         expect.objectContaining({
           attributes: {
-            'sentry.op': 'browser.connect',
-            'sentry.origin': 'auto.ui.browser.metrics',
+            'mytracelight.op': 'browser.connect',
+            'mytracelight.origin': 'auto.ui.browser.metrics',
             'url.full': 'https://santry.com/test?q=secret#frag',
           },
           name: 'https://santry.com/test?q=secret#frag',
@@ -747,8 +750,8 @@ describe('_addNavigationSpans', () => {
         }),
         expect.objectContaining({
           attributes: {
-            'sentry.op': 'browser.tls_ssl',
-            'sentry.origin': 'auto.ui.browser.metrics',
+            'mytracelight.op': 'browser.tls_ssl',
+            'mytracelight.origin': 'auto.ui.browser.metrics',
             'url.full': 'https://santry.com/test?q=secret#frag',
           },
           name: 'https://santry.com/test?q=secret#frag',
@@ -757,8 +760,8 @@ describe('_addNavigationSpans', () => {
         }),
         expect.objectContaining({
           attributes: {
-            'sentry.op': 'browser.cache',
-            'sentry.origin': 'auto.ui.browser.metrics',
+            'mytracelight.op': 'browser.cache',
+            'mytracelight.origin': 'auto.ui.browser.metrics',
             'url.full': 'https://santry.com/test?q=secret#frag',
           },
           name: 'https://santry.com/test?q=secret#frag',
@@ -767,8 +770,8 @@ describe('_addNavigationSpans', () => {
         }),
         expect.objectContaining({
           attributes: {
-            'sentry.op': 'browser.dns',
-            'sentry.origin': 'auto.ui.browser.metrics',
+            'mytracelight.op': 'browser.dns',
+            'mytracelight.origin': 'auto.ui.browser.metrics',
             'url.full': 'https://santry.com/test?q=secret#frag',
           },
           name: 'https://santry.com/test?q=secret#frag',
@@ -777,8 +780,8 @@ describe('_addNavigationSpans', () => {
         }),
         expect.objectContaining({
           attributes: {
-            'sentry.op': 'browser.request',
-            'sentry.origin': 'auto.ui.browser.metrics',
+            'mytracelight.op': 'browser.request',
+            'mytracelight.origin': 'auto.ui.browser.metrics',
             'url.full': 'https://santry.com/test?q=secret#frag',
           },
           name: 'https://santry.com/test?q=secret#frag',
@@ -787,8 +790,8 @@ describe('_addNavigationSpans', () => {
         }),
         expect.objectContaining({
           attributes: {
-            'sentry.op': 'browser.response',
-            'sentry.origin': 'auto.ui.browser.metrics',
+            'mytracelight.op': 'browser.response',
+            'mytracelight.origin': 'auto.ui.browser.metrics',
             'url.full': 'https://santry.com/test?q=secret#frag',
           },
           name: 'https://santry.com/test?q=secret#frag',
@@ -798,8 +801,8 @@ describe('_addNavigationSpans', () => {
         expect.objectContaining({
           attributes: {
             'http.redirect_count': 2,
-            'sentry.op': 'browser.redirect',
-            'sentry.origin': 'auto.ui.browser.metrics',
+            'mytracelight.op': 'browser.redirect',
+            'mytracelight.origin': 'auto.ui.browser.metrics',
             'url.full': 'https://santry.com/test?q=secret#frag',
           },
           name: 'https://santry.com/test?q=secret#frag',
@@ -852,7 +855,7 @@ describe('_addNavigationSpans', () => {
       // `unloadEventStart`/`End` are 0 in the shared entry, so that span is never created.
       _addNavigationSpans(pageloadSpan, { ...entry, unloadEventStart: 1, unloadEventEnd: 2 }, true);
 
-      const spanJson = spans.map(spanToJSON).find(span => span.attributes[SENTRY_OP] === op);
+      const spanJson = spans.map(spanToJSON).find(span => span.attributes[MYTRACELIGHT_OP] === op);
 
       expect(spanJson?.name).toBe(expectedName);
       expect(spanJson?.attributes['url.full']).toBe('https://santry.com/test?q=secret#frag');

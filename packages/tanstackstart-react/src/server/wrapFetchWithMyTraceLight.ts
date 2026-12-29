@@ -24,7 +24,7 @@ function addMetaTagToHead(htmlChunk: string, metaTagsStr: string): string {
     return htmlChunk;
   }
 
-  if (htmlChunk.includes('"sentry-trace"')) {
+  if (htmlChunk.includes('"mytracelight-trace"')) {
     return htmlChunk;
   }
 
@@ -142,7 +142,10 @@ export function wrapFetchWithMyTraceLight(serverEntry: ServerEntry): ServerEntry
           const sdk = getClient()?.getOptions()._metadata?.sdk;
           if (sdk && sdk.name !== SDK_NAME) {
             sdk.name = SDK_NAME;
-            sdk.packages = [{ name: 'npm:@mytracelight/tanstackstart-react', version: SDK_VERSION }, ...(sdk.packages || [])];
+            sdk.packages = [
+              { name: 'npm:@mytracelight/tanstackstart-react', version: SDK_VERSION },
+              ...(sdk.packages || []),
+            ];
           }
 
           const request: Request = args[0];

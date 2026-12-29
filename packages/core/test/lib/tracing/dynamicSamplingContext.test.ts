@@ -25,7 +25,7 @@ import type { DynamicSamplingContext } from '../../../src/types/envelope';
 import type { Span, SpanContextData } from '../../../src/types/span';
 import type { TransactionSource } from '../../../src/types/transaction';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 
 describe('getDynamicSamplingContextFromSpan', () => {
   beforeEach(() => {
@@ -61,8 +61,8 @@ describe('getDynamicSamplingContextFromSpan', () => {
           traceFlags: 0,
           traceState: {
             get(key: string) {
-              if (key === 'sentry.dsc') {
-                return 'sentry-environment=myEnv2';
+              if (key === 'mytracelight.dsc') {
+                return 'mytracelight-environment=myEnv2';
               } else {
                 return undefined;
               }
@@ -112,7 +112,7 @@ describe('getDynamicSamplingContextFromSpan', () => {
 
     // Setting the attribute should overwrite the computed values
     rootSpan.setAttribute(SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE, 0.56);
-    rootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    rootSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
 
     const dynamicSamplingContext = getDynamicSamplingContextFromSpan(rootSpan);
 
@@ -154,7 +154,7 @@ describe('getDynamicSamplingContextFromSpan', () => {
       name: 'tx',
       attributes: {
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 0.56,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       },
       sampled: true,
     });
@@ -179,7 +179,7 @@ describe('getDynamicSamplingContextFromSpan', () => {
       const rootSpan = new MyTraceLightSpan({
         name: 'tx',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
           [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 0.56,
         },
       });
@@ -195,11 +195,11 @@ describe('getDynamicSamplingContextFromSpan', () => {
       const rootSpan = startInactiveSpan({
         name: 'tx',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: source,
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
         },
       });
 
-      rootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, source);
+      rootSpan.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, source);
 
       const dsc = getDynamicSamplingContextFromSpan(rootSpan);
 
@@ -273,7 +273,7 @@ describe('getDynamicSamplingContextFromSpan when continuing a trace without an i
 
   function getDscOfContinuedSpan(mytracelightTrace: string, baggage?: string): Partial<DynamicSamplingContext> {
     return continueTrace({ mytracelightTrace, baggage }, () =>
-      startSpan({ name: 'GET /users/:id', attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'route' } }, span =>
+      startSpan({ name: 'GET /users/:id', attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route' } }, span =>
         getDynamicSamplingContextFromSpan(span),
       ),
     );
@@ -351,7 +351,7 @@ describe('getDynamicSamplingContextFromSpan when continuing a trace without an i
 
     const dsc = getDscOfContinuedSpan(
       `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
-      'sentry-trace_id=12312012123120121231201212312012,sentry-environment=upstream,sentry-sample_rate=0.3,sentry-sampled=true,sentry-sample_rand=0.1',
+      'mytracelight-trace_id=12312012123120121231201212312012,mytracelight-environment=upstream,mytracelight-sample_rate=0.3,mytracelight-sampled=true,mytracelight-sample_rand=0.1',
     );
 
     expect(dsc).toStrictEqual({

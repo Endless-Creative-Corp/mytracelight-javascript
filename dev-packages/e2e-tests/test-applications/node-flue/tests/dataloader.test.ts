@@ -5,7 +5,7 @@ import { newConversationId, runAgentTurn } from './utils';
 const APP = 'node-flue';
 
 const isDataloaderSpan = (span: { attributes?: Record<string, { value?: unknown }> }): boolean =>
-  span.attributes?.['sentry.origin']?.value === 'auto.db.dataloader';
+  span.attributes?.['mytracelight.origin']?.value === 'auto.db.dataloader';
 
 /**
  * `dataloader` is instrumented through orchestrion, a module transform, so it only produces spans

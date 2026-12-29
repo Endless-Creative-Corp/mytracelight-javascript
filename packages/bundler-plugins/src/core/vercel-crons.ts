@@ -3,7 +3,7 @@ import * as path from 'path';
 
 /**
  * Reads the cron jobs of `vercel.json` when the build runs on Vercel. The SDKs inject the result into the server
- * bundle as `globalThis._sentryVercelCronsConfig`, where `vercelCronsIntegration` reads it.
+ * bundle as `globalThis._mytracelightVercelCronsConfig`, where `vercelCronsIntegration` reads it.
  *
  * @returns the JSON of the `crons` array, or `undefined` when there are no cron jobs to monitor.
  */
@@ -18,7 +18,10 @@ export function readVercelCronsJson(rootDir: string): string | undefined {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
       // oxlint-disable-next-line sdk/no-unsandboxed-console -- build-time plugin output
-      console.warn('[MyTraceLight] Could not read the cron jobs of vercel.json. Vercel Cron Jobs are not monitored.', error);
+      console.warn(
+        '[MyTraceLight] Could not read the cron jobs of vercel.json. Vercel Cron Jobs are not monitored.',
+        error,
+      );
     }
     return undefined;
   }

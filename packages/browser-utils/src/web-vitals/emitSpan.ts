@@ -2,17 +2,17 @@ import type { Integration, Span, SpanAttributes } from '@mytracelight/core';
 import { getClient, getCurrentScope, getRootSpan, spanToJSON } from '@mytracelight/core';
 import { startInactiveSpan } from '@mytracelight/core/browser';
 import {
-  SENTRY_EXCLUSIVE_TIME,
+  MYTRACELIGHT_EXCLUSIVE_TIME,
   BROWSER_NAVIGATION_ID,
   BROWSER_NAVIGATION_TYPE,
-  SENTRY_REPLAY_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_TRANSACTION,
+  MYTRACELIGHT_REPLAY_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_TRANSACTION,
   USER_AGENT_ORIGINAL,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_PAGELOAD_SPAN_ID,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_PAGELOAD_SPAN_ID,
+} from '@mytracelight/conventions/attributes';
 import { WINDOW } from '../types';
 import type { MetricNavigationType } from '../instrumentation/performanceObserver';
 
@@ -87,21 +87,21 @@ export function _emitWebVitalSpan(options: WebVitalSpanOptions): void {
   const segmentName = segmentSpan ? spanToJSON(segmentSpan).name : getCurrentScope().getScopeData().transactionName;
 
   const attributes: SpanAttributes = {
-    [SENTRY_ORIGIN]: origin,
-    [SENTRY_OP]: op,
-    [SENTRY_EXCLUSIVE_TIME]: 0,
+    [MYTRACELIGHT_ORIGIN]: origin,
+    [MYTRACELIGHT_OP]: op,
+    [MYTRACELIGHT_EXCLUSIVE_TIME]: 0,
     [`browser.web_vital.${metricName}.value`]: value,
     // oxlint-disable-next-line typescript-eslint/no-deprecated
-    [SENTRY_TRANSACTION]: segmentName,
-    [SENTRY_SEGMENT_NAME]: segmentName,
+    [MYTRACELIGHT_TRANSACTION]: segmentName,
+    [MYTRACELIGHT_SEGMENT_NAME]: segmentName,
     // Web vital score calculation relies on the user agent
     [USER_AGENT_ORIGINAL]: WINDOW.navigator?.userAgent,
     ...passedAttributes,
   };
 
-  if (parentSpan && spanToJSON(parentSpan).attributes[SENTRY_OP] === 'pageload') {
+  if (parentSpan && spanToJSON(parentSpan).attributes[MYTRACELIGHT_OP] === 'pageload') {
     // for LCP and CLS, we collect the pageload span id as an attribute
-    attributes[SENTRY_PAGELOAD_SPAN_ID] = parentSpan.spanContext().spanId;
+    attributes[MYTRACELIGHT_PAGELOAD_SPAN_ID] = parentSpan.spanContext().spanId;
   }
 
   if (softNavigationId != null) {
@@ -150,9 +150,9 @@ function getReplayAttributes(): SpanAttributes {
   }
 
   return {
-    [SENTRY_REPLAY_ID]: replayId,
-    // Not the `MYTRACELIGHT_REPLAY_IS_BUFFERING` convention: that one has no `sentry._internal.` prefix, and
+    [MYTRACELIGHT_REPLAY_ID]: replayId,
+    // Not the `MYTRACELIGHT_REPLAY_IS_BUFFERING` convention: that one has no `mytracelight._internal.` prefix, and
     // the rest of the SDK sets the prefixed key (see `logs/internal.ts`, `metrics/internal.ts`).
-    'sentry._internal.replay_is_buffering': replay?.getRecordingMode() === 'buffer' ? true : undefined,
+    'mytracelight._internal.replay_is_buffering': replay?.getRecordingMode() === 'buffer' ? true : undefined,
   };
 }

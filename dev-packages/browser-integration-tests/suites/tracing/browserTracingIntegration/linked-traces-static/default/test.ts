@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../../utils/helpers';
 
@@ -41,13 +41,13 @@ mytracelightTest("navigation spans link back to previous trace's root span", asy
       span_id: pageloadTraceContext?.span_id,
       sampled: true,
       attributes: {
-        [SENTRY_LINK_TYPE]: 'previous_trace',
+        [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
       },
     },
   ]);
 
   expect(navigation1TraceContext?.data).toMatchObject({
-    'sentry.previous_trace': `${pageloadTraceId}-${pageloadTraceContext?.span_id}-1`,
+    'mytracelight.previous_trace': `${pageloadTraceId}-${pageloadTraceContext?.span_id}-1`,
   });
 
   expect(navigation2TraceContext?.links).toEqual([
@@ -56,13 +56,13 @@ mytracelightTest("navigation spans link back to previous trace's root span", asy
       span_id: navigation1TraceContext?.span_id,
       sampled: true,
       attributes: {
-        [SENTRY_LINK_TYPE]: 'previous_trace',
+        [MYTRACELIGHT_LINK_TYPE]: 'previous_trace',
       },
     },
   ]);
 
   expect(navigation2TraceContext?.data).toMatchObject({
-    'sentry.previous_trace': `${navigation1TraceId}-${navigation1TraceContext?.span_id}-1`,
+    'mytracelight.previous_trace': `${navigation1TraceId}-${navigation1TraceContext?.span_id}-1`,
   });
 
   expect(pageloadTraceId).not.toEqual(navigation1TraceId);

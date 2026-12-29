@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { collectStreamedSpans } from '@mytracelight-internal/test-utils';
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 
 const NITRO_CLI_PRODUCTION_ENVS = ['prod-nitro', 'prod-import-hook-nitro'];
 
@@ -39,6 +39,6 @@ test('sends a span for a bundled instrumented dependency', async ({ request }) =
   const segmentSpan = spans.find(span => span.is_segment && span.name === 'GET /api/test-generic-pool');
   const acquireSpan = spans.find(span => span.name === 'generic-pool.acquire');
 
-  expect(acquireSpan?.attributes[SENTRY_ORIGIN]?.value).toBe('auto.db.generic_pool');
+  expect(acquireSpan?.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.db.generic_pool');
   expect(acquireSpan?.trace_id).toBe(segmentSpan?.trace_id);
 });

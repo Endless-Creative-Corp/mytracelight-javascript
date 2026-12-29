@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { SENTRY_KIND } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_KIND } from '@mytracelight/conventions/attributes';
 import { getSpanOp } from '@mytracelight-internal/test-utils';
 
 import { collectRequestSpans } from './utils';
 
 const SEGMENT_SPAN = {
   attributes: {
-    ['sentry.trace_lifecycle']: {
+    ['mytracelight.trace_lifecycle']: {
       type: 'string',
       value: 'stream',
     },
     // The e2e app is served over localhost (`baseURL: http://localhost:<port>`).
-    'sentry.is_localhost': {
+    'mytracelight.is_localhost': {
       type: 'boolean',
       value: true,
     },
@@ -87,47 +87,47 @@ const SEGMENT_SPAN = {
       type: 'string',
       value: expect.any(String),
     },
-    'sentry.environment': {
+    'mytracelight.environment': {
       type: 'string',
       value: 'qa',
     },
-    [SENTRY_KIND]: {
+    [MYTRACELIGHT_KIND]: {
       type: 'string',
       value: 'server',
     },
-    'sentry.op': {
+    'mytracelight.op': {
       type: 'string',
       value: 'http.server',
     },
-    'sentry.origin': {
+    'mytracelight.origin': {
       type: 'string',
       value: 'auto.http.deno',
     },
-    'sentry.sample_rate': {
+    'mytracelight.sample_rate': {
       type: 'integer',
       value: 1,
     },
-    'sentry.sdk.name': {
+    'mytracelight.sdk.name': {
       type: 'string',
       value: 'mytracelight.javascript.deno',
     },
-    'sentry.sdk.version': {
+    'mytracelight.sdk.version': {
       type: 'string',
       value: expect.any(String),
     },
-    'sentry.sdk.integrations': {
+    'mytracelight.sdk.integrations': {
       type: 'array',
       value: expect.arrayContaining(['SpanStreaming']),
     },
-    'sentry.segment.id': {
+    'mytracelight.segment.id': {
       type: 'string',
       value: expect.stringMatching(/^[\da-f]{16}$/),
     },
-    'sentry.segment.name': {
+    'mytracelight.segment.name': {
       type: 'string',
       value: 'GET',
     },
-    'sentry.segment.name.source': {
+    'mytracelight.segment.name.source': {
       type: 'string',
       value: 'url',
     },
@@ -178,35 +178,35 @@ const SEGMENT_SPAN = {
 };
 
 const CHILD_SPAN_ATTRIBUTES = {
-  ['sentry.trace_lifecycle']: {
+  ['mytracelight.trace_lifecycle']: {
     type: 'string',
     value: 'stream',
   },
-  'sentry.is_localhost': {
+  'mytracelight.is_localhost': {
     type: 'boolean',
     value: true,
   },
-  'sentry.environment': {
+  'mytracelight.environment': {
     type: 'string',
     value: 'qa',
   },
-  'sentry.origin': {
+  'mytracelight.origin': {
     type: 'string',
     value: 'manual',
   },
-  'sentry.sdk.name': {
+  'mytracelight.sdk.name': {
     type: 'string',
     value: 'mytracelight.javascript.deno',
   },
-  'sentry.sdk.version': {
+  'mytracelight.sdk.version': {
     type: 'string',
     value: expect.any(String),
   },
-  'sentry.segment.id': {
+  'mytracelight.segment.id': {
     type: 'string',
     value: expect.stringMatching(/^[\da-f]{16}$/),
   },
-  'sentry.segment.name': {
+  'mytracelight.segment.name': {
     type: 'string',
     value: 'GET',
   },
@@ -249,7 +249,7 @@ test('Sends streamed span with OTel tracer.startSpan despite pre-existing provid
     expect.objectContaining({
       name: 'test-otel-span',
       attributes: expect.objectContaining({
-        'sentry.origin': { type: 'string', value: 'manual' },
+        'mytracelight.origin': { type: 'string', value: 'manual' },
       }),
     }),
   );
@@ -269,7 +269,7 @@ test('Sends streamed span with OTel tracer.startActiveSpan', async ({ baseURL })
     expect.objectContaining({
       name: 'test-otel-active-span',
       attributes: expect.objectContaining({
-        'sentry.origin': { type: 'string', value: 'manual' },
+        'mytracelight.origin': { type: 'string', value: 'manual' },
       }),
     }),
   );
@@ -314,7 +314,7 @@ test('OTel span appears as child of MyTraceLight span (interop)', async ({ baseU
   expect(otelSpan).toEqual({
     attributes: {
       ...CHILD_SPAN_ATTRIBUTES,
-      'sentry.deno_tracer': {
+      'mytracelight.deno_tracer': {
         type: 'boolean',
         value: true,
       },

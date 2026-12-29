@@ -1,4 +1,4 @@
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import * as MyTraceLight from '@mytracelight/node';
 import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
@@ -9,6 +9,9 @@ MyTraceLight.init({
   transport: loggingTransport,
 });
 
-MyTraceLight.startSpan({ name: 'test_span', attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } }, (span: MyTraceLight.Span) => {
-  span.updateName('new name');
-});
+MyTraceLight.startSpan(
+  { name: 'test_span', attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' } },
+  (span: MyTraceLight.Span) => {
+    span.updateName('new name');
+  },
+);

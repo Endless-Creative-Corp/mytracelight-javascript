@@ -24,9 +24,9 @@ test.describe('server - instrumentation API middleware', () => {
 
     expect(getSpanOp(segmentSpan)).toBe('http.server');
     expect(segmentSpan.attributes).toMatchObject({
-      'sentry.op': { value: 'http.server', type: 'string' },
-      'sentry.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'http.server', type: 'string' },
+      'mytracelight.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
     });
 
     const middlewareSpan = spans.find(span => span.attributes['code.function.name']?.value === 'middleware');
@@ -41,8 +41,8 @@ test.describe('server - instrumentation API middleware', () => {
     });
 
     expect(middlewareSpan!.attributes).toMatchObject({
-      'sentry.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
-      'sentry.op': { value: 'middleware', type: 'string' },
+      'mytracelight.origin': { value: 'auto.function.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.op': { value: 'middleware', type: 'string' },
       'code.function.name': { value: 'middleware', type: 'string' },
       'react_router.route.id': { value: 'routes/performance/with-middleware', type: 'string' },
       'http.route': { value: '/performance/with-middleware', type: 'string' },

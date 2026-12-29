@@ -1,4 +1,4 @@
-import { HTTP_METHOD, HTTP_REQUEST_METHOD, HTTP_TARGET } from '@sentry/conventions/attributes';
+import { HTTP_METHOD, HTTP_REQUEST_METHOD, HTTP_TARGET } from '@mytracelight/conventions/attributes';
 import { stripUrlQueryAndFragment } from '@mytracelight/core';
 import { ATTR_NEXT_SPAN_NAME } from '../nextSpanAttributes';
 import { getBasePath, maybeParameterizeRoute, stripBasePath } from './parameterization';

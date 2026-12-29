@@ -8,10 +8,10 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_DECIDE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_DECIDE } from '@mytracelight/conventions/op';
 import { afterAll, expect, describe } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 import { supports } from '../../../../utils';
@@ -33,12 +33,14 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
           .expect({
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra');
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra',
+              );
               expect(spans.map(span => span.name)).toEqual(['decide jev-latest']);
 
               const decideSpan = spans[0]!;
-              expect(decideSpan.attributes[SENTRY_OP].value).toBe(GEN_AI_DECIDE);
-              expect(decideSpan.attributes[SENTRY_ORIGIN].value).toBe('auto.ai.mastra');
+              expect(decideSpan.attributes[MYTRACELIGHT_OP].value).toBe(GEN_AI_DECIDE);
+              expect(decideSpan.attributes[MYTRACELIGHT_ORIGIN].value).toBe('auto.ai.mastra');
               expect(decideSpan.attributes[GEN_AI_OPERATION_NAME].value).toBe('decide');
               expect(decideSpan.attributes[GEN_AI_REQUEST_MODEL].value).toBe('jev-latest');
               expect(decideSpan.attributes[GEN_AI_PROVIDER_NAME].value).toBe('typesafe-ai.evaluation');
@@ -100,7 +102,9 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
           .expect({
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'mastra-test')).toBeDefined();
-              const spans = container.items.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.mastra');
+              const spans = container.items.filter(
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.mastra',
+              );
               expect(spans.map(span => span.name)).toEqual(['decide jev-latest']);
 
               const decideSpan = spans[0]!;

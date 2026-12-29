@@ -2,7 +2,7 @@ import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { getSpanOp } from '@mytracelight-internal/test-utils';
 
 export const CACHE_ORIGIN_LINK_ATTRIBUTES = {
-  'sentry.link.type': { value: 'cache_origin', type: 'string' },
+  'mytracelight.link.type': { value: 'cache_origin', type: 'string' },
 };
 
 export function findCacheSpan(

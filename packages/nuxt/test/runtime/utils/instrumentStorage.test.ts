@@ -4,10 +4,10 @@ import {
   CACHE_OPERATION,
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@mytracelight/conventions/op';
 import type * as MyTraceLightCore from '@mytracelight/core';
 import { describe, expect, it, vi } from 'vitest';
 import { instrumentCacheStorage } from '../../../src/runtime/utils/instrumentStorage';
@@ -51,9 +51,9 @@ describe('instrumentCacheStorage', () => {
       {
         name: KEY,
         attributes: {
-          [SENTRY_OP]: CACHE_GET,
+          [MYTRACELIGHT_OP]: CACHE_GET,
           [CACHE_OPERATION]: 'get',
-          [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+          [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
           [CACHE_KEY]: KEY,
           [DB_OPERATION_NAME]: 'get',
           [DB_SYSTEM_NAME]: 'memory',
@@ -85,14 +85,14 @@ describe('instrumentCacheStorage', () => {
     expect(originalSet).toHaveBeenLastCalledWith(KEY, { value: 1 }, { ttl: 60 });
     expect(startSpanMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        attributes: expect.objectContaining({ [SENTRY_OP]: CACHE_PUT, [DB_OPERATION_NAME]: 'set' }),
+        attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: CACHE_PUT, [DB_OPERATION_NAME]: 'set' }),
       }),
       expect.any(Function),
     );
 
     await storage.set(KEY, null);
     expect(startSpanMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({ attributes: expect.objectContaining({ [SENTRY_OP]: CACHE_REMOVE }) }),
+      expect.objectContaining({ attributes: expect.objectContaining({ [MYTRACELIGHT_OP]: CACHE_REMOVE }) }),
       expect.any(Function),
     );
   });

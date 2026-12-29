@@ -1,4 +1,4 @@
-import { THREAD_ID, THREAD_NAME } from '@sentry/conventions/attributes';
+import { THREAD_ID, THREAD_NAME } from '@mytracelight/conventions/attributes';
 /* eslint-disable max-lines */
 import type { Client, ContinuousThreadCpuProfile, DebugImage, ProfileChunk, Span } from '@mytracelight/core';
 import {
@@ -62,7 +62,6 @@ export function createProfileChunkPayload(
 
 /**
  * Validate a profile chunk against the Sample Format V2 requirements.
- * https://develop.sentry.dev/sdk/telemetry/profiles/sample-format-v2/
  * - Presence of samples, stacks, frames
  * - Required metadata fields
  */

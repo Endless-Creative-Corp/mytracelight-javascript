@@ -26,8 +26,8 @@ test('sends a log of a page in the trace of the request', async ({ request }) =>
   expect(logs[0]!.body).toBe('astro-6 server log');
   expect(logs[0]!.level).toBe('info');
   expect(logs[0]!.attributes?.['e2e.attr']).toEqual({ value: 'value', type: 'string' });
-  expect(logs[0]!.attributes?.['sentry.environment']).toEqual({ value: 'qa', type: 'string' });
-  expect(logs[0]!.attributes?.['sentry.sdk.name']).toEqual({
+  expect(logs[0]!.attributes?.['mytracelight.environment']).toEqual({ value: 'qa', type: 'string' });
+  expect(logs[0]!.attributes?.['mytracelight.sdk.name']).toEqual({
     value: 'mytracelight.javascript.astro',
     type: 'string',
   });

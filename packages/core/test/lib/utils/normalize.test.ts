@@ -678,12 +678,12 @@ describe('normalize()', () => {
   });
 
   describe('regression: JSON cannot spoof skip-normalization via string keys', () => {
-    test('__sentry_skip_normalization__ as an own string property is still normalized', () => {
+    test('__mytracelight_skip_normalization__ as an own string property is still normalized', () => {
       function someFun(): void {
         /* no-empty */
       }
       const jsonLikePayload = {
-        __sentry_skip_normalization__: true,
+        __mytracelight_skip_normalization__: true,
         nan: NaN,
         fun: someFun,
       };
@@ -691,7 +691,7 @@ describe('normalize()', () => {
       const result = normalize(jsonLikePayload);
 
       expect(result).toEqual({
-        __sentry_skip_normalization__: true,
+        __mytracelight_skip_normalization__: true,
         nan: '[NaN]',
         fun: '[Function: someFun]',
       });

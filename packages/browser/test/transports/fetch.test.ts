@@ -6,7 +6,7 @@ import { makeFetchTransport } from '../../src/transports/fetch';
 import type { BrowserTransportOptions } from '../../src/transports/types';
 
 const DEFAULT_FETCH_TRANSPORT_OPTIONS: BrowserTransportOptions = {
-  url: 'https://mytracelight.my.id/api/42/store/?sentry_key=123&sentry_version=7',
+  url: 'https://mytracelight.my.id/api/42/store/?mytracelight_key=123&mytracelight_version=7',
   recordDroppedEvent: () => undefined,
 };
 
@@ -74,7 +74,7 @@ describe('fetchTransport', () => {
     await transport.send(ERROR_ENVELOPE);
 
     expect(headers.get).toHaveBeenCalledTimes(2);
-    expect(headers.get).toHaveBeenCalledWith('X-Sentry-Rate-Limits');
+    expect(headers.get).toHaveBeenCalledWith('X-MyTraceLight-Rate-Limits');
     expect(headers.get).toHaveBeenCalledWith('Retry-After');
   });
 

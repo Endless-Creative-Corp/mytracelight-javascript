@@ -1,4 +1,4 @@
-import { UI_RENDER } from '@sentry/conventions/op';
+import { UI_RENDER } from '@mytracelight/conventions/op';
 import type { RenderEntries } from '@mytracelight/ember/utils/instrumentEmberGlobals';
 import {
   _processComponentRenderAfter,

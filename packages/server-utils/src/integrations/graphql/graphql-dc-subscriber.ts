@@ -3,10 +3,10 @@ import {
   GRAPHQL_DOCUMENT,
   GRAPHQL_OPERATION_NAME,
   GRAPHQL_OPERATION_TYPE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GRAPHQL } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GRAPHQL } from '@mytracelight/conventions/op';
 import { getClient, hasSpanStreamingEnabled, SPAN_STATUS_ERROR, startInactiveSpan } from '@mytracelight/core';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
 import {
@@ -102,7 +102,7 @@ export interface GraphQLOptions {
   ignoreTrivialResolveSpans?: boolean;
 
   /**
-   * Record the operation name(s) on the enclosing root span as `sentry.graphql.operation`, and rename
+   * Record the operation name(s) on the enclosing root span as `mytracelight.graphql.operation`, and rename
    * that span to include them, e.g. `GET /graphql` -> `GET /graphql (query GetUser)`. Defaults to
    * `true`; when disabled, neither happens.
    *
@@ -158,8 +158,8 @@ function setupParseChannel(tracingChannel: GraphqlTracingChannelFactory): void {
     return startInactiveSpan({
       name: client && hasSpanStreamingEnabled(client) ? `GraphQL ${PROCESSING_TYPE_PARSE}` : SPAN_NAME_PARSE,
       attributes: {
-        [SENTRY_ORIGIN]: ORIGIN,
-        [SENTRY_OP]: GRAPHQL,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: GRAPHQL,
         [GRAPHQL_PROCESSING_TYPE]: PROCESSING_TYPE_PARSE,
       },
     });
@@ -175,8 +175,8 @@ function setupValidateChannel(tracingChannel: GraphqlTracingChannelFactory): voi
       return startInactiveSpan({
         name: client && hasSpanStreamingEnabled(client) ? `GraphQL ${PROCESSING_TYPE_VALIDATE}` : SPAN_NAME_VALIDATE,
         attributes: {
-          [SENTRY_ORIGIN]: ORIGIN,
-          [SENTRY_OP]: GRAPHQL,
+          [MYTRACELIGHT_ORIGIN]: ORIGIN,
+          [MYTRACELIGHT_OP]: GRAPHQL,
           [GRAPHQL_PROCESSING_TYPE]: PROCESSING_TYPE_VALIDATE,
           [GRAPHQL_DOCUMENT]: collectGraphqlDocument(data.document),
         },
@@ -211,8 +211,8 @@ function setupOperationChannel(
             ? streamedName
             : getOperationSpanName(data.operationType, data.operationName, fallbackName),
         attributes: {
-          [SENTRY_ORIGIN]: ORIGIN,
-          [SENTRY_OP]: GRAPHQL,
+          [MYTRACELIGHT_ORIGIN]: ORIGIN,
+          [MYTRACELIGHT_OP]: GRAPHQL,
           [GRAPHQL_PROCESSING_TYPE]: PROCESSING_TYPE_EXECUTE,
           [GRAPHQL_OPERATION_TYPE]: data.operationType,
           [GRAPHQL_OPERATION_NAME]: data.operationName || undefined,
@@ -253,8 +253,8 @@ function setupResolveChannel(tracingChannel: GraphqlTracingChannelFactory, ignor
           ? `GraphQL ${PROCESSING_TYPE_RESOLVE}`
           : `${SPAN_NAME_RESOLVE} ${data.fieldPath}`,
       attributes: {
-        [SENTRY_ORIGIN]: ORIGIN,
-        [SENTRY_OP]: GRAPHQL,
+        [MYTRACELIGHT_ORIGIN]: ORIGIN,
+        [MYTRACELIGHT_OP]: GRAPHQL,
         [GRAPHQL_PROCESSING_TYPE]: PROCESSING_TYPE_RESOLVE,
         [GRAPHQL_FIELD_NAME]: data.fieldName,
         [GRAPHQL_FIELD_PATH]: data.fieldPath,

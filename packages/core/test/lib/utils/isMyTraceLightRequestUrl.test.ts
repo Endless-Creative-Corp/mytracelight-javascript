@@ -4,7 +4,7 @@ import type { Client } from '../../../src/client';
 
 describe('isMyTraceLightRequestUrl', () => {
   it.each([
-    ['http://mytracelight-dsn.com/my-url?sentry_key=123', 'mytracelight-dsn.com', ''],
+    ['http://mytracelight-dsn.com/my-url?mytracelight_key=123', 'mytracelight-dsn.com', ''],
 
     ['http://tunnel:4200', 'mytracelight-dsn.com', 'http://tunnel:4200'],
     ['http://tunnel:4200', 'mytracelight-dsn.com', 'http://tunnel:4200/'],
@@ -20,13 +20,13 @@ describe('isMyTraceLightRequestUrl', () => {
   });
 
   it.each([
-    ['http://tunnel:4200/?sentry_key=123', 'another-dsn.com', ''],
+    ['http://tunnel:4200/?mytracelight_key=123', 'another-dsn.com', ''],
     ['http://mytracelight-dsn.com/my-url', 'mytracelight-dsn.com', ''],
     ['http://mytracelight-dsn.com', 'mytracelight-dsn.com', ''],
-    ['http://sAntry-dsn.com/?sentry_key=123', 'mytracelight-dsn.com', ''],
+    ['http://sAntry-dsn.com/?mytracelight_key=123', 'mytracelight-dsn.com', ''],
     ['http://sAntry-dsn.com/?sAntry_key=123', 'sAntry-dsn.com', ''],
     ['/ingest', 'mytracelight-dsn.com', ''],
-    ['/ingest?sentry_key=123', 'mytracelight-dsn.com', ''],
+    ['/ingest?mytracelight_key=123', 'mytracelight-dsn.com', ''],
     ['/ingest', '', ''],
     ['', '', ''],
     ['', 'mytracelight-dsn.com', ''],
@@ -44,7 +44,7 @@ describe('isMyTraceLightRequestUrl', () => {
   });
 
   it('handles undefined client', () => {
-    expect(isMyTraceLightRequestUrl('http://mytracelight-dsn.com/my-url?sentry_key=123', undefined)).toBe(false);
+    expect(isMyTraceLightRequestUrl('http://mytracelight-dsn.com/my-url?mytracelight_key=123', undefined)).toBe(false);
   });
 
   it('does not treat attacker-controlled hostnames that merely contain the DSN host as MyTraceLight URLs', () => {
@@ -54,7 +54,9 @@ describe('isMyTraceLightRequestUrl', () => {
       getDsn: () => ({ host: dsnHost }),
     } as unknown as Client;
 
-    expect(isMyTraceLightRequestUrl(`https://${dsnHost}.attacker.com/exfil?sentry_key=fake&data=stolen`, client)).toBe(false);
+    expect(
+      isMyTraceLightRequestUrl(`https://${dsnHost}.attacker.com/exfil?mytracelight_key=fake&data=stolen`, client),
+    ).toBe(false);
   });
 
   it('still matches legitimate subdomains of the DSN host', () => {
@@ -64,6 +66,8 @@ describe('isMyTraceLightRequestUrl', () => {
       getDsn: () => ({ host: dsnHost }),
     } as unknown as Client;
 
-    expect(isMyTraceLightRequestUrl('https://o123456.ingest.mytracelight.my.id/api/1/store/?sentry_key=abc', client)).toBe(true);
+    expect(
+      isMyTraceLightRequestUrl('https://o123456.ingest.mytracelight.my.id/api/1/store/?mytracelight_key=abc', client),
+    ).toBe(true);
   });
 });

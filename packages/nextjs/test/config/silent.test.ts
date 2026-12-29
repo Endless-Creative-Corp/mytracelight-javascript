@@ -79,8 +79,8 @@ describe('`silent` build option', () => {
     [
       'removed build options',
       (silent?: boolean) =>
-        // @ts-expect-error - removed in v11, but JS configs get no type checking
-        withMyTraceLightConfig({}, { silent, unstable_sentryWebpackPluginOptions: {} }),
+        // @ts-expect-error - not an option, but JS configs get no type checking
+        withMyTraceLightConfig({}, { silent, unstable_mytracelightWebpackPluginOptions: {} }),
     ],
     [
       'unsupported turbopack version',

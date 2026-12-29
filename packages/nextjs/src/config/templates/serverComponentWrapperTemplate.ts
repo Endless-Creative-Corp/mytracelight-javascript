@@ -47,7 +47,7 @@ if (typeof serverComponent === 'function') {
       // We try-catch here just in `requestAsyncStorage` is undefined since it may not be defined
       try {
         const requestAsyncStore = requestAsyncStorage?.getStore();
-        mytracelightTraceHeader = requestAsyncStore?.headers.get('sentry-trace') ?? undefined;
+        mytracelightTraceHeader = requestAsyncStore?.headers.get('mytracelight-trace') ?? undefined;
         baggageHeader = requestAsyncStore?.headers.get('baggage') ?? undefined;
         headers = requestAsyncStore?.headers;
       } catch {

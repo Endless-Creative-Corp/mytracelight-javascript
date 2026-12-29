@@ -1,4 +1,4 @@
-import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
+import { DB_RESPONSE_RETURNED_ROWS } from '@mytracelight/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as breadcrumbModule from '../../../src/breadcrumbs';
 import * as exportsModule from '../../../src/exports';

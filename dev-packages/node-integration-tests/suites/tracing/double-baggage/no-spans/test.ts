@@ -9,20 +9,20 @@ describe('double baggage prevention', () => {
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/fetch-custom-headers', headers => {
           // fetch with manual getTraceData() headers
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^[a-f\d]{32}-[a-f\d]{16}$/));
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^[a-f\d]{32}-[a-f\d]{16}$/));
           expectNoDuplicateMyTraceLightBaggageKeys(headers['baggage']);
           expectConsistentTraceId(headers);
           expectUserSetTraceId(headers);
         })
         .get('/api/fetch', headers => {
           // fetch without manual headers (baseline)
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^[a-f\d]{32}-[a-f\d]{16}$/));
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^[a-f\d]{32}-[a-f\d]{16}$/));
           expectNoDuplicateMyTraceLightBaggageKeys(headers['baggage']);
           expectConsistentTraceId(headers);
         })
         .get('/api/http-custom-headers', headers => {
           // http.request with manual getTraceData() headers
-          expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^[a-f\d]{32}-[a-f\d]{16}$/));
+          expect(headers['mytracelight-trace']).toEqual(expect.stringMatching(/^[a-f\d]{32}-[a-f\d]{16}$/));
           expectNoDuplicateMyTraceLightBaggageKeys(headers['baggage']);
           expectConsistentTraceId(headers);
           expectUserSetTraceId(headers);

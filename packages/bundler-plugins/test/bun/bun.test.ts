@@ -21,7 +21,7 @@ vi.mock('../../src/core/debug-id-upload', async importOriginal => ({
 
 import { mytracelightBunPlugin } from '../../src/bun';
 
-const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
+const DEBUG_ID_MARKER = /mytracelight-dbid-([0-9a-f-]{36})/;
 const PLACEHOLDER = 'mytracelight-bun-debugid-placeholder';
 const BUN_DEBUG_ID = '0217B9855BFB77DF64756E2164756E21';
 const UUID = '0217b985-5bfb-77df-6475-6e2164756e21';
@@ -79,7 +79,10 @@ describe('mytracelightBunPlugin', () => {
   }
 
   it('returns a Bun plugin', () => {
-    expect(mytracelightBunPlugin({ telemetry: false })).toEqual({ name: 'mytracelight-bun-plugin', setup: expect.any(Function) });
+    expect(mytracelightBunPlugin({ telemetry: false })).toEqual({
+      name: 'mytracelight-bun-plugin',
+      setup: expect.any(Function),
+    });
   });
 
   it('does nothing when Bun runs it as a runtime plugin, which has no build config', () => {
@@ -119,14 +122,14 @@ describe('mytracelightBunPlugin', () => {
     const config: Config = { sourcemap, outdir: outDir };
     setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
-    expect(config.banner ?? '').not.toContain('sentry-dbid-');
+    expect(config.banner ?? '').not.toContain('mytracelight-dbid-');
   });
 
   it('does not add the debug ID snippet when Bun keeps the output in memory', () => {
     const config: Config = { sourcemap: 'external' };
     setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
-    expect(config.banner ?? '').not.toContain('sentry-dbid-');
+    expect(config.banner ?? '').not.toContain('mytracelight-dbid-');
   });
 
   it('injects the release into the banner', () => {
@@ -139,7 +142,10 @@ describe('mytracelightBunPlugin', () => {
   it('defines the bundle size optimization flags', () => {
     const config: Config = { define: { FOO: '"bar"' }, outdir: outDir };
     setupPlugin(
-      mytracelightBunPlugin({ telemetry: false, bundleSizeOptimizations: { excludeDebugStatements: true } }) as BunPlugin,
+      mytracelightBunPlugin({
+        telemetry: false,
+        bundleSizeOptimizations: { excludeDebugStatements: true },
+      }) as BunPlugin,
       config,
     );
 
@@ -251,7 +257,7 @@ describe('mytracelightBunPlugin', () => {
       config,
     );
 
-    expect(config.banner ?? '').not.toContain('sentry-dbid-');
+    expect(config.banner ?? '').not.toContain('mytracelight-dbid-');
 
     await end([]);
 
@@ -389,7 +395,7 @@ describe('mytracelightBunPlugin', () => {
       config,
     );
 
-    expect(config.banner ?? '').not.toContain('sentry-dbid-');
+    expect(config.banner ?? '').not.toContain('mytracelight-dbid-');
 
     await end([]);
 

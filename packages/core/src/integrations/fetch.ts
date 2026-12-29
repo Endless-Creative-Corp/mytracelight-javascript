@@ -1,4 +1,4 @@
-import { HTTP_REQUEST_METHOD, URL_FRAGMENT, URL_QUERY } from '@sentry/conventions/attributes';
+import { HTTP_REQUEST_METHOD, URL_FRAGMENT, URL_QUERY } from '@mytracelight/conventions/attributes';
 import { addBreadcrumb } from '../breadcrumbs';
 import type { Client } from '../client';
 import { getClient } from '../currentScopes';
@@ -32,7 +32,7 @@ export interface FetchIntegrationOptions {
   shouldCreateSpanForRequest?: (url: string) => boolean;
 
   /**
-   * Whether to inject trace propagation headers (`sentry-trace`, `baggage`) into outgoing requests.
+   * Whether to inject trace propagation headers (`mytracelight-trace`, `baggage`) into outgoing requests.
    *
    * To scope propagation to specific URLs, configure `tracePropagationTargets` in the client options
    * instead. Turn this off only to suppress propagation entirely, for example alongside

@@ -7,9 +7,9 @@ import {
   NETWORK_PEER_PORT,
   SERVER_ADDRESS,
   SERVER_PORT,
-  SENTRY_OP,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@mytracelight/conventions/op';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import { CACHE_OPERATION_NAMES, getClient, hasSpanStreamingEnabled, spanToJSON, truncate } from '@mytracelight/core';
 
@@ -168,7 +168,7 @@ export function getRedisCacheAttributes(
   }
 
   const attributes: SpanAttributes = {
-    [SENTRY_OP]: cacheOperation,
+    [MYTRACELIGHT_OP]: cacheOperation,
     [CACHE_KEY]: safeKey,
     [CACHE_OPERATION]: CACHE_OPERATION_NAMES[cacheOperation],
   };
@@ -202,7 +202,7 @@ export function getRedisCacheAttributes(
  * meaningless.
  */
 export function applyCacheResponseAttributes(span: Span, response: unknown): void {
-  const op = spanToJSON(span).attributes[SENTRY_OP];
+  const op = spanToJSON(span).attributes[MYTRACELIGHT_OP];
   if (op !== CACHE_GET && op !== CACHE_PUT) {
     return;
   }

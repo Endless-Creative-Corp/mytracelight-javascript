@@ -7,7 +7,11 @@ import type { Client, Integration, TransactionSource } from '@mytracelight/core'
 import { defineIntegration, debug, hasSpanStreamingEnabled, PAGELOAD_SPAN_NAME_FALLBACK } from '@mytracelight/core';
 import { _INTERNAL_withCacheOrigin } from '@mytracelight/core/browser';
 import { DEBUG_BUILD } from '../debug-build';
-import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 
 /**
  * Returns the value of a meta-tag
@@ -39,8 +43,8 @@ function _browserTracingIntegration(
               {
                 name,
                 attributes: {
-                  [SENTRY_SEGMENT_NAME_SOURCE]: source,
-                  [SENTRY_ORIGIN]: 'auto.pageload.astro',
+                  [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
+                  [MYTRACELIGHT_ORIGIN]: 'auto.pageload.astro',
                   ...(source === 'route' && { [URL_TEMPLATE]: name }),
                 },
               },

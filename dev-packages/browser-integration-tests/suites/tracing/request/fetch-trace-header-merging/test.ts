@@ -40,11 +40,11 @@ async function assertRequests({
     const headers = request.headers();
 
     // No merged mytracelight trace headers
-    expect(headers['sentry-trace']).not.toContain(',');
-    expect(headers['sentry-trace']).toBe('12312012123120121231201212312012-1121201211212012-1');
+    expect(headers['mytracelight-trace']).not.toContain(',');
+    expect(headers['mytracelight-trace']).toBe('12312012123120121231201212312012-1121201211212012-1');
 
     // No multiple baggage entries
-    expect(headers['baggage']).toBe('sentry-release=4.2.0');
+    expect(headers['baggage']).toBe('mytracelight-release=4.2.0');
   });
 }
 

@@ -18,9 +18,9 @@ interface BrowserSessionOptions {
 
 /**
  * When added, automatically creates sessions which allow you to track adoption and crashes (crash free rate) in your Releases in MyTraceLight.
- * More information: https://docs.mytracelight.my.id/product/releases/health/
+ * More information: https://app.mytracelight.my.id/docs
  *
- * Note: In order for session tracking to work, you need to set up Releases: https://docs.mytracelight.my.id/product/releases/
+ * Note: In order for session tracking to work, you need to set up Releases: https://app.mytracelight.my.id/docs
  */
 export const browserSessionIntegration = defineIntegration((options: BrowserSessionOptions = {}) => {
   const lifecycle = options.lifecycle ?? 'page';

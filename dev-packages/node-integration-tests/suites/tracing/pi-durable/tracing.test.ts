@@ -14,10 +14,10 @@ import {
   GEN_AI_TOOL_NAME,
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../../../../../packages/server-utils/src/ai/core/gen-ai-attributes';
@@ -51,13 +51,15 @@ describe.runIf(supports({ min: 22 }))('pi-durable integration', () => {
             expect(spans.filter(span => span.name === 'chat faux-model')).toHaveLength(2);
             // One span per run and tool call, and one per request from the pi-ai integration: a tool
             // wrapped twice, or a request reported by a provider SDK too, would add a span.
-            expect(spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.pi_durable')).toHaveLength(
-              3,
+            expect(
+              spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.pi_durable'),
+            ).toHaveLength(3);
+            expect(spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.pi_ai')).toHaveLength(
+              2,
             );
-            expect(spans.filter(span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.pi_ai')).toHaveLength(2);
 
-            expect(agent.attributes[SENTRY_OP]?.value).toBe(GEN_AI_INVOKE_AGENT);
-            expect(agent.attributes[SENTRY_ORIGIN]?.value).toBe('auto.ai.pi_durable');
+            expect(agent.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_INVOKE_AGENT);
+            expect(agent.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.pi_durable');
             expect(agent.attributes[GEN_AI_OPERATION_NAME]?.value).toBe('invoke_agent');
             const conversationId = agent.attributes[GEN_AI_CONVERSATION_ID]?.value;
             expect(conversationId).toMatch(UUID);
@@ -67,8 +69,8 @@ describe.runIf(supports({ min: 22 }))('pi-durable integration', () => {
               .sort((a, b) => a.start_timestamp - b.start_timestamp);
             for (const chat of chats) {
               expect(chat.parent_span_id).toBe(agent.span_id);
-              expect(chat.attributes[SENTRY_OP]?.value).toBe(GEN_AI_CHAT);
-              expect(chat.attributes[SENTRY_ORIGIN]?.value).toBe('auto.ai.pi_ai');
+              expect(chat.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_CHAT);
+              expect(chat.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.ai.pi_ai');
               expect(chat.attributes[GEN_AI_PROVIDER_NAME]?.value).toBe('faux');
               expect(chat.attributes[GEN_AI_REQUEST_MODEL]?.value).toBe('faux-model');
               expect(chat.attributes[GEN_AI_CONVERSATION_ID]?.value).toBe(conversationId);
@@ -118,7 +120,7 @@ describe.runIf(supports({ min: 22 }))('pi-durable integration', () => {
             const weather = spans.find(span => span.name === 'execute_tool get_weather')!;
             expect(weather.parent_span_id).toBe(agent.span_id);
             expect(weather.status).toBe('ok');
-            expect(weather.attributes[SENTRY_OP]?.value).toBe(GEN_AI_EXECUTE_TOOL);
+            expect(weather.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_EXECUTE_TOOL);
             expect(weather.attributes[GEN_AI_TOOL_NAME]?.value).toBe('get_weather');
             expect(weather.attributes[GEN_AI_TOOL_DESCRIPTION]?.value).toBe('Get the current weather for a city.');
             expect(weather.attributes[GEN_AI_TOOL_CALL_ID_ATTRIBUTE]?.value).toBe('call_1');
@@ -247,7 +249,7 @@ describe.runIf(supports({ min: 22 }))('pi-durable integration', () => {
       const expectRun = {
         span: (container: SerializedStreamedSpanContainer) => {
           const spans = container.items;
-          expect(spans.filter(span => span.attributes[SENTRY_OP]?.value === GEN_AI_EXECUTE_TOOL)).toEqual([]);
+          expect(spans.filter(span => span.attributes[MYTRACELIGHT_OP]?.value === GEN_AI_EXECUTE_TOOL)).toEqual([]);
           const segment = spans.find(span => span.is_segment)!;
           for (const span of spans.filter(span => span.name === 'invoke_agent' && !span.is_segment)) {
             subagents.push({ parentSpanId: span.parent_span_id, segmentSpanId: segment.span_id });

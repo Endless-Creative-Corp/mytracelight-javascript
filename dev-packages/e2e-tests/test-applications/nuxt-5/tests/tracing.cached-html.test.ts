@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   PAGE_SERVER_RENDERING_AGE,
   PAGE_SERVER_RENDERING_TYPE,
-  SENTRY_LINK_TYPE,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_LINK_TYPE,
+} from '@mytracelight/conventions/attributes';
 import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test.describe('Rendering Modes with Cached HTML', () => {
@@ -76,7 +76,9 @@ export async function testChangingTracingMetaTagsOnISRPage(
 
   await expect(page.locator('meta[name="baggage"]')).toHaveCount(1);
   const baggageMetaTagContent1 = await page.locator('meta[name="baggage"]').getAttribute('content');
-  const mytracelightTraceMetaTagContent1 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const mytracelightTraceMetaTagContent1 = await page
+    .locator('meta[name="mytracelight-trace"]')
+    .getAttribute('content');
   const [htmlMetaTraceId1] = mytracelightTraceMetaTagContent1?.split('-') || [];
 
   // === 2. Request ===
@@ -93,14 +95,16 @@ export async function testChangingTracingMetaTagsOnISRPage(
 
   await expect(page.locator('meta[name="baggage"]')).toHaveCount(1);
   const baggageMetaTagContent2 = await page.locator('meta[name="baggage"]').getAttribute('content');
-  const mytracelightTraceMetaTagContent2 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const mytracelightTraceMetaTagContent2 = await page
+    .locator('meta[name="mytracelight-trace"]')
+    .getAttribute('content');
   const [htmlMetaTraceId2] = mytracelightTraceMetaTagContent2?.split('-') || [];
 
   const serverSpan1TraceId = serverSpan1.trace_id;
   const serverSpan2TraceId = serverSpan2.trace_id;
 
   await test.step('Test distributed trace from 1. request', () => {
-    expect(baggageMetaTagContent1).toContain(`sentry-trace_id=${serverSpan1TraceId}`);
+    expect(baggageMetaTagContent1).toContain(`mytracelight-trace_id=${serverSpan1TraceId}`);
 
     expect(clientSpan1.trace_id).toBe(serverSpan1TraceId);
     expect(clientSpan1.parent_span_id).toBe(serverSpan1.span_id);
@@ -108,7 +112,7 @@ export async function testChangingTracingMetaTagsOnISRPage(
   });
 
   await test.step('Test distributed trace from 2. request', () => {
-    expect(baggageMetaTagContent2).toContain(`sentry-trace_id=${serverSpan2TraceId}`);
+    expect(baggageMetaTagContent2).toContain(`mytracelight-trace_id=${serverSpan2TraceId}`);
 
     expect(clientSpan2.trace_id).toBe(serverSpan2TraceId);
     expect(clientSpan2.parent_span_id).toBe(serverSpan2.span_id);
@@ -125,7 +129,7 @@ export async function testChangingTracingMetaTagsOnISRPage(
 
 async function getCacheOriginMetaTag(page: Page): Promise<string | null> {
   await expect(page.locator('meta[name="mytracelight-cache-origin"]')).toHaveCount(1);
-  expect(await page.locator('meta[name="sentry-trace"]').count()).toBe(0);
+  expect(await page.locator('meta[name="mytracelight-trace"]').count()).toBe(0);
   expect(await page.locator('meta[name="baggage"]').count()).toBe(0);
   return page.locator('meta[name="mytracelight-cache-origin"]').getAttribute('content');
 }
@@ -140,7 +144,7 @@ function expectedRenderAge(pageloadStart: number, renderStart: number): number {
 }
 
 /**
- * Tests a page that a route rule caches at runtime. The cached HTML holds the `sentry-trace` value of
+ * Tests a page that a route rule caches at runtime. The cached HTML holds the `mytracelight-trace` value of
  * the render in a `mytracelight-cache-origin` tag. Every pageload starts its own trace, is static, and links
  * the render.
  */
@@ -178,7 +182,7 @@ export async function testCacheOriginOnRuntimeCachedPage(
     trace_id: serverSpan1.trace_id,
     span_id: serverSpan1.span_id,
     sampled: true,
-    attributes: { [SENTRY_LINK_TYPE]: { type: 'string', value: 'cache_origin' } },
+    attributes: { [MYTRACELIGHT_LINK_TYPE]: { type: 'string', value: 'cache_origin' } },
   };
 
   await test.step('The cache origin tag holds the `http.server` root span of the 1. request', () => {

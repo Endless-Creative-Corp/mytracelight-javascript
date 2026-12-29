@@ -1,5 +1,5 @@
 import type { Event } from '@mytracelight/core';
-import { HTTP_SERVER, RPC } from '@sentry/conventions/op';
+import { HTTP_SERVER, RPC } from '@mytracelight/conventions/op';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../spanUtils';

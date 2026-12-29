@@ -13,7 +13,7 @@ import type { OrchestrionChannelContext } from '../orchestrion/types';
 import { bindTracingChannelToSpan, safeChannelCallback } from '../tracing-channel';
 
 type ActivityChannelContext = OrchestrionChannelContext & {
-  _sentryEndSpan?: ReturnType<typeof startTanstackAIActivitySpan>[1];
+  _mytracelightEndSpan?: ReturnType<typeof startTanstackAIActivitySpan>[1];
 };
 
 const ACTIVITY_CHANNELS = /* @__PURE__ */ (() =>
@@ -73,13 +73,13 @@ function instrumentTanstackAIActivities(options: TanstackAIOptions): void {
             return undefined;
           }
           const [span, endSpan] = startTanstackAIActivitySpan(options, operation, call);
-          data._sentryEndSpan = endSpan;
+          data._mytracelightEndSpan = endSpan;
           return span;
         }),
       {
         beforeSpanEnd: (_span, data) => {
           safeChannelCallback(() =>
-            data._sentryEndSpan?.('error' in data ? { error: data.error } : { response: data.result }),
+            data._mytracelightEndSpan?.('error' in data ? { error: data.error } : { response: data.result }),
           );
         },
       },

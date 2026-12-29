@@ -10,11 +10,11 @@ The official MyTraceLight SDK for monitoring Angular applications.
 
 ## Documentation
 
-- [Getting started](https://docs.mytracelight.my.id/platforms/javascript/guides/angular/)
-- [Configuration](https://docs.mytracelight.my.id/platforms/javascript/guides/angular/configuration/)
-- [Angular-specific features](https://docs.mytracelight.my.id/platforms/javascript/guides/angular/features/)
+- [Getting started](https://app.mytracelight.my.id/docs/platforms/javascript)
 
 ## Support
 
 - [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
 - [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+
+Licensed under the MIT License. See LICENSE for copyright notices.

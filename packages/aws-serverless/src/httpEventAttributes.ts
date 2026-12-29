@@ -13,7 +13,7 @@ import {
   URL_QUERY,
   URL_SCHEME,
   USER_AGENT_ORIGINAL,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { Client, SpanAttributes } from '@mytracelight/core';
 import { filterCollectedUrl, filterCollectedUrlQuery, isPlainObject } from '@mytracelight/core';
 import { getClientIPAddress } from '@mytracelight/core/server';

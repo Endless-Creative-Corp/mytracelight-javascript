@@ -15,12 +15,12 @@ describe('instruments fetch', () => {
     // @ts-expect-error this fine just for the test
     globalThis.fetch = () => Promise.resolve('fetch');
 
-    globalThis._sentryFetchProxy = () => Promise.resolve('_sentryFetchProxy');
+    globalThis._mytracelightFetchProxy = () => Promise.resolve('_mytracelightFetchProxy');
     // small hack to make `supportsNativeFetch` return true
-    globalThis._sentryFetchProxy.toString = () => 'function fetch() { [native code] }';
+    globalThis._mytracelightFetchProxy.toString = () => 'function fetch() { [native code] }';
   });
 
-  it('correctly swaps and instruments window._sentryFetchProxy', async () => {
+  it('correctly swaps and instruments window._mytracelightFetchProxy', async () => {
     // We expect init to swap window.fetch with our fetch proxy so that the proxy is instrumented
     init({
       dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
@@ -28,15 +28,15 @@ describe('instruments fetch', () => {
     });
 
     // fetch proxy was instrumented
-    expect(globalThis._sentryFetchProxy['__sentry_original__']).toBeDefined();
+    expect(globalThis._mytracelightFetchProxy['__mytracelight_original__']).toBeDefined();
 
     // in the end, fetch and fetch proxy were restored correctly
     expect(await globalThis.fetch('')).toEqual('fetch');
-    expect(await globalThis._sentryFetchProxy()).toEqual('_sentryFetchProxy');
+    expect(await globalThis._mytracelightFetchProxy()).toEqual('_mytracelightFetchProxy');
   });
 
   it("doesn't swap fetch if the fetch proxy doesn't exist", async () => {
-    delete globalThis._sentryFetchProxy;
+    delete globalThis._mytracelightFetchProxy;
 
     init({
       dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
@@ -44,7 +44,7 @@ describe('instruments fetch', () => {
     });
 
     expect(await globalThis.fetch('')).toEqual('fetch');
-    expect(globalThis._sentryFetchProxy).toBeUndefined();
+    expect(globalThis._mytracelightFetchProxy).toBeUndefined();
   });
 
   it("doesn't swap fetch if global fetch doesn't exist", async () => {
@@ -56,7 +56,7 @@ describe('instruments fetch', () => {
       tracesSampleRate: 1,
     });
 
-    expect(await globalThis._sentryFetchProxy()).toEqual('_sentryFetchProxy');
-    expect(globalThis._sentryFetchProxy['__sentry_original__']).toBeUndefined();
+    expect(await globalThis._mytracelightFetchProxy()).toEqual('_mytracelightFetchProxy');
+    expect(globalThis._mytracelightFetchProxy['__mytracelight_original__']).toBeUndefined();
   });
 });

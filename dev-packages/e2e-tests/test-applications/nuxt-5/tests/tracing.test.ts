@@ -10,9 +10,9 @@ function expectSegmentSpan(
 ) {
   expect(span?.name).toBe(expected.name);
   expect(span?.is_segment).toBe(true);
-  expect(span?.attributes['sentry.op']?.value).toBe(expected.op);
-  expect(span?.attributes['sentry.origin']?.value).toBe(expected.origin);
-  expect(span?.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span?.attributes['mytracelight.op']?.value).toBe(expected.op);
+  expect(span?.attributes['mytracelight.origin']?.value).toBe(expected.origin);
+  expect(span?.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 }
 
 test.describe('distributed tracing', () => {
@@ -37,12 +37,14 @@ test.describe('distributed tracing', () => {
     const baggageMetaTagContent = await page.locator('meta[name="baggage"]').getAttribute('content');
 
     // URL-encoded for parametrized 'GET /test-param/s0me-param' -> `GET /test-param/:param`
-    expect(baggageMetaTagContent).toContain(`sentry-transaction=GET%20%2Ftest-param%2F%3Aparam`);
-    expect(baggageMetaTagContent).toContain(`sentry-trace_id=${serverSpan.trace_id}`);
-    expect(baggageMetaTagContent).toContain('sentry-sampled=true');
-    expect(baggageMetaTagContent).toContain('sentry-sample_rate=1');
+    expect(baggageMetaTagContent).toContain(`mytracelight-transaction=GET%20%2Ftest-param%2F%3Aparam`);
+    expect(baggageMetaTagContent).toContain(`mytracelight-trace_id=${serverSpan.trace_id}`);
+    expect(baggageMetaTagContent).toContain('mytracelight-sampled=true');
+    expect(baggageMetaTagContent).toContain('mytracelight-sample_rate=1');
 
-    const mytracelightTraceMetaTagContent = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+    const mytracelightTraceMetaTagContent = await page
+      .locator('meta[name="mytracelight-trace"]')
+      .getAttribute('content');
     const [metaTraceId, metaParentSpanId, metaSampled] = mytracelightTraceMetaTagContent?.split('-') || [];
 
     expect(metaSampled).toBe('1');
@@ -109,8 +111,8 @@ test.describe('distributed tracing', () => {
       expect(httpClientSpan?.is_segment).toBe(false);
       expect(httpClientSpan?.parent_span_id).toBe(pageloadSpan?.span_id);
       expect(httpClientSpan?.attributes['type']?.value).toBe('fetch');
-      expect(httpClientSpan?.attributes['sentry.op']?.value).toBe('http.client');
-      expect(httpClientSpan?.attributes['sentry.origin']?.value).toBe('auto.http.browser');
+      expect(httpClientSpan?.attributes['mytracelight.op']?.value).toBe('http.client');
+      expect(httpClientSpan?.attributes['mytracelight.origin']?.value).toBe('auto.http.browser');
       expect(httpClientSpan?.attributes['http.request.method']?.value).toBe('GET');
       expect(httpClientSpan?.attributes['url.full']?.value).toBe(`${baseURL}${API_PATH}`);
       expect(httpClientSpan?.attributes['url.domain']?.value).toBe('localhost');

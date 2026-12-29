@@ -1,7 +1,13 @@
-import { GEN_AI_REQUEST_MODEL, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { GEN_AI_REQUEST_MODEL, MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
 import type { IntegrationFn, Span, SpanAttributeValue } from '@mytracelight/core';
-import { defineIntegration, getActiveSpan, getClient, hasSpanStreamingEnabled, startInactiveSpan } from '@mytracelight/core';
+import {
+  defineIntegration,
+  getActiveSpan,
+  getClient,
+  hasSpanStreamingEnabled,
+  startInactiveSpan,
+} from '@mytracelight/core';
 import { getGenAiSpanOp, getRequestSignal, markCancelledIfAborted, resolveGenAiCallRecording } from '../ai/core/utils';
 import { wrapApiPromiseResponse } from '../ai/core/apiPromise';
 import { type GenAiSpanResult, runGenAiSpanEnd, runGenAiSpanStart } from '../ai/core/span-hooks';
@@ -24,8 +30,8 @@ const INTEGRATION_NAME = 'Anthropic_AI' as const;
 
 // The recording decision is made once, when the span starts, in the caller's async context.
 type AnthropicChannelContext = OrchestrionChannelContext & {
-  _sentryRecordOutputs?: boolean;
-  _sentryOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
+  _mytracelightRecordOutputs?: boolean;
+  _mytracelightOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
 };
 
 // `stream` determines how the span is ended
@@ -72,8 +78,8 @@ function instrumentAnthropic(options: AnthropicAiOptions): void {
           if ('error' in data) {
             markCancelledIfAborted(span, getRequestSignal(data.arguments?.[1]));
           }
-          addResponseAttributes(span, data.result as AnthropicAiResponse, !!data._sentryRecordOutputs);
-          data._sentryOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result });
+          addResponseAttributes(span, data.result as AnthropicAiResponse, !!data._mytracelightRecordOutputs);
+          data._mytracelightOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result });
         },
         deferSpanEnd: ({ span, data, end }) =>
           wrapThreadStreamRequest(span, data, end) ||
@@ -146,11 +152,11 @@ function createGenAiSpan(
 
   const call: AnthropicAiCallInfo = { operation, request: params };
   const { recordInputs, recordOutputs } = resolveGenAiCallRecording(options, call);
-  data._sentryRecordOutputs = recordOutputs;
+  data._mytracelightRecordOutputs = recordOutputs;
 
   const attributes = extractRequestAttributes(args, operation, recordInputs, getProviderName(data.self));
   const model = (attributes[GEN_AI_REQUEST_MODEL] as string) || 'unknown';
-  attributes[SENTRY_ORIGIN] = ANTHROPIC_AI_ORIGIN;
+  attributes[MYTRACELIGHT_ORIGIN] = ANTHROPIC_AI_ORIGIN;
   const client = getClient();
 
   const span = startInactiveSpan({
@@ -165,7 +171,7 @@ function createGenAiSpan(
   }
 
   runGenAiSpanStart(options, span, call);
-  data._sentryOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
+  data._mytracelightOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
 
   if (stream === 'message-stream') {
     streamHelperSpans.add(span);
@@ -242,20 +248,20 @@ function wrapThreadStreamRequest(span: Span, data: AnthropicChannelContext, end:
   }
   const { stream, callerSignal } = threadStream;
 
-  const recordOutputs = !!data._sentryRecordOutputs;
+  const recordOutputs = !!data._mytracelightRecordOutputs;
   // Not `asResponse()`, which on 1.x also ends the SDK's own span when the user turned its tracing on.
   void request._responseProps().then(
     () => {
       // Only a rejected attempt is retried, so nothing else may claim this stream.
       threadStreams.delete(signal);
-      instrumentMessageStream(stream, span, recordOutputs, callerSignal, data._sentryOnSpanEnd);
+      instrumentMessageStream(stream, span, recordOutputs, callerSignal, data._mytracelightOnSpanEnd);
     },
     error => {
       // An abort is not a failed request. The stream still emits 'end', which sets the status from the caller's signal.
       // The thread emits 'abort' and 'end' only after it awaits `_responseProps()` itself, which is after this handler,
       // so the listeners cannot miss them.
       if (signal.aborted) {
-        instrumentMessageStream(stream, span, recordOutputs, callerSignal, data._sentryOnSpanEnd);
+        instrumentMessageStream(stream, span, recordOutputs, callerSignal, data._mytracelightOnSpanEnd);
       } else {
         end(error);
       }
@@ -273,7 +279,7 @@ function wrapThreadStreamRequest(span: Span, data: AnthropicChannelContext, end:
  * - `message-stream`: `instrumentMessageStream` attaches `'message'`/`'error'`/`'end'` listeners that end the span.
  */
 function wrapStreamResult(span: Span, data: AnthropicChannelContext, stream: StreamMode): boolean {
-  const recordOutputs = !!data._sentryRecordOutputs;
+  const recordOutputs = !!data._mytracelightRecordOutputs;
   const result = data.result;
 
   if (stream === 'async-iterable' && isAsyncIterable(result)) {
@@ -282,14 +288,20 @@ function wrapStreamResult(span: Span, data: AnthropicChannelContext, stream: Str
       { [Symbol.asyncIterator]: iterate },
       span,
       recordOutputs,
-      data._sentryOnSpanEnd,
+      data._mytracelightOnSpanEnd,
     );
     result[Symbol.asyncIterator] = () => instrumented;
     return true;
   }
 
   if (stream === 'message-stream' && isMessageStream(result)) {
-    instrumentMessageStream(result, span, recordOutputs, getRequestSignal(data.arguments?.[1]), data._sentryOnSpanEnd);
+    instrumentMessageStream(
+      result,
+      span,
+      recordOutputs,
+      getRequestSignal(data.arguments?.[1]),
+      data._mytracelightOnSpanEnd,
+    );
     return true;
   }
 

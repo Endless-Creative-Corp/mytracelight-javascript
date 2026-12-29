@@ -2,18 +2,18 @@ import {
   BROWSER_WEB_VITAL_INP_TARGET,
   HTTP_ROUTE,
   ROUTER_NAVIGATION_ROUTE_ID,
-  SENTRY_IDLE_SPAN_FINISH_REASON,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_SOURCE,
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SOURCE,
   UI_COMPONENT_NAME,
   URL_FULL,
   URL_PATH,
   URL_TEMPLATE,
-} from '@sentry/conventions/attributes';
-import { UI_ACTION_CLICK, UI_INTERACTION_CLICK } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { UI_ACTION_CLICK, UI_INTERACTION_CLICK } from '@mytracelight/conventions/op';
 import type { Client, IntegrationFn, Span, StartSpanOptions, TransactionSource } from '@mytracelight/core';
 import {
   debug,
@@ -100,7 +100,7 @@ const _interactionsIntegration = ((options: InteractionsOptions = {}) => {
         const { name, attributes } = spanToJSON(span);
         latestRoute.name = name;
         // oxlint-disable-next-line typescript/no-deprecated
-        latestRoute.source = (attributes[SENTRY_SOURCE] || attributes[SENTRY_SEGMENT_NAME_SOURCE]) as
+        latestRoute.source = (attributes[MYTRACELIGHT_SOURCE] || attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]) as
           | TransactionSource
           | undefined;
         latestRoute.routeId = attributes[ROUTER_NAVIGATION_ROUTE_ID] as string | undefined;
@@ -160,7 +160,7 @@ function isRouteSpan(span: Span): boolean {
   if (getRootSpan(span) !== span) {
     return false;
   }
-  const op = spanToJSON(span).attributes[SENTRY_OP];
+  const op = spanToJSON(span).attributes[MYTRACELIGHT_OP];
   return op === 'pageload' || op === 'navigation';
 }
 
@@ -192,7 +192,7 @@ function registerInteractionListener(
       }
 
       if (inflightInteractionSpan) {
-        inflightInteractionSpan.setAttribute(SENTRY_IDLE_SPAN_FINISH_REASON, 'interactionInterrupted');
+        inflightInteractionSpan.setAttribute(MYTRACELIGHT_IDLE_SPAN_FINISH_REASON, 'interactionInterrupted');
         inflightInteractionSpan.end();
         inflightInteractionSpan = undefined;
       }
@@ -213,10 +213,10 @@ function registerInteractionListener(
         {
           name: hasSpanStreaming ? streamedName : latestRoute.name,
           attributes: {
-            [SENTRY_OP]: UI_ACTION_CLICK,
-            [SENTRY_SEGMENT_NAME_SOURCE]: hasSpanStreaming ? streamedNameSource : latestRoute.source || 'url',
-            [SENTRY_ORIGIN]: 'auto.browser.interactions',
-            ...(hasSpanStreaming && { [SENTRY_SEGMENT_NAME]: streamedName }),
+            [MYTRACELIGHT_OP]: UI_ACTION_CLICK,
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: hasSpanStreaming ? streamedNameSource : latestRoute.source || 'url',
+            [MYTRACELIGHT_ORIGIN]: 'auto.browser.interactions',
+            ...(hasSpanStreaming && { [MYTRACELIGHT_SEGMENT_NAME]: streamedName }),
             [ROUTER_NAVIGATION_ROUTE_ID]: latestRoute.routeId,
             [URL_TEMPLATE]: latestRoute.urlTemplate,
             [HTTP_ROUTE]: latestRoute.httpRoute,
@@ -256,8 +256,8 @@ function trackInteractionsAsSpans(client: Client): void {
           name: hasSpanStreaming ? componentName || UI_INTERACTION_CLICK_SPAN_NAME_FALLBACK : selector,
           startTime: startTime,
           attributes: {
-            [SENTRY_OP]: UI_INTERACTION_CLICK,
-            [SENTRY_ORIGIN]: 'auto.browser.interactions',
+            [MYTRACELIGHT_OP]: UI_INTERACTION_CLICK,
+            [MYTRACELIGHT_ORIGIN]: 'auto.browser.interactions',
             ...(selector && selector !== UNKNOWN_ELEMENT_NAME && { [BROWSER_WEB_VITAL_INP_TARGET]: selector }),
           },
         };

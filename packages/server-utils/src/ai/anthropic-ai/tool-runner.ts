@@ -24,9 +24,9 @@ import {
   GEN_AI_TOOL_CALL_RESULT,
   GEN_AI_TOOL_DESCRIPTION,
   GEN_AI_TOOL_NAME,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@mytracelight/conventions/op';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../core/gen-ai-attributes';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import { getErrorStatus, resolveGenAiCallRecording } from '../core/utils';
@@ -136,7 +136,7 @@ function startSession(
           name: 'invoke_agent',
           op: GEN_AI_INVOKE_AGENT,
           attributes: {
-            [SENTRY_ORIGIN]: ANTHROPIC_AI_ORIGIN,
+            [MYTRACELIGHT_ORIGIN]: ANTHROPIC_AI_ORIGIN,
             [GEN_AI_OPERATION_NAME]: 'invoke_agent',
             [GEN_AI_PROVIDER_NAME]: 'anthropic',
             ...(sessionId ? { [GEN_AI_CONVERSATION_ID]: sessionId } : {}),
@@ -202,7 +202,7 @@ function runWithSpan(
       name: `execute_tool ${tool.name}`,
       op: GEN_AI_EXECUTE_TOOL,
       attributes: {
-        [SENTRY_ORIGIN]: ANTHROPIC_AI_ORIGIN,
+        [MYTRACELIGHT_ORIGIN]: ANTHROPIC_AI_ORIGIN,
         [GEN_AI_OPERATION_NAME]: 'execute_tool',
         [GEN_AI_TOOL_NAME]: tool.name,
         ...(typeof tool.description === 'string' ? { [GEN_AI_TOOL_DESCRIPTION]: tool.description } : {}),

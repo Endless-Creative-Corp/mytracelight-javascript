@@ -53,10 +53,10 @@ describe('POST', () => {
     expect(response.status).toBe(200);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(fetchSpy).toHaveBeenCalledWith(
-      'https://o1.ingest.mytracelight.my.id/api/1/envelope/?sentry_version=7&sentry_key=public',
+      'https://o1.ingest.mytracelight.my.id/api/1/envelope/?mytracelight_version=7&mytracelight_key=public',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-sentry-envelope' },
+        headers: { 'Content-Type': 'application/x-mytracelight-envelope' },
       }),
     );
     // The body streams through, so it is read back to compare it.

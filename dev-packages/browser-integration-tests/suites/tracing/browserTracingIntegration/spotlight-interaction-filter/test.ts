@@ -1,4 +1,4 @@
-import { BROWSER_WEB_VITAL_INP_TARGET } from '@sentry/conventions/attributes';
+import { BROWSER_WEB_VITAL_INP_TARGET } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipCdnBundleTest, shouldSkipTracingTest } from '../../../../utils/helpers';

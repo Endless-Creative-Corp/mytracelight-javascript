@@ -28,7 +28,7 @@ test('Sends a streamed span for a basic request', async ({ baseURL }) => {
   expect(span.name).toBe('GET /');
   expect(span.trace_id).toMatch(/[a-f0-9]{32}/);
   expect(span.status).toBe('ok');
-  expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(span.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test("worker's withMyTraceLight", async ({ baseURL }) => {
@@ -151,13 +151,13 @@ test.describe('Alarm instrumentation', () => {
 
     // Alarm creates a streamed span with correct attributes
     expect(getSpanOp(alarmSpan)).toBe('function');
-    expect(alarmSpan.attributes['sentry.origin']?.value).toBe('auto.faas.cloudflare.durable_object');
+    expect(alarmSpan.attributes['mytracelight.origin']?.value).toBe('auto.faas.cloudflare.durable_object');
 
     // Alarm starts a new trace (different trace ID from the request that called setAlarm)
     expect(alarmSpan.trace_id).not.toBe(setAlarmSpan.trace_id);
 
-    // Alarm links to the trace that called setAlarm via sentry.previous_trace attribute
-    const previousTrace = alarmSpan.attributes['sentry.previous_trace']?.value;
+    // Alarm links to the trace that called setAlarm via mytracelight.previous_trace attribute
+    const previousTrace = alarmSpan.attributes['mytracelight.previous_trace']?.value;
     expect(previousTrace).toBeDefined();
     expect(previousTrace).toContain(setAlarmSpan.trace_id);
   });

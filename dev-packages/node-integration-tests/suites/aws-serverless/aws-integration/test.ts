@@ -54,14 +54,14 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
     name: 'S3.PutObject',
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.origin': { value: RPC_ORIGIN, type: 'string' },
-      'sentry.op': { value: 'rpc', type: 'string' },
+      'mytracelight.origin': { value: RPC_ORIGIN, type: 'string' },
+      'mytracelight.op': { value: 'rpc', type: 'string' },
       'rpc.system': { value: 'aws-api', type: 'string' },
       'rpc.method': { value: 'PutObject', type: 'string' },
       'rpc.service': { value: 'S3', type: 'string' },
       'cloud.region': { value: 'us-east-1', type: 'string' },
       'aws.s3.bucket': { value: 'ot-demo-test', type: 'string' },
-      'sentry.kind': { value: 'client', type: 'string' },
+      'mytracelight.kind': { value: 'client', type: 'string' },
     }),
   });
 
@@ -72,8 +72,8 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
       name: 'S3.GetObject',
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'rpc', type: 'string' },
-        'sentry.origin': { value: RPC_ORIGIN, type: 'string' },
+        'mytracelight.op': { value: 'rpc', type: 'string' },
+        'mytracelight.origin': { value: RPC_ORIGIN, type: 'string' },
         'rpc.method': { value: 'GetObject', type: 'string' },
         'rpc.service': { value: 'S3', type: 'string' },
         'aws.s3.bucket': { value: 'ot-demo-test', type: 'string' },
@@ -90,8 +90,8 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
       name: 'S3.GetObject',
       status: 'error',
       attributes: expect.objectContaining({
-        'sentry.op': { value: 'rpc', type: 'string' },
-        'sentry.origin': { value: RPC_ORIGIN, type: 'string' },
+        'mytracelight.op': { value: 'rpc', type: 'string' },
+        'mytracelight.origin': { value: RPC_ORIGIN, type: 'string' },
         'rpc.method': { value: 'GetObject', type: 'string' },
         'rpc.service': { value: 'S3', type: 'string' },
       }),
@@ -103,8 +103,8 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
   expectSpan('DynamoDB.PutItem', {
     name: 'DynamoDB.PutItem',
     attributes: expect.objectContaining({
-      'sentry.op': { value: 'db', type: 'string' },
-      'sentry.origin': { value: DB_ORIGIN, type: 'string' },
+      'mytracelight.op': { value: 'db', type: 'string' },
+      'mytracelight.origin': { value: DB_ORIGIN, type: 'string' },
       'rpc.method': { value: 'PutItem', type: 'string' },
       'rpc.service': { value: 'DynamoDB', type: 'string' },
       'db.system.name': { value: 'dynamodb', type: 'string' },
@@ -118,8 +118,8 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
   expectSpan('DynamoDB.Query', {
     name: 'DynamoDB.Query',
     attributes: expect.objectContaining({
-      'sentry.op': { value: 'db', type: 'string' },
-      'sentry.origin': { value: DB_ORIGIN, type: 'string' },
+      'mytracelight.op': { value: 'db', type: 'string' },
+      'mytracelight.origin': { value: DB_ORIGIN, type: 'string' },
       'rpc.method': { value: 'Query', type: 'string' },
       'db.operation.name': { value: 'Query', type: 'string' },
       'aws.dynamodb.count': { value: 1, type: 'integer' },
@@ -131,15 +131,15 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
   expectSpan('SQS SendMessage', {
     name: 'send my-queue',
     attributes: expect.objectContaining({
-      'sentry.origin': { value: QUEUE_ORIGIN, type: 'string' },
-      'sentry.op': { value: 'queue.publish', type: 'string' },
+      'mytracelight.origin': { value: QUEUE_ORIGIN, type: 'string' },
+      'mytracelight.op': { value: 'queue.publish', type: 'string' },
       'rpc.method': { value: 'SendMessage', type: 'string' },
       'rpc.service': { value: 'SQS', type: 'string' },
       'messaging.system': { value: 'aws_sqs', type: 'string' },
       'messaging.destination.name': { value: 'my-queue', type: 'string' },
       'url.full': { value: 'https://sqs.us-east-1.amazonaws.com/123456789012/my-queue', type: 'string' },
       'messaging.message.id': { value: 'message-id-1', type: 'string' },
-      'sentry.kind': { value: 'producer', type: 'string' },
+      'mytracelight.kind': { value: 'producer', type: 'string' },
     }),
   });
 
@@ -147,13 +147,13 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
   expectSpan('SQS ReceiveMessage', {
     name: 'receive my-queue',
     attributes: expect.objectContaining({
-      'sentry.origin': { value: QUEUE_ORIGIN, type: 'string' },
-      'sentry.op': { value: 'queue.receive', type: 'string' },
+      'mytracelight.origin': { value: QUEUE_ORIGIN, type: 'string' },
+      'mytracelight.op': { value: 'queue.receive', type: 'string' },
       'rpc.method': { value: 'ReceiveMessage', type: 'string' },
       'messaging.system': { value: 'aws_sqs', type: 'string' },
       'messaging.operation.type': { value: 'receive', type: 'string' },
       'messaging.batch.message_count': { value: 1, type: 'integer' },
-      'sentry.kind': { value: 'consumer', type: 'string' },
+      'mytracelight.kind': { value: 'consumer', type: 'string' },
     }),
   });
 
@@ -161,14 +161,14 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
   expectSpan('SNS Publish', {
     name: 'send my-topic',
     attributes: expect.objectContaining({
-      'sentry.origin': { value: QUEUE_ORIGIN, type: 'string' },
+      'mytracelight.origin': { value: QUEUE_ORIGIN, type: 'string' },
       'rpc.method': { value: 'Publish', type: 'string' },
       'rpc.service': { value: 'SNS', type: 'string' },
       'messaging.system': { value: 'aws.sns', type: 'string' },
-      'sentry.op': { value: 'queue.publish', type: 'string' },
+      'mytracelight.op': { value: 'queue.publish', type: 'string' },
       'messaging.destination': { value: 'my-topic', type: 'string' },
       'aws.sns.topic.arn': { value: 'arn:aws:sns:us-east-1:123456789012:my-topic', type: 'string' },
-      'sentry.kind': { value: 'producer', type: 'string' },
+      'mytracelight.kind': { value: 'producer', type: 'string' },
     }),
   });
 
@@ -178,7 +178,7 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
     attributes: expect.objectContaining({
       'rpc.method': { value: 'Publish', type: 'string' },
       'rpc.service': { value: 'SNS', type: 'string' },
-      'sentry.op': { value: 'queue.publish', type: 'string' },
+      'mytracelight.op': { value: 'queue.publish', type: 'string' },
       'messaging.destination': { value: 'endpoint/GCM/myapp/5e3e9847-3183-3f18-a7e8-671c3a57d4b3', type: 'string' },
       'messaging.destination.name': {
         value: 'arn:aws:sns:us-east-1:123456789012:endpoint/GCM/myapp/5e3e9847-3183-3f18-a7e8-671c3a57d4b3',
@@ -191,8 +191,8 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
   expectSpan('Lambda Invoke', {
     name: 'my-function Invoke',
     attributes: expect.objectContaining({
-      'sentry.op': { value: 'rpc', type: 'string' },
-      'sentry.origin': { value: RPC_ORIGIN, type: 'string' },
+      'mytracelight.op': { value: 'rpc', type: 'string' },
+      'mytracelight.origin': { value: RPC_ORIGIN, type: 'string' },
       'rpc.method': { value: 'Invoke', type: 'string' },
       'rpc.service': { value: 'Lambda', type: 'string' },
       'faas.invoked_name': { value: 'my-function', type: 'string' },
@@ -206,8 +206,8 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
     name: 'Kinesis.PutRecord',
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.op': { value: 'rpc', type: 'string' },
-      'sentry.origin': { value: RPC_ORIGIN, type: 'string' },
+      'mytracelight.op': { value: 'rpc', type: 'string' },
+      'mytracelight.origin': { value: RPC_ORIGIN, type: 'string' },
       'rpc.method': { value: 'PutRecord', type: 'string' },
       'rpc.service': { value: 'Kinesis', type: 'string' },
       'aws.kinesis.stream.name': { value: 'my-stream', type: 'string' },
@@ -218,8 +218,8 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
   expectSpan('SecretsManager.GetSecretValue', {
     name: 'SecretsManager.GetSecretValue',
     attributes: expect.objectContaining({
-      'sentry.op': { value: 'rpc', type: 'string' },
-      'sentry.origin': { value: RPC_ORIGIN, type: 'string' },
+      'mytracelight.op': { value: 'rpc', type: 'string' },
+      'mytracelight.origin': { value: RPC_ORIGIN, type: 'string' },
       'rpc.method': { value: 'GetSecretValue', type: 'string' },
       'rpc.service': { value: 'SecretsManager', type: 'string' },
       'aws.secretsmanager.secret.arn': {
@@ -233,8 +233,8 @@ function assertAwsServiceSpans(spans: SerializedStreamedSpanContainer['items']):
   expectSpan('StepFunctions.StartExecution', {
     name: 'SFN.StartExecution',
     attributes: expect.objectContaining({
-      'sentry.op': { value: 'rpc', type: 'string' },
-      'sentry.origin': { value: RPC_ORIGIN, type: 'string' },
+      'mytracelight.op': { value: 'rpc', type: 'string' },
+      'mytracelight.origin': { value: RPC_ORIGIN, type: 'string' },
       'rpc.method': { value: 'StartExecution', type: 'string' },
       'rpc.service': { value: 'SFN', type: 'string' },
       'aws.step_functions.state_machine.arn': {

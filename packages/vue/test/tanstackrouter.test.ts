@@ -1,5 +1,9 @@
 import * as MyTraceLightBrowser from '@mytracelight/browser';
-import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { AnyRouter } from '@tanstack/vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tanstackRouterBrowserTracingIntegration } from '../src/tanstackrouter';
@@ -118,8 +122,8 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
     expect(startBrowserTracingPageLoadSpanSpy).toHaveBeenCalledWith(mockClient, {
       name: '/test/:id',
       attributes: expect.objectContaining({
-        [SENTRY_ORIGIN]: 'auto.pageload.vue.tanstack_router',
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.vue.tanstack_router',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         'url.path.parameter.id': '123',
         'params.id': '123',
       }),
@@ -192,7 +196,7 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
     });
 
     expect(mockPageloadSpan.updateName).toHaveBeenCalledWith('/unknown/path');
-    expect(mockPageloadSpan.setAttribute).toHaveBeenLastCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'url');
+    expect(mockPageloadSpan.setAttribute).toHaveBeenLastCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'url');
     expect(mockPageloadSpan.setAttributes).toHaveBeenLastCalledWith(
       expect.objectContaining({
         [URL_TEMPLATE]: undefined,
@@ -291,8 +295,8 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
       {
         name: '/test/:id',
         attributes: expect.objectContaining({
-          [SENTRY_ORIGIN]: 'auto.navigation.vue.tanstack_router',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.vue.tanstack_router',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
         }),
       },
       { url: expect.any(String) },
@@ -395,7 +399,7 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
     });
 
     expect(mockNavigationSpan.updateName).toHaveBeenCalledWith('/redirected/:id');
-    expect(mockNavigationSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    expect(mockNavigationSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
     expect(mockNavigationSpan.setAttributes).toHaveBeenCalledWith(
       expect.objectContaining({
         'url.path': '/redirected/789',
@@ -430,7 +434,7 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
       fromLocation: { pathname: '/test/456', search: {}, state: 'state-1' },
     });
 
-    expect(mockNavigationSpan.setAttribute).toHaveBeenLastCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'url');
+    expect(mockNavigationSpan.setAttribute).toHaveBeenLastCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'url');
     expect(mockNavigationSpan.setAttributes).toHaveBeenLastCalledWith(
       expect.objectContaining({
         [URL_TEMPLATE]: undefined,
@@ -462,7 +466,7 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
       toLocation: { pathname: '/unknown/path', search: {} },
     });
 
-    expect(mockNavigationSpan.setAttribute).toHaveBeenLastCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'url');
+    expect(mockNavigationSpan.setAttribute).toHaveBeenLastCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'url');
     expect(mockNavigationSpan.setAttributes).toHaveBeenLastCalledWith(
       expect.objectContaining({
         [URL_TEMPLATE]: undefined,

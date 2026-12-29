@@ -1,16 +1,16 @@
 import { addNonEnumerableProperty, getClient, hasSpanStreamingEnabled, startSpan } from '@mytracelight/core';
 import { flushIfServerless } from '@mytracelight/core/server';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
   URL_PATH,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION } from '@sentry/conventions/op';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION } from '@mytracelight/conventions/op';
 import type { LoadEvent, ServerLoadEvent } from '@sveltejs/kit';
 import type { MyTraceLightWrappedFlag } from '../common/utils';
 import { getPathname, getRouteId } from '../common/utils';
@@ -34,11 +34,11 @@ export function wrapLoadWithMyTraceLight<T extends (...args: any) => any>(origLo
       // Also, this event possibly already has a mytracelight wrapped flag attached
       const event = args[0] as PatchedLoadEvent;
 
-      if (event.__sentry_wrapped__) {
+      if (event.__mytracelight_wrapped__) {
         return wrappingTarget.apply(thisArg, args);
       }
 
-      addNonEnumerableProperty(event, '__sentry_wrapped__', true);
+      addNonEnumerableProperty(event, '__mytracelight_wrapped__', true);
 
       const routeId = getRouteId(event) ?? undefined;
       const pathname = getPathname(event);
@@ -53,14 +53,14 @@ export function wrapLoadWithMyTraceLight<T extends (...args: any) => any>(origLo
           {
             name: hasSpanStreaming ? 'load' : routeOrPathname,
             attributes: {
-              [SENTRY_OP]: FUNCTION,
+              [MYTRACELIGHT_OP]: FUNCTION,
               [CODE_FUNCTION_NAME]: 'load',
-              [SENTRY_ORIGIN]: 'auto.function.sveltekit',
-              [SENTRY_SEGMENT_NAME_SOURCE]: routeId ? 'route' : 'url',
+              [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit',
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: routeId ? 'route' : 'url',
               [URL_PATH]: pathname,
               [HTTP_ROUTE]: routeId,
               // Relay infers the description from `code.function.name`, which would drop the route.
-              ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: routeOrPathname }),
+              ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: routeOrPathname }),
             },
           },
           () => wrappingTarget.apply(thisArg, args),
@@ -104,11 +104,11 @@ export function wrapServerLoadWithMyTraceLight<T extends (...args: any) => any>(
       // Also, this event possibly already has a mytracelight wrapped flag attached
       const event = args[0] as PatchedServerLoadEvent;
 
-      if (event.__sentry_wrapped__) {
+      if (event.__mytracelight_wrapped__) {
         return wrappingTarget.apply(thisArg, args);
       }
 
-      addNonEnumerableProperty(event, '__sentry_wrapped__', true);
+      addNonEnumerableProperty(event, '__mytracelight_wrapped__', true);
 
       // Accessing any member of `event.route` causes SvelteKit to invalidate the
       // server `load` function's data on every route change. We use `getRouteId` which uses
@@ -125,15 +125,15 @@ export function wrapServerLoadWithMyTraceLight<T extends (...args: any) => any>(
         return await startSpan(
           {
             attributes: {
-              [SENTRY_OP]: FUNCTION,
+              [MYTRACELIGHT_OP]: FUNCTION,
               [CODE_FUNCTION_NAME]: 'load',
-              [SENTRY_ORIGIN]: 'auto.function.sveltekit.server',
-              [SENTRY_SEGMENT_NAME_SOURCE]: routeId ? 'route' : 'url',
+              [MYTRACELIGHT_ORIGIN]: 'auto.function.sveltekit.server',
+              [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: routeId ? 'route' : 'url',
               [HTTP_REQUEST_METHOD]: event.request.method,
               [URL_PATH]: pathname,
               [HTTP_ROUTE]: routeId,
               // Relay infers the description from `code.function.name`, which would drop the route.
-              ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: routeOrPathname }),
+              ...(hasSpanStreaming && { [MYTRACELIGHT_DESCRIPTION]: routeOrPathname }),
             },
             // With span streaming, span names have to be low cardinality, so we use the function name.
             name: hasSpanStreaming ? 'load' : routeOrPathname,

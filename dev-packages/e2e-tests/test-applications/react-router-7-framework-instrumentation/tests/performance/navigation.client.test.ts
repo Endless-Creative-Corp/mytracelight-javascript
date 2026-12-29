@@ -6,7 +6,7 @@ import { APP_NAME } from '../constants';
 // HydratedRouter, React Router invokes the navigate hook on the client and the navigation span
 // is created via the instrumentation API (origin: `auto.navigation.react_router.instrumentation_api`).
 // The legacy `instrumentHydratedRouter()` subscribe callback still runs and updates the span
-// name to its parameterized form (so `sentry.segment.name.source` ends up as `route`).
+// name to its parameterized form (so `mytracelight.segment.name.source` ends up as `route`).
 //
 // See: https://github.com/remix-run/react-router/discussions/13749
 
@@ -31,9 +31,9 @@ test.describe('client - hybrid navigation (instrumentation API span + legacy par
     const span = await navigationSpanPromise;
 
     expect(span.attributes).toMatchObject({
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.op': { value: 'navigation', type: 'string' },
-      'sentry.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'navigation', type: 'string' },
+      'mytracelight.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
       'navigation.type': { value: 'router.navigate', type: 'string' },
       'url.template': { value: '/performance/ssr', type: 'string' },
       'url.path': { value: '/performance/ssr', type: 'string' },
@@ -60,9 +60,9 @@ test.describe('client - hybrid navigation (instrumentation API span + legacy par
     const span = await navigationSpanPromise;
 
     expect(span.attributes).toMatchObject({
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.op': { value: 'navigation', type: 'string' },
-      'sentry.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'navigation', type: 'string' },
+      'mytracelight.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
       'navigation.type': { value: 'router.navigate', type: 'string' },
       'url.template': { value: '/performance/ssr', type: 'string' },
       'url.path': { value: '/performance/ssr', type: 'string' },
@@ -87,8 +87,8 @@ test.describe('client - hybrid navigation (instrumentation API span + legacy par
     const span = await navigationSpanPromise;
 
     expect(span.attributes).toMatchObject({
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
       'url.template': { value: '/performance/with/:param', type: 'string' },
       'url.path': { value: '/performance/with/mytracelight', type: 'string' },
       'url.full': {
@@ -116,7 +116,7 @@ test.describe('client - hybrid navigation (instrumentation API span + legacy par
     const firstNav = await firstNavPromise;
 
     expect(firstNav.name).toBe('/performance/ssr');
-    expect(firstNav.attributes['sentry.origin']?.value).toBe('auto.navigation.react_router.instrumentation_api');
+    expect(firstNav.attributes['mytracelight.origin']?.value).toBe('auto.navigation.react_router.instrumentation_api');
 
     // Second navigation: /performance/ssr -> /performance
     const secondNavPromise = waitForStreamedSpan(APP_NAME, span => {
@@ -128,7 +128,7 @@ test.describe('client - hybrid navigation (instrumentation API span + legacy par
     const secondNav = await secondNavPromise;
 
     expect(secondNav.name).toBe('/performance');
-    expect(secondNav.attributes['sentry.origin']?.value).toBe('auto.navigation.react_router.instrumentation_api');
+    expect(secondNav.attributes['mytracelight.origin']?.value).toBe('auto.navigation.react_router.instrumentation_api');
   });
 
   test('should create navigation span for navigate(-1) with correct url attributes', async ({ page }) => {
@@ -155,9 +155,9 @@ test.describe('client - hybrid navigation (instrumentation API span + legacy par
     const span = await backNavPromise;
 
     expect(span.attributes).toMatchObject({
-      'sentry.segment.name.source': { value: 'route', type: 'string' },
-      'sentry.op': { value: 'navigation', type: 'string' },
-      'sentry.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'route', type: 'string' },
+      'mytracelight.op': { value: 'navigation', type: 'string' },
+      'mytracelight.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
       'navigation.type': { value: 'router.back', type: 'string' },
       'url.template': { value: '/performance', type: 'string' },
       // react-router-serve 301-redirects the bare index route to a trailing slash in prod, while
@@ -179,7 +179,7 @@ test.describe('client - instrumentation API navigation (upstream limitation)', (
     const navigationSpanPromise = waitForStreamedSpan(APP_NAME, span => {
       return (
         span.name === 'Navigation' &&
-        span.attributes['sentry.origin']?.value === 'auto.navigation.react_router.instrumentation_api'
+        span.attributes['mytracelight.origin']?.value === 'auto.navigation.react_router.instrumentation_api'
       );
     });
 
@@ -191,9 +191,9 @@ test.describe('client - instrumentation API navigation (upstream limitation)', (
     expect(span.span_id).toEqual(expect.any(String));
     expect(span.trace_id).toEqual(expect.any(String));
     expect(span.attributes).toMatchObject({
-      'sentry.op': { value: 'navigation', type: 'string' },
-      'sentry.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
-      'sentry.segment.name.source': { value: 'url', type: 'string' },
+      'mytracelight.op': { value: 'navigation', type: 'string' },
+      'mytracelight.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'url', type: 'string' },
       'url.path': { value: '/performance/ssr', type: 'string' },
     });
   });
@@ -207,7 +207,7 @@ test.describe('client - instrumentation API navigation (upstream limitation)', (
     const navigationSpanPromise = waitForStreamedSpan(APP_NAME, span => {
       return (
         span.name === 'Navigation' &&
-        span.attributes['sentry.origin']?.value === 'auto.navigation.react_router.instrumentation_api'
+        span.attributes['mytracelight.origin']?.value === 'auto.navigation.react_router.instrumentation_api'
       );
     });
 
@@ -219,9 +219,9 @@ test.describe('client - instrumentation API navigation (upstream limitation)', (
     expect(span.span_id).toEqual(expect.any(String));
     expect(span.trace_id).toEqual(expect.any(String));
     expect(span.attributes).toMatchObject({
-      'sentry.op': { value: 'navigation', type: 'string' },
-      'sentry.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
-      'sentry.segment.name.source': { value: 'url', type: 'string' },
+      'mytracelight.op': { value: 'navigation', type: 'string' },
+      'mytracelight.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
+      'mytracelight.segment.name.source': { value: 'url', type: 'string' },
       'url.path': { value: '/performance/with/mytracelight', type: 'string' },
     });
   });

@@ -117,7 +117,7 @@ export function getHttpClientSubscriptions(options: HttpInstrumentationOptions):
     const span = startInactiveSpan(getOutgoingRequestSpanData(request));
     options.outgoingRequestHook?.(span, request);
 
-    // Inject trace headers after span creation so sentry-trace contains the
+    // Inject trace headers after span creation so mytracelight-trace contains the
     // outgoing span's ID (not the parent's), enabling downstream services to
     // link to this span.
     if (tracePropagation) {

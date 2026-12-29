@@ -41,7 +41,7 @@ describe('startNewTrace', () => {
 
             // Outgoing propagation carries the new trace id.
             expect(ctx.mytracelightTrace).toMatch(new RegExp(`^${newTraceId}-[a-f0-9]{16}`));
-            expect(ctx.baggage).toContain(`sentry-trace_id=${newTraceId}`);
+            expect(ctx.baggage).toContain(`mytracelight-trace_id=${newTraceId}`);
           },
         })
         .start()

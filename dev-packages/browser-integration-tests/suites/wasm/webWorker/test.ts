@@ -131,7 +131,7 @@ mytracelightTest(
           filename: expect.stringMatching(/simple\.wasm$/),
           platform: 'native',
           module_metadata: expect.objectContaining({
-            '_sentryBundlerPluginAppKey:wasm-worker-app': true,
+            '_mytracelightBundlerPluginAppKey:wasm-worker-app': true,
           }),
         }),
       ]),

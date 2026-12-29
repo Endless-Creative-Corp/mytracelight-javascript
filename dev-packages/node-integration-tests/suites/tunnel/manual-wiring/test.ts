@@ -27,7 +27,7 @@ async function browserEnvelope(runner: Runner, message: string): Promise<{ tunne
 async function post(runner: Runner, path: string, body: string): Promise<{ status: number; text: string }> {
   const response = await fetch(`http://localhost:${runner.getPort()}${path}`, {
     method: 'POST',
-    headers: { 'content-type': 'application/x-sentry-envelope' },
+    headers: { 'content-type': 'application/x-mytracelight-envelope' },
     body,
   });
 
@@ -73,7 +73,7 @@ function http2Request(
     const request = client.request({
       ':method': method,
       ':path': path,
-      ...(body && { 'content-type': 'application/x-sentry-envelope', 'content-length': Buffer.byteLength(body) }),
+      ...(body && { 'content-type': 'application/x-mytracelight-envelope', 'content-length': Buffer.byteLength(body) }),
     });
     let status: unknown;
     let responseBody = '';

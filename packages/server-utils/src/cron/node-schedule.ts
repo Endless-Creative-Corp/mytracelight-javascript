@@ -58,7 +58,7 @@ export function instrumentNodeSchedule<T>(lib: T & NodeSchedule): T {
             }
 
             // Tells `nodeScheduleIntegration` that this job is already monitored.
-            addNonEnumerableProperty(monitoredCallback, Symbol.for('sentry.cron.monitored'), true);
+            addNonEnumerableProperty(monitoredCallback, Symbol.for('mytracelight.cron.monitored'), true);
 
             return target.apply(thisArg, [monitorSlug, expression, monitoredCallback]);
           },

@@ -23,8 +23,8 @@ import {
   GEN_AI_TOOL_DEFINITIONS,
   GEN_AI_TOOL_DESCRIPTION,
   GEN_AI_TOOL_NAME,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../core/gen-ai-attributes';
 import type { GenAiSpanHooks } from '../core/span-hooks';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
@@ -134,7 +134,7 @@ function createMiddleware(
       op: getGenAiSpanOp('chat'),
       parentSpan: agentSpan,
       attributes: {
-        [SENTRY_ORIGIN]: TANSTACK_AI_ORIGIN,
+        [MYTRACELIGHT_ORIGIN]: TANSTACK_AI_ORIGIN,
         [GEN_AI_OPERATION_NAME]: 'chat',
         [GEN_AI_PROVIDER_NAME]: getProviderName(ctx),
         [GEN_AI_REQUEST_MODEL]: ctx.model,
@@ -174,7 +174,7 @@ function createMiddleware(
           op: getGenAiSpanOp('invoke_agent'),
           parentSpan,
           attributes: {
-            [SENTRY_ORIGIN]: TANSTACK_AI_ORIGIN,
+            [MYTRACELIGHT_ORIGIN]: TANSTACK_AI_ORIGIN,
             [GEN_AI_OPERATION_NAME]: 'invoke_agent',
             [GEN_AI_PROVIDER_NAME]: getProviderName(ctx),
             [GEN_AI_REQUEST_MODEL]: ctx.model,
@@ -288,7 +288,7 @@ function createMiddleware(
           op: getGenAiSpanOp('execute_tool'),
           parentSpan: agentSpan,
           attributes: {
-            [SENTRY_ORIGIN]: TANSTACK_AI_ORIGIN,
+            [MYTRACELIGHT_ORIGIN]: TANSTACK_AI_ORIGIN,
             [GEN_AI_OPERATION_NAME]: 'execute_tool',
             [GEN_AI_TOOL_NAME]: toolName,
             [GEN_AI_TOOL_CALL_ID_ATTRIBUTE]: toolCallId,

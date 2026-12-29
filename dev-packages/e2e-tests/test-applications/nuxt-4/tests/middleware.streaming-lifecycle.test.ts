@@ -1,4 +1,4 @@
-import { MIDDLEWARE as MIDDLEWARE_OP } from '@sentry/conventions/op';
+import { MIDDLEWARE as MIDDLEWARE_OP } from '@mytracelight/conventions/op';
 import { expect, test } from '@playwright/test';
 import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { IMPORT_SURFACES } from './importSurfaces';
@@ -74,8 +74,8 @@ IMPORT_SURFACES.forEach(({ name, apiPrefix }) => {
           expect.objectContaining({
             is_segment: false,
             attributes: expect.objectContaining({
-              'sentry.op': { type: 'string', value: 'middleware' },
-              'sentry.origin': { type: 'string', value: 'auto.middleware.nuxt' },
+              'mytracelight.op': { type: 'string', value: 'middleware' },
+              'mytracelight.origin': { type: 'string', value: 'auto.middleware.nuxt' },
               'http.request.method': { type: 'string', value: 'GET' },
               'http.route': { type: 'string', value: path },
             }),

@@ -1,4 +1,4 @@
-import { HTTP_CLIENT } from '@sentry/conventions/op';
+import { HTTP_CLIENT } from '@mytracelight/conventions/op';
 import {
   HTTP_REQUEST_METHOD,
   HTTP_RESPONSE_BODY_SIZE,
@@ -7,13 +7,13 @@ import {
   NETWORK_PEER_ADDRESS,
   NETWORK_PEER_PORT,
   NETWORK_TRANSPORT,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   SERVER_ADDRESS,
   URL_FULL,
   URL_QUERY,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { createTestServer } from '@mytracelight-internal/test-utils';
 import { afterAll, describe, expect } from 'vitest';
 import { LOOPBACK_ADDRESS } from '../../../../utils/assertions';
@@ -21,7 +21,6 @@ import { cleanupChildProcesses, createCjsTests } from '../../../../utils/runner'
 import { supports } from '../../../../utils';
 
 // Bun before 1.4 does not instrument outgoing `node:http` requests.
-// See https://github.com/getsentry/sentry-javascript/issues/23881
 describe.runIf(supports({ bunMin: '1.4.0' }))('outgoing http spans - strip query', () => {
   afterAll(() => {
     cleanupChildProcesses();
@@ -58,9 +57,9 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('outgoing http spans - strip query
                 [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
                 [NETWORK_PEER_PORT]: { type: 'integer', value: expect.any(Number) },
                 [NETWORK_TRANSPORT]: { type: 'string', value: 'tcp' },
-                [SENTRY_KIND]: { type: 'string', value: 'client' },
-                [SENTRY_OP]: { type: 'string', value: HTTP_CLIENT },
-                [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.client' },
+                [MYTRACELIGHT_KIND]: { type: 'string', value: 'client' },
+                [MYTRACELIGHT_OP]: { type: 'string', value: HTTP_CLIENT },
+                [MYTRACELIGHT_ORIGIN]: { type: 'string', value: 'auto.http.client' },
               },
               name: 'GET localhost',
               status: 'ok',

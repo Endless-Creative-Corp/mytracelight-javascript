@@ -191,12 +191,12 @@ describe('applyPatches', () => {
       expect(honoBaseProto.route).toBe(patchedRoute);
     });
 
-    it('stores the original route via __sentry_original__ for other libraries to unwrap', () => {
+    it('stores the original route via __mytracelight_original__ for other libraries to unwrap', () => {
       const app = new Hono();
       applyPatches(app);
 
       // oxlint-disable-next-line typescript/no-explicit-any
-      const mytracelightOriginal = (honoBaseProto.route as any).__sentry_original__;
+      const mytracelightOriginal = (honoBaseProto.route as any).__mytracelight_original__;
       expect(mytracelightOriginal).toBe(originalRoute);
     });
 
@@ -416,7 +416,7 @@ describe('applyPatches', () => {
       app.route('/api', subApp);
 
       const route = (subApp.routes as Array<{ handler: Function }>).find(
-        r => (r.handler as any).__sentry_original__ === middleware || r.handler === middleware,
+        r => (r.handler as any).__mytracelight_original__ === middleware || r.handler === middleware,
       );
       expect(route).toBeDefined();
 
@@ -584,8 +584,8 @@ describe('applyPatches', () => {
         expect.objectContaining({
           name: 'GET /hello',
           attributes: expect.objectContaining({
-            'sentry.op': 'http.server',
-            'sentry.origin': 'auto.http.hono.internal_request',
+            'mytracelight.op': 'http.server',
+            'mytracelight.origin': 'auto.http.hono.internal_request',
           }),
         }),
         expect.any(Function),

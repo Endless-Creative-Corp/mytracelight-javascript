@@ -12,9 +12,9 @@ import {
   GEN_AI_USAGE_INPUT_TOKENS,
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
 const EXPECTED_ORIGIN = 'auto.ai.google_genai';
@@ -31,7 +31,7 @@ describe('Google GenAI integration', () => {
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
             const spans = container.items.filter(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.google_genai',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.google_genai',
             );
             expect(spans).toHaveLength(3);
             expect(spans.map(span => span.name).sort()).toEqual([
@@ -42,9 +42,9 @@ describe('Google GenAI integration', () => {
 
             const chatSpan = spans.find(span => span.name === 'chat gemini-1.5-pro');
             expect(chatSpan!.status).toBe('ok');
-            expect(chatSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+            expect(chatSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
             expect(chatSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('chat');
-            expect(chatSpan!.attributes[SENTRY_ORIGIN].value).toBe(EXPECTED_ORIGIN);
+            expect(chatSpan!.attributes[MYTRACELIGHT_ORIGIN].value).toBe(EXPECTED_ORIGIN);
             expect(chatSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('google_genai');
             expect(chatSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('gemini-1.5-pro');
             // Given once to `chats.create()` and reused for every message the chat sends.
@@ -58,7 +58,7 @@ describe('Google GenAI integration', () => {
 
             const generateContentSpan = spans.find(span => span.name === 'generate_content gemini-1.5-flash');
             expect(generateContentSpan!.status).toBe('ok');
-            expect(generateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(generateContentSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('generate_content');
             expect(generateContentSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('google_genai');
             expect(generateContentSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('gemini-1.5-flash');
@@ -71,7 +71,7 @@ describe('Google GenAI integration', () => {
 
             const errorSpan = spans.find(span => span.name === 'generate_content error-model');
             expect(errorSpan!.status).toBe('error');
-            expect(errorSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(errorSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(errorSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('generate_content');
             expect(errorSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('google_genai');
             expect(errorSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('error-model');
@@ -89,7 +89,7 @@ describe('Google GenAI integration', () => {
           span: container => {
             expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
             const spans = container.items.filter(
-              span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.google_genai',
+              span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.google_genai',
             );
             expect(spans).toHaveLength(3);
             expect(spans.map(span => span.name).sort()).toEqual([
@@ -100,7 +100,7 @@ describe('Google GenAI integration', () => {
 
             const chatSpan = spans.find(span => span.name === 'chat gemini-1.5-pro');
             expect(chatSpan!.status).toBe('ok');
-            expect(chatSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.chat');
+            expect(chatSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.chat');
             expect(chatSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('chat');
             expect(chatSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('google_genai');
             expect(chatSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('gemini-1.5-pro');
@@ -119,7 +119,7 @@ describe('Google GenAI integration', () => {
 
             const generateContentSpan = spans.find(span => span.name === 'generate_content gemini-1.5-flash');
             expect(generateContentSpan!.status).toBe('ok');
-            expect(generateContentSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(generateContentSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(generateContentSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('generate_content');
             expect(generateContentSpan!.attributes[GEN_AI_PROVIDER_NAME].value).toBe('google_genai');
             expect(generateContentSpan!.attributes[GEN_AI_REQUEST_MODEL].value).toBe('gemini-1.5-flash');
@@ -131,7 +131,7 @@ describe('Google GenAI integration', () => {
 
             const errorSpan = spans.find(span => span.name === 'generate_content error-model');
             expect(errorSpan!.status).toBe('error');
-            expect(errorSpan!.attributes[SENTRY_OP].value).toBe('gen_ai.generate_content');
+            expect(errorSpan!.attributes[MYTRACELIGHT_OP].value).toBe('gen_ai.generate_content');
             expect(errorSpan!.attributes[GEN_AI_OPERATION_NAME].value).toBe('generate_content');
             expect(errorSpan!.attributes[GEN_AI_INPUT_MESSAGES]).toBeDefined();
           },
@@ -152,7 +152,7 @@ describe('Google GenAI integration', () => {
             span: container => {
               expect(container.items.find(span => span.is_segment && span.name === 'main')).toBeDefined();
               const spans = container.items.filter(
-                span => span.attributes[SENTRY_ORIGIN]?.value === 'auto.ai.google_genai',
+                span => span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.ai.google_genai',
               );
               expect(spans).toHaveLength(2);
               const [firstSpan, secondSpan] = spans;

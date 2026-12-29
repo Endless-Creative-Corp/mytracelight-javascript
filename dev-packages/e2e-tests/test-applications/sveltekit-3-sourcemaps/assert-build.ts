@@ -95,7 +95,7 @@ try {
     );
   }
   assert.ok(
-    html.includes('<meta name="sentry-release" content="test-release"/>'),
+    html.includes('<meta name="mytracelight-release" content="test-release"/>'),
     'Expected the page to carry the release',
   );
 } finally {

@@ -3,7 +3,6 @@ import * as path from 'node:path';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 
-// Regression test against https://github.com/getsentry/sentry-javascript/pull/1896
 mytracelightTest('should not contain tslib_1__default', async ({ getLocalTestUrl }) => {
   const tmpDir = await getLocalTestUrl({ testDir: __dirname, skipRouteHandler: true });
 

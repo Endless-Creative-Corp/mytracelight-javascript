@@ -6,14 +6,21 @@ import {
   CODE_FUNCTION_NAME,
   ERROR_TYPE,
   HTTP_ROUTE,
-  SENTRY_DESCRIPTION,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_STATUS_MESSAGE,
-} from '@sentry/conventions/attributes';
-import { DB, FUNCTION, HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
+  MYTRACELIGHT_DESCRIPTION,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_STATUS_MESSAGE,
+} from '@mytracelight/conventions/attributes';
+import { DB, FUNCTION, HTTP_CLIENT, HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Client, Integration, StreamedSpanJSON } from '@mytracelight/core';
-import { createTransport, getActiveSpan, getCurrentScope, spanToJSON, startNewTrace, startSpan } from '@mytracelight/core';
+import {
+  createTransport,
+  getActiveSpan,
+  getCurrentScope,
+  spanToJSON,
+  startNewTrace,
+  startSpan,
+} from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { withNuxtTracingChannelIntegration } from '../../../src/runtime/utils/nuxtTracingChannelIntegration';
 import { init } from '../../../src/server';
@@ -33,11 +40,11 @@ const RENDER_ORIGIN = 'auto.function.nuxt.render';
 const DATA_ORIGIN = 'auto.function.nuxt.data';
 
 function renderSpanAttributes(name: string): Record<string, string> {
-  return { [SENTRY_OP]: FUNCTION, [SENTRY_ORIGIN]: RENDER_ORIGIN, [CODE_FUNCTION_NAME]: name };
+  return { [MYTRACELIGHT_OP]: FUNCTION, [MYTRACELIGHT_ORIGIN]: RENDER_ORIGIN, [CODE_FUNCTION_NAME]: name };
 }
 
 function dataSpanAttributes(name: string): Record<string, string> {
-  return { [SENTRY_OP]: FUNCTION, [SENTRY_ORIGIN]: DATA_ORIGIN, [CODE_FUNCTION_NAME]: name };
+  return { [MYTRACELIGHT_OP]: FUNCTION, [MYTRACELIGHT_ORIGIN]: DATA_ORIGIN, [CODE_FUNCTION_NAME]: name };
 }
 
 /** The error that `$fetch` rejects with. ofetch sets `status` and `statusCode`; the tests set one of them. */
@@ -129,19 +136,19 @@ describe('nuxtTracingChannelIntegration', () => {
     it('creates a `renderPage` span as a child of the request root span', async () => {
       const spans = await render({ ssrContext: { error: false, url: '/test-param/1234' }, streaming: false });
 
-      const renderSpans = spans.filter(span => span.attributes[SENTRY_OP] === FUNCTION);
+      const renderSpans = spans.filter(span => span.attributes[MYTRACELIGHT_OP] === FUNCTION);
 
       expect(renderSpans).toHaveLength(1);
       expect(renderSpans[0]?.name).toBe('renderPage');
       expect(renderSpans[0]?.attributes).toEqual(renderSpanAttributes('renderPage'));
       expect(renderSpans[0]?.status).toBe('ok');
-      expect(getParent(renderSpans[0], spans)?.attributes[SENTRY_OP]).toBe(HTTP_SERVER);
+      expect(getParent(renderSpans[0], spans)?.attributes[MYTRACELIGHT_OP]).toBe(HTTP_SERVER);
     });
 
     it('names the span `renderErrorPage` for the render of the error page', async () => {
       const spans = await render({ ssrContext: { error: true, url: '/ssr-error' }, streaming: false });
 
-      const renderSpans = spans.filter(span => span.attributes[SENTRY_OP] === FUNCTION);
+      const renderSpans = spans.filter(span => span.attributes[MYTRACELIGHT_OP] === FUNCTION);
 
       expect(renderSpans).toHaveLength(1);
       expect(renderSpans[0]?.name).toBe('renderErrorPage');
@@ -184,7 +191,7 @@ describe('nuxtTracingChannelIntegration', () => {
     ])('creates a `renderPage` span without a route for a payload with $description', async ({ payload }) => {
       const spans = await render(payload);
 
-      const renderSpans = spans.filter(span => span.attributes[SENTRY_OP] === FUNCTION);
+      const renderSpans = spans.filter(span => span.attributes[MYTRACELIGHT_OP] === FUNCTION);
 
       expect(renderSpans).toHaveLength(1);
       expect(renderSpans[0]?.attributes).toEqual(renderSpanAttributes('renderPage'));
@@ -195,7 +202,7 @@ describe('nuxtTracingChannelIntegration', () => {
         startSpan({ name: 'GET https://api.example.com/users/42', op: HTTP_CLIENT }, () => Promise.resolve()),
       );
 
-      const fetchSpan = spans.find(span => span.attributes[SENTRY_OP] === HTTP_CLIENT);
+      const fetchSpan = spans.find(span => span.attributes[MYTRACELIGHT_OP] === HTTP_CLIENT);
 
       expect(fetchSpan).toBeDefined();
       expect(getParent(fetchSpan, spans)?.name).toBe('renderPage');
@@ -355,13 +362,13 @@ describe('nuxtTracingChannelIntegration', () => {
       async functionName => {
         const spans = await loadData({ key: 'active-sessions', functionName });
 
-        const dataSpans = spans.filter(span => span.attributes[SENTRY_ORIGIN] === DATA_ORIGIN);
+        const dataSpans = spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN] === DATA_ORIGIN);
 
         expect(dataSpans).toHaveLength(1);
         expect(dataSpans[0]?.name).toBe(functionName);
         expect(dataSpans[0]?.attributes).toEqual({
           ...dataSpanAttributes(functionName),
-          [SENTRY_DESCRIPTION]: 'active-sessions',
+          [MYTRACELIGHT_DESCRIPTION]: 'active-sessions',
         });
       },
     );
@@ -369,10 +376,10 @@ describe('nuxtTracingChannelIntegration', () => {
     it('creates the data span with the ok status as a child of the request root span', async () => {
       const spans = await loadData({ key: 'active-sessions', functionName: 'useAsyncData' });
 
-      const dataSpan = spans.find(span => span.attributes[SENTRY_ORIGIN] === DATA_ORIGIN);
+      const dataSpan = spans.find(span => span.attributes[MYTRACELIGHT_ORIGIN] === DATA_ORIGIN);
 
       expect(dataSpan?.status).toBe('ok');
-      expect(getParent(dataSpan, spans)?.attributes[SENTRY_OP]).toBe(HTTP_SERVER);
+      expect(getParent(dataSpan, spans)?.attributes[MYTRACELIGHT_OP]).toBe(HTTP_SERVER);
     });
 
     it.each([
@@ -382,13 +389,13 @@ describe('nuxtTracingChannelIntegration', () => {
     ])('names the span `useAsyncData` for a payload with $description', async ({ functionName }) => {
       const spans = await loadData({ key: 'active-sessions', functionName });
 
-      const dataSpans = spans.filter(span => span.attributes[SENTRY_ORIGIN] === DATA_ORIGIN);
+      const dataSpans = spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN] === DATA_ORIGIN);
 
       expect(dataSpans).toHaveLength(1);
       expect(dataSpans[0]?.name).toBe('useAsyncData');
       expect(dataSpans[0]?.attributes).toEqual({
         ...dataSpanAttributes('useAsyncData'),
-        [SENTRY_DESCRIPTION]: 'active-sessions',
+        [MYTRACELIGHT_DESCRIPTION]: 'active-sessions',
       });
     });
 
@@ -400,7 +407,7 @@ describe('nuxtTracingChannelIntegration', () => {
     ])('adds no description for a payload with $description', async ({ key }) => {
       const spans = await loadData({ key, functionName: 'useAsyncData' });
 
-      const dataSpans = spans.filter(span => span.attributes[SENTRY_ORIGIN] === DATA_ORIGIN);
+      const dataSpans = spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN] === DATA_ORIGIN);
 
       expect(dataSpans).toHaveLength(1);
       expect(dataSpans[0]?.attributes).toEqual(dataSpanAttributes('useAsyncData'));
@@ -411,7 +418,7 @@ describe('nuxtTracingChannelIntegration', () => {
 
       const spans = await loadData({ key: 'active-sessions', functionName: 'useAsyncData' });
 
-      const dataSpans = spans.filter(span => span.attributes[SENTRY_ORIGIN] === DATA_ORIGIN);
+      const dataSpans = spans.filter(span => span.attributes[MYTRACELIGHT_ORIGIN] === DATA_ORIGIN);
 
       expect(dataSpans).toHaveLength(1);
       expect(dataSpans[0]?.attributes).toEqual(dataSpanAttributes('useAsyncData'));
@@ -424,7 +431,7 @@ describe('nuxtTracingChannelIntegration', () => {
         ),
       );
 
-      const fetchSpan = spans.find(span => span.attributes[SENTRY_OP] === HTTP_CLIENT);
+      const fetchSpan = spans.find(span => span.attributes[MYTRACELIGHT_OP] === HTTP_CLIENT);
       const dataSpan = getParent(fetchSpan, spans);
 
       expect(fetchSpan).toBeDefined();
@@ -443,9 +450,9 @@ describe('nuxtTracingChannelIntegration', () => {
         ),
       );
 
-      const dbSpans = spans.filter(span => span.attributes[SENTRY_OP] === DB);
+      const dbSpans = spans.filter(span => span.attributes[MYTRACELIGHT_OP] === DB);
 
-      expect(dbSpans.map(span => [span.name, getParent(span, spans)?.attributes[SENTRY_DESCRIPTION]])).toEqual([
+      expect(dbSpans.map(span => [span.name, getParent(span, spans)?.attributes[MYTRACELIGHT_DESCRIPTION]])).toEqual([
         ['SELECT user-42', 'user-42'],
         ['SELECT active-sessions', 'active-sessions'],
       ]);
@@ -470,7 +477,7 @@ describe('nuxtTracingChannelIntegration', () => {
         { rejects: true },
       );
 
-      expect(spans.find(span => span.attributes[SENTRY_ORIGIN] === DATA_ORIGIN)?.status).toBe('error');
+      expect(spans.find(span => span.attributes[MYTRACELIGHT_ORIGIN] === DATA_ORIGIN)?.status).toBe('error');
     });
 
     // The message of a failed `useFetch` has the URL with its query string, so it must not reach the span.
@@ -495,10 +502,10 @@ describe('nuxtTracingChannelIntegration', () => {
         },
       );
 
-      const dataSpan = spans.find(span => span.attributes[SENTRY_ORIGIN] === DATA_ORIGIN);
+      const dataSpan = spans.find(span => span.attributes[MYTRACELIGHT_ORIGIN] === DATA_ORIGIN);
 
       expect(dataSpan?.status).toBe('error');
-      expect(dataSpan?.attributes[SENTRY_STATUS_MESSAGE]).toBe(statusMessage);
+      expect(dataSpan?.attributes[MYTRACELIGHT_STATUS_MESSAGE]).toBe(statusMessage);
     });
 
     // Nuxt aborts a handler when a new call with the same key replaces it.
@@ -515,7 +522,7 @@ describe('nuxtTracingChannelIntegration', () => {
         { rejects: true },
       );
 
-      const dataSpan = spans.find(span => span.attributes[SENTRY_ORIGIN] === DATA_ORIGIN);
+      const dataSpan = spans.find(span => span.attributes[MYTRACELIGHT_ORIGIN] === DATA_ORIGIN);
 
       expect(dataSpan?.status).toBe('ok');
       expect(dataSpan?.attributes[ERROR_TYPE]).toBeUndefined();

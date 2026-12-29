@@ -1,4 +1,9 @@
-import { HTTP_REQUEST_METHOD, SENTRY_SEGMENT_NAME_SOURCE, URL_FULL, URL_PATH } from '@sentry/conventions/attributes';
+import {
+  HTTP_REQUEST_METHOD,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_FULL,
+  URL_PATH,
+} from '@mytracelight/conventions/attributes';
 import type { Client, Span } from '@mytracelight/core';
 
 import * as MyTraceLightCore from '@mytracelight/core';
@@ -104,7 +109,7 @@ describe('mytracelightMiddleware', () => {
     mockClientWith({ userInfo: false });
     vi.spyOn(MyTraceLightCore, 'getTraceMetaTags').mockImplementation(
       () => `
-    <meta name="sentry-trace" content="123">
+    <meta name="mytracelight-trace" content="123">
     <meta name="baggage" content="abc">
     `,
     );
@@ -144,12 +149,12 @@ describe('mytracelightMiddleware', () => {
     expect(startSpanSpy).toHaveBeenCalledWith(
       {
         attributes: {
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.astro',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.astro',
           method: 'GET',
           [URL_FULL]: 'https://mydomain.io/users/123/details',
           [URL_PATH]: '/users/123/details',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [HTTP_REQUEST_METHOD]: 'GET',
           'http.route': '/users/[id]/details',
         },
@@ -278,12 +283,12 @@ describe('mytracelightMiddleware', () => {
     expect(startSpanSpy).toHaveBeenCalledWith(
       {
         attributes: {
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.astro',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.astro',
           method: 'GET',
           [URL_FULL]: 'http://localhost:1234/a%xx',
           [URL_PATH]: 'a%xx',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
           [HTTP_REQUEST_METHOD]: 'GET',
         },
         name: 'GET a%xx',
@@ -496,7 +501,7 @@ describe('mytracelightMiddleware', () => {
     expect(html).toContain('<meta name="mytracelight-route-name" content="%2Fusers"/>');
     expect(html).toContain('<meta name="mytracelight-cache-origin" content=""/>');
     expect(html).toMatch(/<meta name="mytracelight-render-start" content="\d+"\/>/);
-    expect(html).not.toContain('<meta name="sentry-trace" content="');
+    expect(html).not.toContain('<meta name="mytracelight-trace" content="');
     expect(html).not.toContain('<meta name="baggage" content="');
   });
 
@@ -523,7 +528,7 @@ describe('mytracelightMiddleware', () => {
     const html = await (await middleware(ctx, next))?.text();
 
     expect(html?.includes('<meta name="mytracelight-cache-origin" content=""/>')).toBe(isPrerendered);
-    expect(html?.includes('<meta name="sentry-trace" content="')).toBe(!isPrerendered);
+    expect(html?.includes('<meta name="mytracelight-trace" content="')).toBe(!isPrerendered);
   });
 
   it('injects routing <meta> tag into the HTML of a pageload response without MyTraceLight being initialized', async () => {
@@ -552,7 +557,7 @@ describe('mytracelightMiddleware', () => {
     expect(html).toContain('<head>');
     expect(html).toContain('<meta name="something" content=""/></head>');
     expect(html).not.toContain('<meta name="mytracelight-route-name" content="%2Fusers"/>');
-    expect(html).not.toContain('<meta name="sentry-trace" content="');
+    expect(html).not.toContain('<meta name="mytracelight-trace" content="');
     expect(html).not.toContain('<meta name="baggage" content="');
   });
 
@@ -580,7 +585,7 @@ describe('mytracelightMiddleware', () => {
     expect(html).toContain('<head>');
     expect(html).toContain('<meta name="something" content=""/></head>');
     expect(html).toContain('<meta name="mytracelight-route-name" content="%2Fusers"/>');
-    expect(html).toContain('<meta name="sentry-trace" content="');
+    expect(html).toContain('<meta name="mytracelight-trace" content="');
     expect(html).toContain('<meta name="baggage" content="');
     expect(html).not.toContain('mytracelight-cache-origin');
     expect(html).not.toContain('mytracelight-render-start');

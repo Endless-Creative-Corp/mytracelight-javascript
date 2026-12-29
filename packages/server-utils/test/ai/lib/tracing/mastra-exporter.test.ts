@@ -22,16 +22,16 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
   GEN_AI_USAGE_TOTAL_TOKENS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import {
   GEN_AI_CHAT,
   GEN_AI_DECIDE,
   GEN_AI_EMBEDDINGS,
   GEN_AI_EXECUTE_TOOL,
   GEN_AI_INVOKE_AGENT,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import {
   _INTERNAL_clearAiProviderSkips,
@@ -119,8 +119,8 @@ describe('MyTraceLightMastraExporter', () => {
 
     const json = spanToStaticSpanJSON(endedSpans[0]!);
     expect(json.description).toBe('invoke_agent weather_agent');
-    expect(json.data[SENTRY_OP]).toBe(GEN_AI_INVOKE_AGENT);
-    expect(json.data[SENTRY_ORIGIN]).toBe('auto.ai.mastra');
+    expect(json.data[MYTRACELIGHT_OP]).toBe(GEN_AI_INVOKE_AGENT);
+    expect(json.data[MYTRACELIGHT_ORIGIN]).toBe('auto.ai.mastra');
     expect(json.data[GEN_AI_OPERATION_NAME]).toBe('invoke_agent');
     expect(json.data[GEN_AI_AGENT_NAME]).toBe('weather_agent');
     expect(json.data[GEN_AI_PIPELINE_NAME]).toBe('weather_agent');
@@ -146,7 +146,7 @@ describe('MyTraceLightMastraExporter', () => {
 
     const json = spanToStaticSpanJSON(endedSpans[0]!);
     expect(json.description).toBe('chat gpt-5');
-    expect(json.data[SENTRY_OP]).toBe(GEN_AI_CHAT);
+    expect(json.data[MYTRACELIGHT_OP]).toBe(GEN_AI_CHAT);
     expect(json.data[GEN_AI_PROVIDER_NAME]).toBe('openai');
     expect(json.data[GEN_AI_USAGE_INPUT_TOKENS]).toBe(10);
     expect(json.data[GEN_AI_USAGE_OUTPUT_TOKENS]).toBe(4);
@@ -170,8 +170,8 @@ describe('MyTraceLightMastraExporter', () => {
     const json = spanToStaticSpanJSON(endedSpans[0]!);
     expect(json.description).toBe('decide jev-1');
     expect(json.data).toMatchObject({
-      [SENTRY_OP]: GEN_AI_DECIDE,
-      [SENTRY_ORIGIN]: 'auto.ai.mastra',
+      [MYTRACELIGHT_OP]: GEN_AI_DECIDE,
+      [MYTRACELIGHT_ORIGIN]: 'auto.ai.mastra',
       [GEN_AI_OPERATION_NAME]: 'decide',
       [GEN_AI_REQUEST_MODEL]: 'jev-1',
       [GEN_AI_PROVIDER_NAME]: 'typesafe.evaluation',
@@ -279,7 +279,7 @@ describe('MyTraceLightMastraExporter', () => {
 
     const json = spanToStaticSpanJSON(endedSpans[0]!);
     expect(json.description).toBe(description);
-    expect(json.data[SENTRY_OP]).toBe(op);
+    expect(json.data[MYTRACELIGHT_OP]).toBe(op);
   });
 
   it('omits inputs and outputs when recording is disabled', async () => {
@@ -326,7 +326,7 @@ describe('MyTraceLightMastraExporter', () => {
     const chatJson = json.find(span => span.description === 'chat gpt-5');
     expect(toolJson).toBeDefined();
     expect(chatJson).toBeDefined();
-    expect(toolJson!.data[SENTRY_OP]).toBe(GEN_AI_EXECUTE_TOOL);
+    expect(toolJson!.data[MYTRACELIGHT_OP]).toBe(GEN_AI_EXECUTE_TOOL);
     expect(toolJson!.data[GEN_AI_TOOL_NAME]).toBe('get_weather');
     expect(toolJson!.data[GEN_AI_TOOL_CALL_ARGUMENTS]).toBe('{"city":"Berlin"}');
     expect(toolJson!.parent_span_id).toBe(chatJson!.span_id);

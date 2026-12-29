@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { URL_PATH } from '@sentry/conventions/attributes';
+import { URL_PATH } from '@mytracelight/conventions/attributes';
 import { waitForEnvelopeItem, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isViteServer, NITRO_ONLY } from './isViteServer';
 

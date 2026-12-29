@@ -1,5 +1,5 @@
-import { SENTRY_OP } from '@sentry/conventions/attributes';
-import { GEN_AI_GENERATE_CONTENT } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
+import { GEN_AI_GENERATE_CONTENT } from '@mytracelight/conventions/op';
 import { getActiveSpan, handleCallbackErrors, spanToJSON } from '@mytracelight/core';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../../ai/core/gen-ai-attributes';
 import * as dc from '../../utils/diagnosticsChannel';
@@ -47,7 +47,7 @@ export function registerVercelAiToolTelemetry(): void {
     async executeLanguageModelCall({ execute, ...event }) {
       const span = isRecordingOff(event) ? getActiveSpan() : undefined;
       const result = await execute();
-      if (span && spanToJSON(span).attributes?.[SENTRY_OP] === GEN_AI_GENERATE_CONTENT) {
+      if (span && spanToJSON(span).attributes?.[MYTRACELIGHT_OP] === GEN_AI_GENERATE_CONTENT) {
         fallbackChannelResults.set(span, result);
       }
       return result;

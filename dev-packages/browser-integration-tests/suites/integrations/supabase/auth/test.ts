@@ -105,8 +105,8 @@ mytracelightTest('should capture Supabase authentication spans', async ({ getLoc
     trace_id: rootSpan.trace_id,
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'db' },
-      'sentry.origin': { type: 'string', value: 'auto.db.supabase' },
+      'mytracelight.op': { type: 'string', value: 'db' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.supabase' },
       'db.operation.name': { type: 'string', value: 'auth.signInWithPassword' },
       'db.system.name': { type: 'string', value: 'postgresql' },
     }),
@@ -121,8 +121,8 @@ mytracelightTest('should capture Supabase authentication spans', async ({ getLoc
     trace_id: rootSpan.trace_id,
     status: 'ok',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'db' },
-      'sentry.origin': { type: 'string', value: 'auto.db.supabase' },
+      'mytracelight.op': { type: 'string', value: 'db' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.supabase' },
       'db.operation.name': { type: 'string', value: 'auth.signOut' },
       'db.system.name': { type: 'string', value: 'postgresql' },
     }),
@@ -160,8 +160,8 @@ mytracelightTest('should capture Supabase authentication errors', async ({ getLo
     trace_id: rootSpan.trace_id,
     status: 'error',
     attributes: expect.objectContaining({
-      'sentry.op': { type: 'string', value: 'db' },
-      'sentry.origin': { type: 'string', value: 'auto.db.supabase' },
+      'mytracelight.op': { type: 'string', value: 'db' },
+      'mytracelight.origin': { type: 'string', value: 'auto.db.supabase' },
       'db.operation.name': { type: 'string', value: 'auth.signInWithPassword' },
       'db.system.name': { type: 'string', value: 'postgresql' },
     }),

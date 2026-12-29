@@ -7,7 +7,7 @@ import { flush, init, spanToJSON, startSpan } from '@mytracelight/deno';
 import { assertExists } from 'https://deno.land/std@0.212.0/assert/assert_exists.ts';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { getSpanOp, resetGlobals, spanSink, withTimeout } from '../../src/index.ts';
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 
 // Drives the `orchestrion:@smithy/smithy-client:send` channel — the same events
 // the orchestrion transform publishes around the AWS SDK v3 `Client.prototype.send`
@@ -29,7 +29,7 @@ Deno.test('aws-sdk instrumentation: orchestrion @smithy/smithy-client:send chann
   // child has actually ended before flushing the span buffer.
   const rpcSpanEnded = new Promise<void>(resolve => {
     client.on('spanEnd', (span: Span) => {
-      if (spanToJSON(span).attributes[SENTRY_OP] === 'rpc') {
+      if (spanToJSON(span).attributes[MYTRACELIGHT_OP] === 'rpc') {
         resolve();
       }
     });
@@ -77,5 +77,5 @@ Deno.test('aws-sdk instrumentation: orchestrion @smithy/smithy-client:send chann
   assertEquals(awsSpan.attributes['rpc.service']?.value, 'CloudWatch');
   assertEquals(awsSpan.attributes['rpc.method']?.value, 'DescribeAlarms');
   assertEquals(awsSpan.attributes['cloud.region']?.value, 'us-east-1');
-  assertEquals(awsSpan.attributes['sentry.origin']?.value, 'auto.rpc.aws_sdk');
+  assertEquals(awsSpan.attributes['mytracelight.origin']?.value, 'auto.rpc.aws_sdk');
 });

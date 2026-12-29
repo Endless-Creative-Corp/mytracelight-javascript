@@ -79,7 +79,7 @@ describe('MyTraceLight server SDK', () => {
       expect(nodeInit).toHaveBeenCalledWith(
         expect.objectContaining({
           ignoreSpans: expect.arrayContaining([
-            { op: 'http.server', attributes: { 'sentry.origin': 'auto.http.http_server' } },
+            { op: 'http.server', attributes: { 'mytracelight.origin': 'auto.http.http_server' } },
           ]),
         }),
       );

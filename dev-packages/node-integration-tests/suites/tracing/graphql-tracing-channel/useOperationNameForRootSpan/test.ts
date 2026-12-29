@@ -20,7 +20,7 @@ describe.runIf(supports({ min: 22 }))('GraphQL tracing channel Test > useOperati
               const segment = container.items.find(span => span.is_segment);
               expect(segment?.name).toBe('Test Transaction');
 
-              expect(segment?.attributes['sentry.graphql.operation']).toEqual({
+              expect(segment?.attributes['mytracelight.graphql.operation']).toEqual({
                 value: 'query GetHello',
                 type: 'string',
               });
@@ -45,7 +45,7 @@ describe.runIf(supports({ min: 22 }))('GraphQL tracing channel Test > useOperati
               const segment = container.items.find(span => span.is_segment);
               expect(segment?.name).toBe('Test Transaction');
 
-              expect(segment?.attributes['sentry.graphql.operation']).toEqual({
+              expect(segment?.attributes['mytracelight.graphql.operation']).toEqual({
                 value: ['query GetWorld', 'query GetHello'],
                 type: 'array',
               });
@@ -70,7 +70,7 @@ describe.runIf(supports({ min: 22 }))('GraphQL tracing channel Test > useOperati
               const segment = container.items.find(span => span.is_segment);
               expect(segment?.name).toBe('Test Transaction');
 
-              expect(segment?.attributes['sentry.graphql.operation']).toBeUndefined();
+              expect(segment?.attributes['mytracelight.graphql.operation']).toBeUndefined();
             },
           })
           .start()

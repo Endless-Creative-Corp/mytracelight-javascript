@@ -17,19 +17,19 @@ function findSpan(spans: SerializedStreamedSpan[], name: string): SerializedStre
  */
 function commonAttributes(segmentSpan: SerializedStreamedSpan): Record<string, unknown> {
   return {
-    'sentry.trace_lifecycle': { type: 'string', value: 'stream' },
+    'mytracelight.trace_lifecycle': { type: 'string', value: 'stream' },
     // Every span of a trace shares its segment's verdict: `true` for requests (the app is served
     // over localhost), `false` for spans with no request, like the startup app_creation span.
-    'sentry.is_localhost': segmentSpan.attributes['sentry.is_localhost'],
-    'sentry.segment.name': { type: 'string', value: segmentSpan.name },
-    'sentry.segment.id': { type: 'string', value: segmentSpan.span_id },
-    'sentry.sdk.name': { type: 'string', value: 'mytracelight.javascript.nestjs' },
-    'sentry.sdk.version': { type: 'string', value: expect.any(String) },
-    'sentry.environment': { type: 'string', value: 'qa' },
+    'mytracelight.is_localhost': segmentSpan.attributes['mytracelight.is_localhost'],
+    'mytracelight.segment.name': { type: 'string', value: segmentSpan.name },
+    'mytracelight.segment.id': { type: 'string', value: segmentSpan.span_id },
+    'mytracelight.sdk.name': { type: 'string', value: 'mytracelight.javascript.nestjs' },
+    'mytracelight.sdk.version': { type: 'string', value: expect.any(String) },
+    'mytracelight.environment': { type: 'string', value: 'qa' },
     // CI builds the apps with a release, local runs have none. It comes from the client
     // options, so whatever the segment span got, every other span of the trace got too.
-    ...(segmentSpan.attributes['sentry.release']
-      ? { 'sentry.release': { type: 'string', value: expect.any(String) } }
+    ...(segmentSpan.attributes['mytracelight.release']
+      ? { 'mytracelight.release': { type: 'string', value: expect.any(String) } }
       : {}),
   };
 }
@@ -51,7 +51,7 @@ function manualSpan(
     status: 'ok',
     attributes: {
       ...commonAttributes(segmentSpan),
-      'sentry.origin': { type: 'string', value: 'manual' },
+      'mytracelight.origin': { type: 'string', value: 'manual' },
     },
   };
 }
@@ -73,8 +73,8 @@ function nestMiddlewareSpan(
     status: 'ok',
     attributes: {
       ...commonAttributes(segmentSpan),
-      'sentry.op': { type: 'string', value: 'middleware' },
-      'sentry.origin': { type: 'string', value: origin },
+      'mytracelight.op': { type: 'string', value: 'middleware' },
+      'mytracelight.origin': { type: 'string', value: origin },
     },
   };
 }
@@ -96,10 +96,10 @@ test('Sends an app_creation span', async () => {
     status: 'ok',
     attributes: expect.objectContaining({
       ...commonAttributes(span),
-      'sentry.op': { type: 'string', value: 'function' },
-      'sentry.origin': { type: 'string', value: 'auto.http.nestjs' },
-      'sentry.segment.name.source': { type: 'string', value: 'custom' },
-      'sentry.sample_rate': { type: 'integer', value: 1 },
+      'mytracelight.op': { type: 'string', value: 'function' },
+      'mytracelight.origin': { type: 'string', value: 'auto.http.nestjs' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'custom' },
+      'mytracelight.sample_rate': { type: 'integer', value: 1 },
       component: { type: 'string', value: '@nestjs/core' },
       'nestjs.type': { type: 'string', value: 'app_creation' },
       'nestjs.version': { type: 'string', value: expect.any(String) },
@@ -141,11 +141,11 @@ test('Sends streamed spans for an API route', async ({ baseURL }) => {
     status: 'ok',
     attributes: expect.objectContaining({
       ...commonAttributes(segmentSpan),
-      'sentry.origin': { type: 'string', value: 'auto.http.http_server' },
-      'sentry.op': { type: 'string', value: 'http.server' },
-      'sentry.segment.name.source': { type: 'string', value: 'route' },
-      'sentry.sample_rate': { type: 'integer', value: 1 },
-      'sentry.kind': { type: 'string', value: 'server' },
+      'mytracelight.origin': { type: 'string', value: 'auto.http.http_server' },
+      'mytracelight.op': { type: 'string', value: 'http.server' },
+      'mytracelight.segment.name.source': { type: 'string', value: 'route' },
+      'mytracelight.sample_rate': { type: 'integer', value: 1 },
+      'mytracelight.kind': { type: 'string', value: 'server' },
       'http.request.method': { type: 'string', value: 'GET' },
       'http.route': { type: 'string', value: '/test-transaction' },
       'http.response.status_code': { type: 'integer', value: 200 },
@@ -170,8 +170,8 @@ test('Sends streamed spans for an API route', async ({ baseURL }) => {
     status: 'ok',
     attributes: {
       ...commonAttributes(segmentSpan),
-      'sentry.op': { type: 'string', value: 'handler' },
-      'sentry.origin': { type: 'string', value: 'auto.http.express' },
+      'mytracelight.op': { type: 'string', value: 'handler' },
+      'mytracelight.origin': { type: 'string', value: 'auto.http.express' },
       'express.name': { type: 'string', value: '/test-transaction' },
       'express.type': { type: 'string', value: 'request_handler' },
       'http.route': { type: 'string', value: '/test-transaction' },
@@ -192,8 +192,8 @@ test('Sends streamed spans for an API route', async ({ baseURL }) => {
     status: 'ok',
     attributes: {
       ...commonAttributes(segmentSpan),
-      'sentry.op': { type: 'string', value: 'handler' },
-      'sentry.origin': { type: 'string', value: 'auto.http.nestjs' },
+      'mytracelight.op': { type: 'string', value: 'handler' },
+      'mytracelight.origin': { type: 'string', value: 'auto.http.nestjs' },
       component: { type: 'string', value: '@nestjs/core' },
       'nestjs.type': { type: 'string', value: 'handler' },
       'nestjs.callback': { type: 'string', value: 'testTransaction' },
@@ -285,7 +285,7 @@ test('API route trace includes nest pipe span for invalid request', async ({ bas
   const segmentSpan = spans.find(span => span.is_segment)!;
 
   // Streamed spans only distinguish `ok` from `error`; the detailed status lives in
-  // `sentry.status.message`.
+  // `mytracelight.status.message`.
   expect(findSpan(spans, 'ParseIntPipe')).toEqual({
     name: 'ParseIntPipe',
     span_id: expect.stringMatching(SPAN_ID),
@@ -297,9 +297,9 @@ test('API route trace includes nest pipe span for invalid request', async ({ bas
     status: 'error',
     attributes: {
       ...commonAttributes(segmentSpan),
-      'sentry.op': { type: 'string', value: 'middleware' },
-      'sentry.origin': { type: 'string', value: 'auto.middleware.nestjs.pipe' },
-      'sentry.status.message': { type: 'string', value: 'internal_error' },
+      'mytracelight.op': { type: 'string', value: 'middleware' },
+      'mytracelight.origin': { type: 'string', value: 'auto.middleware.nestjs.pipe' },
+      'mytracelight.status.message': { type: 'string', value: 'internal_error' },
     },
   });
 });

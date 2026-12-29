@@ -1,4 +1,4 @@
-import { SERVER_ADDRESS } from '@sentry/conventions/attributes';
+import { SERVER_ADDRESS } from '@mytracelight/conventions/attributes';
 import { createCheckInEnvelope } from './checkin';
 import { Client } from './client';
 import { getIsolationScope } from './currentScopes';

@@ -18,7 +18,7 @@ import {
   MCP_TRANSPORT,
   NETWORK_PROTOCOL_VERSION,
   NETWORK_TRANSPORT,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import {
   getClientInfoForTransport,
   getProtocolVersionForTransport,

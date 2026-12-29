@@ -1,5 +1,5 @@
 import * as MyTraceLight from '@mytracelight/nextjs';
-// Regression guard for https://github.com/getsentry/sentry-javascript/issues/21317:
+// Regression guard:
 import { pinoIntegration } from '@mytracelight/nextjs';
 
 void pinoIntegration;

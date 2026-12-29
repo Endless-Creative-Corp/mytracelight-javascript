@@ -29,7 +29,7 @@ interface BunHttpServerOptions {
   spans?: boolean;
 
   /**
-   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for incoming requests.
+   * Whether the integration should create [Sessions](https://app.mytracelight.my.id/docs) for incoming requests.
    *
    * @default true
    */
@@ -46,7 +46,7 @@ interface BunHttpServerOptions {
    * Do not capture the request body for incoming HTTP requests to URLs where the given callback returns `true`.
    *
    * The `request` parameter is the incoming `node:http` `IncomingMessage`. The `RequestOptions` part of the type is
-   * deprecated and will be removed in v12. Its fields that `IncomingMessage` does not have (such as `path` or
+   * deprecated and will be removed in v2. Its fields that `IncomingMessage` does not have (such as `path` or
    * `hostname`) are always `undefined`.
    */
   ignoreRequestBody?: (url: string, request: http.RequestOptions & HttpIncomingMessage) => boolean;

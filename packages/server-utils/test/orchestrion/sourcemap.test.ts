@@ -32,7 +32,6 @@ describe('orchestrion bundler plugins source maps', () => {
 
   afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-  // https://github.com/getsentry/sentry-javascript/issues/25329
   it.each([
     ['vite', () => mytracelightOrchestrionVitePlugin({ instrumentations })],
     ['rollup', () => mytracelightOrchestrionRollupPlugin({ instrumentations }) as Plugin],

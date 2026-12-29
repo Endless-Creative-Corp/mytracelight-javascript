@@ -28,14 +28,14 @@ it('captures Prisma spans for a D1 query via the @mytracelight/cloudflare prisma
 
   // `/users` is a raw URL, so the streamed segment name keeps the method only.
   expect(getSpanOp(segmentSpan!)).toBe('http.server');
-  expect(segmentSpan?.attributes['sentry.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
+  expect(segmentSpan?.attributes['mytracelight.origin']).toEqual({ type: 'string', value: 'auto.http.cloudflare' });
   expect(segmentSpan?.attributes['url.path']).toEqual({ type: 'string', value: '/users' });
   expect(segmentSpan?.status).toBe('ok');
 
   // Only the span shape is stable here - ids, timestamps, and parent ids are not.
   const childSpans = spans
     .filter(span => !span.is_segment)
-    .map(span => ({ name: span.name, op: getSpanOp(span), origin: span.attributes['sentry.origin']?.value }));
+    .map(span => ({ name: span.name, op: getSpanOp(span), origin: span.attributes['mytracelight.origin']?.value }));
 
   expect(childSpans).toHaveLength(16);
   expect(childSpans).toEqual(

@@ -5,10 +5,10 @@ import {
   GEN_AI_RESPONSE_FINISH_REASONS,
   GEN_AI_RESPONSE_STREAMING,
   GEN_AI_TOOL_CALL_ARGUMENTS,
-  SENTRY_OP,
-  SENTRY_STATUS_MESSAGE,
-} from '@sentry/conventions/attributes';
-import { GEN_AI_CHAT } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_STATUS_MESSAGE,
+} from '@mytracelight/conventions/attributes';
+import { GEN_AI_CHAT } from '@mytracelight/conventions/op';
 import { afterAll, describe, expect } from 'vitest';
 
 import { supports } from '../../../utils';
@@ -57,7 +57,7 @@ describe.runIf(supports({ min: 22 }))('pi-durable integration', () => {
             expect(container.items).toHaveLength(1);
             const summary = container.items[0]!;
             expect(summary.is_segment).toBe(true);
-            expect(summary.attributes[SENTRY_OP]?.value).toBe(GEN_AI_CHAT);
+            expect(summary.attributes[MYTRACELIGHT_OP]?.value).toBe(GEN_AI_CHAT);
             compactionConversationId = summary.attributes[GEN_AI_CONVERSATION_ID]?.value;
           },
         })
@@ -128,11 +128,11 @@ describe.runIf(supports({ min: 22 }))('pi-durable integration', () => {
             expect(chat.attributes[GEN_AI_INPUT_MESSAGES]?.value).toContain('Fail please.');
             expect(chat.attributes[GEN_AI_RESPONSE_FINISH_REASONS]?.value).toBe('["error"]');
             expect(chat.status).toBe('error');
-            expect(chat.attributes[SENTRY_STATUS_MESSAGE]?.value).toBe('internal_error');
+            expect(chat.attributes[MYTRACELIGHT_STATUS_MESSAGE]?.value).toBe('internal_error');
             const agent = container.items.find(span => span.is_segment)!;
             expect(agent.name).toBe('invoke_agent');
             expect(agent.status).toBe('error');
-            expect(agent.attributes[SENTRY_STATUS_MESSAGE]?.value).toBe('model_error');
+            expect(agent.attributes[MYTRACELIGHT_STATUS_MESSAGE]?.value).toBe('model_error');
           },
         })
         .expect({
@@ -140,7 +140,7 @@ describe.runIf(supports({ min: 22 }))('pi-durable integration', () => {
             // 2. The provider threw in front of pi-ai, so there is no request to report.
             expect(container.items.find(span => span.name === 'chat faux-model')).toBeUndefined();
             const agent = container.items.find(span => span.is_segment)!;
-            expect(agent.attributes[SENTRY_STATUS_MESSAGE]?.value).toBe('internal_error');
+            expect(agent.attributes[MYTRACELIGHT_STATUS_MESSAGE]?.value).toBe('internal_error');
           },
         })
         .expect({
@@ -178,7 +178,7 @@ describe.runIf(supports({ min: 22 }))('pi-durable integration', () => {
             expect(chat.attributes[GEN_AI_INPUT_MESSAGES]?.value).toContain('Fail, then close.');
             const agent = container.items.find(span => span.is_segment)!;
             expect(agent.status).toBe('error');
-            expect(agent.attributes[SENTRY_STATUS_MESSAGE]?.value).toBe('model_error');
+            expect(agent.attributes[MYTRACELIGHT_STATUS_MESSAGE]?.value).toBe('model_error');
           },
         })
         .start()

@@ -1,12 +1,12 @@
 import {
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_PATH,
   URL_PATH_PARAMETER_KEY_BASE,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Span } from '@mytracelight/core';
 import {
   createTransport,
@@ -67,7 +67,7 @@ describe('withMyTraceLightRouterRouting (server)', () => {
     expect(spanToJSON(span).name).toBe('GET /user/:id');
     expect(spanToJSON(span).attributes).toMatchObject({
       [HTTP_ROUTE]: '/user/:id',
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
       [`${URL_PATH_PARAMETER_KEY_BASE}.id`]: '5',
     });
     expect(transactionName).toBe('GET /user/:id');
@@ -81,7 +81,7 @@ describe('withMyTraceLightRouterRouting (server)', () => {
         {
           name: 'GET',
           forceTransaction: true,
-          attributes: { [SENTRY_OP]: HTTP_SERVER, [URL_PATH]: '/user/7', [HTTP_REQUEST_METHOD]: 'POST' },
+          attributes: { [MYTRACELIGHT_OP]: HTTP_SERVER, [URL_PATH]: '/user/7', [HTTP_REQUEST_METHOD]: 'POST' },
         },
         span => ({
           name: spanToJSON(span).name,

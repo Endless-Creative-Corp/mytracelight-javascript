@@ -5,7 +5,7 @@ import {
   DB_QUERY_SUMMARY,
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import type { SpanAttributes } from '@mytracelight/core';
 import { getClient, hasSpanStreamingEnabled } from '@mytracelight/core';
 

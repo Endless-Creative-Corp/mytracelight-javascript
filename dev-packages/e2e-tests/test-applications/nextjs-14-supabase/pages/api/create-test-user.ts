@@ -14,7 +14,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
   // So this should be called only once before all tests to create the user
   const { data, error } = await supabaseClient.auth.admin.createUser({
     email: 'test@mytracelight.test',
-    password: 'sentry.test',
+    password: 'mytracelight.test',
     email_confirm: true,
   });
 

@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight-internal/bundler-plugin-integration-tests",
-  "version": "11.27.0",
+  "version": "1.0.0",
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -12,7 +12,7 @@
     "clean:deps": "node ../../scripts/rm.mjs node_modules"
   },
   "devDependencies": {
-    "@mytracelight/bundler-plugins": "11.27.0",
+    "@mytracelight/bundler-plugins": "1.0.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   }

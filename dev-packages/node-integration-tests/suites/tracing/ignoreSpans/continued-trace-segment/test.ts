@@ -14,12 +14,12 @@ describe('ignoring a continued server segment', () => {
 
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/outgoing', headers => {
-          const mytracelightTrace = headers['sentry-trace'];
+          const mytracelightTrace = headers['mytracelight-trace'];
           const baggage = headers['baggage'];
 
           expect(mytracelightTrace).toMatch(/12345678901234567890123456789012-[\da-f]{16}-0/);
           expect(baggage).toBe(
-            'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=false,sentry-public_key=public,sentry-sample_rand=0.5',
+            'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rate=1,mytracelight-sampled=false,mytracelight-public_key=public,mytracelight-sample_rand=0.5',
           );
         })
         .start();
@@ -28,9 +28,9 @@ describe('ignoring a continued server segment', () => {
       try {
         const response = await runner.makeRequest<{ status: string }>('get', path, {
           headers: {
-            'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
+            'mytracelight-trace': '12345678901234567890123456789012-1234567890123456-1',
             baggage:
-              'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=true,sentry-public_key=public,sentry-sample_rand=0.5',
+              'mytracelight-trace_id=12345678901234567890123456789012,mytracelight-sample_rate=1,mytracelight-sampled=true,mytracelight-public_key=public,mytracelight-sample_rand=0.5',
           },
         });
 
@@ -42,7 +42,6 @@ describe('ignoring a continued server segment', () => {
 
     test('propagates a negative sampling decision to outgoing fetch requests', () => testPropagation('/ignored'));
     // Bun before 1.4 does not instrument outgoing `node:http` requests.
-    // See https://github.com/getsentry/sentry-javascript/issues/23881
     test.runIf(supports({ bunMin: '1.4.0' }))(
       'propagates a negative sampling decision to outgoing node:http requests',
       () => testPropagation('/ignored-http'),

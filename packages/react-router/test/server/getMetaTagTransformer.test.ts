@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { getMetaTagTransformer } from '../../src/server/getMetaTagTransformer';
 
 vi.mock('@mytracelight/core', () => ({
-  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'mytracelight.origin',
   getActiveSpan: vi.fn(),
   getRootSpan: vi.fn(),
   getTraceMetaTags: vi.fn(),
@@ -14,7 +14,7 @@ describe('getMetaTagTransformer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (getTraceMetaTags as unknown as ReturnType<typeof vi.fn>).mockReturnValue(
-      '<meta name="sentry-trace" content="test-trace-id">',
+      '<meta name="mytracelight-trace" content="test-trace-id">',
     );
   });
 
@@ -30,7 +30,7 @@ describe('getMetaTagTransformer', () => {
 
       bodyStream.on('end', () => {
         try {
-          expect(outputData).toContain('<meta name="sentry-trace" content="test-trace-id"></head>');
+          expect(outputData).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head>');
           expect(outputData).not.toContain('</head></head>');
           expect(getTraceMetaTags).toHaveBeenCalledTimes(1);
           resolve();
@@ -56,7 +56,7 @@ describe('getMetaTagTransformer', () => {
       bodyStream.on('end', () => {
         try {
           expect(outputData).toBe('<html><body>Test</body></html>');
-          expect(outputData).not.toContain('sentry-trace');
+          expect(outputData).not.toContain('mytracelight-trace');
           expect(getTraceMetaTags).not.toHaveBeenCalled();
           resolve();
         } catch (e) {
@@ -80,7 +80,7 @@ describe('getMetaTagTransformer', () => {
 
       bodyStream.on('end', () => {
         try {
-          expect(outputData).toContain('<meta name="sentry-trace" content="test-trace-id"></head>');
+          expect(outputData).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head>');
           expect(getTraceMetaTags).toHaveBeenCalledTimes(1);
           resolve();
         } catch (e) {
@@ -104,7 +104,7 @@ describe('getMetaTagTransformer', () => {
 
       bodyStream.on('end', () => {
         try {
-          expect(outputData).toContain('<meta name="sentry-trace" content="test-trace-id"></head>');
+          expect(outputData).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head>');
           expect(outputData).toContain('<body>Test content</body>');
           expect(getTraceMetaTags).toHaveBeenCalledTimes(1);
           resolve();
@@ -134,7 +134,7 @@ describe('getMetaTagTransformer', () => {
           const output = Buffer.concat(outputChunks).toString('utf-8');
           expect(output).not.toContain('�');
           expect(output).toContain('<p>© 2026</p>');
-          expect(output).toContain('<meta name="sentry-trace" content="test-trace-id"></head>');
+          expect(output).toContain('<meta name="mytracelight-trace" content="test-trace-id"></head>');
           resolve();
         } catch (e) {
           reject(e);
@@ -160,7 +160,7 @@ describe('getMetaTagTransformer', () => {
       bodyStream.on('end', () => {
         try {
           expect(outputData).toBe(
-            '<html><head><meta name="sentry-trace" content="test-trace-id"></head><body>Test</body></html>',
+            '<html><head><meta name="mytracelight-trace" content="test-trace-id"></head><body>Test</body></html>',
           );
           expect(getTraceMetaTags).toHaveBeenCalledTimes(1);
           resolve();

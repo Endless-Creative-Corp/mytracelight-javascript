@@ -7,9 +7,9 @@ import {
   MESSAGING_DESTINATION_NAME,
   MESSAGING_OPERATION_TYPE,
   MESSAGING_SYSTEM,
-  SENTRY_KIND,
-} from '@sentry/conventions/attributes';
-import { QUEUE_PUBLISH } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+} from '@mytracelight/conventions/attributes';
+import { QUEUE_PUBLISH } from '@mytracelight/conventions/op';
 import { MESSAGING_DESTINATION_KIND_VALUE_TOPIC } from '../constants';
 import type { NormalizedRequest, NormalizedResponse } from '../types';
 import { injectPropagationContext } from './MessageAttributes';
@@ -37,12 +37,12 @@ export class SnsServiceExtension implements ServiceExtension {
 
     const spanAttributes: Record<string, unknown> = {
       [MESSAGING_SYSTEM]: 'aws.sns',
-      [SENTRY_KIND]: 'client',
+      [MYTRACELIGHT_KIND]: 'client',
     };
 
     if (request.commandName === 'Publish') {
       spanOp = QUEUE_PUBLISH;
-      spanAttributes[SENTRY_KIND] = 'producer';
+      spanAttributes[MYTRACELIGHT_KIND] = 'producer';
 
       // oxlint-disable-next-line typescript/no-deprecated -- old-semconv messaging.destination_kind, matched to the OTel aws-sdk integration
       spanAttributes[ATTR_MESSAGING_DESTINATION_KIND] = MESSAGING_DESTINATION_KIND_VALUE_TOPIC;

@@ -1,5 +1,5 @@
-import { PAGELOAD } from '@sentry/conventions/op';
-import { SENTRY_CANCELLATION_REASON } from '@sentry/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
+import { MYTRACELIGHT_CANCELLATION_REASON } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -17,5 +17,5 @@ mytracelightTest('finishes streamed pageload span when the page goes background'
 
   expect(getSpanOp(pageloadSpan)).toBe(PAGELOAD);
   expect(pageloadSpan.status).toBe('ok');
-  expect(pageloadSpan.attributes[SENTRY_CANCELLATION_REASON]?.value).toBe('document.hidden');
+  expect(pageloadSpan.attributes[MYTRACELIGHT_CANCELLATION_REASON]?.value).toBe('document.hidden');
 });

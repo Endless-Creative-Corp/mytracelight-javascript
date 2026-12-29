@@ -17,8 +17,8 @@ mytracelightTest(
 
     const requestHeaders = request.headers();
     expect(requestHeaders).toMatchObject({
-      'sentry-trace': '123-abc-1',
-      baggage: 'sentry-release=1.1.1,  sentry-trace_id=123',
+      'mytracelight-trace': '123-abc-1',
+      baggage: 'mytracelight-release=1.1.1,  mytracelight-trace_id=123',
       'x-test-header': 'existing-header',
       traceparent: '00-123-abc-01',
     });

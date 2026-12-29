@@ -5,12 +5,17 @@
  * Handles both request and notification spans with attribute extraction.
  */
 
-import { MCP_METHOD_NAME, SENTRY_OP, SENTRY_ORIGIN, SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import {
+  MCP_METHOD_NAME,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+} from '@mytracelight/conventions/attributes';
 import {
   MCP_NOTIFICATION_CLIENT_TO_SERVER,
   MCP_NOTIFICATION_SERVER_TO_CLIENT,
   MCP_SERVER,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 import { getClient } from '../../currentScopes';
 import { hasSpanStreamingEnabled } from '../../tracing/spans/hasSpanStreamingEnabled';
 import { MCP_NOTIFICATION_SPAN_NAME_FALLBACK, MCP_SERVER_SPAN_NAME_FALLBACK } from '../../tracing/spans/spanNames';
@@ -68,9 +73,9 @@ function buildMyTraceLightAttributes(type: McpSpanType): Record<string, string> 
   }
 
   return {
-    [SENTRY_OP]: op,
-    [SENTRY_ORIGIN]: origin,
-    [SENTRY_SEGMENT_NAME_SOURCE]: MCP_ROUTE_SOURCE_VALUE,
+    [MYTRACELIGHT_OP]: op,
+    [MYTRACELIGHT_ORIGIN]: origin,
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: MCP_ROUTE_SOURCE_VALUE,
   };
 }
 

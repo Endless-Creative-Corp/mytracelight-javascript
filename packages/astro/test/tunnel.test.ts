@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { getAstroTunnelOptions, makeTunnelOptionsVitePlugin } from '../src/integration/tunnel';
 import { applyAstroTunnelOptions, TUNNEL_OPTIONS_GLOBAL } from '../src/tunnel';
 
-const globalWithOptions = GLOBAL_OBJ as { __sentry_astro_tunnel_options?: unknown };
+const globalWithOptions = GLOBAL_OBJ as { __mytracelight_astro_tunnel_options?: unknown };
 
 describe('getAstroTunnelOptions', () => {
   it('maps `base` and `trailingSlash: always` onto tunnel options', () => {
@@ -34,11 +34,11 @@ describe('makeTunnelOptionsVitePlugin', () => {
 
 describe('applyAstroTunnelOptions', () => {
   afterEach(() => {
-    delete globalWithOptions.__sentry_astro_tunnel_options;
+    delete globalWithOptions.__mytracelight_astro_tunnel_options;
   });
 
   it('adds the Astro routing options to the managed tunnel', () => {
-    globalWithOptions.__sentry_astro_tunnel_options = { basePath: '/docs', trailingSlash: true };
+    globalWithOptions.__mytracelight_astro_tunnel_options = { basePath: '/docs', trailingSlash: true };
     const options: Parameters<typeof applyAstroTunnelOptions>[0] = { tunnel: true };
 
     applyAstroTunnelOptions(options);

@@ -29,11 +29,11 @@ test('captures the invoke_agent / chat / execute_tool hierarchy for a Flue turn'
   const chat = spans.find(span => getSpanOp(span) === 'gen_ai.chat');
   const executeTool = spans.find(span => getSpanOp(span) === 'gen_ai.execute_tool');
 
-  expect(invokeAgent?.attributes?.['sentry.origin']?.value).toBe('auto.ai.flue');
+  expect(invokeAgent?.attributes?.['mytracelight.origin']?.value).toBe('auto.ai.flue');
   expect(invokeAgent?.attributes?.['gen_ai.operation.name']?.value).toBe('invoke_agent');
   expect(invokeAgent?.attributes?.['gen_ai.agent.name']?.value).toBe('Hello');
 
-  expect(chat?.attributes?.['sentry.origin']?.value).toBe('auto.ai.pi_ai');
+  expect(chat?.attributes?.['mytracelight.origin']?.value).toBe('auto.ai.pi_ai');
   expect(chat?.attributes?.['gen_ai.provider.name']?.value).toBe('openrouter');
   expect(typeof chat?.attributes?.['gen_ai.usage.input_tokens']?.value).toBe('number');
   expect(typeof chat?.attributes?.['gen_ai.usage.output_tokens']?.value).toBe('number');

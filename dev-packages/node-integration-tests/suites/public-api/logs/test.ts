@@ -20,19 +20,19 @@ describe('logger public API', () => {
                     type: 'string',
                     value: 'bar1',
                   },
-                  'sentry.release': {
+                  'mytracelight.release': {
                     type: 'string',
                     value: '1.0',
                   },
-                  'sentry.sdk.name': {
+                  'mytracelight.sdk.name': {
                     type: 'string',
                     value: EXPECTED_SDK_NAME,
                   },
-                  'sentry.sdk.version': {
+                  'mytracelight.sdk.version': {
                     type: 'string',
                     value: expect.any(String),
                   },
-                  'sentry.timestamp.sequence': {
+                  'mytracelight.timestamp.sequence': {
                     type: 'integer',
                     value: expect.any(Number),
                   },
@@ -57,27 +57,27 @@ describe('logger public API', () => {
                     type: 'string',
                     value: 'bar2',
                   },
-                  'sentry.message.parameter.0': {
+                  'mytracelight.message.parameter.0': {
                     type: 'integer',
                     value: 1,
                   },
-                  'sentry.message.template': {
+                  'mytracelight.message.template': {
                     type: 'string',
                     value: 'test info with %d',
                   },
-                  'sentry.release': {
+                  'mytracelight.release': {
                     type: 'string',
                     value: '1.0',
                   },
-                  'sentry.sdk.name': {
+                  'mytracelight.sdk.name': {
                     type: 'string',
                     value: EXPECTED_SDK_NAME,
                   },
-                  'sentry.sdk.version': {
+                  'mytracelight.sdk.version': {
                     type: 'string',
                     value: expect.any(String),
                   },
-                  'sentry.timestamp.sequence': {
+                  'mytracelight.timestamp.sequence': {
                     type: 'integer',
                     value: expect.any(Number),
                   },
@@ -102,27 +102,27 @@ describe('logger public API', () => {
                     type: 'string',
                     value: 'bar3',
                   },
-                  'sentry.message.parameter.0': {
+                  'mytracelight.message.parameter.0': {
                     type: 'integer',
                     value: 1,
                   },
-                  'sentry.message.template': {
+                  'mytracelight.message.template': {
                     type: 'string',
                     value: 'test info with fmt %s',
                   },
-                  'sentry.release': {
+                  'mytracelight.release': {
                     type: 'string',
                     value: '1.0',
                   },
-                  'sentry.sdk.name': {
+                  'mytracelight.sdk.name': {
                     type: 'string',
                     value: EXPECTED_SDK_NAME,
                   },
-                  'sentry.sdk.version': {
+                  'mytracelight.sdk.version': {
                     type: 'string',
                     value: expect.any(String),
                   },
-                  'sentry.timestamp.sequence': {
+                  'mytracelight.timestamp.sequence': {
                     type: 'integer',
                     value: expect.any(Number),
                   },

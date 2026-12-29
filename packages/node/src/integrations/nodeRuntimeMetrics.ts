@@ -1,4 +1,4 @@
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
 import { monitorEventLoopDelay, performance } from 'perf_hooks';
 import { _INTERNAL_safeDateNow, defineIntegration, metrics } from '@mytracelight/core';
 import { _INTERNAL_safeUnref } from '@mytracelight/core/server';
@@ -140,9 +140,12 @@ export const nodeRuntimeMetricsIntegration = /* @__PURE__ */ defineIntegration(
     const resolutionNs = EVENT_LOOP_DELAY_RESOLUTION_MS * 1e6;
     const nsToS = (ns: number): number => Math.max(0, (ns - resolutionNs) / 1e9);
 
-    const METRIC_ATTRIBUTES = { attributes: { [SENTRY_ORIGIN]: 'auto.node.runtime_metrics' } };
-    const METRIC_ATTRIBUTES_BYTE = { unit: 'byte', attributes: { [SENTRY_ORIGIN]: 'auto.node.runtime_metrics' } };
-    const METRIC_ATTRIBUTES_SECOND = { unit: 'second', attributes: { [SENTRY_ORIGIN]: 'auto.node.runtime_metrics' } };
+    const METRIC_ATTRIBUTES = { attributes: { [MYTRACELIGHT_ORIGIN]: 'auto.node.runtime_metrics' } };
+    const METRIC_ATTRIBUTES_BYTE = { unit: 'byte', attributes: { [MYTRACELIGHT_ORIGIN]: 'auto.node.runtime_metrics' } };
+    const METRIC_ATTRIBUTES_SECOND = {
+      unit: 'second',
+      attributes: { [MYTRACELIGHT_ORIGIN]: 'auto.node.runtime_metrics' },
+    };
 
     function collectMetrics(): void {
       const now = _INTERNAL_safeDateNow();

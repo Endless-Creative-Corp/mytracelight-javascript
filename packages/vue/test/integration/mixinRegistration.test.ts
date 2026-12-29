@@ -21,9 +21,9 @@ vi.mock('@mytracelight/core', async importOriginal => {
 const PUBLIC_DSN = 'https://username@domain/123';
 const ROOT_SPAN_TIMEOUT_MS = 100;
 
-// Not imported from `@sentry/conventions` to catch changed OPs
-const MYTRACELIGHT_OP_ATTRIBUTE = 'sentry.op';
-const MYTRACELIGHT_ORIGIN_ATTRIBUTE = 'sentry.origin';
+// Not imported from `@mytracelight/conventions` to catch changed OPs
+const MYTRACELIGHT_OP_ATTRIBUTE = 'mytracelight.op';
+const MYTRACELIGHT_ORIGIN_ATTRIBUTE = 'mytracelight.origin';
 const VUE_SPAN_ORIGIN = 'auto.ui.vue';
 const UI_MOUNT_SPAN_OP = 'ui.mount';
 const UI_RENDER_SPAN_OP = 'ui.render';
@@ -257,7 +257,11 @@ describe('tracing mixin span creation', () => {
 
   // Component spans are keyed by operation, not by span op, so `create` and `mount` each emit their
   // own root span even though both map to `ui.mount`.
-  it('emits two root mount spans when both create and mount hooks are enabled', ({ app, uiSpans, initMyTraceLight }) => {
+  it('emits two root mount spans when both create and mount hooks are enabled', ({
+    app,
+    uiSpans,
+    initMyTraceLight,
+  }) => {
     initMyTraceLight({ tracing: { hooks: ['create', 'mount'] } });
 
     mountUnderActiveSpan(app);
@@ -404,7 +408,10 @@ describe('tracing mixin span creation', () => {
       ]);
     });
 
-    it('records no further spans when a child mounts after the root span ended', async ({ uiSpans, initMyTraceLight }) => {
+    it('records no further spans when a child mounts after the root span ended', async ({
+      uiSpans,
+      initMyTraceLight,
+    }) => {
       const { app, resolveChild } = createAppWithDeferredChild();
       disableOptionsApi(app);
       initMyTraceLight({ sdk: { app } });

@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 
-import { SENTRY_STATUS_MESSAGE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_STATUS_MESSAGE } from '@mytracelight/conventions/attributes';
 import { setCurrentClient, spanToJSON, startInactiveSpan, startSpan } from '@mytracelight/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BrowserClient } from '../../src/client';
@@ -47,7 +47,7 @@ describe('registerSpanErrorInstrumentation', () => {
 
       const { status, attributes } = spanToJSON(rootSpan);
       expect(status).toBe('error');
-      expect(attributes?.[SENTRY_STATUS_MESSAGE]).toBe('internal_error');
+      expect(attributes?.[MYTRACELIGHT_STATUS_MESSAGE]).toBe('internal_error');
     });
   });
 });

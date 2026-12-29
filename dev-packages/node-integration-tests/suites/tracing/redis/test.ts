@@ -3,22 +3,22 @@ import {
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
   ERROR_TYPE,
-  SENTRY_ENVIRONMENT,
-  SENTRY_IS_LOCALHOST,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_RELEASE,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_STATUS_MESSAGE,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_IS_LOCALHOST,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_RELEASE,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_STATUS_MESSAGE,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   SERVER_ADDRESS,
   SERVER_PORT,
-} from '@sentry/conventions/attributes';
-import { DB_QUERY } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { DB_QUERY } from '@mytracelight/conventions/op';
 import { afterAll, expect } from 'vitest';
 import { EXPECTED_SDK_NAME } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
@@ -34,20 +34,20 @@ describeWithDockerCompose('redis auto instrumentation', { workingDirectory: [__d
   const origin = 'auto.db.redis';
   const redisSpanOp = DB_QUERY;
   const COMMON_ATTRIBUTES = {
-    [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: false },
+    [MYTRACELIGHT_IS_LOCALHOST]: { type: 'boolean', value: false },
     [DB_SYSTEM_NAME]: { type: 'string', value: 'redis' },
     [SERVER_ADDRESS]: { type: 'string', value: 'localhost' },
     [SERVER_PORT]: { type: 'integer', value: 6380 },
-    [SENTRY_KIND]: { type: 'string', value: 'client' },
-    [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
-    [SENTRY_OP]: { type: 'string', value: redisSpanOp },
-    [SENTRY_ORIGIN]: { type: 'string', value: origin },
-    [SENTRY_RELEASE]: { type: 'string', value: '1.0' },
-    [SENTRY_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
-    [SENTRY_SDK_VERSION]: { type: 'string', value: expect.any(String) },
-    [SENTRY_SEGMENT_ID]: { type: 'string', value: expect.stringMatching(/^[\da-f]{16}$/) },
-    [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'Test Span' },
-    [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
+    [MYTRACELIGHT_KIND]: { type: 'string', value: 'client' },
+    [MYTRACELIGHT_ENVIRONMENT]: { type: 'string', value: 'production' },
+    [MYTRACELIGHT_OP]: { type: 'string', value: redisSpanOp },
+    [MYTRACELIGHT_ORIGIN]: { type: 'string', value: origin },
+    [MYTRACELIGHT_RELEASE]: { type: 'string', value: '1.0' },
+    [MYTRACELIGHT_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
+    [MYTRACELIGHT_SDK_VERSION]: { type: 'string', value: expect.any(String) },
+    [MYTRACELIGHT_SEGMENT_ID]: { type: 'string', value: expect.stringMatching(/^[\da-f]{16}$/) },
+    [MYTRACELIGHT_SEGMENT_NAME]: { type: 'string', value: 'Test Span' },
+    [MYTRACELIGHT_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
   };
 
   function expectedDbSpan({
@@ -69,7 +69,7 @@ describeWithDockerCompose('redis auto instrumentation', { workingDirectory: [__d
         ...(errorMessage
           ? {
               [ERROR_TYPE]: { type: 'string', value: 'ReplyError' },
-              [SENTRY_STATUS_MESSAGE]: { type: 'string', value: errorMessage },
+              [MYTRACELIGHT_STATUS_MESSAGE]: { type: 'string', value: errorMessage },
             }
           : {}),
       },
@@ -95,7 +95,7 @@ describeWithDockerCompose('redis auto instrumentation', { workingDirectory: [__d
               const segmentSpan = container.items.find(item => item.is_segment);
               expect(segmentSpan?.name).toBe('Test Span');
 
-              const dbSpans = container.items.filter(item => item.attributes[SENTRY_OP]?.value === redisSpanOp);
+              const dbSpans = container.items.filter(item => item.attributes[MYTRACELIGHT_OP]?.value === redisSpanOp);
 
               expect(dbSpans).toEqual([
                 expectedDbSpan({ operation: 'set', statement: 'set test-key [1 other arguments]' }),

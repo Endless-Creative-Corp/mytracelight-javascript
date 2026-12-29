@@ -355,7 +355,6 @@ const replayEnvelopeRequestParser = (request: Request | null, envelopeIndex = 2)
 export function replayEnvelopeIsCompressed(resOrReq: Request | Response): boolean {
   const request = getRequest(resOrReq);
 
-  // https://develop.sentry.dev/sdk/envelopes/
   const envelopeBytes = request.postDataBuffer() || '';
 
   // first, we convert the bugger to string to split and go through the uncompressed lines
@@ -385,7 +384,6 @@ export function replayEnvelopeIsCompressed(resOrReq: Request | Response): boolea
 }
 
 export const replayEnvelopeParser = (request: Request | null): unknown[] => {
-  // https://develop.sentry.dev/sdk/envelopes/
   const envelopeBytes = request?.postDataBuffer() || '';
 
   // first, we convert the bugger to string to split and go through the uncompressed lines

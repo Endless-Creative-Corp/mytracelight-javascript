@@ -2,7 +2,7 @@ import type { Event, EventHint, StackFrame } from '@mytracelight/core';
 import { debug, getClient, GLOBAL_OBJ, parseSemver, suppressTracing, UNKNOWN_FUNCTION } from '@mytracelight/core';
 import { DEBUG_BUILD } from './debug-build';
 import { getInjectedBasePath } from './utils/basePath';
-import { URL_FULL } from '@sentry/conventions/attributes';
+import { URL_FULL } from '@mytracelight/conventions/attributes';
 
 /** Stack frame shape of the Next.js dev server's original stack frame endpoints. */
 type NextStackFrame = {
@@ -25,7 +25,7 @@ type ResolvedStackFrame = {
 };
 
 const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
-  _sentryNextJsVersion: string | undefined;
+  _mytracelightNextJsVersion: string | undefined;
 };
 
 /**
@@ -106,7 +106,7 @@ export async function devErrorSymbolicationEventProcessor(event: Event, hint: Ev
         return event;
       }
 
-      const nextJsVersion = globalWithInjectedValues._sentryNextJsVersion;
+      const nextJsVersion = globalWithInjectedValues._mytracelightNextJsVersion;
 
       // If we for whatever reason don't have a Next.js version,
       // we don't want to symbolicate as this previously lead to infinite loops

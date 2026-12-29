@@ -6,10 +6,10 @@ import {
   DB_COLLECTION_NAME,
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@mytracelight/conventions/op';
 import { CACHE_OPERATION_NAMES, isObjectLike, startSpan } from '@mytracelight/core';
 
 const ORIGIN = 'auto.cache.cloudflare.kv';
@@ -45,9 +45,9 @@ function createSpanOptions(bindingName: string, operation: KVOperation, args: un
   return {
     name: cacheOperation,
     attributes: {
-      [SENTRY_OP]: cacheOperation,
+      [MYTRACELIGHT_OP]: cacheOperation,
       [CACHE_OPERATION]: cacheOperationName,
-      [SENTRY_ORIGIN]: ORIGIN,
+      [MYTRACELIGHT_ORIGIN]: ORIGIN,
       ...(keys && keys.length > 0 && { [CACHE_KEY]: keys }),
       [DB_OPERATION_NAME]: operation,
       [DB_COLLECTION_NAME]: bindingName,

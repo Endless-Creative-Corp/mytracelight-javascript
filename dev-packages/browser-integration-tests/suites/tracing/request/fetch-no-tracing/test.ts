@@ -5,7 +5,7 @@ import { shouldSkipTracingTest } from '../../../../utils/helpers';
 mytracelightTest.skip(shouldSkipTracingTest());
 
 mytracelightTest(
-  'should not attach `sentry-trace` header to fetch requests without tracing',
+  'should not attach `mytracelight-trace` header to fetch requests without tracing',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -20,7 +20,7 @@ mytracelightTest(
 
     for (const request of requests) {
       const requestHeaders = request.headers();
-      expect(requestHeaders['sentry-trace']).toBeUndefined();
+      expect(requestHeaders['mytracelight-trace']).toBeUndefined();
       expect(requestHeaders['baggage']).toBeUndefined();
     }
   },

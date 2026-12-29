@@ -2,11 +2,11 @@ import * as MyTraceLightBrowser from '@mytracelight/browser';
 import type { Span, SpanAttributes } from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import {
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   ROUTER_NAVIGATION_ROUTE_ID,
   URL_TEMPLATE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Route } from '../src/router';
 import { instrumentVueRouter } from '../src/router';
@@ -132,9 +132,9 @@ describe('instrumentVueRouter()', () => {
         {
           name: transactionName,
           attributes: {
-            'sentry.op': 'navigation',
-            [SENTRY_ORIGIN]: 'auto.navigation.vue',
-            [SENTRY_SEGMENT_NAME_SOURCE]: transactionSource,
+            'mytracelight.op': 'navigation',
+            [MYTRACELIGHT_ORIGIN]: 'auto.navigation.vue',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: transactionSource,
             ...getAttributesForRoute(to, transactionSource === 'route' ? transactionName : undefined),
           },
         },
@@ -154,7 +154,7 @@ describe('instrumentVueRouter()', () => {
       const mockRootSpan = {
         ...MOCK_SPAN,
         getStaticSpanJSON: () => ({ op: 'pageload' }),
-        getSpanJSON: () => ({ attributes: { 'sentry.op': 'pageload' } }),
+        getSpanJSON: () => ({ attributes: { 'mytracelight.op': 'pageload' } }),
         updateName: vi.fn(),
         setAttribute: vi.fn(),
         setAttributes: vi.fn(),
@@ -183,9 +183,9 @@ describe('instrumentVueRouter()', () => {
       expect(mockVueRouter.beforeEach).toHaveBeenCalledTimes(1);
 
       expect(mockRootSpan.updateName).toHaveBeenCalledWith(transactionName);
-      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, transactionSource);
+      expect(mockRootSpan.setAttribute).toHaveBeenCalledWith(MYTRACELIGHT_SEGMENT_NAME_SOURCE, transactionSource);
       expect(mockRootSpan.setAttributes).toHaveBeenCalledWith({
-        [SENTRY_ORIGIN]: 'auto.pageload.vue',
+        [MYTRACELIGHT_ORIGIN]: 'auto.pageload.vue',
         ...getAttributesForRoute(to, transactionSource === 'route' ? transactionName : undefined),
       });
     },
@@ -212,9 +212,9 @@ describe('instrumentVueRouter()', () => {
       {
         name: '/login',
         attributes: {
-          'sentry.op': 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.vue',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          'mytracelight.op': 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.vue',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           ...getAttributesForRoute(to, '/login'),
         },
       },
@@ -243,9 +243,9 @@ describe('instrumentVueRouter()', () => {
       {
         name: 'login-screen',
         attributes: {
-          'sentry.op': 'navigation',
-          [SENTRY_ORIGIN]: 'auto.navigation.vue',
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+          'mytracelight.op': 'navigation',
+          [MYTRACELIGHT_ORIGIN]: 'auto.navigation.vue',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
           ...getAttributesForRoute(to),
         },
       },
@@ -260,11 +260,11 @@ describe('instrumentVueRouter()', () => {
       setAttribute: vi.fn(),
       setAttributes: vi.fn(),
       name: '',
-      getSpanJSON: () => ({ attributes: { 'sentry.op': 'pageload', [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } }),
+      getSpanJSON: () => ({ attributes: { 'mytracelight.op': 'pageload', [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' } }),
       getStaticSpanJSON: () => ({
         op: 'pageload',
         data: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
         },
       }),
     };
@@ -287,8 +287,8 @@ describe('instrumentVueRouter()', () => {
     mockRootSpan.name = 'customTxnName';
     mockRootSpan.getSpanJSON = () => ({
       attributes: {
-        'sentry.op': 'pageload',
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+        'mytracelight.op': 'pageload',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
       },
     });
 
@@ -304,7 +304,7 @@ describe('instrumentVueRouter()', () => {
     expect(mockRootSpan.updateName).not.toHaveBeenCalled();
     expect(mockRootSpan.setAttribute).not.toHaveBeenCalled();
     expect(mockRootSpan.setAttributes).toHaveBeenCalledWith({
-      [SENTRY_ORIGIN]: 'auto.pageload.vue',
+      [MYTRACELIGHT_ORIGIN]: 'auto.pageload.vue',
       ...getAttributesForRoute(to, '/books/:bookId/chapter/:chapterId'),
     });
     expect(mockRootSpan.name).toEqual('customTxnName');
@@ -350,8 +350,10 @@ describe('instrumentVueRouter()', () => {
         setAttribute: vi.fn(),
         setAttributes: vi.fn(),
         name: '',
-        getSpanJSON: () => ({ attributes: { 'sentry.op': 'pageload', [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } }),
-        getStaticSpanJSON: () => ({ op: 'pageload', data: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } }),
+        getSpanJSON: () => ({
+          attributes: { 'mytracelight.op': 'pageload', [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' },
+        }),
+        getStaticSpanJSON: () => ({ op: 'pageload', data: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' } }),
       };
       vi.spyOn(MyTraceLightCore, 'getRootSpan').mockImplementation(() => mockRootSpan as unknown as Span);
 
@@ -476,9 +478,9 @@ describe('instrumentVueRouter()', () => {
         {
           name: 'Navigation',
           attributes: {
-            'sentry.op': 'navigation',
-            [SENTRY_ORIGIN]: 'auto.navigation.vue',
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
+            'mytracelight.op': 'navigation',
+            [MYTRACELIGHT_ORIGIN]: 'auto.navigation.vue',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url',
             ...getAttributesForRoute(to),
           },
         },

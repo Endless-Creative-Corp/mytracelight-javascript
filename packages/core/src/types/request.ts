@@ -1,4 +1,4 @@
-import type { HTTP_REQUEST_METHOD, URL_FRAGMENT, URL_QUERY } from '@sentry/conventions/attributes';
+import type { HTTP_REQUEST_METHOD, URL_FRAGMENT, URL_QUERY } from '@mytracelight/conventions/attributes';
 import type { WebFetchHeaders } from './webfetchapi';
 
 /**
@@ -19,7 +19,6 @@ export type QueryParams = string | { [key: string]: string } | Array<[string, st
 /**
  * Request data that is considered safe for `span.data` on `http.client` spans
  * and for `http` breadcrumbs
- * See https://develop.sentry.dev/sdk/data-handling/#structuring-data
  */
 export type SanitizedRequestData = {
   /**

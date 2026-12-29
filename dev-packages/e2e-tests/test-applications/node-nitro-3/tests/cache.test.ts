@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { collectStreamedSpansUntilSegment, getSpanOp } from '@mytracelight-internal/test-utils';
-import { CACHE_HIT, CACHE_KEY, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT } from '@sentry/conventions/op';
+import { CACHE_HIT, CACHE_KEY, MYTRACELIGHT_ORIGIN, URL_PATH } from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT } from '@mytracelight/conventions/op';
 
 test('creates cache spans for a cached function', async ({ request }) => {
   const userId = `user-${Date.now()}`;
@@ -16,7 +16,7 @@ test('creates cache spans for a cached function', async ({ request }) => {
   const segmentSpan = spans.find(span => span.is_segment)!;
   const cacheSpans = spans.filter(
     span =>
-      span.attributes[SENTRY_ORIGIN]?.value === 'auto.cache.nitro' &&
+      span.attributes[MYTRACELIGHT_ORIGIN]?.value === 'auto.cache.nitro' &&
       String(span.attributes[CACHE_KEY]?.value).includes(`user:${userId}`),
   );
 

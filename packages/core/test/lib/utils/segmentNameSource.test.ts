@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE } from '@mytracelight/conventions/attributes';
 import { setCurrentClient } from '../../../src/sdk';
 import { MyTraceLightSpan } from '../../../src/tracing/mytracelightSpan';
 import { startInactiveSpan, startSpan } from '../../../src/tracing/trace';
@@ -17,48 +17,48 @@ describe('MYTRACELIGHT_SEGMENT_NAME_SOURCE exclusivity', () => {
   it('keeps the attribute on a root span started with it in attributes', () => {
     const span = startInactiveSpan({
       name: 'GET /users',
-      attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' },
+      attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' },
     });
 
-    expect(spanToJSON(span).attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('url');
+    expect(spanToJSON(span).attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('url');
   });
 
   it('strips the attribute from a child started with it in attributes', () => {
     startSpan({ name: 'parent' }, () => {
       const child = startInactiveSpan({
         name: 'child',
-        attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' },
+        attributes: { [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'url' },
       });
 
-      expect(spanToJSON(child).attributes).not.toHaveProperty(SENTRY_SEGMENT_NAME_SOURCE);
+      expect(spanToJSON(child).attributes).not.toHaveProperty(MYTRACELIGHT_SEGMENT_NAME_SOURCE);
     });
   });
 
   it('ignores setAttribute of the source on a child span', () => {
     startSpan({ name: 'parent' }, () => {
       const child = startInactiveSpan({ name: 'child' });
-      child.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+      child.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
 
-      expect(spanToJSON(child).attributes).not.toHaveProperty(SENTRY_SEGMENT_NAME_SOURCE);
+      expect(spanToJSON(child).attributes).not.toHaveProperty(MYTRACELIGHT_SEGMENT_NAME_SOURCE);
     });
   });
 
   it('allows setAttribute of the source on a segment span', () => {
     const span = new MyTraceLightSpan({ name: 'segment' });
-    span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
+    span.setAttribute(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'route');
 
-    expect(spanToJSON(span).attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+    expect(spanToJSON(span).attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
   });
 
   it('does not keep name source on a nested incoming HTTP span', () => {
     const urlObject = parseStringToURLObject('https://example.com/api/users')!;
     const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'server', 'test-origin');
 
-    expect(attributes).toHaveProperty(SENTRY_SEGMENT_NAME_SOURCE, 'url');
+    expect(attributes).toHaveProperty(MYTRACELIGHT_SEGMENT_NAME_SOURCE, 'url');
 
     startSpan({ name: 'parent' }, () => {
       const child = startInactiveSpan({ name, attributes });
-      expect(spanToJSON(child).attributes).not.toHaveProperty(SENTRY_SEGMENT_NAME_SOURCE);
+      expect(spanToJSON(child).attributes).not.toHaveProperty(MYTRACELIGHT_SEGMENT_NAME_SOURCE);
     });
   });
 
@@ -66,6 +66,6 @@ describe('MYTRACELIGHT_SEGMENT_NAME_SOURCE exclusivity', () => {
     const urlObject = parseStringToURLObject('https://example.com/api/users')!;
     const [, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, 'client', 'test-origin', undefined, '/api/users');
 
-    expect(attributes).not.toHaveProperty(SENTRY_SEGMENT_NAME_SOURCE);
+    expect(attributes).not.toHaveProperty(MYTRACELIGHT_SEGMENT_NAME_SOURCE);
   });
 });

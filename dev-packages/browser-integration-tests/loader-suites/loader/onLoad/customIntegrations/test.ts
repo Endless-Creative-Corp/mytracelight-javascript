@@ -3,29 +3,32 @@ import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { shouldSkipReplayTest } from '../../../../utils/replayHelpers';
 
-mytracelightTest('should handle custom added integrations & default integrations', async ({ getLocalTestUrl, page }) => {
-  const shouldHaveReplay = !shouldSkipReplayTest();
-  const shouldHaveBrowserTracing = !shouldSkipTracingTest();
+mytracelightTest(
+  'should handle custom added integrations & default integrations',
+  async ({ getLocalTestUrl, page }) => {
+    const shouldHaveReplay = !shouldSkipReplayTest();
+    const shouldHaveBrowserTracing = !shouldSkipTracingTest();
 
-  const url = await getLocalTestUrl({ testDir: __dirname });
-  await page.goto(url);
+    const url = await getLocalTestUrl({ testDir: __dirname });
+    await page.goto(url);
 
-  await page.waitForFunction(() => {
-    return (window as any).__sentryLoaded;
-  });
+    await page.waitForFunction(() => {
+      return (window as any).__mytracelightLoaded;
+    });
 
-  const hasCustomIntegration = await page.evaluate(() => {
-    return !!(window as any).MyTraceLight.getClient().getIntegrationByName('CustomIntegration');
-  });
+    const hasCustomIntegration = await page.evaluate(() => {
+      return !!(window as any).MyTraceLight.getClient().getIntegrationByName('CustomIntegration');
+    });
 
-  const hasReplay = await page.evaluate(() => {
-    return !!(window as any).MyTraceLight.getClient().getIntegrationByName('Replay');
-  });
-  const hasBrowserTracing = await page.evaluate(() => {
-    return !!(window as any).MyTraceLight.getClient().getIntegrationByName('BrowserTracing');
-  });
+    const hasReplay = await page.evaluate(() => {
+      return !!(window as any).MyTraceLight.getClient().getIntegrationByName('Replay');
+    });
+    const hasBrowserTracing = await page.evaluate(() => {
+      return !!(window as any).MyTraceLight.getClient().getIntegrationByName('BrowserTracing');
+    });
 
-  expect(hasCustomIntegration).toEqual(true);
-  expect(hasReplay).toEqual(shouldHaveReplay);
-  expect(hasBrowserTracing).toEqual(shouldHaveBrowserTracing);
-});
+    expect(hasCustomIntegration).toEqual(true);
+    expect(hasReplay).toEqual(shouldHaveReplay);
+    expect(hasBrowserTracing).toEqual(shouldHaveBrowserTracing);
+  },
+);

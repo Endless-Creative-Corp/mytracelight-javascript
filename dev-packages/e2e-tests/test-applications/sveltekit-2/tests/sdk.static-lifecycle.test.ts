@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { waitForTransaction } from '@mytracelight-internal/test-utils';
-import { PAGE_SERVER_RENDERING_AGE, PAGE_SERVER_RENDERING_TYPE } from '@sentry/conventions/attributes';
-import { PAGELOAD } from '@sentry/conventions/op';
+import { PAGE_SERVER_RENDERING_AGE, PAGE_SERVER_RENDERING_TYPE } from '@mytracelight/conventions/attributes';
+import { PAGELOAD } from '@mytracelight/conventions/op';
 import { waitForInitialPageload } from './utils.static-lifecycle';
 
 function mytracelightMetaTagNames(html: string): string[] {
-  return [...html.matchAll(/<meta name="(sentry-[\w-]+|baggage)"/g)].map(match => match[1] ?? '');
+  return [...html.matchAll(/<meta name="(mytracelight-[\w-]+|baggage)"/g)].map(match => match[1] ?? '');
 }
 
 test.describe('SDK-internal behavior', () => {
@@ -15,16 +15,20 @@ test.describe('SDK-internal behavior', () => {
     // @ts-expect-error this is defined
     await page.waitForFunction(() => typeof window.__MYTRACELIGHT__ === 'object');
 
-    const proxyHandle = await page.evaluate('typeof window._sentryFetchProxy');
+    const proxyHandle = await page.evaluate('typeof window._mytracelightFetchProxy');
 
     // fetch proxy script didn't run
     expect(proxyHandle).toBe('undefined');
   });
 
   [
-    { path: '/prerendered', kind: 'a prerendered page', expected: ['mytracelight-cache-origin', 'mytracelight-render-start'] },
+    {
+      path: '/prerendered',
+      kind: 'a prerendered page',
+      expected: ['mytracelight-cache-origin', 'mytracelight-render-start'],
+    },
     { path: '/prerendered-shell', kind: 'a prerendered client-side shell', expected: [] },
-    { path: '/', kind: 'a server-rendered page', expected: ['sentry-trace', 'baggage'] },
+    { path: '/', kind: 'a server-rendered page', expected: ['mytracelight-trace', 'baggage'] },
   ].forEach(({ path, kind, expected }) => {
     test(`Writes the expected MyTraceLight meta tags into ${kind} (${path})`, async ({ request }) => {
       const html = await (await request.get(path)).text();

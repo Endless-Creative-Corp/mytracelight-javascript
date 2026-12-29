@@ -68,6 +68,6 @@ test('leaves outgoing trace propagation to the user propagator', async ({ baseUR
   const headers = (await response.json()) as Record<string, string>;
 
   expect(headers['traceparent']).toMatch(/^00-[a-f0-9]{32}-[a-f0-9]{16}-\d{2}$/);
-  expect(headers['sentry-trace']).toBeUndefined();
+  expect(headers['mytracelight-trace']).toBeUndefined();
   expect(headers['baggage']).toBeUndefined();
 });

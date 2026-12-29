@@ -43,7 +43,7 @@ export function rewriteFramesIteratee(frame: StackFrame): StackFrame {
     return frame;
   }
   const globalWithMyTraceLightValues: GlobalWithMyTraceLightValues = GLOBAL_OBJ;
-  const svelteKitBuildOutDir = globalWithMyTraceLightValues.__sentry_sveltekit_output_dir;
+  const svelteKitBuildOutDir = globalWithMyTraceLightValues.__mytracelight_sveltekit_output_dir;
   const prefix = 'app:///';
 
   // Check if the frame filename begins with `/` or a Windows-style prefix such as `C:\`

@@ -3,12 +3,12 @@ import {
   CLIENT_PORT,
   HTTP_REQUEST_BODY_SIZE,
   NETWORK_PROTOCOL_NAME,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   USER_AGENT_ORIGINAL,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Client, Mechanism, Scope, SpanAttributes } from '@mytracelight/core';
 import {
   captureBodyFromWinterCGRequest,
@@ -177,7 +177,7 @@ export async function wrapServerRequestHandler<R extends Response | undefined = 
 
   return continueTrace(
     {
-      mytracelightTrace: request.headers.get('sentry-trace') || '',
+      mytracelightTrace: request.headers.get('mytracelight-trace') || '',
       baggage: request.headers.get('baggage'),
     },
     async () => {
@@ -215,7 +215,7 @@ export async function wrapServerRequestHandler<R extends Response | undefined = 
       // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
       // A `route` source means the name already is (e.g. the `/` path), so it is kept as-is.
       const name =
-        attributes[SENTRY_SEGMENT_NAME_SOURCE] === 'route' || !hasSpanStreamingEnabled(client)
+        attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] === 'route' || !hasSpanStreamingEnabled(client)
           ? rawName
           : method || HTTP_SPAN_NAME_FALLBACK;
 
@@ -248,8 +248,8 @@ export async function wrapServerRequestHandler<R extends Response | undefined = 
       attributes[NETWORK_PROTOCOL_NAME] = 'http';
       Object.assign(attributes, httpHeadersToSpanAttributes(headers, dataCollection));
       Object.assign(attributes, config.attributes);
-      attributes[SENTRY_OP] = HTTP_SERVER;
-      attributes[SENTRY_KIND] = 'server';
+      attributes[MYTRACELIGHT_OP] = HTTP_SERVER;
+      attributes[MYTRACELIGHT_KIND] = 'server';
 
       return startSpanManual({ name, attributes }, async span => {
         const { onSpanCreated, onSpanEnd } = options ?? {};

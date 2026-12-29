@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mytracelightRollupPlugin } from '../../src/rollup';
 import { mytracelightVitePlugin } from '../../src/vite';
 
-const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
+const DEBUG_ID_MARKER = /mytracelight-dbid-([0-9a-f-]{36})/;
 
 describe('sourcemaps.disable: "disable-upload"', () => {
   let tmpDir: string;
@@ -79,7 +79,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
 
   it('does not stamp the emitted files when uploading is enabled', () => {
     const [plugin] = mytracelightRollupPlugin({ telemetry: false });
-    const code = 'globalThis._sentryDebugIdIdentifier="sentry-dbid-e3ee452d-c255-448c-aa62-da0fd4c49e46";';
+    const code = 'globalThis._mytracelightDebugIdIdentifier="mytracelight-dbid-e3ee452d-c255-448c-aa62-da0fd4c49e46";';
     const bundle = {
       'entry.js': { type: 'chunk', fileName: 'entry.js', code },
       'entry.js.map': {

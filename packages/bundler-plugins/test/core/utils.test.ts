@@ -308,7 +308,7 @@ describe('code injection in HTML', () => {
     const context: {
       MYTRACELIGHT_RELEASE?: { id: string };
       MYTRACELIGHT_BUILD_INFO?: { deps: string[]; depsVersions: Record<string, number>; nodeVersion: number };
-      _sentryModuleMetadata?: Record<string, unknown>;
+      _mytracelightModuleMetadata?: Record<string, unknown>;
     } = {};
 
     const dom = new JSDOM(`<script>${code}</script>`);
@@ -326,7 +326,7 @@ describe('code injection in HTML', () => {
       depsVersions: {},
       nodeVersion: Number(process.versions.node.split('.')[0]),
     });
-    expect(Object.values(context._sentryModuleMetadata ?? {})).toEqual([metadata]);
+    expect(Object.values(context._mytracelightModuleMetadata ?? {})).toEqual([metadata]);
   });
 });
 

@@ -1,4 +1,4 @@
-import { HTTP_RESPONSE_STATUS_CODE } from '@sentry/conventions/attributes';
+import { HTTP_RESPONSE_STATUS_CODE } from '@mytracelight/conventions/attributes';
 import type { Span } from '../types/span';
 import type { SpanStatusType } from '../types/spanStatus';
 import { SPAN_STATUS_TYPES, type SpanStatus } from '../types/spanStatus';
@@ -17,7 +17,6 @@ export function isStatusErrorMessageValid(message: string): boolean {
  * @param httpStatus The HTTP response status code.
  * @returns The span status or internal_error.
  */
-// https://develop.sentry.dev/sdk/event-payloads/span/
 export function getSpanStatusFromHttpCode(httpStatus: number): SpanStatus {
   if (httpStatus < 400 && httpStatus >= 100) {
     return { code: SPAN_STATUS_OK };

@@ -148,10 +148,10 @@ describe.each(h3Majors)('mytracelightCaptureErrorHook - $name', ({ httpError, wr
     );
   });
 
-  it('should skip HTTP errors when cause has __sentry_captured__ flag', async () => {
+  it('should skip HTTP errors when cause has __mytracelight_captured__ flag', async () => {
     const originalError = new Error('Original error');
     // Mark the original error as already captured by middleware
-    Object.defineProperty(originalError, '__sentry_captured__', {
+    Object.defineProperty(originalError, '__mytracelight_captured__', {
       value: true,
       enumerable: false,
     });
@@ -161,7 +161,7 @@ describe.each(h3Majors)('mytracelightCaptureErrorHook - $name', ({ httpError, wr
     expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
   });
 
-  it('should capture HTTP errors when cause does not have __sentry_captured__ flag', async () => {
+  it('should capture HTTP errors when cause does not have __mytracelight_captured__ flag', async () => {
     const error = withCause(httpError('Wrapped error', 500), new Error('Original error'));
 
     await mytracelightCaptureErrorHook(error, mockErrorContext);

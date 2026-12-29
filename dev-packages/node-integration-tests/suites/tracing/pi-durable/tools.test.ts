@@ -1,4 +1,4 @@
-import { GEN_AI_TOOL_CALL_RESULT } from '@sentry/conventions/attributes';
+import { GEN_AI_TOOL_CALL_RESULT } from '@mytracelight/conventions/attributes';
 
 import { afterAll, describe, expect } from 'vitest';
 

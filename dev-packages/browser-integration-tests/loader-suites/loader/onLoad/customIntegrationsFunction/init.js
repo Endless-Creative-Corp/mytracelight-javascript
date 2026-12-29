@@ -12,5 +12,5 @@ MyTraceLight.onLoad(function () {
     integrations: integrations => [new CustomIntegration()].concat(integrations),
   });
 
-  window.__sentryLoaded = true;
+  window.__mytracelightLoaded = true;
 });

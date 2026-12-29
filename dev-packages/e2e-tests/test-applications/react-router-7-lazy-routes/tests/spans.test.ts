@@ -381,7 +381,7 @@ test('Creates pageload span with parameterized route for delayed lazy route', as
 
   expect(pageloadEvent.name).toBe('/delayed-lazy/:id');
   expect(getSpanOp(pageloadEvent)).toBe('pageload');
-  expect(pageloadEvent.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(pageloadEvent.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });
 
 test('Creates navigation span with correct name for slow lazy route', async ({ page }, testInfo) => {
@@ -415,5 +415,5 @@ test('Creates navigation span with correct name for slow lazy route', async ({ p
   // Verify the transaction has the correct parameterized route name
   expect(navigationEvent.name).toBe('/slow-fetch/:id');
   expect(getSpanOp(navigationEvent)).toBe('navigation');
-  expect(navigationEvent.attributes['sentry.segment.name.source']?.value).toBe('route');
+  expect(navigationEvent.attributes['mytracelight.segment.name.source']?.value).toBe('route');
 });

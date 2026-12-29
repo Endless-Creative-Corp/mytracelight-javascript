@@ -37,19 +37,19 @@ import {
 } from '../instrumentation/performanceObserver';
 import type { LargestContentfulPaint, LayoutShift } from './emitSpan';
 import {
-  SENTRY_EXCLUSIVE_TIME,
+  MYTRACELIGHT_EXCLUSIVE_TIME,
   BROWSER_NAVIGATION_TYPE,
   BROWSER_WEB_VITAL_INP_INTERACTION_TYPE,
   BROWSER_WEB_VITAL_INP_TARGET,
   UI_COMPONENT_NAME,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   BROWSER_WEB_VITAL_LCP_ELEMENT,
   BROWSER_WEB_VITAL_LCP_ID,
   BROWSER_WEB_VITAL_LCP_LOAD_TIME,
   BROWSER_WEB_VITAL_LCP_RENDER_TIME,
   BROWSER_WEB_VITAL_LCP_SIZE,
   BROWSER_WEB_VITAL_LCP_URL,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 import { _emitWebVitalSpan } from './emitSpan';
 import { getLcpSubpartAttributes, isValidLcpMetric } from './lcp';
 import { listenForWebVitalReportEvents } from './reportEvents';
@@ -64,7 +64,7 @@ import {
   UI_INTERACTION_PRESS,
   UI_WEBVITAL_CLS,
   UI_WEBVITAL_LCP,
-} from '@sentry/conventions/op';
+} from '@mytracelight/conventions/op';
 
 const INTERACTION_TYPE_TO_SPAN_OP: Record<InteractionType, string> = {
   click: UI_INTERACTION_CLICK,
@@ -110,7 +110,7 @@ function trackWebVitalPerNavigation<M extends WebVitalMetric>(
     // `back-forward-cache` navigation type, so matching on that alone lets the first of them replace the
     // navigation span, and every later vital then hangs off a sibling vital instead.
     const attributes = spanToJSON(span).attributes;
-    if (attributes?.[SENTRY_OP] === NAVIGATION && attributes[BROWSER_NAVIGATION_TYPE] === 'back-forward-cache') {
+    if (attributes?.[MYTRACELIGHT_OP] === NAVIGATION && attributes[BROWSER_NAVIGATION_TYPE] === 'back-forward-cache') {
       bfcacheNavigationSpan = span;
     }
   });
@@ -456,7 +456,7 @@ export function _sendInpSpan(
   const name = hasSpanStreaming ? componentName || fallbackName : (selector ?? 'Interaction to next paint');
 
   const attributes: SpanAttributes = {
-    [SENTRY_EXCLUSIVE_TIME]: entry?.duration ?? inpValue,
+    [MYTRACELIGHT_EXCLUSIVE_TIME]: entry?.duration ?? inpValue,
   };
 
   // The span's name and op always have a value, even for an INP without an entry, so they can't

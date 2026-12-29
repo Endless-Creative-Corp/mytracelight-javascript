@@ -26,7 +26,6 @@ export const processSessionIntegration = /* @__PURE__ */ defineIntegration(() =>
         // Only call endSession if a Session exists on the Scope and has not already reached a
         // Terminal Status, because "When a session is moved away from ok it must not be updated
         // anymore." `ok` is the only non-terminal status.
-        // Ref: https://develop.sentry.dev/sdk/sessions/
         if (session?.status === 'ok') {
           endSession();
         }

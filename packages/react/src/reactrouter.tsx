@@ -19,8 +19,13 @@ import type { ReactElement } from 'react';
 import * as React from 'react';
 import { hoistNonReactStatics } from './hoist-non-react-statics';
 import type { Action, Location } from './types';
-import { SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
+import {
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  URL_TEMPLATE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { NAVIGATION, PAGELOAD } from '@mytracelight/conventions/op';
 
 // We need to disable eslint no-explicit-any because any is required for the
 // react-router typings.
@@ -173,9 +178,9 @@ function instrumentReactRouter(
         // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
         name: source === 'route' || !hasSpanStreamingEnabled(client) ? name : PAGELOAD_SPAN_NAME_FALLBACK,
         attributes: {
-          [SENTRY_OP]: PAGELOAD,
-          [SENTRY_ORIGIN]: `auto.pageload.react.${instrumentationName}`,
-          [SENTRY_SEGMENT_NAME_SOURCE]: source,
+          [MYTRACELIGHT_OP]: PAGELOAD,
+          [MYTRACELIGHT_ORIGIN]: `auto.pageload.react.${instrumentationName}`,
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
           ...(source === 'route' && { [URL_TEMPLATE]: name }),
         },
       });
@@ -190,9 +195,9 @@ function instrumentReactRouter(
           // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
           name: source === 'route' || !hasSpanStreamingEnabled(client) ? name : NAVIGATION_SPAN_NAME_FALLBACK,
           attributes: {
-            [SENTRY_OP]: NAVIGATION,
-            [SENTRY_ORIGIN]: `auto.navigation.react.${instrumentationName}`,
-            [SENTRY_SEGMENT_NAME_SOURCE]: source,
+            [MYTRACELIGHT_OP]: NAVIGATION,
+            [MYTRACELIGHT_ORIGIN]: `auto.navigation.react.${instrumentationName}`,
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: source,
             ...(source === 'route' && { [URL_TEMPLATE]: name }),
           },
         });
@@ -267,7 +272,7 @@ export function withMyTraceLightRouting<P extends Record<string, any>, R extends
       if (activeRootSpan) {
         activeRootSpan.updateName(route);
         activeRootSpan.setAttributes({
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
           [URL_TEMPLATE]: route,
         });
       }
@@ -296,7 +301,7 @@ function getActiveRootSpan(): Span | undefined {
     return undefined;
   }
 
-  const op = spanToJSON(rootSpan).attributes[SENTRY_OP];
+  const op = spanToJSON(rootSpan).attributes[MYTRACELIGHT_OP];
 
   // Only use this root span if it is a pageload or navigation span
   return op === 'navigation' || op === 'pageload' ? rootSpan : undefined;

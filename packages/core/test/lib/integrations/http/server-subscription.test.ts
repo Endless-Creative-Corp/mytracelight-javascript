@@ -10,14 +10,14 @@ import {
   NETWORK_PROTOCOL_NAME,
   NETWORK_PROTOCOL_VERSION,
   NETWORK_TRANSPORT,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   SERVER_ADDRESS,
   SERVER_PORT,
   URL_FULL,
   URL_PATH,
   URL_QUERY,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import * as http from 'node:http';
 import * as http2 from 'node:http2';
 import type { AddressInfo } from 'node:net';
@@ -129,10 +129,10 @@ describe('getHttpServerSubscriptions', () => {
         data: expect.objectContaining({
           'http.request.method': 'GET',
           'http.response.status_code': 200,
-          'sentry.kind': 'server',
-          'sentry.op': 'http.server',
-          'sentry.origin': 'auto.http.http_server',
-          'sentry.segment.name.source': 'url',
+          'mytracelight.kind': 'server',
+          'mytracelight.op': 'http.server',
+          'mytracelight.origin': 'auto.http.http_server',
+          'mytracelight.segment.name.source': 'url',
           [URL_FULL]: expect.stringMatching(/\/users\/42\?foo=bar$/),
           [URL_PATH]: '/users/42',
           [SERVER_ADDRESS]: '127.0.0.1',
@@ -177,7 +177,7 @@ describe('getHttpServerSubscriptions', () => {
     expect(transaction.transaction).toBe('GET /users/42');
     expect(data).toEqual(
       expect.objectContaining({
-        [SENTRY_OP]: HTTP_SERVER,
+        [MYTRACELIGHT_OP]: HTTP_SERVER,
         [HTTP_RESPONSE_STATUS_CODE]: 200,
         [URL_FULL]: `http://127.0.0.1:${port}/users/42?foo=bar`,
         [SERVER_ADDRESS]: '127.0.0.1',

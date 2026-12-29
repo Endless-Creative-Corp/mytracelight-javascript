@@ -30,10 +30,10 @@ export function injectTracePropagationHeaders(
     return;
   }
 
-  const hasExistingMyTraceLightTraceHeader = !!request.getHeader('sentry-trace');
+  const hasExistingMyTraceLightTraceHeader = !!request.getHeader('mytracelight-trace');
 
   if (hasExistingMyTraceLightTraceHeader) {
-    // add nothing if there's already a sentry-trace header,
+    // add nothing if there's already a mytracelight-trace header,
     // or else baggage can be sent twice.
     return;
   }
@@ -41,15 +41,15 @@ export function injectTracePropagationHeaders(
   const traceData = getTraceData({ propagateTraceparent });
   if (!traceData) return;
 
-  const { 'sentry-trace': mytracelightTrace, baggage, traceparent } = traceData;
+  const { 'mytracelight-trace': mytracelightTrace, baggage, traceparent } = traceData;
 
   if (mytracelightTrace) {
     try {
-      request.setHeader('sentry-trace', mytracelightTrace);
-      DEBUG_BUILD && debug.log(LOG_PREFIX, 'Added sentry-trace header');
+      request.setHeader('mytracelight-trace', mytracelightTrace);
+      DEBUG_BUILD && debug.log(LOG_PREFIX, 'Added mytracelight-trace header');
     } catch (e) {
       DEBUG_BUILD &&
-        debug.error(LOG_PREFIX, 'Failed to set sentry-trace header:', isError(e) ? e.message : 'Unknown error');
+        debug.error(LOG_PREFIX, 'Failed to set mytracelight-trace header:', isError(e) ? e.message : 'Unknown error');
     }
   }
 

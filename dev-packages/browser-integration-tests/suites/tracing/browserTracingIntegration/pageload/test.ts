@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import {
-  SENTRY_IS_LOCALHOST,
+  MYTRACELIGHT_IS_LOCALHOST,
   CULTURE_CALENDAR,
   CULTURE_LOCALE,
   CULTURE_TIMEZONE,
@@ -12,22 +12,22 @@ import {
   NETWORK_CONNECTION_EFFECTIVE_TYPE,
   NETWORK_CONNECTION_RTT,
   BROWSER_WEB_VITAL_TTFB_VALUE,
-  SENTRY_IDLE_SPAN_FINISH_REASON,
+  MYTRACELIGHT_IDLE_SPAN_FINISH_REASON,
   BROWSER_NAVIGATION_TYPE,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_SEGMENT_ID,
-  SENTRY_SEGMENT_NAME,
-  SENTRY_SDK_NAME,
-  SENTRY_SDK_VERSION,
-  SENTRY_TRACE_LIFECYCLE,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_SEGMENT_ID,
+  MYTRACELIGHT_SEGMENT_NAME,
+  MYTRACELIGHT_SDK_NAME,
+  MYTRACELIGHT_SDK_VERSION,
+  MYTRACELIGHT_TRACE_LIFECYCLE,
   URL_FULL,
   URL_PATH,
   USER_AGENT_ORIGINAL,
-  SENTRY_ENVIRONMENT,
-  SENTRY_SDK_INTEGRATIONS,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
+  MYTRACELIGHT_ENVIRONMENT,
+  MYTRACELIGHT_SDK_INTEGRATIONS,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import {
@@ -88,7 +88,7 @@ mytracelightTest(
 
     expect(pageloadSpan).toEqual({
       attributes: {
-        [SENTRY_IS_LOCALHOST]: { value: false, type: 'boolean' },
+        [MYTRACELIGHT_IS_LOCALHOST]: { value: false, type: 'boolean' },
         [CULTURE_CALENDAR]: {
           type: 'string',
           value: expect.any(String),
@@ -147,15 +147,15 @@ mytracelightTest(
             value: 'navigate',
           },
         }),
-        [SENTRY_IDLE_SPAN_FINISH_REASON]: {
+        [MYTRACELIGHT_IDLE_SPAN_FINISH_REASON]: {
           type: 'string',
           value: 'idleTimeout',
         },
-        [SENTRY_OP]: {
+        [MYTRACELIGHT_OP]: {
           type: 'string',
           value: 'pageload',
         },
-        [SENTRY_ORIGIN]: {
+        [MYTRACELIGHT_ORIGIN]: {
           type: 'string',
           value: 'auto.pageload.browser',
         },
@@ -163,35 +163,35 @@ mytracelightTest(
           type: 'integer',
           value: 1,
         },
-        [SENTRY_SDK_NAME]: {
+        [MYTRACELIGHT_SDK_NAME]: {
           type: 'string',
           value: 'mytracelight.javascript.browser',
         },
-        [SENTRY_SDK_VERSION]: {
+        [MYTRACELIGHT_SDK_VERSION]: {
           type: 'string',
           value: SDK_VERSION,
         },
-        [SENTRY_SDK_INTEGRATIONS]: {
+        [MYTRACELIGHT_SDK_INTEGRATIONS]: {
           type: 'array',
           value: expect.arrayContaining(['BrowserTracing', 'SpanStreaming']),
         },
-        [SENTRY_SEGMENT_ID]: {
+        [MYTRACELIGHT_SEGMENT_ID]: {
           type: 'string',
           value: pageloadSpan?.span_id,
         },
-        [SENTRY_SEGMENT_NAME]: {
+        [MYTRACELIGHT_SEGMENT_NAME]: {
           type: 'string',
           value: 'Pageload',
         },
-        [SENTRY_SEGMENT_NAME_SOURCE]: {
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: {
           type: 'string',
           value: 'url',
         },
-        [SENTRY_ENVIRONMENT]: {
+        [MYTRACELIGHT_ENVIRONMENT]: {
           type: 'string',
           value: 'production',
         },
-        [SENTRY_TRACE_LIFECYCLE]: {
+        [MYTRACELIGHT_TRACE_LIFECYCLE]: {
           type: 'string',
           value: 'stream',
         },

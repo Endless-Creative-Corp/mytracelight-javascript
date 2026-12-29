@@ -6,7 +6,7 @@ import { getNuxtBuildAssetsPath } from '../common/buildAssets';
 import { skipDatabaseInstrumentation } from './databaseConfig';
 import { isCloudflarePreset } from './utils';
 
-const WRAPPED_ENTRY_ID = '\0sentry-cloudflare-entry';
+const WRAPPED_ENTRY_ID = '\0mytracelight-cloudflare-entry';
 const ORIGINAL_ENTRY_QUERY = '?mytracelight-cloudflare-original';
 // The Durable Object class that the Cloudflare presets of Nitro export from the Worker entry.
 const NITRO_DURABLE_OBJECT = '$DurableObject';
@@ -48,7 +48,11 @@ export function setupCloudflareEntry(nuxt: Nuxt, optionsFile: string): void {
 
     const { baseURL, buildAssetsDir } = nuxt.options.app;
     nitro.options.rollupConfig.plugins.push(
-      wrapCloudflareEntryWithMyTraceLight(nitro.options.entry, optionsFile, getNuxtBuildAssetsPath(baseURL, buildAssetsDir)),
+      wrapCloudflareEntryWithMyTraceLight(
+        nitro.options.entry,
+        optionsFile,
+        getNuxtBuildAssetsPath(baseURL, buildAssetsDir),
+      ),
     );
     // Nitro runs its plugins in this order. This plugin must run first, because it tells a
     // `mytracelightCloudflareNitroPlugin` of the app that `withMyTraceLight` already wraps each request.
@@ -72,7 +76,11 @@ export function setupCloudflareEntry(nuxt: Nuxt, optionsFile: string): void {
  *
  * Only exported for testing.
  */
-export function wrapCloudflareEntryWithMyTraceLight(entry: string, optionsFile: string, buildAssetsPath?: string): Plugin {
+export function wrapCloudflareEntryWithMyTraceLight(
+  entry: string,
+  optionsFile: string,
+  buildAssetsPath?: string,
+): Plugin {
   let hasDurableObject = false;
   let hasDefaultExport = true;
 
@@ -116,7 +124,9 @@ export function wrapCloudflareEntryWithMyTraceLight(entry: string, optionsFile: 
       const moduleInfo = await this.load(resolution);
       if (!moduleInfo.exports?.includes('default')) {
         hasDefaultExport = false;
-        this.warn(`[MyTraceLight] The Nitro entry has no default export, so MyTraceLight cannot wrap it with \`withMyTraceLight\`.`);
+        this.warn(
+          `[MyTraceLight] The Nitro entry has no default export, so MyTraceLight cannot wrap it with \`withMyTraceLight\`.`,
+        );
         return null;
       }
 
@@ -140,7 +150,9 @@ export function wrapCloudflareEntryWithMyTraceLight(entry: string, optionsFile: 
 
       const exportedNames = getExportedNames(this.parse(code).body as ExportNode[]);
       if (!exportedNames.has('default')) {
-        this.warn(`[MyTraceLight] The Nitro entry has no default export, so MyTraceLight cannot wrap it with \`withMyTraceLight\`.`);
+        this.warn(
+          `[MyTraceLight] The Nitro entry has no default export, so MyTraceLight cannot wrap it with \`withMyTraceLight\`.`,
+        );
         return null;
       }
 

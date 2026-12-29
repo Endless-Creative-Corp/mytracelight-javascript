@@ -15,11 +15,11 @@ test('Should send a span for instrumented server actions', async ({ page }) => {
 
   expect(span).toBeDefined();
   expect(span.attributes).toMatchObject({
-    'sentry.op': { value: 'function', type: 'string' },
-    'sentry.origin': { value: 'auto.function.nextjs.server_action', type: 'string' },
-    'sentry.description': { value: 'serverAction/myServerAction', type: 'string' },
+    'mytracelight.op': { value: 'function', type: 'string' },
+    'mytracelight.origin': { value: 'auto.function.nextjs.server_action', type: 'string' },
+    'mytracelight.description': { value: 'serverAction/myServerAction', type: 'string' },
     'code.function.name': { value: 'myServerAction', type: 'string' },
-    'sentry.segment.name.source': { value: 'route', type: 'string' },
+    'mytracelight.segment.name.source': { value: 'route', type: 'string' },
   });
 });
 
@@ -39,7 +39,7 @@ test('Should send a wrapped server action as a child of a nextjs span', async ({
         span =>
           span.name === 'POST /server-action' &&
           span.is_segment &&
-          span.attributes['sentry.origin']?.value === requestSpanOrigin,
+          span.attributes['mytracelight.origin']?.value === requestSpanOrigin,
       ) && spans.some(span => span.name === 'myServerAction' && span.is_segment)
     );
   });
@@ -52,7 +52,7 @@ test('Should send a wrapped server action as a child of a nextjs span', async ({
     span =>
       span.name === 'POST /server-action' &&
       span.is_segment &&
-      span.attributes['sentry.origin']?.value === requestSpanOrigin,
+      span.attributes['mytracelight.origin']?.value === requestSpanOrigin,
   )!;
   const serverActionSpan = spans.find(span => span.name === 'myServerAction' && span.is_segment)!;
 
@@ -73,7 +73,7 @@ test('Should set not_found status for server actions calling notFound()', async 
   const span = await serverActionSpanPromise;
 
   expect(span).toBeDefined();
-  expect(span.attributes['sentry.status.message']?.value).toBe('not_found');
+  expect(span.attributes['mytracelight.status.message']?.value).toBe('not_found');
 });
 
 test('Should not capture "NEXT_REDIRECT" control-flow errors for server actions calling redirect()', async ({

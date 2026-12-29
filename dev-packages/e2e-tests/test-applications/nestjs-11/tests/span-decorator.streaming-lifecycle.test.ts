@@ -19,8 +19,8 @@ test('Trace includes span and correct value for decorated async function', async
       is_segment: false,
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.origin': { type: 'string', value: 'auto.function.nestjs.sentry_traced' },
-        'sentry.op': { type: 'string', value: 'wait and return a string' },
+        'mytracelight.origin': { type: 'string', value: 'auto.function.nestjs.mytracelight_traced' },
+        'mytracelight.op': { type: 'string', value: 'wait and return a string' },
         'code.function.name': { type: 'string', value: 'wait' },
       }),
     }),
@@ -43,8 +43,8 @@ test('Trace includes span and correct value for decorated sync function', async 
       is_segment: false,
       status: 'ok',
       attributes: expect.objectContaining({
-        'sentry.origin': { type: 'string', value: 'auto.function.nestjs.sentry_traced' },
-        'sentry.op': { type: 'string', value: 'return a string' },
+        'mytracelight.origin': { type: 'string', value: 'auto.function.nestjs.mytracelight_traced' },
+        'mytracelight.op': { type: 'string', value: 'return a string' },
         'code.function.name': { type: 'string', value: 'getString' },
       }),
     }),

@@ -8,7 +8,7 @@ test('Creates middleware spans for requests', async ({ request }) => {
 
   const response = await request.get('/api/test-transaction');
 
-  expect(response.headers()['x-sentry-test-middleware']).toBe('executed');
+  expect(response.headers()['x-mytracelight-test-middleware']).toBe('executed');
 
   const spans = await spansPromise;
   const segmentSpan = spans.find(span => span.is_segment && span.name === 'GET /api/test-transaction');
@@ -17,7 +17,7 @@ test('Creates middleware spans for requests', async ({ request }) => {
   const h3MiddlewareSpans = spans.filter(
     span =>
       span.trace_id === segmentSpan?.trace_id &&
-      span.attributes['sentry.origin']?.value === 'auto.http.nitro.h3' &&
+      span.attributes['mytracelight.origin']?.value === 'auto.http.nitro.h3' &&
       getSpanOp(span) === 'middleware',
   );
   expect(h3MiddlewareSpans.length).toBeGreaterThanOrEqual(1);

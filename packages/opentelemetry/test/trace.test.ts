@@ -1,7 +1,12 @@
 /* eslint-disable typescript/no-deprecated */
 import type { Span, TimeInput } from '@opentelemetry/api';
 import { context, ROOT_CONTEXT, trace, TraceFlags } from '@opentelemetry/api';
-import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_KIND, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import type { Event, Scope } from '@mytracelight/core';
 import {
   getCapturedScopesOnSpan,
@@ -210,9 +215,9 @@ describe('trace', () => {
         span => {
           expect(span).toBeDefined();
           expect(getSpanAttributes(span)).toEqual({
-            [SENTRY_ORIGIN]: 'manual',
+            [MYTRACELIGHT_ORIGIN]: 'manual',
             [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
           });
         },
       );
@@ -222,16 +227,16 @@ describe('trace', () => {
           name: 'outer',
           op: 'my-op',
           attributes: {
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
-            [SENTRY_ORIGIN]: 'auto.test.origin',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
+            [MYTRACELIGHT_ORIGIN]: 'auto.test.origin',
           },
         },
         span => {
           expect(span).toBeDefined();
           expect(getSpanAttributes(span)).toEqual({
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
-            [SENTRY_ORIGIN]: 'auto.test.origin',
-            [SENTRY_OP]: 'my-op',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
+            [MYTRACELIGHT_ORIGIN]: 'auto.test.origin',
+            [MYTRACELIGHT_OP]: 'my-op',
             [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
           });
         },
@@ -247,7 +252,7 @@ describe('trace', () => {
           attributes: {
             test1: 'test 1',
             test2: 2,
-            [SENTRY_KIND]: 'client',
+            [MYTRACELIGHT_KIND]: 'client',
           },
           startTime: date,
         },
@@ -256,12 +261,12 @@ describe('trace', () => {
           expect(getSpanName(span)).toEqual('outer');
           expect(getSpanStartTime(span)).toEqual(date);
           expect(getSpanAttributes(span)).toEqual({
-            [SENTRY_ORIGIN]: 'manual',
+            [MYTRACELIGHT_ORIGIN]: 'manual',
             [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
             test1: 'test 1',
             test2: 2,
-            [SENTRY_KIND]: 'client',
+            [MYTRACELIGHT_KIND]: 'client',
           });
         },
       );
@@ -359,13 +364,13 @@ describe('trace', () => {
         rawSpan2.addLink({
           context: rawSpan1.spanContext(),
           attributes: {
-            'sentry.link.type': 'previous_trace',
+            'mytracelight.link.type': 'previous_trace',
           },
         });
 
         const span2LinkJSON = spanToJSON(rawSpan2).links?.[0];
 
-        expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
+        expect(span2LinkJSON?.attributes?.['mytracelight.link.type']).toBe('previous_trace');
 
         expect(span2LinkJSON?.trace_id).toEqual(rawSpan1.spanContext().traceId);
         expect(span2LinkJSON?.trace_id).toBe(span1JSON.trace_id);
@@ -388,14 +393,14 @@ describe('trace', () => {
           links: [
             {
               context: rawSpan1.spanContext(),
-              attributes: { 'sentry.link.type': 'previous_trace' },
+              attributes: { 'mytracelight.link.type': 'previous_trace' },
             },
           ],
         },
         rawSpan2 => {
           const span2LinkJSON = spanToJSON(rawSpan2).links?.[0];
 
-          expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
+          expect(span2LinkJSON?.attributes?.['mytracelight.link.type']).toBe('previous_trace');
 
           expect(span2LinkJSON?.trace_id).toEqual(rawSpan1.spanContext().traceId);
           expect(span2LinkJSON?.trace_id).toBe(span1JSON.trace_id);
@@ -457,9 +462,9 @@ describe('trace', () => {
 
       expect(outerTransaction?.contexts?.trace).toEqual({
         data: {
-          'sentry.sample_rate': 1,
-          'sentry.origin': 'manual',
-          'sentry.segment.name.source': 'custom',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
         },
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
         trace_id: expect.stringMatching(/[a-f0-9]{32}/),
@@ -482,8 +487,8 @@ describe('trace', () => {
 
       expect(innerTransaction?.contexts?.trace).toEqual({
         data: {
-          'sentry.origin': 'manual',
-          'sentry.segment.name.source': 'custom',
+          'mytracelight.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
         },
         parent_span_id: innerParentSpanId,
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -607,26 +612,26 @@ describe('trace', () => {
 
       expect(span).toBeDefined();
       expect(getSpanAttributes(span)).toEqual({
-        [SENTRY_ORIGIN]: 'manual',
+        [MYTRACELIGHT_ORIGIN]: 'manual',
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
       });
 
       const span2 = startInactiveSpan({
         name: 'outer',
         op: 'my-op',
         attributes: {
-          [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
-          [SENTRY_ORIGIN]: 'auto.test.origin',
+          [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
+          [MYTRACELIGHT_ORIGIN]: 'auto.test.origin',
         },
       });
 
       expect(span2).toBeDefined();
       expect(getSpanAttributes(span2)).toEqual({
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
-        [SENTRY_ORIGIN]: 'auto.test.origin',
-        [SENTRY_OP]: 'my-op',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'task',
+        [MYTRACELIGHT_ORIGIN]: 'auto.test.origin',
+        [MYTRACELIGHT_OP]: 'my-op',
       });
     });
 
@@ -638,7 +643,7 @@ describe('trace', () => {
         attributes: {
           test1: 'test 1',
           test2: 2,
-          [SENTRY_KIND]: 'client',
+          [MYTRACELIGHT_KIND]: 'client',
         },
         startTime: date,
       });
@@ -647,12 +652,12 @@ describe('trace', () => {
       expect(getSpanName(span)).toEqual('outer');
       expect(getSpanStartTime(span)).toEqual(date);
       expect(getSpanAttributes(span)).toEqual({
-        [SENTRY_ORIGIN]: 'manual',
+        [MYTRACELIGHT_ORIGIN]: 'manual',
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-        [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+        [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
         test1: 'test 1',
         test2: 2,
-        [SENTRY_KIND]: 'client',
+        [MYTRACELIGHT_KIND]: 'client',
       });
     });
 
@@ -716,7 +721,7 @@ describe('trace', () => {
         links: [
           {
             context: rawSpan1.spanContext(),
-            attributes: { 'sentry.link.type': 'previous_trace' },
+            attributes: { 'mytracelight.link.type': 'previous_trace' },
           },
         ],
       });
@@ -725,7 +730,7 @@ describe('trace', () => {
       const span2JSON = spanToJSON(rawSpan2);
       const span2LinkJSON = span2JSON.links?.[0];
 
-      expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
+      expect(span2LinkJSON?.attributes?.['mytracelight.link.type']).toBe('previous_trace');
 
       expect(span2LinkJSON?.trace_id).toEqual(rawSpan1.spanContext().traceId);
       expect(span2LinkJSON?.trace_id).toBe(span1JSON.trace_id);
@@ -734,7 +739,7 @@ describe('trace', () => {
       expect(span2LinkJSON?.span_id).toBe(span1JSON.span_id);
 
       // sampling decision is inherited
-      expect(span2LinkJSON?.sampled).toBe(Boolean(spanToJSON(rawSpan1).attributes['sentry.sample_rate']));
+      expect(span2LinkJSON?.sampled).toBe(Boolean(spanToJSON(rawSpan1).attributes['mytracelight.sample_rate']));
     });
 
     it('allows to force a transaction with forceTransaction=true', async () => {
@@ -785,9 +790,9 @@ describe('trace', () => {
 
       expect(outerTransaction?.contexts?.trace).toEqual({
         data: {
-          'sentry.sample_rate': 1,
-          'sentry.origin': 'manual',
-          'sentry.segment.name.source': 'custom',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
         },
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
         trace_id: expect.stringMatching(/[a-f0-9]{32}/),
@@ -810,8 +815,8 @@ describe('trace', () => {
 
       expect(innerTransaction?.contexts?.trace).toEqual({
         data: {
-          'sentry.origin': 'manual',
-          'sentry.segment.name.source': 'custom',
+          'mytracelight.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
         },
         parent_span_id: innerParentSpanId,
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -971,7 +976,7 @@ describe('trace', () => {
           attributes: {
             test1: 'test 1',
             test2: 2,
-            [SENTRY_KIND]: 'client',
+            [MYTRACELIGHT_KIND]: 'client',
           },
           startTime: date,
         },
@@ -980,12 +985,12 @@ describe('trace', () => {
           expect(getSpanName(span)).toEqual('outer');
           expect(getSpanStartTime(span)).toEqual(date);
           expect(getSpanAttributes(span)).toEqual({
-            [SENTRY_ORIGIN]: 'manual',
+            [MYTRACELIGHT_ORIGIN]: 'manual',
             [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
-            [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+            [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
             test1: 'test 1',
             test2: 2,
-            [SENTRY_KIND]: 'client',
+            [MYTRACELIGHT_KIND]: 'client',
           });
         },
       );
@@ -1068,13 +1073,13 @@ describe('trace', () => {
         rawSpan2.addLink({
           context: rawSpan1.spanContext(),
           attributes: {
-            'sentry.link.type': 'previous_trace',
+            'mytracelight.link.type': 'previous_trace',
           },
         });
 
         const span2LinkJSON = spanToJSON(rawSpan2).links?.[0];
 
-        expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
+        expect(span2LinkJSON?.attributes?.['mytracelight.link.type']).toBe('previous_trace');
 
         expect(span2LinkJSON?.trace_id).toEqual(rawSpan1.spanContext().traceId);
         expect(span2LinkJSON?.trace_id).toBe(span1JSON.trace_id);
@@ -1097,14 +1102,14 @@ describe('trace', () => {
           links: [
             {
               context: rawSpan1.spanContext(),
-              attributes: { 'sentry.link.type': 'previous_trace' },
+              attributes: { 'mytracelight.link.type': 'previous_trace' },
             },
           ],
         },
         rawSpan2 => {
           const span2LinkJSON = spanToJSON(rawSpan2).links?.[0];
 
-          expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
+          expect(span2LinkJSON?.attributes?.['mytracelight.link.type']).toBe('previous_trace');
 
           expect(span2LinkJSON?.trace_id).toEqual(rawSpan1.spanContext().traceId);
           expect(span2LinkJSON?.trace_id).toBe(span1JSON.trace_id);
@@ -1170,9 +1175,9 @@ describe('trace', () => {
 
       expect(outerTransaction?.contexts?.trace).toEqual({
         data: {
-          'sentry.sample_rate': 1,
-          'sentry.origin': 'manual',
-          'sentry.segment.name.source': 'custom',
+          'mytracelight.sample_rate': 1,
+          'mytracelight.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
         },
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
         trace_id: expect.stringMatching(/[a-f0-9]{32}/),
@@ -1195,8 +1200,8 @@ describe('trace', () => {
 
       expect(innerTransaction?.contexts?.trace).toEqual({
         data: {
-          'sentry.origin': 'manual',
-          'sentry.segment.name.source': 'custom',
+          'mytracelight.origin': 'manual',
+          'mytracelight.segment.name.source': 'custom',
         },
         parent_span_id: innerParentSpanId,
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
@@ -1824,7 +1829,7 @@ describe('trace (sampling)', () => {
       attributes: {
         attr1: 'yes',
         attr2: 1,
-        'sentry.op': 'test.op',
+        'mytracelight.op': 'test.op',
       },
       inheritOrSampleWith: expect.any(Function),
     });

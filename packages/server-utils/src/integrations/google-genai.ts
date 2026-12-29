@@ -1,4 +1,9 @@
-import { GEN_AI_AGENT_NAME, GEN_AI_REQUEST_MODEL, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
+import {
+  GEN_AI_AGENT_NAME,
+  GEN_AI_REQUEST_MODEL,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
 import type { IntegrationFn, Span } from '@mytracelight/core';
 import {
@@ -37,8 +42,8 @@ const ORIGIN = 'auto.ai.google_genai';
 
 // The recording decision is made once, when the span starts, in the caller's async context.
 type GoogleGenAIChannelContext = OrchestrionChannelContext & {
-  _sentryRecordOutputs?: boolean;
-  _sentryOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
+  _mytracelightRecordOutputs?: boolean;
+  _mytracelightOnSpanEnd?: (result: GenAiSpanResult<unknown>) => void;
 };
 
 // Each instrumented method maps to the gen_ai operation its span reports.
@@ -78,9 +83,14 @@ function instrumentGoogleGenai(options: GoogleGenAIOptions): void {
           }
           // Embeddings responses carry no content attributes.
           if (operation !== 'embeddings') {
-            addResponseAttributes(span, data.result as GoogleGenAIResponse, !!data._sentryRecordOutputs, operation);
+            addResponseAttributes(
+              span,
+              data.result as GoogleGenAIResponse,
+              !!data._mytracelightRecordOutputs,
+              operation,
+            );
           }
-          data._sentryOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result });
+          data._mytracelightOnSpanEnd?.('error' in data ? { error: data.error } : { response: data.result });
         },
         // Before 2.9 `interactions.create` returns an `APIPromise`, which resolves to the response or the stream.
         deferSpanEnd: ({ span, data, end }) =>
@@ -119,7 +129,7 @@ function createGenAiSpan(
     const activeSpan = getActiveSpan();
     if (activeSpan) {
       const {
-        attributes: { [SENTRY_OP]: op, [SENTRY_ORIGIN]: origin },
+        attributes: { [MYTRACELIGHT_OP]: op, [MYTRACELIGHT_ORIGIN]: origin },
       } = spanToJSON(activeSpan);
       if (origin === ORIGIN && op === 'gen_ai.chat') {
         return undefined;
@@ -138,11 +148,11 @@ function createGenAiSpan(
     request,
   };
   const { recordInputs, recordOutputs } = resolveGenAiCallRecording(options, call);
-  data._sentryRecordOutputs = recordOutputs;
+  data._mytracelightRecordOutputs = recordOutputs;
 
   const attributes = extractRequestAttributes(operation, params, data.self, recordInputs);
   const model = ((attributes[GEN_AI_AGENT_NAME] ?? attributes[GEN_AI_REQUEST_MODEL]) as string) || 'unknown';
-  attributes[SENTRY_ORIGIN] = ORIGIN;
+  attributes[MYTRACELIGHT_ORIGIN] = ORIGIN;
   const client = getClient();
 
   const span = startInactiveSpan({
@@ -160,7 +170,7 @@ function createGenAiSpan(
   }
 
   runGenAiSpanStart(options, span, call);
-  data._sentryOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
+  data._mytracelightOnSpanEnd = result => runGenAiSpanEnd(options, span, call, result);
 
   return span;
 }
@@ -194,9 +204,9 @@ function wrapStreamResult(span: Span, data: GoogleGenAIChannelContext, operation
     return instrument(
       source as AsyncIterable<never>,
       span,
-      !!data._sentryRecordOutputs,
+      !!data._mytracelightRecordOutputs,
       getCallAbortSignal(operation, params, data.arguments?.[1]),
-      data._sentryOnSpanEnd,
+      data._mytracelightOnSpanEnd,
     );
   };
 

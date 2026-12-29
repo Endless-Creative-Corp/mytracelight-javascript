@@ -48,7 +48,7 @@ export function validateDifferentSourceMapSettings({
 export function mytracelightEnablesSourceMaps(moduleOptions: MyTraceLightNuxtModuleOptions): boolean {
   const { sourcemaps } = moduleOptions;
   const { injectDebugIds, upload, legacyDisable } = resolveSourceMapsFeatures(sourcemaps);
-  // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
+  // TODO(v2): Remove the `disable-upload` case along with `sourcemaps.disable`.
   return (
     legacyDisable === 'disable-upload' ||
     (upload && hasSourceMapUploadCredentials(moduleOptions)) ||
@@ -82,5 +82,7 @@ export function warnExplicitlyDisabledSourceMap(settingKey: string, isDebug: boo
 
 /** Logs that MyTraceLight turned source maps on. */
 export function logMyTraceLightEnablesSourceMap(settingKey: string, settingValue: string): void {
-  console.log(`[MyTraceLight] Enabled source map generation in the build options with \`${settingKey}: ${settingValue}\`.`);
+  console.log(
+    `[MyTraceLight] Enabled source map generation in the build options with \`${settingKey}: ${settingValue}\`.`,
+  );
 }

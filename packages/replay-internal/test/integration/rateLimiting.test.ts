@@ -50,20 +50,20 @@ describe('Integration | rate-limiting behaviour', () => {
   it.each([
     ['429 status code', { statusCode: 429, headers: {} } as TransportMakeRequestResponse],
     [
-      '200 status code with x-sentry-rate-limits header',
+      '200 status code with x-mytracelight-rate-limits header',
       {
         statusCode: 200,
         headers: {
-          'x-sentry-rate-limits': '30',
+          'x-mytracelight-rate-limits': '30',
         },
       } as TransportMakeRequestResponse,
     ],
     [
-      '200 status code with x-sentry-rate-limits replay header',
+      '200 status code with x-mytracelight-rate-limits replay header',
       {
         statusCode: 200,
         headers: {
-          'x-sentry-rate-limits': '30:replay',
+          'x-mytracelight-rate-limits': '30:replay',
         },
       } as TransportMakeRequestResponse,
     ],
@@ -84,18 +84,18 @@ describe('Integration | rate-limiting behaviour', () => {
 
   it.each([
     [
-      '200 status code without x-sentry-rate-limits header',
+      '200 status code without x-mytracelight-rate-limits header',
       {
         statusCode: 200,
         headers: {},
       } as TransportMakeRequestResponse,
     ],
     [
-      '200 status code with x-sentry-rate-limits profile header',
+      '200 status code with x-mytracelight-rate-limits profile header',
       {
         statusCode: 200,
         headers: {
-          'x-sentry-rate-limits': '30:profile',
+          'x-mytracelight-rate-limits': '30:profile',
         },
       } as TransportMakeRequestResponse,
     ],

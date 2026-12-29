@@ -40,7 +40,7 @@ MyTraceLight.init({
   // Streamed spans never become transaction events, so the pageload and navigation segments are
   // recorded here instead of in the event processor below. They are looked up by span id.
   beforeSendSpan(span) {
-    const op = span.attributes['sentry.op'];
+    const op = span.attributes['mytracelight.op'];
 
     if (span.is_segment && typeof op === 'string' && (op === 'pageload' || op === 'navigation')) {
       window.recordedSegmentSpans = window.recordedSegmentSpans || [];

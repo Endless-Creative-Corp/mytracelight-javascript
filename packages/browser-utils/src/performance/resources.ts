@@ -1,7 +1,7 @@
 import type { IntegrationFn } from '@mytracelight/core';
 import { defineIntegration, hasSpanStreamingEnabled, spanToJSON } from '@mytracelight/core';
-import { SENTRY_OP } from '@sentry/conventions/attributes';
-import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
+import { NAVIGATION, PAGELOAD } from '@mytracelight/conventions/op';
 import { isBotUserAgent } from '../isBotUserAgent';
 import { addResourceSpans } from './entries';
 
@@ -27,7 +27,7 @@ const _resourcesIntegration = ((options: ResourcesOptions = {}) => {
       client.on('beforeIdleSpanEnd', span => {
         // Interaction idle spans also end through this hook. We match the route span by op, since
         // `browserTracingIntegration` may already have cleared its active idle span at this point.
-        const op = spanToJSON(span).attributes?.[SENTRY_OP];
+        const op = spanToJSON(span).attributes?.[MYTRACELIGHT_OP];
         if (op !== PAGELOAD && op !== NAVIGATION) {
           return;
         }

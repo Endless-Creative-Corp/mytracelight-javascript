@@ -1,8 +1,15 @@
-import { addHandler, addNonEnumerableProperty, fill, maybeInstrument, triggerHandlers, uuid4 } from '@mytracelight/core';
+import {
+  addHandler,
+  addNonEnumerableProperty,
+  fill,
+  maybeInstrument,
+  triggerHandlers,
+  uuid4,
+} from '@mytracelight/core';
 import type { HandlerDataDom } from '../types';
 import { WINDOW } from '../types';
 
-type MyTraceLightWrappedTarget = HTMLElement & { _sentryId?: string };
+type MyTraceLightWrappedTarget = HTMLElement & { _mytracelightId?: string };
 
 type AddEventListener = (
   type: string,
@@ -16,7 +23,7 @@ type RemoveEventListener = (
 ) => void;
 
 type InstrumentedElement = Element & {
-  __sentry_instrumentation_handlers__?: {
+  __mytracelight_instrumentation_handlers__?: {
     [key in 'click' | 'keypress']?: {
       handler?: unknown;
       capture?: boolean;
@@ -91,8 +98,8 @@ export function instrumentDOM(): void {
         // The browser ignores `null` listeners, so there's nothing for our handler to accompany.
         if ((type === 'click' || type == 'keypress') && listener) {
           try {
-            const handlers = (this.__sentry_instrumentation_handlers__ =
-              this.__sentry_instrumentation_handlers__ || {});
+            const handlers = (this.__mytracelight_instrumentation_handlers__ =
+              this.__mytracelight_instrumentation_handlers__ || {});
 
             const handlerForType = (handlers[type] = handlers[type] || {
               captureListeners: new WeakSet(),
@@ -141,7 +148,7 @@ export function instrumentDOM(): void {
         return function (this: InstrumentedElement, type, listener, options): () => void {
           if ((type === 'click' || type == 'keypress') && listener) {
             try {
-              const handlers = this.__sentry_instrumentation_handlers__ || {};
+              const handlers = this.__mytracelight_instrumentation_handlers__ || {};
               const handlerForType = handlers[type];
 
               // Removing a listener that was never added is a no-op in the browser, so it mustn't count for ours either.
@@ -155,7 +162,7 @@ export function instrumentDOM(): void {
 
                 // If there are no longer any custom handlers of any type on this element, cleanup everything.
                 if (Object.keys(handlers).length === 0) {
-                  delete this.__sentry_instrumentation_handlers__;
+                  delete this.__mytracelight_instrumentation_handlers__;
                 }
               }
             } catch {
@@ -183,12 +190,11 @@ function isSimilarToLastCapturedEvent(event: Event): boolean {
   try {
     // If both events have the same type, it's still possible that actions were performed on different targets.
     // e.g. 2 clicks on different buttons.
-    if (!event.target || (event.target as MyTraceLightWrappedTarget)._sentryId !== lastCapturedEventTargetId) {
+    if (!event.target || (event.target as MyTraceLightWrappedTarget)._mytracelightId !== lastCapturedEventTargetId) {
       return false;
     }
   } catch {
     // just accessing `target` property can throw an exception in some rare circumstances
-    // see: https://github.com/getsentry/sentry-javascript/issues/838
   }
 
   // If both events have the same type _and_ same `target` (an element which triggered an event, _not necessarily_
@@ -227,11 +233,11 @@ function makeDOMEventHandler(
   handler: (data: HandlerDataDom) => void,
   globalListener: boolean = false,
 ): (event: Event) => void {
-  return (event: Event & { _sentryCaptured?: true }): void => {
+  return (event: Event & { _mytracelightCaptured?: true }): void => {
     // It's possible this handler might trigger multiple times for the same
     // event (e.g. event propagation through node ancestors).
     // Ignore if we've already captured that event.
-    if (!event || event['_sentryCaptured']) {
+    if (!event || event['_mytracelightCaptured']) {
       return;
     }
 
@@ -243,11 +249,11 @@ function makeDOMEventHandler(
     }
 
     // Mark event as "seen"
-    addNonEnumerableProperty(event, '_sentryCaptured', true);
+    addNonEnumerableProperty(event, '_mytracelightCaptured', true);
 
-    if (target && !target._sentryId) {
+    if (target && !target._mytracelightId) {
       // Add UUID to event target so we can identify if
-      addNonEnumerableProperty(target, '_sentryId', uuid4());
+      addNonEnumerableProperty(target, '_mytracelightId', uuid4());
     }
 
     const name = event.type === 'keypress' ? 'input' : event.type;
@@ -259,7 +265,7 @@ function makeDOMEventHandler(
       const handlerData: HandlerDataDom = { event, name, global: globalListener };
       handler(handlerData);
       lastCapturedEventType = event.type;
-      lastCapturedEventTargetId = target ? target._sentryId : undefined;
+      lastCapturedEventTargetId = target ? target._mytracelightId : undefined;
     }
 
     // Start a new debounce timer that will prevent us from capturing multiple events that should be grouped together.
@@ -276,7 +282,6 @@ function getEventTarget(event: Event): MyTraceLightWrappedTarget | null {
     return event.target as MyTraceLightWrappedTarget | null;
   } catch {
     // just accessing `target` property can throw an exception in some rare circumstances
-    // see: https://github.com/getsentry/sentry-javascript/issues/838
     return null;
   }
 }

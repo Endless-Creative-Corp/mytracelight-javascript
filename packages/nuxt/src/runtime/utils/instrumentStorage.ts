@@ -2,13 +2,13 @@ import {
   CACHE_HIT,
   CACHE_KEY,
   CACHE_OPERATION,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
   DB_COLLECTION_NAME,
   DB_OPERATION_NAME,
   DB_SYSTEM_NAME,
-} from '@sentry/conventions/attributes';
-import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@mytracelight/conventions/op';
 import {
   CACHE_OPERATION_NAMES,
   captureException,
@@ -53,7 +53,7 @@ interface NitroStorage extends Storage {
 }
 
 type MaybeInstrumented<T> = T & {
-  __sentry_instrumented__?: boolean;
+  __mytracelight_instrumented__?: boolean;
 };
 
 type MaybeInstrumentedDriver = MaybeInstrumented<Driver>;
@@ -125,7 +125,7 @@ export function createStoragePlugin(useStorage: () => unknown, userStorageMounts
  */
 function instrumentDriver(driver: MaybeInstrumentedDriver, mountBase: string): Driver {
   // Already instrumented, skip...
-  if (driver.__sentry_instrumented__) {
+  if (driver.__mytracelight_instrumented__) {
     debug.log(`[storage] Driver already instrumented: "${driver.name}". Skipping...`);
 
     return driver;
@@ -160,7 +160,7 @@ function instrumentDriver(driver: MaybeInstrumentedDriver, mountBase: string): D
   }
 
   // Mark as instrumented
-  driver.__sentry_instrumented__ = true;
+  driver.__mytracelight_instrumented__ = true;
 
   return driver;
 }
@@ -241,7 +241,7 @@ export function instrumentCacheStorage<T extends NitroCacheStorage>(
   storage: MaybeInstrumented<T>,
   driverName: string,
 ): T {
-  if (storage.__sentry_instrumented__) {
+  if (storage.__mytracelight_instrumented__) {
     return storage;
   }
 
@@ -262,7 +262,7 @@ export function instrumentCacheStorage<T extends NitroCacheStorage>(
       () => originalSet(key, value, opts),
     );
 
-  storage.__sentry_instrumented__ = true;
+  storage.__mytracelight_instrumented__ = true;
 
   return storage;
 }
@@ -278,9 +278,9 @@ function createCacheStorageSpanStartOptions(
     // With span streaming, span names have to be low cardinality, so we can't fall back to the cache key.
     name: client && hasSpanStreamingEnabled(client) ? cacheOperation : key,
     attributes: {
-      [SENTRY_OP]: cacheOperation,
+      [MYTRACELIGHT_OP]: cacheOperation,
       [CACHE_OPERATION]: CACHE_OPERATION_NAMES[cacheOperation],
-      [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+      [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
       [CACHE_KEY]: key,
       [DB_OPERATION_NAME]: methodName,
       [DB_SYSTEM_NAME]: driverName,
@@ -300,7 +300,7 @@ function isCacheEntryHit(entry: unknown): boolean {
  */
 function wrapStorageMount(storage: Storage): Storage['mount'] {
   const original: MaybeInstrumented<Storage['mount']> = storage.mount;
-  if (original.__sentry_instrumented__) {
+  if (original.__mytracelight_instrumented__) {
     return original;
   }
 
@@ -312,7 +312,7 @@ function wrapStorageMount(storage: Storage): Storage['mount'] {
     return original(base, instrumentedDriver);
   }
 
-  mountWithInstrumentation.__sentry_instrumented__ = true;
+  mountWithInstrumentation.__mytracelight_instrumented__ = true;
 
   return mountWithInstrumentation;
 }
@@ -331,9 +331,9 @@ function createSpanStartOptions(
   const cacheOperationName = CACHE_OPERATION_NAMES[cacheOperation];
 
   const attributes: SpanAttributes = {
-    [SENTRY_OP]: cacheOperation,
+    [MYTRACELIGHT_OP]: cacheOperation,
     [CACHE_OPERATION]: cacheOperationName,
-    [SENTRY_ORIGIN]: 'auto.cache.nuxt',
+    [MYTRACELIGHT_ORIGIN]: 'auto.cache.nuxt',
     [CACHE_KEY]: keys.length > 1 ? keys : keys[0],
     [DB_OPERATION_NAME]: methodName,
     [DB_COLLECTION_NAME]: mountBase.replace(/:$/, ''),

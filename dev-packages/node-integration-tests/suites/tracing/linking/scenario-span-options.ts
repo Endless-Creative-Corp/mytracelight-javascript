@@ -1,4 +1,4 @@
-import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_LINK_TYPE } from '@mytracelight/conventions/attributes';
 import * as MyTraceLight from '@mytracelight/node';
 import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
@@ -17,7 +17,7 @@ parentSpan1.end();
 MyTraceLight.startSpan(
   {
     name: 'parent2',
-    links: [{ context: parentSpan1.spanContext(), attributes: { [SENTRY_LINK_TYPE]: 'previous_trace' } }],
+    links: [{ context: parentSpan1.spanContext(), attributes: { [MYTRACELIGHT_LINK_TYPE]: 'previous_trace' } }],
   },
   async () => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises

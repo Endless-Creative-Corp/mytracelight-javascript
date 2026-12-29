@@ -71,12 +71,12 @@ describe('mytracelightWebpackPlugin', () => {
   it('preserves a top-level strict mode directive', () => {
     const code = '"use strict";\nglobalThis.strictModePreserved = (function () { return this; })() === undefined;';
     const output = runWebpackInjection('120.js', code);
-    const context: { strictModePreserved?: boolean; _sentryDebugIds?: Record<string, string> } = {};
+    const context: { strictModePreserved?: boolean; _mytracelightDebugIds?: Record<string, string> } = {};
 
     runInNewContext(output, context);
 
     expect(context.strictModePreserved).toBe(true);
-    expect(Object.keys(context._sentryDebugIds ?? {})).toHaveLength(1);
+    expect(Object.keys(context._mytracelightDebugIds ?? {})).toHaveLength(1);
   });
 
   it('preserves source mappings when injecting after a directive prologue', () => {
@@ -93,7 +93,7 @@ describe('mytracelightWebpackPlugin', () => {
 
     expect(outputMap?.sources).toEqual(['application.js']);
     expect(outputMap?.sourcesContent).toEqual([code]);
-    expect(outputMap?.mappings).toBe('AAAA,CAAC,GAAG,CAAC,MAAM,CAAC;AACZ,+YAAU,CAAC,kBAAkB,CAAC,CAAC,CAAC,IAAI');
+    expect(outputMap?.mappings).toBe('AAAA,CAAC,GAAG,CAAC,MAAM,CAAC;AACZ,6aAAU,CAAC,kBAAkB,CAAC,CAAC,CAAC,IAAI');
   });
 
   it('derives the debug ID from the Webpack chunk hash', () => {
@@ -105,7 +105,7 @@ describe('mytracelightWebpackPlugin', () => {
       .source()
       .toString();
 
-    expect(output).toContain('sentry-dbid-1924c426-ebb3-47c2-8293-ea326e499bcc');
+    expect(output).toContain('mytracelight-dbid-1924c426-ebb3-47c2-8293-ea326e499bcc');
   });
 
   it.each([
@@ -115,7 +115,7 @@ describe('mytracelightWebpackPlugin', () => {
     ['a trailing line comment', '"use strict" // trailing'],
   ])('preserves a directive at EOF with %s', (_description, code) => {
     const output = runWebpackInjection('120.js', code);
-    const context: { strictModePreserved?: boolean; _sentryDebugIds?: Record<string, string> } = {};
+    const context: { strictModePreserved?: boolean; _mytracelightDebugIds?: Record<string, string> } = {};
 
     runInNewContext(
       `${output}\nglobalThis.strictModePreserved = (function () { return this; })() === undefined;`,
@@ -123,16 +123,16 @@ describe('mytracelightWebpackPlugin', () => {
     );
 
     expect(context.strictModePreserved).toBe(true);
-    expect(Object.keys(context._sentryDebugIds ?? {})).toHaveLength(1);
+    expect(Object.keys(context._mytracelightDebugIds ?? {})).toHaveLength(1);
   });
 
   it.each(['.ts', '.tsx', '.jsx', '.mts', '.cts'])('injects into a %s asset', extension => {
     const output = runWebpackInjection(`bundle${extension}`, 'globalThis.bundleLoaded = true;');
-    const context: { _sentryDebugIds?: Record<string, string> } = {};
+    const context: { _mytracelightDebugIds?: Record<string, string> } = {};
 
     runInNewContext(output, context);
 
-    expect(Object.keys(context._sentryDebugIds ?? {})).toHaveLength(1);
+    expect(Object.keys(context._mytracelightDebugIds ?? {})).toHaveLength(1);
   });
 
   it('does not inject into JavaScript assets outside chunks', () => {
@@ -148,6 +148,6 @@ describe('mytracelightWebpackPlugin', () => {
       { files: ['shared.js'], hash: 'second-chunk-hash' },
     ]);
 
-    expect(output.match(/_sentryDebugIdIdentifier/g)).toHaveLength(1);
+    expect(output.match(/_mytracelightDebugIdIdentifier/g)).toHaveLength(1);
   });
 });

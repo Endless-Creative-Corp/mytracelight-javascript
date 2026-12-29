@@ -3,12 +3,12 @@ import {
   FAAS_NAME,
   FAAS_TRIGGER,
   GCP_FUNCTION_CONTEXT_TYPE,
-  SENTRY_KIND,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
-  SENTRY_ORIGIN,
-} from '@sentry/conventions/attributes';
-import { FUNCTION_GCP } from '@sentry/conventions/op';
+  MYTRACELIGHT_KIND,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_ORIGIN,
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION_GCP } from '@mytracelight/conventions/op';
 import type { SpanAttributes } from '@mytracelight/core';
 import {
   captureException,
@@ -23,7 +23,7 @@ import {
 const FUNCTIONS_ORIGIN = 'auto.function.firebase';
 
 // Set on a wrapped handler so re-entrant `start` events don't double-wrap it.
-const WRAPPED = '__sentryFirebaseWrapped';
+const WRAPPED = '__mytracelightFirebaseWrapped';
 
 type Handler = (this: unknown, ...args: unknown[]) => unknown;
 
@@ -58,13 +58,13 @@ function wrapHandler(handler: Handler, triggerType: string): Handler {
     const enhancedTriggerType = `firebase.function.${triggerType}`;
 
     const attributes: SpanAttributes = {
-      [SENTRY_ORIGIN]: FUNCTIONS_ORIGIN,
+      [MYTRACELIGHT_ORIGIN]: FUNCTIONS_ORIGIN,
       [FAAS_NAME]: functionName,
       [FAAS_TRIGGER]: triggerType,
       'faas.provider': 'firebase',
-      [SENTRY_KIND]: 'server',
-      [SENTRY_OP]: FUNCTION_GCP,
-      [SENTRY_SEGMENT_NAME_SOURCE]: 'component',
+      [MYTRACELIGHT_KIND]: 'server',
+      [MYTRACELIGHT_OP]: FUNCTION_GCP,
+      [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'component',
 
       // This is a bit of "cheating" but not entirely wrong:
       // by setting this attribute, the span description of a streamed span will be set to the

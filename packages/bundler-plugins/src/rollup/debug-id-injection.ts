@@ -15,8 +15,8 @@ type GeneratedAsset = {
 
 export type GeneratedBundle = Record<string, GeneratedChunk | GeneratedAsset>;
 
-const MYTRACELIGHT_DEBUG_ID_IDENTIFIER = '_sentryDebugIdIdentifier';
-const MYTRACELIGHT_DEBUG_ID_IDENTIFIER_PREFIX = 'sentry-dbid-';
+const MYTRACELIGHT_DEBUG_ID_IDENTIFIER = '_mytracelightDebugIdIdentifier';
+const MYTRACELIGHT_DEBUG_ID_IDENTIFIER_PREFIX = 'mytracelight-dbid-';
 
 export function hasExistingDebugID(code: string): boolean {
   const chunkStartSnippet = code.slice(0, 6000);

@@ -96,7 +96,7 @@ export function createAsyncHandlerProxy(
     },
   });
 
-  addNonEnumerableProperty(proxy, '__sentry_proxied__', true);
+  addNonEnumerableProperty(proxy, '__mytracelight_proxied__', true);
 
   return proxy;
 }
@@ -149,7 +149,10 @@ export function checkRouteForAsyncHandler(
   if (route.handle && typeof route.handle === 'object') {
     for (const key of Object.keys(route.handle)) {
       const maybeFn = route.handle[key];
-      if (typeof maybeFn === 'function' && !(maybeFn as { __sentry_proxied__?: boolean }).__sentry_proxied__) {
+      if (
+        typeof maybeFn === 'function' &&
+        !(maybeFn as { __mytracelight_proxied__?: boolean }).__mytracelight_proxied__
+      ) {
         route.handle[key] = createAsyncHandlerProxy(maybeFn, route, key, processResolvedRoutes);
       }
     }

@@ -19,7 +19,7 @@ interface MyTraceLightNonRecordingSpanArguments extends MyTraceLightSpanArgument
 // Brand used to detect non-recording spans via {@link spanIsNonRecordingSpan} without `instanceof`,
 // which is brittle when `@mytracelight/core` is duplicated across packages. We use `Symbol.for` so the key
 // is shared across copies of the module, and so user payloads (e.g. JSON) cannot spoof the marker.
-const NON_RECORDING_SPAN_FIELD = Symbol.for('sentry.nonRecordingSpan');
+const NON_RECORDING_SPAN_FIELD = Symbol.for('mytracelight.nonRecordingSpan');
 
 /**
  * A MyTraceLight Span that is non-recording, meaning it will not be sent to MyTraceLight.

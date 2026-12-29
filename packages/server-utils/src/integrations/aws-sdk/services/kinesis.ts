@@ -1,4 +1,4 @@
-import { _AWS_KINESIS_STREAM_NAME as AWS_KINESIS_STREAM_NAME } from '@sentry/conventions/attributes';
+import { _AWS_KINESIS_STREAM_NAME as AWS_KINESIS_STREAM_NAME } from '@mytracelight/conventions/attributes';
 import type { NormalizedRequest } from '../types';
 import type { RequestMetadata, ServiceExtension } from './ServiceExtension';
 

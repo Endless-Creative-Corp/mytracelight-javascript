@@ -10,12 +10,12 @@ MyTraceLight.init({
   beforeSendSpan: MyTraceLight.withStaticSpan(span => {
     if (span.description === 'test-child-span') {
       span.description = 'customChildSpanName';
-      span.data['sentry.custom_attribute'] = 'customAttributeValue';
+      span.data['mytracelight.custom_attribute'] = 'customAttributeValue';
     }
 
     if (span.is_segment) {
       span.description = 'customRootSpanName';
-      span.data['sentry.custom_root_attribute'] = 'customRootAttributeValue';
+      span.data['mytracelight.custom_root_attribute'] = 'customRootAttributeValue';
     }
 
     return span;

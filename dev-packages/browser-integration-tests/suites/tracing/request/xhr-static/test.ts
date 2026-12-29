@@ -1,4 +1,4 @@
-import { HTTP_REQUEST_METHOD, URL_FULL, SERVER_ADDRESS } from '@sentry/conventions/attributes';
+import { HTTP_REQUEST_METHOD, URL_FULL, SERVER_ADDRESS } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import type { Event } from '@mytracelight/core';
 import { mytracelightTest } from '../../../../utils/fixtures';
@@ -34,7 +34,7 @@ mytracelightTest('should create spans for XHR requests', async ({ getLocalTestUr
   );
 });
 
-mytracelightTest('should attach `sentry-trace` header to XHR requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should attach `mytracelight-trace` header to XHR requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const requests = (
@@ -49,14 +49,14 @@ mytracelightTest('should attach `sentry-trace` header to XHR requests', async ({
   const request1 = requests[0];
   const requestHeaders1 = request1.headers();
   expect(requestHeaders1).toMatchObject({
-    'sentry-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
+    'mytracelight-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
     baggage: expect.any(String),
   });
 
   const request2 = requests[1];
   const requestHeaders2 = request2.headers();
   expect(requestHeaders2).toMatchObject({
-    'sentry-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
+    'mytracelight-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
     baggage: expect.any(String),
     'x-test-header': 'existing-header',
   });
@@ -64,7 +64,7 @@ mytracelightTest('should attach `sentry-trace` header to XHR requests', async ({
   const request3 = requests[2];
   const requestHeaders3 = request3.headers();
   expect(requestHeaders3).toMatchObject({
-    'sentry-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
+    'mytracelight-trace': expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/),
     baggage: expect.any(String),
   });
 });

@@ -56,8 +56,8 @@ export function _INTERNAL_resetConsoleInstrumentationOptions(): void {
 // reads `originalConsoleMethods[level]`, so calling through to the "original" (here and in
 // `consoleSandbox`) re-enters a wrapper indefinitely, ending in a `RangeError: Maximum call stack
 // size exceeded`. This can happen e.g. in React Native when instrumentation state is re-initialized
-// while the console stays wrapped. See getsentry/mytracelight-react-native SDK-CRASHES-REACT-NATIVE-5HZ.
-// We intentionally track this per copy rather than checking for the shared `__sentry_original__`
+// while the console stays wrapped.
+// We intentionally track this per copy rather than checking for the shared `__mytracelight_original__`
 // marker: a *different* SDK copy's wrapper (e.g. separate CDN bundles that each inline
 // `@mytracelight/core`) is safe to wrap since its call chain resolves down to the native method, and
 // skipping it would silently drop that copy's console handlers (breadcrumbs, `captureConsole`).

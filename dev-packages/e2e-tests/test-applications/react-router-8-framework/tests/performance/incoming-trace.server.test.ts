@@ -10,8 +10,8 @@ test('continues the trace of an incoming request', async ({ request }) => {
 
   await request.get('/performance/server-loader', {
     headers: {
-      'sentry-trace': `${traceId}-${parentSpanId}-1`,
-      baggage: `sentry-trace_id=${traceId},sentry-environment=qa,sentry-public_key=username,sentry-sample_rate=1,sentry-sampled=true`,
+      'mytracelight-trace': `${traceId}-${parentSpanId}-1`,
+      baggage: `mytracelight-trace_id=${traceId},mytracelight-environment=qa,mytracelight-public_key=username,mytracelight-sample_rate=1,mytracelight-sampled=true`,
     },
   });
 

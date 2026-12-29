@@ -64,7 +64,7 @@ type BrowserSpecificOptions = BrowserClientReplayOptions &
      * By default, the SDK will check if `MyTraceLight.init` is called in a browser extension.
      * In case it is, it will stop initialization and log a warning
      * because browser extensions require a different MyTraceLight initialization process:
-     * https://docs.mytracelight.my.id/platforms/javascript/best-practices/shared-environments/
+     * https://app.mytracelight.my.id/docs/platforms/javascript
      *
      * Setting up the SDK in a browser extension with global error monitoring is not recommended
      * and will likely flood you with errors from other web sites or extensions. This can heavily

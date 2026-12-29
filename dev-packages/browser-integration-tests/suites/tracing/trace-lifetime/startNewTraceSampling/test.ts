@@ -1,5 +1,5 @@
 import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
-import { SENTRY_OP } from '@sentry/conventions/attributes';
+import { MYTRACELIGHT_OP } from '@mytracelight/conventions/attributes';
 import { expect } from '@playwright/test';
 import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
@@ -27,7 +27,7 @@ mytracelightTest(
     expect(pageloadSpan).toMatchObject({
       is_segment: true,
       attributes: expect.objectContaining({
-        [SENTRY_OP]: { type: 'string', value: 'pageload' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: 'pageload' },
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'double', value: 0.5 },
       }),
       trace_id: expect.stringMatching(/^[\da-f]{32}$/),
@@ -53,7 +53,7 @@ mytracelightTest(
     expect(newTraceSpan).toMatchObject({
       is_segment: true,
       attributes: expect.objectContaining({
-        [SENTRY_OP]: { type: 'string', value: 'ui.interaction.click' },
+        [MYTRACELIGHT_OP]: { type: 'string', value: 'ui.interaction.click' },
         [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'double', value: 0.9 },
       }),
       trace_id: expect.stringMatching(/^[\da-f]{32}$/),

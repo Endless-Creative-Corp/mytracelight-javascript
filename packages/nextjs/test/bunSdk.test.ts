@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { init } from '../src/index.bun';
 
 // normally this is set as part of the build process, so mock it here
-(GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRewriteFramesDistDir: string })._sentryRewriteFramesDistDir = '.next';
+(GLOBAL_OBJ as typeof GLOBAL_OBJ & { _mytracelightRewriteFramesDistDir: string })._mytracelightRewriteFramesDistDir =
+  '.next';
 
 const originalVersions = Object.getOwnPropertyDescriptor(process, 'versions')!;
 

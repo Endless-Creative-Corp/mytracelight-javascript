@@ -50,8 +50,8 @@ export function makeReleasePlugin(options: MyTraceLightRemixVitePluginOptions): 
       // The import comes first so `MYTRACELIGHT_RELEASE` is set before `entry.server` and the routes are
       // evaluated, and it shares the first line so the module's line numbers stay the same.
       return {
-        code: `import { wrapHandleRequest as __sentryWrapHandleRequest } from ${JSON.stringify(RELEASE_MODULE_ID)};${code}
-entry.module = { ...entry.module, default: __sentryWrapHandleRequest(entry.module.default) };
+        code: `import { wrapHandleRequest as __mytracelightWrapHandleRequest } from ${JSON.stringify(RELEASE_MODULE_ID)};${code}
+entry.module = { ...entry.module, default: __mytracelightWrapHandleRequest(entry.module.default) };
 `,
         map: null,
       };

@@ -243,8 +243,6 @@ test('resolves capture policy when the MCP server is wrapped before MyTraceLight
  *
  * The fix uses sessionId as the correlation key instead of transport object reference.
  * This test verifies that spans are correctly recorded when using the wrapper transport.
- *
- * @see https://github.com/getsentry/sentry-mcp/issues/767
  */
 test('Should record spans for streamable HTTP transport (wrapper transport pattern)', async ({ baseURL }) => {
   const transport = new StreamableHTTPClientTransport(new URL(`${baseURL}/mcp`));

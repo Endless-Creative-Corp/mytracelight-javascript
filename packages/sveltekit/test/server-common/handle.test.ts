@@ -1,6 +1,12 @@
 import type { EventEnvelopeHeaders, Span } from '@mytracelight/core';
-import { SENTRY_SEGMENT_NAME_SOURCE, HTTP_ROUTE } from '@sentry/conventions/attributes';
-import { getCapturedScopesOnSpan, getRootSpan, getSpanDescendants, spanIsSampled, spanToJSON } from '@mytracelight/core';
+import { MYTRACELIGHT_SEGMENT_NAME_SOURCE, HTTP_ROUTE } from '@mytracelight/conventions/attributes';
+import {
+  getCapturedScopesOnSpan,
+  getRootSpan,
+  getSpanDescendants,
+  spanIsSampled,
+  spanToJSON,
+} from '@mytracelight/core';
 import * as MyTraceLightCore from '@mytracelight/core';
 import { NodeClient, serveTunnelIntegration, setCurrentClient } from '@mytracelight/node';
 import { resetTunnelDefaults } from '@mytracelight/core/server';
@@ -189,7 +195,10 @@ describe('mytracelightHandle with the managed tunnel', () => {
     const handle = mytracelightHandle();
 
     const underBasePath = await handle({
-      event: mockEvent({ request: makeTunnelRequest(`/app${MyTraceLightCore.getTunnelPath(DSN)!}`), route: { id: null } }),
+      event: mockEvent({
+        request: makeTunnelRequest(`/app${MyTraceLightCore.getTunnelPath(DSN)!}`),
+        route: { id: null },
+      }),
       resolve: mockResolve,
     });
     const atRoot = await handle({
@@ -247,9 +256,9 @@ describe('mytracelightHandle', () => {
       expect(_span!).toBeDefined();
 
       expect(spanToJSON(_span!).name).toEqual('GET /users/[id]');
-      expect(spanToJSON(_span!).attributes['sentry.op']).toEqual('http.server');
+      expect(spanToJSON(_span!).attributes['mytracelight.op']).toEqual('http.server');
       expect(spanToJSON(_span!).status).toEqual(isError ? 'error' : 'ok');
-      expect(spanToJSON(_span!).attributes?.[SENTRY_SEGMENT_NAME_SOURCE]).toEqual('route');
+      expect(spanToJSON(_span!).attributes?.[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toEqual('route');
       expect(spanToJSON(_span!).attributes?.[HTTP_ROUTE]).toEqual('/users/[id]');
 
       expect(spanToJSON(_span!).end_timestamp).toBeDefined();
@@ -278,7 +287,7 @@ describe('mytracelightHandle', () => {
 
       expect(_span).toBeUndefined();
       expect(spanToJSON(kitRootSpan).name).toEqual('GET /users/[id]');
-      expect(spanToJSON(kitRootSpan).attributes?.[SENTRY_SEGMENT_NAME_SOURCE]).toEqual('route');
+      expect(spanToJSON(kitRootSpan).attributes?.[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toEqual('route');
       expect(spanToJSON(kitRootSpan).attributes?.[HTTP_ROUTE]).toEqual('/users/[id]');
       kitRootSpan.end();
     });
@@ -313,9 +322,9 @@ describe('mytracelightHandle', () => {
       expect(_span!).toBeDefined();
 
       expect(spanToJSON(_span!).name).toEqual('GET /users/[id]');
-      expect(spanToJSON(_span!).attributes['sentry.op']).toEqual('http.server');
+      expect(spanToJSON(_span!).attributes['mytracelight.op']).toEqual('http.server');
       expect(spanToJSON(_span!).status).toEqual(isError ? 'error' : 'ok');
-      expect(spanToJSON(_span!).attributes?.[SENTRY_SEGMENT_NAME_SOURCE]).toEqual('route');
+      expect(spanToJSON(_span!).attributes?.[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toEqual('route');
 
       expect(spanToJSON(_span!).end_timestamp).toBeDefined();
 
@@ -326,23 +335,23 @@ describe('mytracelightHandle', () => {
         expect.arrayContaining([
           expect.objectContaining({
             name: 'GET /users/[id]',
-            attributes: expect.objectContaining({ 'sentry.op': 'http.server' }),
+            attributes: expect.objectContaining({ 'mytracelight.op': 'http.server' }),
           }),
           expect.objectContaining({
             name: 'GET api/users/details/[id]',
-            attributes: expect.objectContaining({ 'sentry.op': 'http.server' }),
+            attributes: expect.objectContaining({ 'mytracelight.op': 'http.server' }),
           }),
         ]),
       );
     });
 
-    it('starts a span from sentry-trace header and creates the DSC from it', async () => {
+    it('starts a span from mytracelight-trace header and creates the DSC from it', async () => {
       const event = mockEvent({
         request: {
           method: 'GET',
           headers: {
             get: (key: string) => {
-              if (key === 'sentry-trace') {
+              if (key === 'mytracelight-trace') {
                 return '1234567890abcdef1234567890abcdef-1234567890abcdef-1';
               }
 
@@ -396,16 +405,16 @@ describe('mytracelightHandle', () => {
         request: {
           headers: {
             get: (key: string) => {
-              if (key === 'sentry-trace') {
+              if (key === 'mytracelight-trace') {
                 return '1234567890abcdef1234567890abcdef-1234567890abcdef-1';
               }
 
               if (key === 'baggage') {
                 return (
-                  'sentry-environment=production,sentry-release=1.0.0,sentry-transaction=dogpark,' +
-                  'sentry-public_key=dogsarebadatkeepingsecrets,' +
-                  'sentry-trace_id=1234567890abcdef1234567890abcdef,sentry-sample_rate=1,' +
-                  'sentry-sample_rand=0.42'
+                  'mytracelight-environment=production,mytracelight-release=1.0.0,mytracelight-transaction=dogpark,' +
+                  'mytracelight-public_key=dogsarebadatkeepingsecrets,' +
+                  'mytracelight-trace_id=1234567890abcdef1234567890abcdef,mytracelight-sample_rate=1,' +
+                  'mytracelight-sample_rand=0.42'
                 );
               }
 
@@ -528,13 +537,13 @@ describe('mytracelightHandle', () => {
       expect(_span!).toBeDefined();
     });
 
-    it("doesn't create an isolation scope when the `_sentrySkipRequestIsolation` local is set", async () => {
+    it("doesn't create an isolation scope when the `_mytracelightSkipRequestIsolation` local is set", async () => {
       const withIsolationScopeSpy = vi.spyOn(MyTraceLightCore, 'withIsolationScope');
       const continueTraceSpy = vi.spyOn(MyTraceLightCore, 'continueTrace');
 
       try {
         await mytracelightHandle({ handleUnknownRoutes: true })({
-          event: { ...mockEvent({ route: undefined }), locals: { _sentrySkipRequestIsolation: true } },
+          event: { ...mockEvent({ route: undefined }), locals: { _mytracelightSkipRequestIsolation: true } },
           resolve: resolve(type, isError),
         });
       } catch {
@@ -620,9 +629,9 @@ describe('addMyTraceLightCodeToPage', () => {
     const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: true, requestStart: REQUEST_START });
     const transformed = transformPageChunk({ html, done: true });
 
-    expect(transformed).toContain('<meta name="sentry-trace"');
+    expect(transformed).toContain('<meta name="mytracelight-trace"');
     expect(transformed).toContain('<meta name="baggage"');
-    expect(transformed).not.toContain('sentry-transaction=');
+    expect(transformed).not.toContain('mytracelight-transaction=');
     expect(transformed).toContain(`<script>${FETCH_PROXY_SCRIPT}</script>`);
   });
 
@@ -631,27 +640,33 @@ describe('addMyTraceLightCodeToPage', () => {
     MyTraceLightCore.startSpan({ name: 'test' }, () => {
       const transformed = transformPageChunk({ html, done: true }) as string;
 
-      expect(transformed).toContain('<meta name="sentry-trace"');
+      expect(transformed).toContain('<meta name="mytracelight-trace"');
       expect(transformed).toContain('<meta name="baggage"');
-      expect(transformed).toContain('sentry-transaction=test');
+      expect(transformed).toContain('mytracelight-transaction=test');
       expect(transformed).toContain(`<script>${FETCH_PROXY_SCRIPT}</script>`);
     });
   });
 
   it('does not add the cache origin marker to a page rendered for a request', () => {
-    const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+    const transformPageChunk = addMyTraceLightCodeToPage({
+      injectFetchProxyScript: false,
+      requestStart: REQUEST_START,
+    });
 
     const transformed = transformPageChunk({ html: serverRenderedHtml, done: true });
 
-    expect(transformed).toContain('<meta name="sentry-trace"');
+    expect(transformed).toContain('<meta name="mytracelight-trace"');
     expect(transformed).not.toContain('mytracelight-cache-origin');
   });
 
   it('does not add the fetch proxy script if the `injectFetchProxyScript` option is false', () => {
-    const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+    const transformPageChunk = addMyTraceLightCodeToPage({
+      injectFetchProxyScript: false,
+      requestStart: REQUEST_START,
+    });
     const transformed = transformPageChunk({ html, done: true }) as string;
 
-    expect(transformed).toContain('<meta name="sentry-trace"');
+    expect(transformed).toContain('<meta name="mytracelight-trace"');
     expect(transformed).toContain('<meta name="baggage"');
     expect(transformed).not.toContain(`<script >${FETCH_PROXY_SCRIPT}</script>`);
   });
@@ -682,7 +697,10 @@ describe('addMyTraceLightCodeToPage', () => {
     });
 
     it('adds no meta tags to a client-side shell, such as an `ssr = false` page or the fallback page', () => {
-      const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+      const transformPageChunk = addMyTraceLightCodeToPage({
+        injectFetchProxyScript: false,
+        requestStart: REQUEST_START,
+      });
 
       const transformed = transformPageChunk({ html: clientShellHtml, done: true });
 
@@ -690,7 +708,10 @@ describe('addMyTraceLightCodeToPage', () => {
     });
 
     it('still adds the fetch proxy script', () => {
-      const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: true, requestStart: REQUEST_START });
+      const transformPageChunk = addMyTraceLightCodeToPage({
+        injectFetchProxyScript: true,
+        requestStart: REQUEST_START,
+      });
 
       const transformed = transformPageChunk({ html: clientShellHtml, done: true });
 
@@ -700,35 +721,42 @@ describe('addMyTraceLightCodeToPage', () => {
 
   describe('with a release from the build', () => {
     beforeEach(() => {
-      (globalThis as { __sentry_sveltekit_release?: string }).__sentry_sveltekit_release = '1.0.0"><script>x</script>';
+      (globalThis as { __mytracelight_sveltekit_release?: string }).__mytracelight_sveltekit_release =
+        '1.0.0"><script>x</script>';
     });
 
     afterEach(() => {
-      delete (globalThis as { __sentry_sveltekit_release?: string }).__sentry_sveltekit_release;
+      delete (globalThis as { __mytracelight_sveltekit_release?: string }).__mytracelight_sveltekit_release;
       vi.unstubAllEnvs();
     });
 
     it('adds the escaped release meta tag', () => {
-      const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+      const transformPageChunk = addMyTraceLightCodeToPage({
+        injectFetchProxyScript: false,
+        requestStart: REQUEST_START,
+      });
 
       const transformed = transformPageChunk({ html, done: true });
 
       expect(transformed).toContain(
-        '<head>\n<meta name="sentry-release" content="1.0.0&quot;&gt;&lt;script&gt;x&lt;/script&gt;"/><meta name="sentry-trace"',
+        '<head>\n<meta name="mytracelight-release" content="1.0.0&quot;&gt;&lt;script&gt;x&lt;/script&gt;"/><meta name="mytracelight-trace"',
       );
     });
 
     // Every visitor gets the same build, so pages SvelteKit renders at build time need the release too
     it('adds the release meta tag to a client-side shell while SvelteKit builds the app', () => {
       vi.stubEnv('_MYTRACELIGHT_SVELTEKIT_BUILDING', 'true');
-      const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+      const transformPageChunk = addMyTraceLightCodeToPage({
+        injectFetchProxyScript: false,
+        requestStart: REQUEST_START,
+      });
 
       const transformed = transformPageChunk({ html: clientShellHtml, done: true });
 
       expect(transformed).toBe(
         clientShellHtml.replace(
           '<head>',
-          '<head>\n<meta name="sentry-release" content="1.0.0&quot;&gt;&lt;script&gt;x&lt;/script&gt;"/>',
+          '<head>\n<meta name="mytracelight-release" content="1.0.0&quot;&gt;&lt;script&gt;x&lt;/script&gt;"/>',
         ),
       );
     });

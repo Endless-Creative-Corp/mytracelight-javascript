@@ -2,12 +2,12 @@ import {
   CODE_FUNCTION_NAME,
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_ORIGIN,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_PATH_PARAMETER_KEY_BASE,
-} from '@sentry/conventions/attributes';
-import { FUNCTION, HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { FUNCTION, HTTP_SERVER } from '@mytracelight/conventions/op';
 import {
   _INTERNAL_performanceTimeToSeconds as performanceTimeToSeconds,
   defineIntegration,
@@ -41,8 +41,8 @@ function recordInvocationSpan({ id, at, durationMs, outcome }: InvocationEvent):
     startTime,
     onlyIfParent: true,
     attributes: {
-      [SENTRY_OP]: FUNCTION,
-      [SENTRY_ORIGIN]: 'auto.function.solid.server_function',
+      [MYTRACELIGHT_OP]: FUNCTION,
+      [MYTRACELIGHT_ORIGIN]: 'auto.function.solid.server_function',
       [CODE_FUNCTION_NAME]: id,
     },
   });
@@ -66,8 +66,8 @@ function nameRequestAfterRenderRoute({ route }: RenderEvent): void {
   const rootSpan = getRootSpan(activeSpan);
   const { attributes } = spanToJSON(rootSpan);
   if (
-    attributes?.[SENTRY_OP] !== HTTP_SERVER ||
-    attributes[SENTRY_SEGMENT_NAME_SOURCE] === 'route' ||
+    attributes?.[MYTRACELIGHT_OP] !== HTTP_SERVER ||
+    attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE] === 'route' ||
     !rootSpan.isRecording()
   ) {
     return;
@@ -78,7 +78,7 @@ function nameRequestAfterRenderRoute({ route }: RenderEvent): void {
   updateSpanName(rootSpan, name);
   rootSpan.setAttributes({
     [HTTP_ROUTE]: route.name,
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
   });
   for (const [key, value] of Object.entries(route.params ?? {})) {
     if (typeof value === 'string') {

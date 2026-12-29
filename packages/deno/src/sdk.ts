@@ -146,7 +146,7 @@ function _init(userOptions: DenoOptions, getDefaultIntegrationsImpl: (options: O
 
   // Set up OpenTelemetry compatibility to capture spans from libraries using @opentelemetry/api
   // Note: This is separate from Deno's native OTEL support and doesn't capture auto-instrumented spans
-  // TODO(v12): Default this to `false` (opt-in, like Cloudflare). Defaulting to `true` was an oversight from #17445,
+  // TODO(v2): Default this to `false` (opt-in, like Cloudflare). Defaulting to `true` was an oversight,
   // not a deliberate choice, but flipping it is a breaking change.
   if (options.enableOpenTelemetrySetup ?? true) {
     setupOpenTelemetryTracer();

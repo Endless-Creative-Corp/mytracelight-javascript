@@ -4,10 +4,10 @@ import {
   HTTP_ROUTE,
   HTTP_STATUS_CODE,
   HTTP_TARGET,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
-} from '@sentry/conventions/attributes';
-import { MIDDLEWARE } from '@sentry/conventions/op';
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+} from '@mytracelight/conventions/attributes';
+import { MIDDLEWARE } from '@mytracelight/conventions/op';
 import { GLOBAL_OBJ as MYTRACELIGHT_GLOBAL_OBJ } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { ATTR_NEXT_ROUTE, ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../../src/common/nextSpanAttributes';
@@ -15,8 +15,8 @@ import { TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL } from '../../src/common/s
 import { enhanceHandleRequestRootSpan } from '../../src/server/enhanceHandleRequestRootSpan';
 
 const GLOBAL_OBJ = MYTRACELIGHT_GLOBAL_OBJ as typeof MYTRACELIGHT_GLOBAL_OBJ & {
-  _sentryRouteManifest?: string;
-  _sentryBasePath?: string;
+  _mytracelightRouteManifest?: string;
+  _mytracelightBasePath?: string;
 };
 
 function makeSpan(attributes: Record<string, unknown>, name?: string) {
@@ -44,7 +44,7 @@ describe('enhanceHandleRequestRootSpan', () => {
     enhanceHandleRequestRootSpan(span);
     expect(getName()).toBe('GET /api/foo');
     expect(getOp()).toBeUndefined();
-    expect(span.attributes[SENTRY_OP]).toBeUndefined();
+    expect(span.attributes[MYTRACELIGHT_OP]).toBeUndefined();
   });
 
   it('sets http.server op and source=route for parameterized routes', () => {
@@ -59,9 +59,9 @@ describe('enhanceHandleRequestRootSpan', () => {
     enhanceHandleRequestRootSpan(span);
 
     expect(getOp()).toBe('http.server');
-    expect(span.attributes[SENTRY_OP]).toBe('http.server');
+    expect(span.attributes[MYTRACELIGHT_OP]).toBe('http.server');
     expect(getName()).toBe('GET /api/users/[id]');
-    expect(span.attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+    expect(span.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
     expect(span.attributes[ATTR_NEXT_ROUTE]).toBe('/api/users/[id]');
     expect(span.attributes[HTTP_ROUTE]).toBe('/api/users/[id]');
   });
@@ -152,7 +152,7 @@ describe('enhanceHandleRequestRootSpan', () => {
 
     expect(getName()).toBe('GET /posts/[slug]');
     expect(span.attributes[HTTP_ROUTE]).toBe('/posts/[slug]');
-    expect(span.attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+    expect(span.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
   });
 
   it('does not apply the backfill for the special GET /_app transaction', () => {
@@ -171,11 +171,11 @@ describe('enhanceHandleRequestRootSpan', () => {
   });
 
   it('names the middleware pass of a request after the middleware and the route of the request', () => {
-    GLOBAL_OBJ._sentryRouteManifest = JSON.stringify({
+    GLOBAL_OBJ._mytracelightRouteManifest = JSON.stringify({
       staticRoutes: [],
       dynamicRoutes: [{ path: '/docs/users/:id', regex: '^/docs/users/([^/]+)$', paramNames: ['id'] }],
     });
-    GLOBAL_OBJ._sentryBasePath = '/docs';
+    GLOBAL_OBJ._mytracelightBasePath = '/docs';
     const { span, getName, getOp } = makeSpan(
       {
         [ATTR_NEXT_SPAN_TYPE]: 'BaseServer.handleRequest',
@@ -189,13 +189,13 @@ describe('enhanceHandleRequestRootSpan', () => {
     try {
       enhanceHandleRequestRootSpan(span);
     } finally {
-      GLOBAL_OBJ._sentryRouteManifest = undefined;
-      GLOBAL_OBJ._sentryBasePath = undefined;
+      GLOBAL_OBJ._mytracelightRouteManifest = undefined;
+      GLOBAL_OBJ._mytracelightBasePath = undefined;
     }
 
     expect(getName()).toBe('middleware GET /users/[id]');
     expect(getOp()).toBe(MIDDLEWARE);
-    expect(span.attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+    expect(span.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
   });
 
   it('normalizes middleware span names and sets the `middleware` op and `route` source', () => {
@@ -211,12 +211,12 @@ describe('enhanceHandleRequestRootSpan', () => {
 
     expect(getName()).toBe('middleware POST');
     expect(getOp()).toBe(MIDDLEWARE);
-    expect(span.attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');
+    expect(span.attributes[MYTRACELIGHT_SEGMENT_NAME_SOURCE]).toBe('route');
   });
 
   it('writes the middleware op into attributes when the adapter mirrors op writes (streamed shape)', () => {
     // Mirrors the `processSegmentSpan` adapter in src/server/index.ts where `setOp` writes back
-    // into `attributes['sentry.op']` because that is the only op storage for streamed segment spans.
+    // into `attributes['mytracelight.op']` because that is the only op storage for streamed segment spans.
     const attributes: Record<string, unknown> = {
       [ATTR_NEXT_SPAN_TYPE]: 'BaseServer.handleRequest',
       [ATTR_NEXT_SPAN_NAME]: 'middleware GET /api',
@@ -229,14 +229,14 @@ describe('enhanceHandleRequestRootSpan', () => {
         name = n;
       },
       setOp: (op: string) => {
-        attributes[SENTRY_OP] = op;
+        attributes[MYTRACELIGHT_OP] = op;
       },
     };
 
     enhanceHandleRequestRootSpan(span);
 
     expect(name).toBe('middleware GET');
-    expect(attributes[SENTRY_OP]).toBe(MIDDLEWARE);
+    expect(attributes[MYTRACELIGHT_OP]).toBe(MIDDLEWARE);
   });
 
   it('rewrites GET /_error using the http.target attribute', () => {

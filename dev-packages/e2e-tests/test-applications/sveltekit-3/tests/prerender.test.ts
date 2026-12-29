@@ -3,9 +3,9 @@ import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-util
 import {
   PAGE_SERVER_RENDERING_AGE,
   PAGE_SERVER_RENDERING_TYPE,
-  SENTRY_LINK_TYPE,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER, PAGELOAD } from '@sentry/conventions/op';
+  MYTRACELIGHT_LINK_TYPE,
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER, PAGELOAD } from '@mytracelight/conventions/op';
 
 function expectedRenderAge(pageloadStart: number, renderStart: number): number {
   return Math.max(0, Math.floor(pageloadStart - renderStart));
@@ -16,15 +16,19 @@ async function getRenderStart(page: Page): Promise<number> {
 }
 
 function mytracelightMetaTagNames(html: string): string[] {
-  return [...html.matchAll(/<meta name="(sentry-[\w-]+|baggage)"/g)].map(match => match[1] ?? '');
+  return [...html.matchAll(/<meta name="(mytracelight-[\w-]+|baggage)"/g)].map(match => match[1] ?? '');
 }
 
 const VERCEL_ISR_HEADERS = { 'x-vercel-isr': '1' };
 
 [
-  { path: '/prerendered', kind: 'a prerendered page', expected: ['mytracelight-cache-origin', 'mytracelight-render-start'] },
+  {
+    path: '/prerendered',
+    kind: 'a prerendered page',
+    expected: ['mytracelight-cache-origin', 'mytracelight-render-start'],
+  },
   { path: '/prerendered-shell', kind: 'a prerendered client-side shell', expected: [] },
-  { path: '/', kind: 'a server-rendered page', expected: ['sentry-trace', 'baggage'] },
+  { path: '/', kind: 'a server-rendered page', expected: ['mytracelight-trace', 'baggage'] },
   {
     path: '/',
     headers: VERCEL_ISR_HEADERS,
@@ -128,7 +132,7 @@ test('marks the pageload of a Vercel ISR page as statically rendered and links t
       trace_id: originTraceId,
       span_id: originSpanId,
       sampled: true,
-      attributes: { [SENTRY_LINK_TYPE]: { type: 'string', value: 'cache_origin' } },
+      attributes: { [MYTRACELIGHT_LINK_TYPE]: { type: 'string', value: 'cache_origin' } },
     },
   ]);
 });

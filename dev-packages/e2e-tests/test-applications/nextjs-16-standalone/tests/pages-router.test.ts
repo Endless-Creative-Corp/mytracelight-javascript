@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { HTTP_SERVER, PAGELOAD } from '@sentry/conventions/op';
+import { MYTRACELIGHT_ORIGIN } from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER, PAGELOAD } from '@mytracelight/conventions/op';
 import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('continues the server trace in the pageload of a Pages Router page', async ({ page }) => {
@@ -19,7 +19,7 @@ test('continues the server trace in the pageload of a Pages Router page', async 
 
   expect(serverSpan.trace_id).toBeDefined();
   expect(pageloadSpan.trace_id).toBe(serverSpan.trace_id);
-  expect(pageloadSpan.attributes[SENTRY_ORIGIN]?.value).toBe('auto.pageload.nextjs.pages_router_instrumentation');
+  expect(pageloadSpan.attributes[MYTRACELIGHT_ORIGIN]?.value).toBe('auto.pageload.nextjs.pages_router_instrumentation');
 });
 
 const INJECTED_TRACE_ID = '12345678901234567890123456789012';
@@ -35,12 +35,12 @@ test('continues the trace of injected meta tags instead of the server trace in a
     ({ mytracelightTrace, baggage }) => {
       const observer = new MutationObserver(() => {
         const head = document.head;
-        if (!head?.querySelector('meta[name="sentry-trace"]') || !head.querySelector('meta[name="baggage"]')) {
+        if (!head?.querySelector('meta[name="mytracelight-trace"]') || !head.querySelector('meta[name="baggage"]')) {
           return;
         }
         observer.disconnect();
         for (const [name, content] of [
-          ['sentry-trace', mytracelightTrace],
+          ['mytracelight-trace', mytracelightTrace],
           ['baggage', baggage],
         ] as const) {
           const meta = document.createElement('meta');
@@ -53,7 +53,7 @@ test('continues the trace of injected meta tags instead of the server trace in a
     },
     {
       mytracelightTrace: `${INJECTED_TRACE_ID}-${INJECTED_PARENT_SPAN_ID}-1`,
-      baggage: `sentry-trace_id=${INJECTED_TRACE_ID},sentry-sampled=true,sentry-sample_rate=1,sentry-environment=qa`,
+      baggage: `mytracelight-trace_id=${INJECTED_TRACE_ID},mytracelight-sampled=true,mytracelight-sample_rate=1,mytracelight-environment=qa`,
     },
   );
 
@@ -66,10 +66,10 @@ test('continues the trace of injected meta tags instead of the server trace in a
   const pageloadSpan = await pageloadSpanPromise;
 
   const mytracelightTraceTags = await page
-    .locator('meta[name="sentry-trace"]')
+    .locator('meta[name="mytracelight-trace"]')
     .evaluateAll(tags => tags.map(tag => tag.getAttribute('content')));
 
-  // The browser SDK falls back to the first `sentry-trace` tag. With the injected tag last, that fallback cannot be
+  // The browser SDK falls back to the first `mytracelight-trace` tag. With the injected tag last, that fallback cannot be
   // what makes this test pass.
   expect(mytracelightTraceTags).toHaveLength(2);
   expect(mytracelightTraceTags[0]).not.toContain(INJECTED_TRACE_ID);

@@ -6,7 +6,7 @@ type HandlerEvent = Parameters<Handler<{ headers?: Record<string, string> }>>[0]
 type HandlerContext = Parameters<Handler>[1];
 
 type TraceData = {
-  'sentry-trace'?: string;
+  'mytracelight-trace'?: string;
   baggage?: string;
 };
 
@@ -34,16 +34,18 @@ export function getAwsTraceData(event: HandlerEvent, context?: HandlerContext): 
   const headers = event.headers || {};
 
   const traceData: TraceData = {
-    'sentry-trace': headers['sentry-trace'],
+    'mytracelight-trace': headers['mytracelight-trace'],
     baggage: headers.baggage,
   };
 
   if (context?.clientContext?.custom) {
     const customContext: Record<string, unknown> = context.clientContext.custom;
-    const mytracelightTrace = isString(customContext['sentry-trace']) ? customContext['sentry-trace'] : undefined;
+    const mytracelightTrace = isString(customContext['mytracelight-trace'])
+      ? customContext['mytracelight-trace']
+      : undefined;
 
     if (mytracelightTrace) {
-      traceData['sentry-trace'] = mytracelightTrace;
+      traceData['mytracelight-trace'] = mytracelightTrace;
       traceData.baggage = isString(customContext.baggage) ? customContext.baggage : undefined;
     }
   }

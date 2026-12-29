@@ -31,9 +31,9 @@ test.describe('environment detection', async () => {
     const pageloadSpan = await pageloadSpanPromise;
 
     if (isDevMode) {
-      expect(pageloadSpan.attributes['sentry.environment']?.value).toBe('development');
+      expect(pageloadSpan.attributes['mytracelight.environment']?.value).toBe('development');
     } else {
-      expect(pageloadSpan.attributes['sentry.environment']?.value).toBe('production');
+      expect(pageloadSpan.attributes['mytracelight.environment']?.value).toBe('production');
     }
   });
 
@@ -69,9 +69,9 @@ test.describe('environment detection', async () => {
     expect(getSpanOp(serverSpan)).toBe('http.server');
 
     if (isDevMode) {
-      expect(serverSpan.attributes['sentry.environment']?.value).toBe('development');
+      expect(serverSpan.attributes['mytracelight.environment']?.value).toBe('development');
     } else {
-      expect(serverSpan.attributes['sentry.environment']?.value).toBe('production');
+      expect(serverSpan.attributes['mytracelight.environment']?.value).toBe('production');
     }
   });
 });

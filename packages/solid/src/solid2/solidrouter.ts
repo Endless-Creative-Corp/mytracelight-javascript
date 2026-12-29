@@ -1,12 +1,12 @@
 import {
   HTTP_REQUEST_METHOD,
   HTTP_ROUTE,
-  SENTRY_OP,
-  SENTRY_SEGMENT_NAME_SOURCE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
   URL_PATH,
   URL_PATH_PARAMETER_KEY_BASE,
-} from '@sentry/conventions/attributes';
-import { HTTP_SERVER } from '@sentry/conventions/op';
+} from '@mytracelight/conventions/attributes';
+import { HTTP_SERVER } from '@mytracelight/conventions/op';
 import type { Client, Span } from '@mytracelight/core';
 import {
   getActiveSpan,
@@ -60,7 +60,7 @@ function nameServerSpanAfterRoute(span: Span, { name, route, params }: RouteMatc
   updateSpanName(span, name);
   span.setAttributes({
     [HTTP_ROUTE]: route,
-    [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
+    [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'route',
   });
   for (const [key, value] of Object.entries(params)) {
     if (typeof value === 'string') {
@@ -86,7 +86,7 @@ function nameServerSpansOnStart(router: SolidRouter): void {
   client.on('spanStart', span => {
     const { attributes } = spanToJSON(span);
     const path = attributes?.[URL_PATH];
-    if (!serverRouter || attributes?.[SENTRY_OP] !== HTTP_SERVER || typeof path !== 'string') {
+    if (!serverRouter || attributes?.[MYTRACELIGHT_OP] !== HTTP_SERVER || typeof path !== 'string') {
       return;
     }
     const method = attributes[HTTP_REQUEST_METHOD];
@@ -115,7 +115,7 @@ function nameServerRequestOnRender(router: SolidRouter, url: string | undefined)
 
   const activeSpan = getActiveSpan();
   const rootSpan = activeSpan && getRootSpan(activeSpan);
-  if (rootSpan && spanToJSON(rootSpan).attributes?.[SENTRY_OP] === HTTP_SERVER) {
+  if (rootSpan && spanToJSON(rootSpan).attributes?.[MYTRACELIGHT_OP] === HTTP_SERVER) {
     nameServerSpanAfterRoute(rootSpan, match);
   } else {
     setRequestTransactionName(match.name);

@@ -63,12 +63,12 @@ test.describe('.basePath() middleware instrumentation', () => {
     expect(segment.name).toBe('GET /test-basepath-mw/hello');
 
     const spans = segmentSpans.filter(
-      span => !span.is_segment && span.attributes['sentry.segment.id']?.value === segment.span_id,
+      span => !span.is_segment && span.attributes['mytracelight.segment.id']?.value === segment.span_id,
     );
     const middlewareSpan = spans.find(span => getSpanOp(span) === 'middleware' && span.name === 'basepathMiddleware');
 
     expect(middlewareSpan).toBeDefined();
-    expect(middlewareSpan?.attributes['sentry.origin']?.value).toBe('auto.middleware.hono');
+    expect(middlewareSpan?.attributes['mytracelight.origin']?.value).toBe('auto.middleware.hono');
   });
 });
 

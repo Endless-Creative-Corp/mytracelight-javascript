@@ -1,5 +1,10 @@
 import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
-import { SENTRY_LINK_TYPE, SENTRY_OP, SENTRY_ORIGIN, SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
+import {
+  MYTRACELIGHT_LINK_TYPE,
+  MYTRACELIGHT_OP,
+  MYTRACELIGHT_ORIGIN,
+  MYTRACELIGHT_SEGMENT_NAME_SOURCE,
+} from '@mytracelight/conventions/attributes';
 import { expect, test } from 'vitest';
 import { EXPECTED_SDK_NAME } from '../../../../../utils';
 import { assertMyTraceLightTransaction } from '../../../../../utils/assertions';
@@ -48,9 +53,9 @@ test('sends a transaction with correct spans for a manually started span with ch
               origin: 'manual',
               status: 'ok',
               data: {
-                [SENTRY_OP]: 'test',
-                [SENTRY_ORIGIN]: 'manual',
-                [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
+                [MYTRACELIGHT_OP]: 'test',
+                [MYTRACELIGHT_ORIGIN]: 'manual',
+                [MYTRACELIGHT_SEGMENT_NAME_SOURCE]: 'custom',
                 [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
               },
             },
@@ -62,7 +67,7 @@ test('sends a transaction with correct spans for a manually started span with ch
             description: 'test-child-span',
             op: 'test-child',
             origin: 'manual',
-            data: { [SENTRY_OP]: 'test-child', [SENTRY_ORIGIN]: 'manual' },
+            data: { [MYTRACELIGHT_OP]: 'test-child', [MYTRACELIGHT_ORIGIN]: 'manual' },
             parent_span_id: rootSpanId,
             trace_id: traceId,
             span_id: expect.stringMatching(/^[\da-f]{16}$/),
@@ -73,7 +78,7 @@ test('sends a transaction with correct spans for a manually started span with ch
           {
             description: 'test-inactive-span',
             origin: 'manual',
-            data: { [SENTRY_ORIGIN]: 'manual' },
+            data: { [MYTRACELIGHT_ORIGIN]: 'manual' },
             parent_span_id: rootSpanId,
             trace_id: traceId,
             span_id: expect.stringMatching(/^[\da-f]{16}$/),
@@ -82,7 +87,7 @@ test('sends a transaction with correct spans for a manually started span with ch
             status: 'ok',
             links: [
               {
-                attributes: { [SENTRY_LINK_TYPE]: 'some_relation' },
+                attributes: { [MYTRACELIGHT_LINK_TYPE]: 'some_relation' },
                 sampled: true,
                 span_id: rootSpanId,
                 trace_id: traceId,
@@ -92,7 +97,7 @@ test('sends a transaction with correct spans for a manually started span with ch
           {
             description: 'test-manual-span',
             origin: 'manual',
-            data: { [SENTRY_ORIGIN]: 'manual' },
+            data: { [MYTRACELIGHT_ORIGIN]: 'manual' },
             parent_span_id: rootSpanId,
             trace_id: traceId,
             span_id: expect.stringMatching(/^[\da-f]{16}$/),

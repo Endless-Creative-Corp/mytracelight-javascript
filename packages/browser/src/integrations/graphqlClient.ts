@@ -15,9 +15,9 @@ import {
   GRAPHQL_OPERATION_TYPE,
   HTTP_METHOD,
   HTTP_REQUEST_METHOD,
-  SENTRY_OP,
+  MYTRACELIGHT_OP,
   URL_FULL,
-} from '@sentry/conventions/attributes';
+} from '@mytracelight/conventions/attributes';
 
 interface GraphQLClientOptions {
   endpoints: Array<string | RegExp>;
@@ -67,7 +67,7 @@ function _updateSpanWithGraphQLData(client: Client, options: GraphQLClientOption
     const spanJSON = spanToJSON(span);
 
     const spanAttributes = spanJSON.attributes;
-    const spanOp = spanAttributes[SENTRY_OP];
+    const spanOp = spanAttributes[MYTRACELIGHT_OP];
 
     const isHttpClientSpan = spanOp === 'http.client';
 
