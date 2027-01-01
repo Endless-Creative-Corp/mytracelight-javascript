@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/nitro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight SDK for Nitro",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/nitro",
@@ -40,14 +40,14 @@
     "nitro": ">=3.0.0-0 <4.0.0 || 3.0.260311-beta || 3.0.260415-beta || 3.0.260429-beta || 3.0.260522-beta || 3.0.260603-beta || 3.0.260610-beta || 3.0.260903-beta"
   },
   "dependencies": {
-    "@mytracelight/bundler-plugins": "1.0.0",
-    "@mytracelight/core": "1.0.0",
-    "@mytracelight/node": "1.0.0",
-    "@mytracelight/server-runtime-injection": "1.0.0",
-    "@mytracelight/server-utils": "1.0.0"
+    "@mytracelight/bundler-plugins": "1.1.0",
+    "@mytracelight/core": "1.1.0",
+    "@mytracelight/node": "1.1.0",
+    "@mytracelight/server-runtime-injection": "1.1.0",
+    "@mytracelight/server-utils": "1.1.0"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
     "h3": "^2.0.1-rc.20",
     "nitro": "^3.0.260903-beta",
     "srvx": "^0.11.22"

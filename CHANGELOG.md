@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- `@mytracelight/node`: runtime protection (`rasp`). Middleware for Express and Connect, a Fastify hook and a wrapper for `node:http` detect attacks in requests; checks guard SQL, shell, file and URL sinks. It reports by default (`monitor`) and rejects attacks in `block` mode. Nothing is active until you add it.
+- `@mytracelight/node`: decoys. Paths and API keys no legitimate client uses, from your MyTraceLight settings; using one is reported as a critical detection.
+
 ## 1.0.0
 
 First MyTraceLight release.

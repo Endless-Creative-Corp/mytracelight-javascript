@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/browser",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight SDK for browsers",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/browser",
@@ -38,16 +38,16 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/browser-utils": "1.0.0",
-    "@mytracelight/conventions": "1.0.0",
-    "@mytracelight/feedback": "1.0.0",
-    "@mytracelight/replay": "1.0.0",
-    "@mytracelight/replay-canvas": "1.0.0",
-    "@mytracelight/core": "1.0.0"
+    "@mytracelight/browser-utils": "1.1.0",
+    "@mytracelight/conventions": "1.1.0",
+    "@mytracelight/feedback": "1.1.0",
+    "@mytracelight/replay": "1.1.0",
+    "@mytracelight/replay-canvas": "1.1.0",
+    "@mytracelight/core": "1.1.0"
   },
   "devDependencies": {
-    "@mytracelight-internal/integration-shims": "1.0.0",
-    "@mytracelight-internal/rollup-utils": "1.0.0",
+    "@mytracelight-internal/integration-shims": "1.1.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
     "fake-indexeddb": "^6.2.7"
   },
   "scripts": {

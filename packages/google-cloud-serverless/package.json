@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/google-cloud-serverless",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight SDK for Google Cloud Functions",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/google-cloud-serverless",
@@ -36,15 +36,15 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/conventions": "1.0.0",
-    "@mytracelight/core": "1.0.0",
-    "@mytracelight/node": "1.0.0",
-    "@mytracelight/server-runtime-injection": "1.0.0"
+    "@mytracelight/conventions": "1.1.0",
+    "@mytracelight/core": "1.1.0",
+    "@mytracelight/node": "1.1.0",
+    "@mytracelight/server-runtime-injection": "1.1.0"
   },
   "devDependencies": {
     "@google-cloud/bigquery": "^5.3.0",
     "@google-cloud/common": "^3.4.1",
-    "@mytracelight-internal/rollup-utils": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
     "@types/express": "^5.0.6",
     "@types/node": "^20.19.0",
     "nock": "^14.0.17"

@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/conventions",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Attribute, span op and metric names used by the MyTraceLight SDKs",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/conventions",
@@ -40,7 +40,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0"
+    "@mytracelight-internal/rollup-utils": "1.1.0"
   },
   "scripts": {
     "build": "pnpm run \"/^build:(transpile|types)$/\"",

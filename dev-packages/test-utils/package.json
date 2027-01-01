@@ -1,6 +1,6 @@
 {
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "@mytracelight-internal/test-utils",
   "author": "MyTraceLight",
   "license": "MIT",
@@ -74,14 +74,14 @@
     "@playwright/test": "1.64.1"
   },
   "dependencies": {
-    "@mytracelight/conventions": "1.0.0",
+    "@mytracelight/conventions": "1.1.0",
     "express": "^4.22.3",
     "ws": "^8.23.0"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@mytracelight-internal/rollup-utils": "1.0.0",
-    "@mytracelight/core": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
+    "@mytracelight/core": "1.1.0",
     "@types/express": "^4.17.21",
     "@types/ws": "^8.18.1"
   }

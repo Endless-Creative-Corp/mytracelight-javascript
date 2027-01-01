@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/hono",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight SDK for Hono",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/hono",
@@ -72,15 +72,15 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/core": "1.0.0",
-    "@mytracelight/server-utils": "1.0.0"
+    "@mytracelight/core": "1.1.0",
+    "@mytracelight/server-utils": "1.1.0"
   },
   "peerDependencies": {
     "@cloudflare/workers-types": "^4.x || ^5.x",
-    "@mytracelight/bun": "1.0.0",
-    "@mytracelight/cloudflare": "1.0.0",
-    "@mytracelight/deno": "1.0.0",
-    "@mytracelight/node": "1.0.0",
+    "@mytracelight/bun": "1.1.0",
+    "@mytracelight/cloudflare": "1.1.0",
+    "@mytracelight/deno": "1.1.0",
+    "@mytracelight/node": "1.1.0",
     "hono": "^4.x || ^5.0.0-0"
   },
   "peerDependenciesMeta": {
@@ -102,12 +102,12 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "4.20250922.0",
-    "@mytracelight-internal/rollup-utils": "1.0.0",
-    "@mytracelight/bun": "1.0.0",
-    "@mytracelight/cloudflare": "1.0.0",
-    "@mytracelight/conventions": "1.0.0",
-    "@mytracelight/deno": "1.0.0",
-    "@mytracelight/node": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
+    "@mytracelight/bun": "1.1.0",
+    "@mytracelight/cloudflare": "1.1.0",
+    "@mytracelight/conventions": "1.1.0",
+    "@mytracelight/deno": "1.1.0",
+    "@mytracelight/node": "1.1.0",
     "@types/node": "^20.19.0",
     "hono": "4.13.16",
     "hono-5": "npm:hono@5.0.0-rc.1"

@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/browser-utils",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Browser Utilities for all MyTraceLight JavaScript SDKs",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/browser-utils",
@@ -33,12 +33,12 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/core": "1.0.0",
-    "@mytracelight/conventions": "1.0.0",
+    "@mytracelight/core": "1.1.0",
+    "@mytracelight/conventions": "1.1.0",
     "web-vitals": "^6.2.3"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0"
+    "@mytracelight-internal/rollup-utils": "1.1.0"
   },
   "scripts": {
     "build": "pnpm run \"/^build:(transpile|types)$/\"",

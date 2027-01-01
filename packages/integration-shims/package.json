@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight-internal/integration-shims",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Shims for integrations in MyTraceLight SDK.",
   "main": "build/cjs/index.js",
   "module": "build/esm/index.js",
@@ -45,10 +45,10 @@
     "url": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues"
   },
   "dependencies": {
-    "@mytracelight/core": "1.0.0"
+    "@mytracelight/core": "1.1.0"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0"
+    "@mytracelight-internal/rollup-utils": "1.1.0"
   },
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"

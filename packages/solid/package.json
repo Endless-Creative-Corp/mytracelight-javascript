@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/solid",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight SDK for Solid",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/solid",
@@ -97,13 +97,13 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/browser": "1.0.0",
-    "@mytracelight/core": "1.0.0",
-    "@mytracelight/conventions": "1.0.0",
-    "@mytracelight/node": "1.0.0"
+    "@mytracelight/browser": "1.1.0",
+    "@mytracelight/core": "1.1.0",
+    "@mytracelight/conventions": "1.1.0",
+    "@mytracelight/node": "1.1.0"
   },
   "peerDependencies": {
-    "@mytracelight/cloudflare": "1.0.0",
+    "@mytracelight/cloudflare": "1.1.0",
     "@solidjs/router": ">=0.13.4 <2.0.0-0 || ^2.0.0",
     "@solidjs/web": "^2.0.0",
     "@tanstack/solid-router": "^1.132.27",
@@ -124,8 +124,8 @@
     }
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0",
-    "@mytracelight/cloudflare": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
+    "@mytracelight/cloudflare": "1.1.0",
     "@solidjs/router": "^1.0.0",
     "@solidjs/router-2": "npm:@solidjs/router@^2.0.0",
     "@solidjs/testing-library": "0.8.5",

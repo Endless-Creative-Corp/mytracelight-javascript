@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/gatsby",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight SDK for Gatsby.js",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/gatsby",
@@ -38,16 +38,16 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/core": "1.0.0",
-    "@mytracelight/react": "1.0.0",
-    "@mytracelight/bundler-plugins": "1.0.0"
+    "@mytracelight/core": "1.1.0",
+    "@mytracelight/react": "1.1.0",
+    "@mytracelight/bundler-plugins": "1.1.0"
   },
   "peerDependencies": {
     "gatsby": "^3.0.0 || ^4.0.0 || ^5.0.0",
     "react": "17.x || 18.x || 19.x"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "webpack": "^5.112.2"

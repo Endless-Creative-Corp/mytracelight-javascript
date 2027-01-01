@@ -236,6 +236,20 @@ export {
   withStreamedSpan,
 } from '@mytracelight/core';
 export { logger } from './logs/exports';
+export { rasp, RaspAgent, RaspBlockedError } from './rasp';
+export type {
+  RaspAllowRule,
+  RaspCategory,
+  RaspConfig,
+  RaspDecoys,
+  RaspDetection,
+  RaspLocation,
+  RaspMode,
+  RaspRemoteConfig,
+  RaspSeverity,
+  RaspSink,
+  RaspSsrfPolicy,
+} from './rasp';
 
 export { childProcessIntegration } from './integrations/childProcess';
 export { consoleIntegration } from './integrations/console';

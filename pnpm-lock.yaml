@@ -275,25 +275,25 @@ importers:
         specifier: ^7.16.7
         version: 7.28.5(@babel/core@7.29.7(supports-color@10.0.0))(supports-color@10.0.0)
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/browser
       '@mytracelight/browser-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/browser-utils
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/core
       '@mytracelight/replay':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/replay-internal
       '@mytracelight/replay-canvas':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/replay-canvas
       '@mytracelight/wasm':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/wasm
       '@playwright/test':
         specifier: 1.64.1
@@ -332,25 +332,25 @@ importers:
   dev-packages/browser-min-version-tests:
     devDependencies:
       '@mytracelight-internal/test-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../test-utils
 
   dev-packages/bun-integration-tests:
     devDependencies:
       '@mytracelight-internal/node-integration-tests':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node-integration-tests
       '@mytracelight/bun':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/bun
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/core
       '@mytracelight/hono':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/hono
       '@types/mysql':
         specifier: ^2.15.27
@@ -377,7 +377,7 @@ importers:
   dev-packages/bundler-plugin-integration-tests:
     devDependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/bundler-plugins
       typescript:
         specifier: ~6.0.3
@@ -389,52 +389,52 @@ importers:
   dev-packages/bundler-tests:
     devDependencies:
       '@mytracelight/astro':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/astro
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/browser
       '@mytracelight/bun':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/bun
       '@mytracelight/cloudflare':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/cloudflare
       '@mytracelight/deno':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/deno
       '@mytracelight/nextjs':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/nextjs
       '@mytracelight/nitro':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/nitro
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/node
       '@mytracelight/nuxt':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/nuxt
       '@mytracelight/react-router':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/react-router
       '@mytracelight/remix':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/remix
       '@mytracelight/solid':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/solid
       '@mytracelight/solidstart':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/solidstart
       '@mytracelight/sveltekit':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/sveltekit
       '@mytracelight/tanstackstart-react':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/tanstackstart-react
       '@mytracelight/vercel-edge':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/vercel-edge
       '@rollup/plugin-node-resolve':
         specifier: ^16.0.3
@@ -491,22 +491,22 @@ importers:
         specifier: 1.32.2
         version: 1.32.2(@cfworker/json-schema@4.1.1)(supports-color@10.0.0)(zod@4.6.7)
       '@mytracelight-internal/test-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../test-utils
       '@mytracelight/cloudflare':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/cloudflare
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/core
       '@mytracelight/hono':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/hono
       '@mytracelight/mcp':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/mcp
       '@opentelemetry/api':
         specifier: ^1.9.1
@@ -548,16 +548,16 @@ importers:
   dev-packages/deno-integration-tests:
     devDependencies:
       '@mytracelight-internal/node-integration-tests':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node-integration-tests
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/core
       '@mytracelight/deno':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/deno
       mysql:
         specifier: ^2.18.1
@@ -664,34 +664,34 @@ importers:
         specifier: ^2.4.0
         version: 2.4.0
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../rollup-utils
       '@mytracelight-internal/test-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../test-utils
       '@mytracelight/aws-serverless':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/aws-serverless
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/core
       '@mytracelight/hono':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/hono
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/node
       '@mytracelight/node-native':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/node-native
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/server-utils
       '@neondatabase/serverless':
         specifier: 1.2.0
@@ -918,7 +918,7 @@ importers:
   dev-packages/test-utils:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/conventions
       express:
         specifier: ^4.22.3
@@ -928,10 +928,10 @@ importers:
         version: 8.23.0
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../rollup-utils
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../packages/core
       '@playwright/test':
         specifier: 1.64.1
@@ -946,13 +946,13 @@ importers:
   packages/angular:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       tslib:
         specifier: ^2.4.1
@@ -1004,38 +1004,38 @@ importers:
   packages/astro:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/cloudflare':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../cloudflare
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight/bun':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bun
       '@mytracelight/deno':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../deno
       astro:
         specifier: ^4.16.19
@@ -1047,26 +1047,26 @@ importers:
   packages/aws-serverless:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@types/aws-lambda':
         specifier: ^8.10.164
         version: 8.10.164
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
         specifier: ^20.19.0
@@ -1078,29 +1078,29 @@ importers:
   packages/browser:
     dependencies:
       '@mytracelight/browser-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser-utils
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/feedback':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../feedback
       '@mytracelight/replay':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../replay-internal
       '@mytracelight/replay-canvas':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../replay-canvas
     devDependencies:
       '@mytracelight-internal/integration-shims':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../integration-shims
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       fake-indexeddb:
         specifier: ^6.2.7
@@ -1109,42 +1109,42 @@ importers:
   packages/browser-utils:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       web-vitals:
         specifier: ^6.2.3
         version: 6.2.3
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
   packages/bun:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       bun-types:
         specifier: ^1.2.9
@@ -1153,7 +1153,7 @@ importers:
   packages/bundler-plugins:
     dependencies:
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       glob:
         specifier: ^14.0.6
@@ -1175,10 +1175,10 @@ importers:
         specifier: ^7.23.3
         version: 7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight-internal/test-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/test-utils
       '@types/babel__core':
         specifier: ^7.20.5
@@ -1202,19 +1202,19 @@ importers:
   packages/cloudflare:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/opentelemetry':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../opentelemetry
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
@@ -1230,7 +1230,7 @@ importers:
         specifier: 5.20260710.1
         version: 5.20260710.1
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
         specifier: ^20.19.0
@@ -1245,17 +1245,17 @@ importers:
   packages/conventions:
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
   packages/core:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       zod:
         specifier: ^4.6.7
@@ -1264,45 +1264,45 @@ importers:
   packages/deno:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
   packages/effect:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
     devDependencies:
       '@effect/vitest':
         specifier: ^4.0.0
         version: 4.0.0(effect@4.1.4)(vitest@4.1.12)
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       effect:
         specifier: ^4.0.0
@@ -1311,17 +1311,17 @@ importers:
   packages/elysia:
     dependencies:
       '@mytracelight/bun':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bun
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       bun-types:
         specifier: ^1.2.9
@@ -1339,13 +1339,13 @@ importers:
         specifier: ^1.20.2
         version: 1.20.6(@babel/core@8.1.0)(@glint/template@1.8.0)(supports-color@10.0.0)
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
     devDependencies:
       '@babel/core':
@@ -1391,20 +1391,20 @@ importers:
   packages/esbuild-plugin:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
   packages/eslint-config-sdk:
     dependencies:
       '@mytracelight/eslint-plugin-sdk':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../eslint-plugin-sdk
       '@mytracelight/typescript':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../typescript
       '@typescript-eslint/eslint-plugin':
         specifier: ^5.62.0
@@ -1444,11 +1444,11 @@ importers:
   packages/feedback:
     dependencies:
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       preact:
         specifier: ^10.29.8
@@ -1457,17 +1457,17 @@ importers:
   packages/gatsby:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/react':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../react
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       react:
         specifier: ^18.3.1
@@ -1482,16 +1482,16 @@ importers:
   packages/google-cloud-serverless:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
     devDependencies:
       '@google-cloud/bigquery':
@@ -1501,7 +1501,7 @@ importers:
         specifier: ^3.4.1
         version: 3.6.0(encoding@0.1.13)(supports-color@10.0.0)
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@types/express':
         specifier: ^5.0.6
@@ -1516,32 +1516,32 @@ importers:
   packages/hono:
     dependencies:
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 4.20250922.0
         version: 4.20250922.0
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight/bun':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bun
       '@mytracelight/cloudflare':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../cloudflare
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/deno':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../deno
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@types/node':
         specifier: ^20.19.0
@@ -1556,24 +1556,24 @@ importers:
   packages/integration-shims:
     dependencies:
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
   packages/mcp:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       zod:
         specifier: ^4.6.7
@@ -1582,20 +1582,20 @@ importers:
   packages/nestjs:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@nestjs/common':
         specifier: ^10.4.22
@@ -1613,37 +1613,37 @@ importers:
   packages/nextjs:
     dependencies:
       '@mytracelight/browser-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser-utils
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/cloudflare':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../cloudflare
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/opentelemetry':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../opentelemetry
       '@mytracelight/react':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../react
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@mytracelight/vercel-edge':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../vercel-edge
       '@opentelemetry/api':
         specifier: ^1.9.1
@@ -1656,13 +1656,13 @@ importers:
         version: 4.68.3
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight/bun':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bun
       '@mytracelight/deno':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../deno
       cjs-module-lexer:
         specifier: ^2.2.0
@@ -1680,23 +1680,23 @@ importers:
   packages/nitro:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       h3:
         specifier: ^2.0.1-rc.20
@@ -1711,29 +1711,29 @@ importers:
   packages/node:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/opentelemetry':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../opentelemetry
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
         specifier: ^20.19.0
@@ -1742,17 +1742,17 @@ importers:
   packages/node-native:
     dependencies:
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@sentry/node-native-stacktrace':
         specifier: ^0.5.1
         version: 0.5.1
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
         specifier: ^20.19.0
@@ -1761,31 +1761,31 @@ importers:
   packages/nuxt:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/cloudflare':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../cloudflare
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@mytracelight/vue':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../vue
       '@nuxt/kit':
         specifier: ^4.6.0
@@ -1795,7 +1795,7 @@ importers:
         specifier: ^4.20260519.1
         version: 4.20260519.1
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@nuxt/nitro-server':
         specifier: ^4.6.4
@@ -1834,14 +1834,14 @@ importers:
   packages/opentelemetry:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
@@ -1850,20 +1850,20 @@ importers:
   packages/profiling-node:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@sentry/node-cpu-profiler':
         specifier: ^2.4.6
         version: 2.4.6
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
         specifier: ^20.19.0
@@ -1872,17 +1872,17 @@ importers:
   packages/react:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@testing-library/react':
         specifier: ^15.0.5
@@ -1933,29 +1933,29 @@ importers:
   packages/react-router:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/react':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../react
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@react-router/dev':
         specifier: ^7.18.7
@@ -1985,35 +1985,35 @@ importers:
   packages/remix:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/react':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../react
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@remix-run/router':
         specifier: ^1.23.4
         version: 1.23.4
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@remix-run/node':
         specifier: ^2.17.5
@@ -2049,17 +2049,17 @@ importers:
   packages/replay-canvas:
     dependencies:
       '@mytracelight/browser-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser-utils
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/replay':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../replay-internal
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@sentry/rrweb':
         specifier: 2.48.2
@@ -2068,20 +2068,20 @@ importers:
   packages/replay-internal:
     dependencies:
       '@mytracelight/browser-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser-utils
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
     devDependencies:
       '@mytracelight-internal/replay-worker':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../replay-worker
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@sentry/rrweb':
         specifier: 2.48.2
@@ -2103,26 +2103,26 @@ importers:
         version: 0.8.3
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
   packages/rollup-plugin:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
   packages/server-runtime-injection:
     dependencies:
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
     devDependencies:
       '@apm-js-collab/code-transformer':
@@ -2132,7 +2132,7 @@ importers:
         specifier: ^0.14.0
         version: 0.14.0(supports-color@7.2.0)
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
         specifier: ^20.19.0
@@ -2150,10 +2150,10 @@ importers:
   packages/server-utils:
     dependencies:
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@opentelemetry/api':
         specifier: ^1.9.1
@@ -2163,7 +2163,7 @@ importers:
         specifier: ^0.7.7
         version: 0.7.7(esbuild@0.28.1)(rollup@4.68.3)(vite@8.4.1(@types/node@20.19.43)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0(supports-color@10.0.0))(sass@1.72.0)(stylus@0.59.0(supports-color@10.0.0))(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))(webpack@5.112.2(clean-css@5.2.2)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@20.19.43))(svgo@4.1.0)(uglify-js@3.13.3))
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@neondatabase/serverless':
         specifier: 1.2.0
@@ -2184,23 +2184,23 @@ importers:
   packages/solid:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight/cloudflare':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../cloudflare
       '@solidjs/router':
         specifier: ^1.0.0
@@ -2242,32 +2242,32 @@ importers:
   packages/solidstart:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/nitro':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../nitro
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@mytracelight/solid':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../solid
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@solidjs/router':
         specifier: ^1.0.0
@@ -2306,20 +2306,20 @@ importers:
   packages/svelte:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       magic-string:
         specifier: ~0.30.0
         version: 0.30.21
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@sveltejs/vite-plugin-svelte':
         specifier: 1.4.0
@@ -2337,25 +2337,25 @@ importers:
   packages/sveltekit:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/cloudflare':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../cloudflare
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@mytracelight/svelte':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../svelte
       '@opentelemetry/api':
         specifier: ^1.9.1
@@ -2368,10 +2368,10 @@ importers:
         version: 1.0.0
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@sveltejs/kit':
         specifier: ^2.70.4
@@ -2392,29 +2392,29 @@ importers:
   packages/tanstackstart-react:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/node':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../node
       '@mytracelight/react':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../react
       '@mytracelight/server-runtime-injection':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-runtime-injection
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
         specifier: ^20.19.0
@@ -2428,10 +2428,10 @@ importers:
   packages/vercel-edge:
     dependencies:
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
       '@mytracelight/server-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../server-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
@@ -2441,36 +2441,36 @@ importers:
         specifier: 4.0.0
         version: 4.0.0
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@mytracelight/opentelemetry':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../opentelemetry
 
   packages/vite-plugin:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
   packages/vue:
     dependencies:
       '@mytracelight/browser':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../browser
       '@mytracelight/conventions':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../conventions
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
       '@tanstack/vue-router':
         specifier: ^1.64.0
@@ -2482,21 +2482,21 @@ importers:
   packages/wasm:
     dependencies:
       '@mytracelight/core':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../core
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
   packages/webpack-plugin:
     dependencies:
       '@mytracelight/bundler-plugins':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../bundler-plugins
     devDependencies:
       '@mytracelight-internal/rollup-utils':
-        specifier: 1.0.0
+        specifier: 1.1.0
         version: link:../../dev-packages/rollup-utils
 
 packages:

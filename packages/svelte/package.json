@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/svelte",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight SDK for Svelte",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/svelte",
@@ -32,16 +32,16 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/browser": "1.0.0",
-    "@mytracelight/conventions": "1.0.0",
-    "@mytracelight/core": "1.0.0",
+    "@mytracelight/browser": "1.1.0",
+    "@mytracelight/conventions": "1.1.0",
+    "@mytracelight/core": "1.1.0",
     "magic-string": "~0.30.0"
   },
   "peerDependencies": {
     "svelte": "3.x || 4.x || 5.x"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
     "@sveltejs/vite-plugin-svelte": "1.4.0",
     "@testing-library/svelte": "^3.2.1",
     "svelte": "3.59.2",

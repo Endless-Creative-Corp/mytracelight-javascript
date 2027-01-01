@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MyTraceLight helpers for MCP servers",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/mcp",
@@ -27,15 +27,15 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/conventions": "1.0.0"
+    "@mytracelight/conventions": "1.1.0"
   },
   "peerDependencies": {
-    "@mytracelight/core": "1.0.0",
+    "@mytracelight/core": "1.1.0",
     "zod": "^3.25.0 || ^4.0.0"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0",
-    "@mytracelight/core": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
+    "@mytracelight/core": "1.1.0",
     "zod": "^4.6.7"
   },
   "scripts": {

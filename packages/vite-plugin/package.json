@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/vite-plugin",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight Vite plugin",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/vite-plugin",
@@ -45,9 +45,9 @@
     "test:unit": "vitest run"
   },
   "dependencies": {
-    "@mytracelight/bundler-plugins": "1.0.0"
+    "@mytracelight/bundler-plugins": "1.1.0"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0"
+    "@mytracelight-internal/rollup-utils": "1.1.0"
   }
 }

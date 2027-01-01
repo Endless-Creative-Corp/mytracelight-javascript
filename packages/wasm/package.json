@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/wasm",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Support for WASM.",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/wasm",
@@ -32,10 +32,10 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/core": "1.0.0"
+    "@mytracelight/core": "1.1.0"
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0"
+    "@mytracelight-internal/rollup-utils": "1.1.0"
   },
   "scripts": {
     "build": "pnpm run \"/^build:(transpile|bundle|types)$/\"",

@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/remix",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight SDK for Remix",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/remix",
@@ -81,21 +81,21 @@
   },
   "dependencies": {
     "@remix-run/router": "^1.23.4",
-    "@mytracelight/browser": "1.0.0",
-    "@mytracelight/bundler-plugins": "1.0.0",
-    "@mytracelight/conventions": "1.0.0",
-    "@mytracelight/core": "1.0.0",
-    "@mytracelight/node": "1.0.0",
-    "@mytracelight/react": "1.0.0",
-    "@mytracelight/server-runtime-injection": "1.0.0",
-    "@mytracelight/server-utils": "1.0.0"
+    "@mytracelight/browser": "1.1.0",
+    "@mytracelight/bundler-plugins": "1.1.0",
+    "@mytracelight/conventions": "1.1.0",
+    "@mytracelight/core": "1.1.0",
+    "@mytracelight/node": "1.1.0",
+    "@mytracelight/react": "1.1.0",
+    "@mytracelight/server-runtime-injection": "1.1.0",
+    "@mytracelight/server-utils": "1.1.0"
   },
   "devDependencies": {
     "@remix-run/node": "^2.17.5",
     "@remix-run/react": "^2.17.5",
     "@remix-run/route-pattern": "^1.0.0",
     "@remix-run/server-runtime": "^2.17.4",
-    "@mytracelight-internal/rollup-utils": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
     "@types/react": "17.0.3",
     "@types/semver": "^7.5.3",
     "react": "^18.3.1",

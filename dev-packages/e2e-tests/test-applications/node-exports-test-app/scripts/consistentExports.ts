@@ -26,6 +26,10 @@ const NODE_EXPORTS_IGNORE = [
   'addServerTimingTraceHeader',
   // not exported by bun
   'nativeNodeFetchIntegration',
+  // Runtime protection is only exposed by the Node package
+  'rasp',
+  'RaspAgent',
+  'RaspBlockedError',
 ];
 
 const nodeExports = Object.keys(MyTraceLightNode).filter(e => !NODE_EXPORTS_IGNORE.includes(e));

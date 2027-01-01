@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight/vue",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official MyTraceLight SDK for Vue.js",
   "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
   "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/vue",
@@ -44,9 +44,9 @@
     "access": "public"
   },
   "dependencies": {
-    "@mytracelight/browser": "1.0.0",
-    "@mytracelight/core": "1.0.0",
-    "@mytracelight/conventions": "1.0.0"
+    "@mytracelight/browser": "1.1.0",
+    "@mytracelight/core": "1.1.0",
+    "@mytracelight/conventions": "1.1.0"
   },
   "peerDependencies": {
     "@tanstack/vue-router": "^1.64.0",
@@ -58,7 +58,7 @@
     }
   },
   "devDependencies": {
-    "@mytracelight-internal/rollup-utils": "1.0.0",
+    "@mytracelight-internal/rollup-utils": "1.1.0",
     "@tanstack/vue-router": "^1.64.0",
     "vue": "~3.5.44"
   },

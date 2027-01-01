@@ -1,6 +1,6 @@
 {
   "name": "@mytracelight-internal/cloudflare-integration-tests",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -29,12 +29,12 @@
     "@orpc/server": "2.0.0-beta.51",
     "@prisma/adapter-d1": "6.15.0",
     "@prisma/client": "6.15.0",
-    "@mytracelight-internal/test-utils": "1.0.0",
-    "@mytracelight/cloudflare": "1.0.0",
-    "@mytracelight/conventions": "1.0.0",
-    "@mytracelight/core": "1.0.0",
-    "@mytracelight/hono": "1.0.0",
-    "@mytracelight/mcp": "1.0.0",
+    "@mytracelight-internal/test-utils": "1.1.0",
+    "@mytracelight/cloudflare": "1.1.0",
+    "@mytracelight/conventions": "1.1.0",
+    "@mytracelight/core": "1.1.0",
+    "@mytracelight/hono": "1.1.0",
+    "@mytracelight/mcp": "1.1.0",
     "ai": "^6.0.0",
     "hono": "^4.13.7",
     "openai": "5.18.1",
